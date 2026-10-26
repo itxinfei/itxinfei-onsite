@@ -1,0 +1,241 @@
+-- ============================================================
+-- 心飞到家 · 初始化数据 SQL
+-- 版本 v1.1　日期 2026-10-26
+-- 数据库：MySQL 8.0 (utf8mb4)
+-- 依赖：[07-数据库表结构设计.md](07-数据库表结构设计.md) v1.2+（本版列集与 07 v1.2 逐表对齐）
+-- 覆盖：region 省市区 / city_open 城市开通 / sys_dict 字典 /
+--       category 服务类目 / sys_user+sys_role+sys_permission RBAC /
+--       commission_tier_rule 平台默认抽佣档
+-- 引用：22-数据库迁移 §3.1 将本文件作为 V1_1__seed_base.sql 使用
+-- ============================================================
+-- ⚠️ 本文件供 M1 开发/测试环境初始化使用；生产环境请拆分执行并审计敏感数据。
+-- ⚠️ 密码均为示例哈希（BCrypt），部署前必须替换为实际值。
+-- ⚠️ 种子固定 ID 仅为可读性（region 用国标码除外）；生产雪花 ID 区间
+--    （07 §2 全局约定条1）不得与这些小 ID 冲突。
+-- ⚠️ 金额一律 BIGINT「分」（07 §2 全局约定条4），JSON 内亦然。
+
+-- ────────────────────────────────────────────────────────────
+-- 1. region 省市区（重点覆盖湖北省 + 竞品所在省份；其他按需扩展）
+--    id = 6 位国标行政区划码（07 §2.11，region 主键例外为 INT 国标码）
+--    开发区（经开/东湖高新/东湖风景）无独立国标码，按所属行政区划归属，不单列。
+-- ────────────────────────────────────────────────────────────
+
+-- 一级：省/直辖市（部分示例）
+INSERT INTO `region` (`id`, `parent_id`, `level`, `name`, `postal_code`, `is_active`) VALUES
+(110000, 0, 1, '北京市', NULL, 1),
+(310000, 0, 1, '上海市', NULL, 1),
+(420000, 0, 1, '湖北省', NULL, 1),
+(440000, 0, 1, '广东省', NULL, 1),
+(510000, 0, 1, '四川省', NULL, 1);
+
+-- 二级：市（湖北省 + 亮点城市；宜昌=420500、襄阳=420600 为国标真实码）
+INSERT INTO `region` (`id`, `parent_id`, `level`, `name`, `postal_code`, `is_active`) VALUES
+(420100, 420000, 2, '武汉市', NULL, 1),
+(420500, 420000, 2, '宜昌市', NULL, 1),
+(420600, 420000, 2, '襄阳市', NULL, 1),
+(440100, 440000, 2, '广州市', NULL, 1),
+(440300, 440000, 2, '深圳市', NULL, 1),
+(510100, 510000, 2, '成都市', NULL, 1);
+
+-- 三级：区（武汉市 12 个行政区；postal_code 待物流模块启用时补齐）
+INSERT INTO `region` (`id`, `parent_id`, `level`, `name`, `postal_code`, `is_active`) VALUES
+(420102, 420100, 3, '江岸区', NULL, 1),
+(420103, 420100, 3, '江汉区', NULL, 1),
+(420104, 420100, 3, '硚口区', NULL, 1),
+(420105, 420100, 3, '汉阳区', NULL, 1),
+(420106, 420100, 3, '武昌区', NULL, 1),
+(420107, 420100, 3, '青山区', NULL, 1),
+(420111, 420100, 3, '洪山区', NULL, 1),
+(420112, 420100, 3, '东西湖区', NULL, 1),
+(420113, 420100, 3, '蔡甸区', NULL, 1),
+(420114, 420100, 3, '江夏区', NULL, 1),
+(420115, 420100, 3, '黄陂区', NULL, 1),
+(420116, 420100, 3, '新洲区', NULL, 1);
+
+-- ────────────────────────────────────────────────────────────
+-- 2. city_open 城市开通（M1 首发武汉，其余 open_status=0 待运营后置）
+--    城市名/经纬度/调度半径等展示信息由 region 与前端配置承载，
+--    07 §2.11 city_open 仅存开通状态与计数。
+-- ────────────────────────────────────────────────────────────
+
+INSERT INTO `city_open` (`id`, `city_id`, `open_status`, `open_time`) VALUES
+(1, 420100, 1, '2026-11-01 00:00:00'),
+(2, 440100, 0, NULL),
+(3, 440300, 0, NULL),
+(4, 510100, 0, NULL),
+(5, 420500, 0, NULL);
+
+-- ────────────────────────────────────────────────────────────
+-- 3. sys_dict 核心字典项（07 §2.10：dict_type 组 / dict_code 值码 / dict_value 显示名）
+--    服务类目不建字典组——权威载体为 category 表（07 §2.4），
+--    避免字典/类目双源。
+-- ────────────────────────────────────────────────────────────
+
+-- 商户入驻类型
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(1, 'merchant_type', '1', '个体商户', 1, 1),
+(2, 'merchant_type', '2', '企业商户', 2, 1);
+
+-- 订单状态（对照 07 §4 order.status 枚举，14 态 0-13；权威状态机=25）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(20, 'order_status', '0', '待支付', 0, 1),
+(21, 'order_status', '1', '待接单', 1, 1),
+(22, 'order_status', '2', '已派单', 2, 1),
+(23, 'order_status', '3', '技师出发', 3, 1),
+(24, 'order_status', '4', '已到达', 4, 1),
+(25, 'order_status', '5', '服务中', 5, 1),
+(26, 'order_status', '6', '待评价', 6, 1),
+(27, 'order_status', '7', '已完成', 7, 1),
+(28, 'order_status', '8', '待分账', 8, 1),
+(29, 'order_status', '9', '售后中', 9, 1),
+(30, 'order_status', '10', '退款中', 10, 1),
+(31, 'order_status', '11', '已退款', 11, 1),
+(32, 'order_status', '12', '已取消', 12, 1),
+(33, 'order_status', '13', '已分账', 13, 1);
+
+-- 审核状态（仅 0/1/2；「冻结」语义由 merchant.status=2 / therapist.status=4 承载，
+-- 不作为 audit_status 字典值）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(40, 'audit_status', '0', '待审核', 0, 1),
+(41, 'audit_status', '1', '审核通过', 1, 1),
+(42, 'audit_status', '2', '审核驳回', 2, 1);
+
+-- 出行费计算方式
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(50, 'travel_fee_type', '0', '免费', 0, 1),
+(51, 'travel_fee_type', '1', '按距离计算', 1, 1),
+(52, 'travel_fee_type', '2', '固定收费', 2, 1);
+
+-- ────────────────────────────────────────────────────────────
+-- 4. category 服务类目（供 M1 测试数据；权威类目树，07 §2.4）
+-- ────────────────────────────────────────────────────────────
+
+INSERT INTO `category` (`id`, `parent_id`, `name`, `icon`, `sort_order`, `is_active`) VALUES
+(1, 0, '中式推拿', 'icon-zhong.png', 1, 1),
+(2, 0, '泰式SPA', 'icon-thai.png', 2, 1),
+(3, 0, '足疗', 'icon-foot.png', 3, 1),
+(4, 0, '运动康复', 'icon-sport.png', 4, 1),
+(5, 0, '产后调理', 'icon-post.png', 5, 1);
+
+-- ────────────────────────────────────────────────────────────
+-- 5. sys_user 超管/运营账号（BCrypt 密码哈希示例）
+-- ────────────────────────────────────────────────────────────
+-- ⚠️ 部署前必须替换密码哈希
+-- 示例：admin123 经 BCrypt round=10 生成
+-- 生成命令：BCrypt.hashpw("admin123", BCrypt.gensalt(10))
+
+INSERT INTO `sys_user` (`id`, `username`, `password_hash`, `real_name`, `mobile`, `email`, `status`) VALUES
+(1, 'admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '超级管理员', '13800000000', 'admin@xfdj.com', 1),
+(2, 'operation', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '运营主管', '13800000001', 'ops@xfdj.com', 1);
+
+-- ────────────────────────────────────────────────────────────
+-- 6. sys_role 基础角色（role_code 无前缀，对齐 07 §2.10 注释示例 SUPER_ADMIN/FINANCE/CS）
+-- ────────────────────────────────────────────────────────────
+
+INSERT INTO `sys_role` (`id`, `role_code`, `role_name`, `is_system`) VALUES
+(1, 'SUPER_ADMIN', '超级管理员', 1),
+(2, 'OPERATION', '运营管理员', 1),
+(3, 'FINANCE', '财务审核', 1),
+(4, 'CS', '客服专员', 1),
+(5, 'RISK', '风控专员', 1);
+
+-- ────────────────────────────────────────────────────────────
+-- 7. sys_permission 权限基础数据（菜单 type=1 + 按钮 type=2；
+--    path 为前端路由，接口权限 type=3 由代码注解登记，不在此种子）
+-- ────────────────────────────────────────────────────────────
+
+INSERT INTO `sys_permission` (`id`, `parent_id`, `perm_code`, `perm_name`, `path`, `method`, `type`, `sort_order`, `is_active`) VALUES
+-- 顶级菜单
+(1, 0, 'menu:dashboard', '工作台', '/dashboard', NULL, 1, 1, 1),
+(2, 0, 'menu:user', '用户管理', '/user', NULL, 1, 2, 1),
+(3, 0, 'menu:merchant', '商户管理', '/merchant', NULL, 1, 3, 1),
+(4, 0, 'menu:therapist', '技师管理', '/therapist', NULL, 1, 4, 1),
+(5, 0, 'menu:order', '订单管理', '/order', NULL, 1, 5, 1),
+(6, 0, 'menu:finance', '财务管理', '/finance', NULL, 1, 6, 1),
+(7, 0, 'menu:marketing', '营销管理', '/marketing', NULL, 1, 7, 1),
+(8, 0, 'menu:catalog', '商城管理', '/catalog', NULL, 1, 8, 1),
+(9, 0, 'menu:content', '内容管理', '/content', NULL, 1, 9, 1),
+(10, 0, 'menu:risk', '风控中心', '/risk', NULL, 1, 10, 1),
+(11, 0, 'menu:system', '系统设置', '/system', NULL, 1, 11, 1),
+-- 用户管理子权限
+(20, 2, 'user:list', '用户列表查询', NULL, NULL, 2, 1, 1),
+(21, 2, 'user:detail', '用户详情', NULL, NULL, 2, 2, 1),
+(22, 2, 'user:freeze', '用户冻结', NULL, NULL, 2, 3, 1),
+-- 商户管理子权限
+(30, 3, 'merchant:list', '商户列表', NULL, NULL, 2, 1, 1),
+(31, 3, 'merchant:audit', '商户审核', NULL, NULL, 2, 2, 1),
+(32, 3, 'merchant:freeze', '商户冻结', NULL, NULL, 2, 3, 1),
+(33, 3, 'merchant:rate', '抽佣比例调整', NULL, NULL, 2, 4, 1),
+-- 技师管理子权限
+(40, 4, 'therapist:list', '技师列表', NULL, NULL, 2, 1, 1),
+(41, 4, 'therapist:audit', '技师审核', NULL, NULL, 2, 2, 1),
+(42, 4, 'therapist:level', '技师等级', NULL, NULL, 2, 3, 1),
+-- 订单管理子权限
+(50, 5, 'order:list', '订单列表', NULL, NULL, 2, 1, 1),
+(51, 5, 'order:dispatch', '订单调度', NULL, NULL, 2, 2, 1),
+(52, 5, 'order:force-cancel', '订单强制取消', NULL, NULL, 2, 3, 1),
+-- 财务管理子权限（一期无提现——平台不自建钱包/提现，05 §1.3；
+--   抽佣唯一真源为 commission_tier_rule，故以「佣金档管理」替代旧「提现审核」）
+(60, 6, 'finance:split', '分账管理', NULL, NULL, 2, 1, 1),
+(61, 6, 'finance:tier-rule', '佣金档管理', NULL, NULL, 2, 2, 1),
+(62, 6, 'finance:reconcile', '对账', NULL, NULL, 2, 3, 1),
+-- 营销子权限（券/秒杀功能 M3 上线，02 v1.2；权限点先占位，由功能开关控制）
+(70, 7, 'marketing:coupon', '优惠券管理', NULL, NULL, 2, 1, 1),
+(71, 7, 'marketing:seckill', '秒杀活动', NULL, NULL, 2, 2, 1),
+-- 风控子权限
+(80, 10, 'risk:rule', '风险规则', NULL, NULL, 2, 1, 1),
+(81, 10, 'risk:abnormal', '异常订单', NULL, NULL, 2, 2, 1),
+-- 系统设置子权限
+(90, 11, 'system:role', '角色管理', NULL, NULL, 2, 1, 1),
+(91, 11, 'system:user', '用户管理（后台）', NULL, NULL, 2, 2, 1),
+(92, 11, 'system:dict', '字典管理', NULL, NULL, 2, 3, 1),
+(93, 11, 'system:audit-log', '审计日志', NULL, NULL, 2, 4, 1),
+(94, 11, 'system:city', '城市开通', NULL, NULL, 2, 5, 1);
+
+-- ────────────────────────────────────────────────────────────
+-- 8. sys_user_role / sys_role_permission（id 显式给出：07 已无 AUTO_INCREMENT）
+-- ────────────────────────────────────────────────────────────
+
+INSERT INTO `sys_user_role` (`id`, `user_id`, `role_id`) VALUES
+(1, 1, 1),
+(2, 2, 2);
+
+-- 超级管理员（role_id=1）绑定全量权限：借用 permission.id 作为关联行主键（一对一不冲突）
+INSERT INTO `sys_role_permission` (`id`, `role_id`, `permission_id`)
+SELECT `id`, 1, `id` FROM `sys_permission`;
+
+-- 运营管理员绑定常用权限（id 段 1001+，避开上方借用的 1-94）
+INSERT INTO `sys_role_permission` (`id`, `role_id`, `permission_id`) VALUES
+(1001, 2, 1), (1002, 2, 2), (1003, 2, 20), (1004, 2, 21), (1005, 2, 22),   -- 工作台 + 用户
+(1006, 2, 3), (1007, 2, 30), (1008, 2, 31), (1009, 2, 32),                 -- 商户
+(1010, 2, 4), (1011, 2, 40), (1012, 2, 41), (1013, 2, 42),                 -- 技师
+(1014, 2, 5), (1015, 2, 50), (1016, 2, 51), (1017, 2, 52),                 -- 订单
+(1018, 2, 10), (1019, 2, 80), (1020, 2, 81),                               -- 风控
+(1021, 2, 11), (1022, 2, 90), (1023, 2, 91), (1024, 2, 92), (1025, 2, 93); -- 系统
+
+-- ────────────────────────────────────────────────────────────
+-- 9. commission_tier_rule 平台默认抽佣档（05 §1.3 阶梯：50/45/40%）
+--    档界单位=分；边界归属（07 §2.6 v1.3）：min 不含、max 含 →
+--    (0, 650000] → 50%，即月 GMV ≤ 6500 元抽 50%；
+--    (650000, 950000] → 45%；> 950000 分（9500 元）→ 40%。
+--    抽佣唯一真源（07 v1.2 删除 merchant.commission_rate 后）。
+-- ────────────────────────────────────────────────────────────
+
+INSERT INTO `commission_tier_rule` (`id`, `scope_type`, `merchant_id`, `tier_min_gmv`, `tier_max_gmv`, `platform_rate`, `stat_period`, `status`) VALUES
+(1, 1, NULL, 0,      650000, 50.00, 1, 1),
+(2, 1, NULL, 650000, 950000, 45.00, 1, 1),
+(3, 1, NULL, 950000, NULL,   40.00, 1, 1);
+
+-- ────────────────────────────────────────────────────────────
+-- 10. travel_fee_rule JSON 示例（service.travel_fee_rule 字段参考；金额=分）
+-- ────────────────────────────────────────────────────────────
+
+-- 按距离阶梯示例：起步 5km 内 ￥5（500 分），5-10km 每公里 ￥2（200 分），>10km 每公里 ￥1.5（150 分）
+-- 写入方式（更新 service/id=1 的出行费规则）：
+-- UPDATE `service` SET `travel_fee_type` = 1,
+--   `travel_fee_rule` = '{"base_fee":500,"base_km":5,"tier1_perkm":200,"tier1_max_km":10,"tier2_perkm":150}'
+-- WHERE id = 1;
+
+-- ────────────────────────────────────────────────────────────
+-- END OF FILE
+-- ============================================================
