@@ -237,5 +237,71 @@ INSERT INTO `commission_tier_rule` (`id`, `scope_type`, `merchant_id`, `tier_min
 -- WHERE id = 1;
 
 -- ────────────────────────────────────────────────────────────
+-- 11. sys_config 系统配置中心种子（全量 22 项业务参数）
+--     config_value 以字符串存储 + type 驱动校验（07 §6.2）
+--     config_group 对齐运营后台 11 个菜单分区
+--     id 固定为小整数以便开发（生产走雪花 ID；部署前安全审查）
+-- ────────────────────────────────────────────────────────────
+-- ⚠️ ./sys_config 5min TTL 热更新；应用通过 ConfigService.get() 读取
+-- ⚠️ 默认值来源：需求(01)/状态机(25)/派单(30-33)/分账(29)权威讨论共识
+
+INSERT INTO `sys_config`
+  (`id`, `config_key`, `config_name`, `config_value`, `value_type`, `allowed_range`, `default_value`, `config_group`, `description`, `is_hot_reload`)
+VALUES
+  -- ---------- ORDER 订单 ----------
+  (101, 'order.pay_timeout_minutes',          '待支付取消超时(分钟)',      '15',     2, '5-60',    '15',   'ORDER',     '待支付(0)超时自动取消→12；运营可按城市/活动调整（如大促期间放宽至 30）', 1),
+  (102, 'order.auto_cancel_coupon_id',       '超时取消补偿券ID',          '2',       2, '≥1',      '2',    'ORDER',     '自动取消后发放的赠券ID（01 §4.4：¥20 赠券）；0=不发', 1),
+  (103, 'order.seconds_to_auto_complete',    '服务完成自动转待评价(秒)',  '60',      2, '0-3600',  '60',   'ORDER',     '技师发起完成操作后 N 秒无异议自动转 6 待评价；0=需用户手动确认', 1),
+  (104, 'order.dispatch_timeout_minutes',    '派单超时自动取消(分钟)',    '10',      2, '1-30',    '10',   'ORDER',     '派单(2)超时未接单自动取消→10(退款中)+¥20 赠券补偿', 1),
+
+  -- ---------- REFUND 退款/退款后策略 ----------
+  (201, 'refund.coupon_return_policy',       '退款后优惠券策略',          'RETURN',  6, 'RETURN/EXPIRE', 'RETURN', 'REFUND', '退款发起后券如何处理；RETURN=退回用户券包，EXPIRE=随订单作废', 1),
+  (202, 'refund.evidence_timeout_hours',     '退款举证超时(小时)',         '48',      2, '1-168',   '48',   'REFUND',    '退款/售后投诉举证阶段，超时未举证自动推进（0=不自动推进，走 complaint.auto_advance_enabled）', 1),
+  (203, 'refund.auto_advance_enabled',       '售后举证超时自动推进',      'false',   3, 'true/false', 'false', 'REFUND', '举证超时后是否自动推进到下一阶段（投诉提交→客服受理→运营裁决→执行/关闭）', 1),
+
+  -- ---------- EVALUATION 评价 ----------
+  (301, 'evaluation.default_rating',         '超时默认评价星级',          '5',       2, '1-5',     '5',    'EVALUATION','用户超时未评价时的默认星级（01 §4.4：平台默认 5 星）', 1),
+  (302, 'evaluation.default_text',           '超时默认评价文案',          '系统默认好评', 1, '≤200字', '系统默认好评', 'EVALUATION','默认评价显示文案；空=不显示', 1),
+  (303, 'evaluation.timeout_hours',          '评价超时时长(小时)',         '48',      2, '1-168',   '48',   'EVALUATION','评价窗口超时小时数（25 §2.1：自服务完成/status=7 起 48h）', 1),
+  (304, 'evaluation.min_length_for_text',    '有文字评价最短字符',         '5',       2, '0-500',   '5',    'EVALUATION','有文字评价最少字符数（0=不允许空文案）', 1),
+
+  -- ---------- SETTLEMENT 分账/佣金 ----------
+  (401, 'settlement.retry_max',              '分账最大重试次数',          '3',       2, '1-10',    '3',    'SETTLEMENT','分账通道失败后最大重试次数；超过后→P1 告警 + 进人工 MANUAL 队列', 1),
+  (402, 'settlement.retry_interval_minutes', '分账重试间隔(分钟)',         '5',       2, '1-60',    '5',    'SETTLEMENT','分账重试间隔（指数退避基数：2^n × interval）', 1),
+  (403, 'commission.travel_fee_exempt',     '出行费不计佣金基数',        'true',    3, 'true/false', 'true', 'SETTLEMENT','出行费是否计入佣金基数与 GMV 阶梯统计（05 §1.3/03 §7.2.1：true=不计，100% 归技师）', 1),
+  (404, 'commission.settlement_hours_after_complete', '完成后 T+N 小时分账', '24',     2, '1-168',   '24',   'SETTLEMENT','用户确认服务完成/默认评价后触发分账的延迟小时数', 1),
+
+  -- ---------- DISPATCH 派单 ----------
+  (501, 'dispatch.retry_count',              '派单重试次数(改派前)',      '3',       2, '1-10',    '3',    'DISPATCH',  '当前技师拒单后的重试次数；超过后走超时取消', 1),
+  (502, 'dispatch.radius_km',                '派单召回半径(km)',           '5',       2, '1-50',    '5',    'DISPATCH',  '派单召回技师最大半径；覆盖 30/31 角色手册 §召回策略', 1),
+
+  -- ---------- GEO 位置/围栏 ----------
+  (601, 'geo.arrival_radius_meters',        '到达围栏半径(米)',           '300',     2, '50-1000', '300',  'GEO',       '技师 GPS 打卡与订单地址距离 ≤ 该值才认定「已到达」(0=关闭围栏)', 1),
+  (602, 'geo.therapist_heartbeat_interval',  '技师心跳上报间隔(秒)',       '30',      2, '10-120',  '30',   'GEO',       '技师端心跳上报 Redis GEOADD 间隔（影响实时位置精度 vs 流量）', 1),
+  (603, 'geo.therapist_heartbeat_ttl',      '技师心跳 TTL(秒)',           '90',      2, '60-300',  '90',   'GEO',       '技师心跳过期时长；TTL 内无上报=离线（10 §5.4 对齐）', 1),
+
+  -- ---------- PAYMENT 支付 ----------
+  (701, 'payment.fallback_channel',         '支付降级通道',               'NONE',   6, 'NONE/ALIPAY', 'NONE', 'PAYMENT', '主支付通道故障时的降级方案；NONE=不降级仅提示稍后重试', 1),
+  (702, 'payment.channel_timeout_ms',       '支付通道调用超时(毫秒)',     '8000',   2, '1000-30000', '8000', 'PAYMENT', '支付下单/查询调微信 API 超时（含重试）', 1),
+
+  -- ---------- COMPLAINT 投诉/售后 ----------
+  (801, 'complaint.max_attachments',         '投诉最大附件数',             '9',       2, '0-20',   '9',    'COMPLAINT', '用户投诉允许上传最大图片数', 1),
+  (802, 'complaint.auto_close_hours',       '售后超时自动关闭(小时)',      '168',     2, '1-720',  '168',  'COMPLAINT', '售后工单超时未操作自动关闭（7 天）；0=不自动关闭', 1),
+
+  -- ---------- IM 即时通讯 ----------
+  (901, 'im.phase1_scope',                   'IM一期范围',                  'STUB',   6, 'FULL/STUB', 'STUB', 'IM',       'IM 一期建设范围：STUB=建表+桩 CorpService，FULL=完整 IM 链路（08/15 引用）', 1),
+  (902, 'im.session_expire_days',           'IM 会话过期天数',            '30',      2, '1-90',   '30',    'IM',        '订单履约结束后的会话保留天数（15 §3.2 对齐）', 1),
+
+  -- ---------- RISK 风控/诚信分 ----------
+  (1001,'risk.freeze_threshold_score',      '诚信分冻结阈值',              '60',      2, '0-100',  '60',    'RISK',      '商户/技师诚信分低于该阈值触发冻结（01 §5 / 33 §2.5 引用）', 1),
+  (1002,'risk.max_login_failures',          '连续登录失败锁定次数',       '5',       2, '1-20',   '5',     'RISK',      '连续登录失败超该次数锁定账号 30 分钟', 1),
+
+  -- ---------- EDI 合规 ----------
+  (1101,'edi.license_required',              'EDI经营许可证是否必需',       'false',  3, 'true/false', 'false', 'EDI',    '是否校验 EDI 经营许可证（一期收付通二级商户直达可豁免；05/11 引用）', 1),
+
+  -- ---------- SYSTEM 系统级 ----------
+  (1201,'system.config_cache_ttl_seconds',  '配置缓存TTL(秒)',           '300',     2, '60-3600','300',   'SYSTEM',    'sys_config Redis 缓存 TTL；变更后 ≤ TTL 时间全节点可见', 1);
+
+-- ────────────────────────────────────────────────────────────
 -- END OF FILE
 -- ============================================================

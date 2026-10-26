@@ -126,7 +126,7 @@ sequenceDiagram
     participant XXL as XXL-Job
 
     Note over MiniApp,XXL: === 步骤 1-3: 下单 ===
-    MiniApp->>API: POST /api/v1/pay/unified-order<br/>{orderId, amount}
+    MiniApp->>API: POST /api/v1/user/pay/wechat-jsapi<br/>{orderId, amount}
     API->>DB: SELECT order_info<br/>WHERE id=? AND status=0
     API->>WXPay: POST /v3/pay/transactions/jsapi<br/>{appid, mchid, out_trade_no, amount, notify_url}
     WXPay-->>API: {prepay_id, code_url}
@@ -136,7 +136,7 @@ sequenceDiagram
     Note over MiniApp,XXL: === 步骤 4-5: 支付 & 回调 ===
     MiniApp->>WXPay: wx.requestPayment(paySign)
     WXPay-->>MiniApp: 支付成功
-    WXPay->>API: POST /api/v1/pay/wechat/notify<br/>{签名头+加密体}
+    WXPay->>API: POST /api/v1/common/callback/wechat-pay<br/>{签名头+加密体}
 
     Note over MiniApp,XXL: === 步骤 6: 回调验签+解密 ===
     API->>API: verifyNotify(): SHA256withRSA<br/>验签 + AES-GCM 解密
@@ -164,11 +164,11 @@ sequenceDiagram
     end
 
     Note over MiniApp,XXL: === 步骤 9-10: 退款 ===
-    MiniApp->>API: POST /api/v1/pay/refund<br/>{orderId, amount}
+    MiniApp->>API: POST /api/v1/user/order/{orderNo}/refund-apply<br/>{orderId, amount}
     API->>DB: SELECT pay_record status=2
     API->>WXPay: POST /v3/refund/domestic/refunds<br/>{out_trade_no, out_refund_no, amount}
     WXPay-->>API: HTTP 200 {refund_id, status=SUCCESS}
-    API->>DB: UPDATE order_info<br/>SET status=6(部分退)/9(全退)
+    API->>DB: UPDATE order_info<br/>SET status=10(退款中)→11(已退款)
     API->>WXPay: POST /v3/profitsharing/return-orders<br/>(分账回滚)
     API-->>MiniApp: 200 {refundId, status}
 ```
@@ -310,7 +310,7 @@ sequenceDiagram
     alt 命中敏感内容
         API->>DB: INSERT, audit_result=BLOCK
         API->>TIM: 调用 REST API 撤回消息<br/>/v4/openim/msgrecall
-        API-->>U1: {code: 40017, msg: "内容被拦截"}
+        API-->>U1: {code: 90023, msg: "内容审核未通过，消息已拦截"}
     end
 ```
 
@@ -363,7 +363,7 @@ public class TencentMapService {
 
 | 白名单项 | 值 | 说明 |
 |---|---|---|
-| 域名白名单 | `*.xfdj.com; *.meituan.com` | 防止他人盗用 Key |
+| 域名白名单 | `*.xfdj.com` | 防止他人盗用 Key |
 | API 白名单 | 启用 | 仅允许配置的接口列表调用 |
 | Refer 校验 | 严格校验 | 拒绝无 Referer 头请求 |
 | 并发限制 | 50 QPS/Key | 超 50 QPS 返回 429 |
@@ -478,7 +478,7 @@ async function getUserProfile() {
 // 步骤 1：先调后端 prepay 接口
 async function payOrder(orderId) {
   const { data } = await uni.request({
-    url: `${process.env.VUE_APP_API_BASE}/api/v1/pay/unified-order`,
+    url: `${process.env.VUE_APP_API_BASE}/api/v1/user/pay/wechat-jsapi`,
     method: 'POST',
     data: { orderId },
     header: { Authorization: `Bearer ${token}` }
@@ -913,20 +913,25 @@ spec:
 # 工具: license-checker 或 FOSSA
 
 #!/bin/bash
-# scripts/license-scan.sh
-# 列出所有依赖 License
-./gradlew dependencies --configuration runtimeClasspath | \
-    grep -E "^\+---|^\\\\---" | \
-    awk '{print $2}' | \
-    sort -u | \
-    while read dep; do
-        license=$(curl -s "https://api.npmjs.org/licenses/$dep" | jq -r '.[0].license // "UNKNOWN"')
-        if [[ "$license" == "GPL"* ]] || [[ "$license" == "AGPL"* ]]; then
-            echo "❌ FORBIDDEN: $dep → $license"
-            exit 1
-        fi
-        echo "✅ $dep → $license"
-    done
+# scripts/license-scan.sh（Java / Gradle 项目 License 扫描）
+# 工具: license-gradle-plugin 或 FOSSA CLI
+
+# 方式 1：生成依赖 License 报告
+./gradlew generateLicenseReport
+
+# 方式 2：解析报告并校验白名单/黑名单
+ALLOWED_LICENSES="MIT,Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,Unicode-DFS-2016,EPL-2.0"
+FORBIDDEN_LICENSES="GPL-2.0,GPL-3.0,AGPL-3.0,LGPL-2.1,LGPL-3.0,SSPL-1.0"
+
+# 解析 build/reports/dependencies/license-report.csv
+while IFS=',' read -r artifact license; do
+    license_clean=$(echo "$license" | tr -d '"' | xargs)
+    if echo ",$FORBIDDEN_LICENSES," | grep -q ",$license_clean,"; then
+        echo "❌ FORBIDDEN: $artifact → $license_clean"
+        exit 1
+    fi
+    echo "✅ $artifact → $license_clean"
+done < <(tail -n +2 build/reports/dependencies/license-report.csv)
 
 # 白名单（商业友好 License）
 ALLOWED_LICENSES="MIT,Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,Unicode-DFS-2016,EPL-2.0"

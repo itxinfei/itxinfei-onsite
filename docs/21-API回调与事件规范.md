@@ -1,6 +1,6 @@
 # 心飞到家 · API 回调与事件规范
 
-> 版本 v1.0　日期 2026-10-26
+> 版本 v1.2　日期 2026-10-26
 > 定位：第三方回调、WebSocket IM 事件、推送事件的接入规范——签名校验、入参出参格式、安全策略、测试方法。
 > 依赖：[08-接口设计(API)](08–接口设计(API).md) · [15-第三方对接手册](15-第三方对接手册.md) · [10-工程规范与开发约定](10-工程规范与开发约定.md)
 > 冲突裁决：本文档扩展 15-§2 微信支付对接中回调细节、§6 IM 对接中 WebSocket 事件格式；与 15/08 不冲突，仅在颗粒度上补充。若本文档入参与官方文档不一致，以微信支付/腾讯云 IM 官方文档为准，并触发本文档更新。
@@ -12,13 +12,13 @@
 ### 1.1 回调 URL 规范
 
 ```
-POST https://api.xfdj.com/api/v1/common/callback/wechat-pay/notify
+POST https://api.xfdj.com/api/v1/common/callback/wechat-pay
 ```
 
 | 参数 | 值 | 说明 |
 |---|---|---|
 | 域名 | `api.xfdj.com` | 公网可达，HTTPS 强制 |
-| 路径 | `/api/v1/common/callback/wechat-pay/notify` | 统一挂在 common 模块下 |
+| 路径 | `/api/v1/common/callback/wechat-pay` | 统一挂在 common 模块下（08 §6.1 权威） |
 | 证书 | 需配置 `apiclient_key.pem` | 退款查询等子请求需要 |
 | 超时 | 微信支付要求 5s 内返回 HTTP 200 | 业务逻辑需异步化处理 |
 
@@ -43,33 +43,39 @@ nonce        = request.getHeader("Wechatpay-Nonce")       // 随机串（32 字�
          + nonce     + "\n"
          + requestBody + "\n"
 
-// 步骤 3：使用 APIv3 Key 进行 HMAC-SHA256 签名
- expectSignature = Base64(
-     HMAC-SHA256(
-         key    = WECHATPAY_API_V3_KEY.getBytes(UTF-8),
-         data   = message.getBytes(UTF-8)
-     )
- )
-
-// 步骤 4：对比签名
- if (expectSignature != signatureIn) {
-     throw SignatureException("回调签名验证失败")
+// 步骤 3：按 Wechatpay-Serial 查平台证书/公钥，用 SHA256withRSA 验签
+ //    ⚠️ 验签用「平台证书/公钥」+ SHA256withRSA，**不是** APIv3 Key + HMAC-SHA256
+ //    （APIv3 Key 仅用于步骤 5 的 AES-256-GCM 解密 resource.ciphertext）
+ platformPublicKey = platformCertManager.getPublicKey(serialNoIn)   // 平台证书公钥
+ if (platformPublicKey == null) {
+     throw CertificateException("不受信任的平台证书序列号: " + serialNoIn)
  }
 
-// 步骤 5：校验时间戳（防重放，容忍 ±5 分钟）
+ signatureVerifier = Signature.getInstance("SHA256withRSA")
+ signatureVerifier.initVerify(platformPublicKey)                    // 公钥验平台签名
+ signatureVerifier.update(message.getBytes(UTF-8))                 // message = timestamp\nnonce\nbody
+ if (!signatureVerifier.verify(Base64.decode(signatureIn))) {
+     throw SignatureException("回调签名验证失败（SHA256withRSA 验签不通过）")
+ }
+
+// 步骤 4：校验时间戳（防重放，容忍 ±5 分钟）
  if (abs(当前Unix时间 - timestamp) > 300) {
      throw ReplayException("回调时间戳超出容忍窗口")
  }
 
-// 步骤 6：校验证书序列号是否为本商户持有的平台公钥
- if (!trustedSerials.contains(serialNoIn)) {
-     throw CertificateException("不受信任的证书序列号")
- }
+// 步骤 5：验签通过后，用 APIv3 Key 做 AES-256-GCM 解密 resource.ciphertext
+ //    仅此步骤使用 APIv3 Key；验签（步骤 3）用的是平台证书/公钥，两者分离
+ resource = AES-256-GCM.decrypt(
+     key        = WECHATPAY_API_V3_KEY.getBytes(UTF-8),
+     iv         = parseNonce(notification.resource.nonce),
+     aad        = notification.resource.associated_data,
+     ciphertext = Base64.decode(notification.resource.ciphertext)
+ )
 ```
 
 ```java
 // Java 实现（依赖 wechatpay-java SDK）
-@PostMapping("/wechat-pay/notify")
+@PostMapping("/wechat-pay")  // 完整路径 /api/v1/common/callback/wechat-pay（08 §6.1 权威，无 /notify 后缀）
 public Map<String, String> handleWechatPayCallback(
         @RequestHeader("Wechatpay-Signature") String signature,
         @RequestHeader("Wechatpay-Timestamp") String timestamp,
@@ -106,8 +112,8 @@ sequenceDiagram
     participant R as Redis
     participant DB as 数据库
 
-    W->>C: POST /wechat-pay/notify (signature+body)
-    C->>C: 验签（HMAC-SHA256）
+    W->>C: POST /api/v1/common/callback/wechat-pay (signature+body)
+    C->>C: 验签（SHA256withRSA，平台证书公钥）
     alt 验签失败
         C-->>W: {code: FAIL, message: 验签失败}
     end
@@ -199,8 +205,10 @@ sequenceDiagram
 ### 3.1 URL
 
 ```
-POST https://api.xfdj.com/api/v1/common/callback/wechat-pay/profit-sharing
+POST https://api.xfdj.com/api/v1/common/callback/wechat-split
 ```
+
+> 回调路径以 08 §6.1 为唯一权威。
 
 ### 3.2 回调字段清单
 
@@ -653,14 +661,16 @@ public DeviceType detectPlatform(HttpServletRequest request) {
 
 ### 8.1 签名白名单
 
-回调接口调用方固定；需在网关层配置 HMAC-SHA256 签名校验表：
+回调接口调用方固定；需在网关层配置各调用方的验签方式表（**算法按厂商区分**）：
 
-| 调用方 | HMAC Key（加密存储） | 公钥/Secret 来源 |
+| 调用方 | 验签算法 | 密钥/证书来源 |
 |---|---|---|
-| 微信支付 | APIv3 Key | 商户平台 |
-| 腾讯云 IM | IM SDK AppKey | IM 控制台 |
-| 腾讯 CI | CI Secret | CI 控制台 |
-| uni-push | Push API Key | DCloud 控制台 |
+| 微信支付 | **SHA256withRSA**（平台证书/公钥，按 `Wechatpay-Serial` 查）| 微信商户平台 → 平台证书（APIv3 Key 仅用于 AES-256-GCM 解密 resource，**不参与验签**，见 §1.2）|
+| 腾讯云 IM | HMAC-SHA256 | IM 控制台 SDKAppKey |
+| 腾讯 CI | HMAC-SHA256 | CI 控制台 Secret |
+| uni-push | HMAC-SHA256 | DCloud 控制台 Push API Key |
+
+> **口径说明**：微信支付 APIv3 回调验签为「平台证书/公钥 SHA256withRSA」，串 = `timestamp\nnonce\nbody`；早期文档误写的「APIv3 Key + HMAC-SHA256」是 P0 级错误（APIv3 Key 仅做对称解密）。其他厂商验签算法以各厂商最新文档为准，M1 落地前在 [15-第三方对接手册](15-第三方对接手册.md) 逐项核对。
 
 ### 8.2 IP 白名单
 
@@ -763,16 +773,16 @@ ngrok http --domain=dev-callback.xfdj.com 8080
 **微信支付回调模拟步骤：**
 
 1. 新建 Collection → 添加 Request → Method `POST`
-2. URL：`https://dev-callback.xfdj.com/api/v1/common/callback/wechat-pay/notify`
+2. URL：`https://dev-callback.xfdj.com/api/v1/common/callback/wechat-pay`
 3. Headers：
 
 | Key | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `Wechatpay-Signature` | `{本地计算的 HMAC-SHA256 值}` |
+| `Wechatpay-Signature` | `{本地计算的 SHA256withRSA 值}` |
 | `Wechatpay-Timestamp` | `{当前 10 位 Unix 时间戳}` |
 | `Wechatpay-Nonce` | `{随机 UUID}` |
-| `Wechatpay-Serial` | `{商户证书序列号}` |
+| `Wechatpay-Serial` | `{平台证书序列号}` |
 
 4. Body（raw / JSON）：见下方模拟数据
 
@@ -880,3 +890,5 @@ class WechatPayCallbackVerifierTest {
 | 版本 | 日期 | 变更 |
 |---|---|---|
 | v1.0 | 2026-10-26 | 初版：覆盖微信支付回调、核身回调、分账回调、IM 回调、内容安全回调、WebSocket IM 事件、推送事件、回调安全、回调测试 |
+| v1.1 | 2026-10-26 | 回调路径对齐 08 §6.1 权威口径（去掉 `/wechat-pay/notify` 后缀，统一为 `/api/v1/common/callback/wechat-pay`）|
+| v1.2 | 2026-10-26 | **P0 验签算法纠正**：① §1.2 验签伪码重写——步骤 3 由「APIv3 Key + HMAC-SHA256」改为「平台证书/公钥 + SHA256withRSA」，APIv3 Key 移至步骤 5 仅做 AES-256-GCM 解密 resource.ciphertext；② §1.3 mermaid 验签节点改 SHA256withRSA；③ §8.1 签名白名单表区分算法（微信支付=SHA256withRSA，其他厂商=HMAC-SHA256），补口径说明注；④ §9.2 Postman 模拟同步纠正算法与路径 |

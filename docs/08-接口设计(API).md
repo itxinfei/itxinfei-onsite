@@ -1,6 +1,6 @@
 # 心飞到家 · 接口设计（API）
 
-> 版本 v1.4　日期 2026-10-26
+> 版本 v1.5　日期 2026-10-26
 > 规范：**RESTful** 优先；不适用的场景标注并说明
 > 决策依据：[05-项目决策文档](05-项目决策文档.md)
 > 表结构：[07-数据库表结构设计](07-数据库表结构设计.md)
@@ -83,6 +83,21 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | POST | `/api/v1/user/auth/sms-send` | 发送短信验证码 |
 | POST | `/api/v1/user/auth/mobile-login` | 手机号+验证码登录 |
 | POST | `/api/v1/user/auth/wechat-bind` | 微信授权绑定 |
+| POST | `/api/v1/user/auth/real-name` | 实名认证（姓名+身份证二要素校验；结果落 `user.real_name/id_card_no`，07）|
+| POST | `/api/v1/user/auth/logout` | 退出登录（Sa-Token 踢下线，前端清 token）|
+
+#### `POST /api/v1/user/auth/real-name`
+
+```json
+// Request
+{ "realName": "张三", "idCardNo": "4201..." }
+
+// Response 200
+{
+  "code": 0,
+  "data": { "isVerified": true, "verifyType": 2 }   // 2=二要素通过；1=待人脸核身补强（敏感场景）
+}
+```
 
 #### `POST /api/v1/user/auth/mini-login`
 
@@ -199,7 +214,7 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | POST | `/api/v1/user/order/calc` | 费用试算（不下单）|
-| POST | `/api/v1/user/order/create` | 创建订单（冻结券/储值）|
+| POST | `/api/v1/user/order/create` | 创建订单（冻结券；一期无储值，05 §1.3）|
 | GET | `/api/v1/user/order/{orderNo}` | 订单详情 |
 | GET | `/api/v1/user/order/list` | 我的订单列表（按状态筛选）|
 | POST | `/api/v1/user/order/{orderNo}/cancel` | 取消订单 |
@@ -207,6 +222,7 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | POST | `/api/v1/user/order/{orderNo}/extend-confirm` | 确认加时/加项补差价（配合技师端 extend，走补差价支付单）|
 | POST | `/api/v1/user/order/{orderNo}/confirm-complete` | 确认服务完成 |
 | POST | `/api/v1/user/order/{orderNo}/refund-apply` | 退款申请 |
+| POST | `/api/v1/user/order/{orderNo}/privacy-call` | 虚拟号拨打（隐私号 AXB，写 `privacy_number_bind`；返回临时中转号，24 码 90013）|
 | GET | `/api/v1/user/order/{orderNo}/track` | 履约轨迹（含 GPS）|
 
 #### `POST /api/v1/user/order/create`
@@ -267,6 +283,10 @@ GET 请求使用 **pageNum + pageSize**，响应：
 }
 ```
 
+> **分工说明**：§2.5 `POST /user/order/{orderNo}/pay` 为**业务入口**（校验订单状态 0、创建/冻结支付记录），本接口为**通道下单**（换取 prepay 参数）；订单 0→1 的状态迁移由 §6.1 `/common/callback/wechat-pay` 回调驱动（25 §2.1），两个接口都不直接改状态。
+>
+> **M1 Mock 通道（05 §7 终裁）**：一期走 MockSplitChannel/MockPayChannel 实现——本接口返回 Mock 收银台跳转参数（模拟支付成功/失败），回调走 `/api/v1/common/callback/wechat-pay` 的 Mock 模式（复用同一验签/幂等/状态推进代码路径）；M2 切换真实微信收付通（15 §8 拆分 M1/M2 联调清单）。
+
 ---
 
 ### 2.7 订单跟踪与履约
@@ -281,14 +301,18 @@ GET 请求使用 **pageNum + pageSize**，响应：
     "status": 5,
     "therapist": { "id":"101", "name":"张师傅","avatar":"...","mobile_mask":"138****1234" },
     "tracks": [
+      {"eventType":0,"eventLabel":"技师已接单","longitude":null,"latitude":null,"image":null,"time":"2026-10-27 14:10:00.000"},
       {"eventType":1,"eventLabel":"技师出发","longitude":114.30,"latitude":30.50,"image":null,"time":"2026-10-27 14:20:00.000"},
       {"eventType":2,"eventLabel":"技师到达","longitude":114.31,"latitude":30.51,"image":"...","time":"2026-10-27 14:35:00.000"},
-      {"eventType":3,"eventLabel":"服务开始","longitude":114.31,"latitude":30.51,"image":"...","time":"2026-10-27 14:40:00.000"}
+      {"eventType":3,"eventLabel":"服务开始","longitude":114.31,"latitude":30.51,"image":"...","time":"2026-10-27 14:40:00.000"},
+      {"eventType":4,"eventLabel":"服务结束","longitude":114.31,"latitude":30.51,"image":"...","time":"2026-10-27 15:40:00.000"}
     ],
     "currentLocation": {"longitude":114.31,"latitude":30.51}
   }
 }
 ```
+
+> `eventType` 枚举（v1.5 扩为 5 值，与 §3.4 accept / §3.5 complete 上报对齐）：**0=已接单 / 1=出发 / 2=到达 / 3=服务开始 / 4=服务结束**；0 与 4 由接单/完成上报联动写入（不依赖 GPS），坐标为 null 合法。
 
 ---
 
@@ -329,14 +353,19 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | PUT | `/api/v1/user/profile` | 修改个人资料 |
 | GET | `/api/v1/user/address/list` | 地址簿 |
 | POST | `/api/v1/user/address/create` | 新建地址 |
+| PUT | `/api/v1/user/address/{id}` | 编辑地址 |
+| DELETE | `/api/v1/user/address/{id}` | 删除地址 |
 | GET | `/api/v1/user/coupon/list` | 我的优惠券 |
 | ~~GET~~ | ~~`/api/v1/user/balance`~~ | ~~一期不做（平台无钱包/余额，05 §1.3）；代码层面不实现~~ |
 | POST | `/api/v1/user/favorite/toggle` | 收藏/取消收藏技师 |
 | GET | `/api/v1/user/favorite/list` | 我的收藏技师 |
+| GET | `/api/v1/user/message/unread-count` | 消息未读数（消息 Tab 红点）|
 
 ---
 
 ## 3. 技师端接口
+
+> **M1 代操作拍板（05 §7）**：M1 无独立技师 App，本章接口路径**保持 `/api/v1/therapist/*` 不变**，但鉴权放宽为**双主体**——技师本人 token，或**所属商户主账号/被授权子账号 token**（商户端代操作履约：§3.4 接单、§3.5 履约四步、§3.6 排班均可由商户端代调，09 §4.4 有对应按钮组）。M2 技师 App 上线后收窄为技师端专用。各接口须在 `order_status_log` 记录实际操作主体（operatorType=THERAPIST/MERCHANT_DELEGATE）。
 
 ### 3.1 认证入驻
 
@@ -650,7 +679,7 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | GET | `/api/v1/admin/therapist/{id}/stats` | 技师绩效 |
 | GET | `/api/v1/admin/merchant/list` | 全平台商户 |
 | POST | `/api/v1/admin/merchant/{id}/status` | 冻结/解冻商户 |
-| PUT | `/api/v1/admin/merchant/{id}/rate` | 调整抽佣比例 |
+| PUT | `/api/v1/admin/commission-tier/{id}` | 调整阶梯抽佣档位（`commission_tier_rule` 三档 50/45/40，07；v1.5 替代旧 `merchant/{id}/rate`——07 无商户扁平费率列）|
 
 ---
 
@@ -779,8 +808,8 @@ GET 请求使用 **pageNum + pageSize**，响应：
 
 ```json
 {
-  "code": 20031,
-  "message": "分账执行失败：接收方余额不足（ERR_RECEIVER_BALANCE）",
+  "code": 90019,
+  "message": "分账通道调用失败：接收方余额不足（ERR_RECEIVER_BALANCE），将按指数退避重试",
   "data": {
     "retryable": true,
     "nextRetryAt": "2026-10-27 09:05:00.000",
@@ -789,11 +818,13 @@ GET 请求使用 **pageNum + pageSize**，响应：
 }
 ```
 
+> v1.5：失败码由 20031 改为 **90019**（分账链路专用 90xxx 段，24 §6.2；20031 为 C 端话术码不适用本内部接口）。不可重试/超限进人工队列用 **90020**（MANUAL）。
+
 **触发时序**（完整链路见 21-§2.4 + 23-§3.5 + 29-§5 + 11-Week5）：
 1. **RocketMQ 定时消息 T+1 到点投递为主**（7→8 评价完成时投递定时消息，25 §2.1）；XXL-JOB 每 5 分钟扫 `order.status=8` 且 `split_record.is_split_done=0` 仅作**兜底**
 2. RPC → 调 `OrderDomainService.triggerSplit(orderNo, idempotencyKey)`
 3. 内部调 `SplitChannel.split(orderNo)`（SplitChannel 实现见 29-§4，含 WeChatSplitChannel / AgencySplitChannel）
-4. 成功 → `split_record.is_split_done:=2`、`order.status:=13`（乐观锁 CAS），发 `topic_order_split_done`
+4. 成功 → `split_record.is_split_done:=2`、`order.status:=13`（乐观锁 CAS），发 `TP_PAY_SPLIT_RESULT`（23 §2.2 权威 Topic）
 5. 失败 → `split_record.is_split_done:=3`，按指数退避（5/10/20 分钟，最大 3 次），超限进人工队列
 
 ---
@@ -879,33 +910,33 @@ GET 请求使用 **pageNum + pageSize**，响应：
 
 ## 9. 接口清单速览（按端 + 按节明细）
 
-> v1.1 2026-10-26 + v1.2 2026-10-26 两次按节明细清点（§5.12 trigger-split 内部分账接口 + §7.1 位置上报接口 计入；`therapist/location/report` 在 §3.5 与 §7.1 为**同一接口**按唯一路径去重）。
+> v1.1 + v1.2 两次按节明细清点（§5.12 trigger-split 内部分账接口 + §7.1 位置上报接口 计入；`therapist/location/report` 在 §3.5 与 §7.1 为**同一接口**按唯一路径去重）。v1.5 复核：划线「一期不做」接口（balance-pay、/user/balance）**不计入**唯一计数。
 
 ### 9.1 按端汇总
 
 | 端 | C 端 | 技师端 | 商户端 | 运营后台 | 公共 | 合计 |
 |---|---|---|---|---|---|---|
-| HTTP 接口数 | 40 | 31 | 28 | 56（§5.1-§5.12） | 9（含回调 3） | **164** |
+| HTTP 接口数 | 44 | 31 | 28 | 56（§5.1-§5.12） | 9（含回调 3） | **168** |
 
-> **当前生效计数（v1.4）= 164 唯一 HTTP 接口 + 3 个 WebSocket 事件 = 167 个服务端点入口**（v1.4 删除技师/商户端 2 个提现接口：无钱包/提现体系，05 §1.3）
+> **当前生效计数（v1.5）= 168 唯一 HTTP 接口 + 3 个 WebSocket 事件 = 171 个服务端点入口**
 >
-> 早期计数「131 / 164 / 165」已于 v1.1 起作废。00/01/11/12/17/18 同步更新见 §9.2 末。
+> 计数轨迹：v1.4 实测存活 162（其中 C 端 38：40 减 2 个「代码层面不实现」的划线接口）；v1.5 新增 6 个 C 端接口（logout、real-name、privacy-call、地址 PUT/DELETE、unread-count）→ **168**。营销活动/领券/Excel 导出为 M3（09 有入口、08 暂不承载）。
 
-### 9.2 节明细（等价矩阵，加合 = 唯一 164）
+### 9.2 节明细（等价矩阵，加合 = 唯一 168）
 
 | 章节 | 说明 | 接口行数 |
 |---|---|---|
-| §2 用户端（C） | 2.1 登录+2.2 首页+2.3 找技师+2.4 服务项目+2.5 下单+2.6 支付+2.7 跟踪+2.8 评价+2.9 个人中心 | **40** |
-| §3 技师端 | 3.1 认证入驻+3.2 入驻申请+3.3 工作台+3.4 接单+3.5 履约+3.6 排班+3.7 收入+3.8 资料管理 | **32**（其中 §3.5「履约」的 therapist/location/report 与 §7.1 为**同一接口**，计 1 行） |
-| §4 商户端 | 4.1 登录与入驻+4.2 技师管理+4.3 项目管理+4.4 接单派单+4.5 订单管理+4.6 财务对账+4.7 子账号管理 | **29** |
-| §5.1-§5.11 运营后台（对外） | 5.1 登录+5.2 入驻审核+5.3 用户+5.4 技师商户+5.5 派单+5.6 订单监控+5.7 财务+5.8 营销+5.9 内容审核+5.10 风控+5.11 系统管理 | **53** |
+| §2 用户端（C） | 2.1 登录+实名+2.2 首页+2.3 找技师+2.4 服务项目+2.5 下单+2.6 支付+2.7 跟踪+2.8 评价+2.9 个人中心 | **44**（38 存活 + v1.5 新增 6；划线 balance-pay 与 /user/balance 不计） |
+| §3 技师端 | 3.1 认证入驻+3.2 入驻申请+3.3 工作台+3.4 接单+3.5 履约+3.6 排班+3.7 收入+3.8 资料管理 | **31**（其中 §3.5「履约」的 therapist/location/report 与 §7.1 为**同一接口**，计 1 行） |
+| §4 商户端 | 4.1 登录与入驻+4.2 技师管理+4.3 项目管理+4.4 接单派单+4.5 订单管理+4.6 财务对账+4.7 子账号管理 | **28** |
+| §5.1-§5.11 运营后台（对外） | 5.1 登录+5.2 入驻审核+5.3 用户+5.4 技师商户+5.5 派单+5.6 订单监控+5.7 财务+5.8 营销+5.9 内容审核+5.10 风控+5.11 系统管理 | **54**（5.1=3、5.2=4、5.3=4、5.4=6、5.5=4、5.6=6、5.7=5、5.8=6、5.9=4、5.10=5、5.11=8；§5.4 rate 行已改 commission-tier，数不变） |
 | §5.12 分账触发（内部）| trigger-split + split-status（**不暴露给 C 端/技师端**） | **2** |
-| §6 公共 | 6.1 支付/退款/分账回调（3）+6.2 文件上传（2）+6.3 字典+城市（4）+6.4 地图逆地理+地址搜索 | **9** |
-| **合计**（按唯一接口行） | | **164** |
+| §6 公共 | 6.1 支付/退款/分账回调（3）+6.2 文件上传（2）+6.3 字典+城市（2）+6.4 地图逆地理+地址搜索（2） | **9** |
+| **合计**（按唯一接口行） | | **168** |
 
-> 校验：§2(40) + §3(31) + §4(28) + §5(53+2=55) + §6(9) + §7(1) = **164 唯一 HTTP 接口** ✓
+> 校验：§2(44) + §3(31) + §4(28) + §5(54+2=56) + §6(9) = **168 唯一 HTTP 接口** ✓（§7.1 location/report 与 §3.5 同一接口，已在 §3 去重计 31 中，不重复计入）
 >
-> 其它文档同步清单（v1.4：166→164，删 2 提现接口）：00-README ✔ / 01-需求 ✔ / 11-开发计划 ✔ / 12-文件管理 ✔ / 17-测试策略 ✔ / 18-灰度发布 ✔ / 13-AI规约 ✔（13 已无计数引用）
+> 其它文档同步清单（v1.5：164→168）：00-README / 01-需求 / 11-开发计划 / 12-文件管理 / 17-测试策略 / 18-灰度发布（13 已无计数引用）
 
 ---
 
@@ -913,16 +944,16 @@ GET 请求使用 **pageNum + pageSize**，响应：
 
 | order.status | 可调用接口（对齐 25-§2.2） | 触发方 |
 |---|---|---|
-| 0 待支付 | cancel、pay | C端/系统（超时 30min 自动取消→12）|
-| 1 待接单 | assign、reassign、reject、grab | 商户/技师/系统（10min 未接单自动取消→12，全款退+赠券）|
-| 2 已派单 | depart、reassign、cancel | 技师/商户/C端 |
+| 0 待支付 | cancel、pay | C端/系统（超时 15min 自动取消→12）；0→1 实际由 wechat-pay 回调驱动（§6.1，25 §2.1）|
+| 1 待接单 | assign、reassign、reject（商户拒单→12）、grab、force-assign（运营强制指派 1→2）、cancel（C 端按 25 §4.3 分档退→12）| 商户/技师/运营/系统（10min 未接单自动取消→12，全款退+赠券）|
+| 2 已派单 | accept（指派单确认 2→2 自环）、reject（技师拒接→回 1 待接单池）、depart、reassign、cancel | 技师/商户/C端 |
 | 3 技师出发 | arrive | 技师/系统（超 60min 未到→9 售后中）|
 | 4 已到达 | start | 技师 |
-| 5 服务中 | complete、extend | 技师 |
+| 5 服务中 | complete、extend、extend-confirm（用户确认加时补差，5→5 生效）| 技师/C端 |
 | 6 待评价 | confirm-complete、review-submit、refund-apply | C端/系统（48h 未评自动 5 星好评→7）|
 | 7 已完成 | refund-apply（售后）、trigger-settle（RocketMQ 定时消息 T+1：24h 无售后申请自动 7→8，XXL-Job 每 5min 扫表兜底）| C端/系统自动 |
 | 8 待分账 | trigger-split（成功→13）、refund-apply（售后冻结分账→9）；分账失败**保持 8** 并挂 MANUAL 人工队列 | 系统/运营/C端 |
-| 9 售后中 | complaint-handle（resolve 部分退款→回 8 / 全额退款→10 / 恢复→7）| 运营 |
+| 9 售后中 | refund-audit（退款审核通过→10）、complaint-handle（resolve 部分退款→回 8 / 全额退款→10 / 恢复→7）、force-stop（服务异常终止，适用 5/6→9）| 运营 |
 | 10 退款中 | wechat-refund-callback（回调成功→11）| 系统（微信回调）|
 | 11 已退款 | — 终态 | — |
 | 12 已取消 | — 终态 | — |
@@ -938,5 +969,6 @@ GET 请求使用 **pageNum + pageSize**，响应：
 |---|---|---|
 | v1.3 | 2026-10-26 | 设计文档冲突全量修复第 2 批：①§1.4 错误码表整体作废，改为唯一引用 24-错误码完整字典（旧码迁移映射见 24-§6.1；§10 旧码 1002→20007）；②全文 JSON 示例雪花 ID 字段 String 化（C-15）；③金额字段统一单位「分」+ BIGINT、出参序列化为 String（C07/C-23），含 originalPrice/travelFeeRule/splitAmount 等；④业务单号前缀 XD→XF（C23，§5.12）；⑤§10 状态机对齐 25 v1.2：14 态 0-13、7→8 RocketMQ 定时消息 T+1（24h 无售后自动进入）、6 态 48h 自动 5 星好评、8→13 trigger-split 成功、9 态 complaint-handle 部分退款回环、13→9 售后佣金冲正回退、分账失败保持 8 挂 MANUAL 人工队列；⑥时间示例统一 yyyy-MM-dd HH:mm:ss.SSS；⑦§9 接口计数复核仍为 166（无变化） |
 | v1.4 | 2026-10-26 | 删除技师端 `POST /api/v1/therapist/income/withdraw` 与商户端 `POST /api/v1/merchant/finance/withdraw` 两个提现接口（平台无钱包/提现体系，05 §1.3；资金由微信侧 T+1 自动结算）；接口计数 166→**164**（§3 技师 32→31、§4 商户 29→28），00/01/11/12/17/18 六文档同步；§3.7 收入节补无提现说明 |
+| v1.5 | 2026-10-26 | 第 5 批交叉审查（09×08 双向对照 + 三角一致性）：①**计数纠偏**：划线「一期不做」接口不计入，实测存活 162；新增 6 个 C 端接口（auth/logout、auth/real-name、order/{orderNo}/privacy-call 虚拟号、address/{id} PUT+DELETE、message/unread-count）→ **168**（§9 全表重算，§9.2 明细 4 处同步）；②§3 章头补 M1 商户端代操作双主体鉴权拍板注（05 §7）；③§2.7 track 事件扩 5 值（0=已接单/4=服务结束）；④§2.6 补 pay/wechat-jsapi 分工 + M1 Mock 通道说明；⑤§5.4 rate→commission-tier/{id}（对齐 07 无商户扁平费率列）；⑥§5.12 失败示例 20031→90019（24 §6.2 分账专用段）+ topic_order_split_done→TP_PAY_SPLIT_RESULT；⑦§10 状态机补 accept/reject 自环与回池、force-assign、C 端状态 1 取消、refund-audit、force-stop |
 
 ---
