@@ -409,6 +409,8 @@ POST https://api.xfdj.com/api/v1/common/callback/cms/{type}
 
 ## 6. WebSocket IM 事件规范
 
+> ⚠ **v1.6 联动注（08 v1.6 §7.2）**：除本节的 `/ws/im` 用户-技师 IM 通道（原 3 事件）外，08 v1.6 新增 M1 派单大屏事件 `dispatch_screen`、运营后台独立通道 `/ws/admin`（`wss://host/ws/admin?token=xxx`）与 M2 5 事件：`grab_pool_update` / `activity_roi_realtime` / `cheat_detection_alert` / `city_config_change` / `experiment_rollback_alert`（WS 事件计数 3→9；08 现行头部为 **13 WS 事件**=v1.6 9 + v1.7 CS 追加 4，总端点 352=339 唯一 HTTP + 13 WS，以 08 §7/头部为准）。运营通道帧规范沿用本节帧格式（op/event/data/ts），事件载荷以 08 §7.2 为准，施工前在本节补帧级明细。
+
 ### 6.1 连接建立
 
 ```

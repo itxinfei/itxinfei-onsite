@@ -1,6 +1,6 @@
 # 心飞到家 · 接口设计（API）
 
-> 版本 v1.5　日期 2026-10-26
+> 版本 **v1.14**　日期 2026-11-04（v1.6 M2 接口补位 §5.13-§5.22 59路径·合计227HTTP含WS 236；v1.7 CS 客服系统 §5.23-§5.27 59路径+§7.2追加4WS Topic·合计286HTTP含WS 299；v1.8 技师安全中心+退款试算 6接口·合计292HTTP含WS 305；v1.9 个人中心7接口追加·合计299HTTP含WS 312；v1.10 §5.29 11接口·合计313HTTP含WS 326；v1.11 C端投诉3接口·合计316HTTP含WS 329；v1.12 B11合同快照5接口+B12资质预警2接口·合计323HTTP含WS 336；v1.13 PIPL隐私权利6接口+C端理赔1接口·合计330HTTP含WS 343；**v1.14 §9 逐项清点纠偏：唯一 HTTP 330→339 · 端点 343→352（WS 事件 13 不变）+ 技师端前缀统一 /api/v1/technician/→/api/v1/therapist/ 9 处；v1.6/v1.7/v1.8 头部级差 234/293/301 已按变更记录明细勘正为 236/299/305、6接口**；见文末变更记录）
 > 规范：**RESTful** 优先；不适用的场景标注并说明
 > 决策依据：[05-项目决策文档](05-项目决策文档.md)
 > 表结构：[07-数据库表结构设计](07-数据库表结构设计.md)
@@ -152,7 +152,7 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/api/v1/user/therapist/list` | LBS 技师列表（筛选/排序）|
-| GET | `/api/v1/user/therapist/{id}` | 技师详情（含评价）|
+| GET | `/api/v1/user/therapist/{id}` | 技师详情（含评价 · G11 扩展：good_review_rate / repurchase_rate / qualification_badges[] / service_promises[] / album_photos[] / video_intro）|
 | GET | `/api/v1/user/therapist/{id}/services` | 技师服务项目 |
 | GET | `/api/v1/user/therapist/{id}/schedule` | 技师排班可约时间 |
 | GET | `/api/v1/user/therapist/search` | 技师搜索 |
@@ -183,7 +183,7 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/api/v1/user/service/list` | 服务项目列表（按类目/商户）|
-| GET | `/api/v1/user/service/{id}` | 项目详情 |
+| GET | `/api/v1/user/service/{id}` | 项目详情（含 `sku_list` 多时长档位 · G12）|
 
 #### `GET /api/v1/user/service/{id}`
 
@@ -202,7 +202,12 @@ GET 请求使用 **pageNum + pageSize**，响应：
     "images": ["..."],
     "tags": ["肩颈重点","深度放松"],
     "therapistCount": 42,
-    "reviewRating": 4.8
+    "reviewRating": 4.8,
+    "sku_list": [               // G12 多时长 SKU · 默认["60/90/120"]三档
+      {"dur":60,  "price":"21800", "label":"60分钟", "isDefault":true},
+      {"dur":90,  "price":"29800", "label":"90分钟"},
+      {"dur":120, "price":"36800", "label":"120分钟"}
+    ]
   }
 }
 ```
@@ -213,15 +218,15 @@ GET 请求使用 **pageNum + pageSize**，响应：
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | `/api/v1/user/order/calc` | 费用试算（不下单）|
-| POST | `/api/v1/user/order/create` | 创建订单（冻结券；一期无储值，05 §1.3）|
+| POST | `/api/v1/user/order/calc` | 费用试算（不下单 · 入参含 `duration_minutes` + `scene_type` 影响出行费加价）|
+| POST | `/api/v1/user/order/create` | 创建订单（入参含 `duration_minutes` 时长 + `scene_type` 服务场景：0家/1酒店/2写字楼/3医院/4其他；酒店场景 `hotel_name`/`room_no` 必填 · 07 §2.15 service.durations JSON 载入 + 字典 service_scene=14 id96-100；出参含 `orderNo`+`payAmount`+`insurance_premium`保费 ¥2）|
 | GET | `/api/v1/user/order/{orderNo}` | 订单详情 |
 | GET | `/api/v1/user/order/list` | 我的订单列表（按状态筛选）|
-| POST | `/api/v1/user/order/{orderNo}/cancel` | 取消订单 |
+| POST | `/api/v1/user/order/{orderNo}/cancel` | 取消订单（返回 `refundAmount` 试算，按 [07 `refund_rule`](07-数据库表结构设计.md) 档位 + [01 §4.1](01-需求规格说明书.md) 四档退款阈值）|
 | POST | `/api/v1/user/order/{orderNo}/pay` | 发起支付 |
 | POST | `/api/v1/user/order/{orderNo}/extend-confirm` | 确认加时/加项补差价（配合技师端 extend，走补差价支付单）|
 | POST | `/api/v1/user/order/{orderNo}/confirm-complete` | 确认服务完成 |
-| POST | `/api/v1/user/order/{orderNo}/refund-apply` | 退款申请 |
+| POST | `/api/v1/user/order/{orderNo}/refund-apply` | 退款申请（返回 `refundAmount` 试算，按 [07 `refund_rule`](07-数据库表结构设计.md) 档位 + [01 §4.1](01-需求规格说明书.md) 四档退款阈值）|
 | POST | `/api/v1/user/order/{orderNo}/privacy-call` | 虚拟号拨打（隐私号 AXB，写 `privacy_number_bind`；返回临时中转号，24 码 90013）|
 | GET | `/api/v1/user/order/{orderNo}/track` | 履约轨迹（含 GPS）|
 
@@ -312,7 +317,7 @@ GET 请求使用 **pageNum + pageSize**，响应：
 }
 ```
 
-> `eventType` 枚举（v1.5 扩为 5 值，与 §3.4 accept / §3.5 complete 上报对齐）：**0=已接单 / 1=出发 / 2=到达 / 3=服务开始 / 4=服务结束**；0 与 4 由接单/完成上报联动写入（不依赖 GPS），坐标为 null 合法。
+> `eventType` 枚举（v1.8 扩为 6 值，与 §3.4 accept / §3.5 complete / §5.28 一键报警对齐）：**0=已接单 / 1=出发 / 2=到达 / 3=服务开始 / 4=服务结束 / 9=报警态**；0 与 4 由接单/完成上报联动写入（不依赖 GPS），坐标为 null 合法；9 = 技师端 sos-alert 写入（M2 安全中心 G2 关闭）。
 
 ---
 
@@ -355,11 +360,24 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | POST | `/api/v1/user/address/create` | 新建地址 |
 | PUT | `/api/v1/user/address/{id}` | 编辑地址 |
 | DELETE | `/api/v1/user/address/{id}` | 删除地址 |
+| POST | `/api/v1/user/address/{id}/set-default` | **设默认地址**（G5：取消原默认 + 本条置默认原子操作，保证唯一默认；下单页/地址簿高亮标记）|
+| GET | `/api/v1/user/footprint/list` | **足迹列表**（G4：浏览记录分页 · 30天 · 项目/技师浏览时间 + 来源 · 支持按类型过滤 project/technician）|
+| POST | `/api/v1/user/footprint` | **足迹上报**（G4：type=project/technician + targetId + 浏览时长秒 · 幂等 key = userId+type+targetId+date · 30天 TTL）|
+| DELETE | `/api/v1/user/footprint/{id}` | **足迹删除**（G4：单条删除 · 用户自删浏览记录 · id 属于本人）|
+| GET | `/api/v1/user/notification/list` | **通知列表**（G14：分页 · 类型筛选 [售后/系统/活动/工单/退款] · 已读/未读状态 · 跳转链接）|
+| PUT | `/api/v1/user/notification/read-all` | **全部已读**（G14：批量标记所有通知为已读）|
+| GET | `/api/v1/user/notification/unread-count` | **未读计数**（G14：Tab 角标红点数字 · 含各类型分组计数 [售后/系统/活动/工单/退款]）|
 | GET | `/api/v1/user/coupon/list` | 我的优惠券 |
 | ~~GET~~ | ~~`/api/v1/user/balance`~~ | ~~一期不做（平台无钱包/余额，05 §1.3）；代码层面不实现~~ |
 | POST | `/api/v1/user/favorite/toggle` | 收藏/取消收藏技师 |
 | GET | `/api/v1/user/favorite/list` | 我的收藏技师 |
 | GET | `/api/v1/user/message/unread-count` | 消息未读数（消息 Tab 红点）|
+| POST | `/api/v1/user/privacy/data-export` | **PIPL 数据可携权**（19 §7 GDPR/PIPL：异步导出用户全量数据包（订单+地址+浏览+IM快照）→ ZIP 加密链接推送至用户消息中心 · 24h 内有效 · 限 7天/次 · 写 request_id + status 0处理中/1可下载/2过期）| C端个人中心 |
+| POST | `/api/v1/user/privacy/account-deactivate` | **PIPL 账户注销权**（19 §7：状态校验（无进行中的订单/无售后/无余额）→ 进入冷静期 14天 → 期满自动清除实名+PII → 依据《个保法》第47条不可逆删除；冷静期内登录即恢复）| C端个人中心 |
+| GET | `/api/v1/user/privacy/data-summary` | **PIPL 个人信息查阅权**（19 §7：返回用户持有的全部个人信息摘要（实名+手机+地址数+订单数+浏览记录数+IM会话数） · 可查阅副本 · 非批量导出）| C端个人中心 |
+| PUT | `/api/v1/user/privacy/consent-revoke` | **PIPL 撤回同意权**（19 §7：撤回营销推送/画像分析/位置采集等授权 → 即时生效 → 推送服务停止个性化推送 → 写 consent_log 审计 · 不影响基础服务）| C端个人中心 |
+| DELETE | `/api/v1/user/privacy/delete-data` | **PIPL 删除权**（19 §7：删除指定范围的个人数据（浏览记录/地址/IM记录）· 不影响已进行订单的法律保留 · 写 deletion_log 审计 · 30天软删除）| C端个人中心 |
+| POST | `/api/v1/user/privacy/profile-edit-request` | **PIPL 更正权**（19 §7：提交个人资料更正请求（手机号/姓名变更需重新人脸核 · 地址修改走 §2.3 address PUT）· 写 audit_queue 人工审核 · 3工作日处置）| C端个人中心 |
 
 ---
 
@@ -456,6 +474,9 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | POST | `/api/v1/therapist/order/{orderNo}/arrive` | 到达（需验证地址+拍照）|
 | POST | `/api/v1/therapist/order/{orderNo}/start` | 服务开始（拍照+确认）|
 | POST | `/api/v1/therapist/order/{orderNo}/complete` | 服务结束（确认）|
+| POST | `/api/v1/therapist/order/{orderNo}/user-confirm-end` | **用户结束验收确认**（G9：用户点击"服务完成"按钮 · 确认 end_image + 评价星级 + 场景合规（如酒店前台登记照）；与技师 complete 双签；status: 6→7 需双签完成）|
+| POST | `/api/v1/user/order/{orderNo}/confirm-end` | **用户结束验收确认（C端入口）**（G9：等价于技师端透传 · C端用户提交验收确认 + 评价 + end_image；写 order_event + 技师端"用户已验收"通知；当 technician complete 已存在时 status 6→7）**·幂等兜底：confirm_status=0 时自动补发 confirm-start(0→1)后立即 confirm-end(1→2)；confirm_status=0/1 语义等价**|
+| POST | `/api/v1/user/order/{orderNo}/confirm-start` | **用户开始确认（C端入口）**（G9：用户确认技师到达 + 开始服务授权；与技师 start 双签 → status: 4→5 服务正式开始；user_start_image 留档）|
 | POST | `/api/v1/therapist/order/{orderNo}/extend` | 发起加时/加项（生成补差价单，待用户 `extend-confirm` 确认支付后生效）|
 | POST | `/api/v1/therapist/location/report` | GPS 位置上报（后台定时）|
 
@@ -681,6 +702,15 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | POST | `/api/v1/admin/merchant/{id}/status` | 冻结/解冻商户 |
 | PUT | `/api/v1/admin/commission-tier/{id}` | 调整阶梯抽佣档位（`commission_tier_rule` 三档 50/45/40，07；v1.5 替代旧 `merchant/{id}/rate`——07 无商户扁平费率列）|
 
+#### 技师资质预警（B12 健康证到期 · XXL-Job 每日扫表 · 联动 therapist_qualification valid_until 字段）
+
+| 方法 | 路径 | 说明 | 调用方 |
+|---|---|---|---|
+| GET | `/api/v1/admin/qualification/expiring` | **技师资质到期预警队列**（B12：按剩余天数 30/15/7/3/0 五档预警 · 支持筛选 qual_type（1健康证/2技能证/3身份证/4培训合格）+ 技师姓名/城市 · 排序：剩余天数升 · 前置条件：audit_status=1已通过）| 运营后台资质管理页 |
+| POST | `/api/v1/admin/qualification/exempt` | **临时豁免技师资质到期下线**（B12：运营强制恢复上线技师 · 最长7天 · 一次性 · audit_log 留痕 · 豁免到期重新进入过期处置）| 运营后台资质管理页 |
+
+> **B12 健康证到期预警规则**：①XXL-Job 每日 06:00 扫 `therapist_qualification` 表（qual_type=1 健康证 + audit_status=1）· 计算 `valid_until - NOW()` 剩余天数；②触发阈值 30/15/7/3/0 天 → 生成 notification type=4(工单) 推运营后台 + 技师站内消息提醒续证；③过期（valid_until < NOW()）自动下线技师（therapist.status=0）+ P2 运营工单；④技师端一键跳转「我的资质」上传新证 → 重新审核 → 审核通过后自动恢复上线；⑤运营可手动豁免（audit_log 留痕 · 最长 7 天）；⑥01 §4.1 规则引擎新增 qual_expiry_compliance 合规模块记录。
+
 ---
 
 ### 5.5 派单调度
@@ -728,6 +758,9 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | POST | `/api/v1/admin/activity/create` | 创建营销活动 |
 | PUT | `/api/v1/admin/activity/{id}` | 修改/启停活动 |
 | GET | `/api/v1/admin/activity/list` | 活动列表 |
+| PUT | `/api/v1/admin/activity/{id}/online` | 上线活动（含定时开始） |
+| PUT | `/api/v1/admin/activity/{id}/offline` | 手动下线活动 |
+| GET | `/api/v1/admin/activity/{id}/roi` | 活动 ROI 实时看板 |
 
 ---
 
@@ -769,13 +802,305 @@ GET 请求使用 **pageNum + pageSize**，响应：
 
 ---
 
-## 5.12 分账触发（内部 T+1 专用）  ← §10 引用此节
+### 5.13 城市配置扩展
 
-> 本节为 §10 中引用但正文此前缺失的内部接口定义。本接口由 XXL-JOB 定时任务每 5 分钟自动触发（扫 `order.status=8` + `split_record.is_split_done=0`），或运营在「分账失败人工重试」时手动触发。**不暴露给 C 端 / 技师端**。
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/city/config` | 获取城市配置（状态机/灰度/业务参数） |
+| PUT | `/api/v1/admin/city/config` | 更新城市配置 |
+| POST | `/api/v1/admin/city/adjust-gray` | 灰度比例推进（1%→100%，需 OWNER+PM 双审） |
+| POST | `/api/v1/admin/city/emergency-toggle` | 应急开关（暴雨/疫情暂停接单） |
+
+---
+
+### 5.14 AI 评价反作弊
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/risk/cheat-detection/list` | 命中列表（按综合评分倒序） |
+| POST | `/api/v1/admin/risk/cheat-detection/{id}/judge` | 人工判定（确认作弊/误报/继续观察） |
+| POST | `/api/v1/admin/risk/cheat-detection/{id}/feedback` | 反馈学习（误报→模型迭代白名单） |
+| PUT | `/api/v1/admin/risk/cheat-detection/config` | 阈值/权重配置（挂 sys_config，运行时调参） |
+
+---
+
+### 5.15 发票管理
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/finance/invoice/list` | 发票申请列表（商户/用户） |
+| POST | `/api/v1/admin/finance/invoice/apply` | 提交开票申请 |
+| POST | `/api/v1/admin/finance/invoice/{id}/approve` | 审批通过 → 调用百望/航天接口 |
+| POST | `/api/v1/admin/finance/invoice/red-void` | 红冲（退款/金额错/错开发票） |
+| POST | `/api/v1/admin/finance/invoice/ocr-recognize` | OCR 识别扫描件 → 自动填充抬头/税号/金额 |
+
+---
+
+### 5.16 自定义报表（BI 级联）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/api/v1/admin/report/custom/save` | 保存报表配置（维度+指标+筛选+图表类型） |
+| GET | `/api/v1/admin/report/custom/list` | 我的/团队报表列表 |
+| GET | `/api/v1/admin/report/custom/{id}` | 报表详情（含完整配置 JSON） |
+| DELETE | `/api/v1/admin/report/custom/{id}` | 删除报表 |
+| POST | `/api/v1/admin/report/custom/share-link` | 生成分享链接（7d/永久，可选密码） |
+| POST | `/api/v1/admin/report/custom/subscribe` | 订阅定时推送（日/周/月+收件人+PDF/PNG） |
+| POST | `/api/v1/admin/report/custom/export` | 导出（CSV/Excel/PDF） |
+
+---
+
+### 5.17 客服智能机器人（L1 接管）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/cs-bot/rules` | 规则列表（启用/暂停/命中统计） |
+| POST | `/api/v1/admin/cs-bot/rules` | 创建规则 |
+| PUT | `/api/v1/admin/cs-bot/rules/{id}` | 编辑规则 |
+| DELETE | `/api/v1/admin/cs-bot/rules/{id}` | 删除规则 |
+| POST | `/api/v1/admin/cs-bot/rules/{id}/toggle` | 启用/暂停规则 |
+| POST | `/api/v1/admin/cs-bot/rules/test` | 规则测试器（输入文本→返回命中规则+回复） |
+| GET | `/api/v1/admin/cs-bot/faq` | FAQ 列表 |
+| POST | `/api/v1/admin/cs-bot/faq` | 批量导入 FAQ |
+| POST | `/api/v1/admin/cs-bot/faq/sync` | 同步 FAQ 到向量检索引擎 |
+| GET | `/api/v1/admin/cs-bot/session/list` | 机器人+人工会话双 Tab 列表 |
+| POST | `/api/v1/admin/cs-bot/session/{id}/transfer-to-human` | 转接人工 |
+| GET | `/api/v1/admin/cs-bot/kpi/overview` | KPI 看板（接管率/应答时间/满意度/升级率） |
+
+---
+
+### 5.18 AI 派单 2.0 + 抢单大厅
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/dispatch/grab-pool` | 抢单大厅列表（WS 实时推送） |
+| POST | `/api/v1/admin/dispatch/grab/assign` | 技师抢单确认 |
+| GET | `/api/v1/admin/dispatch/ai-config/weights` | 获取算法因子权重配置 |
+| PUT | `/api/v1/admin/dispatch/ai-config/weights` | 更新因子权重（权重和须=1.0；前端校验，超限拦截） |
+
+---
+
+### 5.19 AB Test / 灰度实验平台
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/api/v1/admin/experiment/create` | 创建实验（名称/分组/流量/目标指标） |
+| PUT | `/api/v1/admin/experiment/{id}` | 编辑实验（仅草稿态允许修改） |
+| POST | `/api/v1/admin/experiment/{id}/start` | 启动实验（流量分流生效） |
+| POST | `/api/v1/admin/experiment/{id}/stop` | 提前终止 |
+| POST | `/api/v1/admin/experiment/{id}/rollback` | 回滚（护栏指标触发/手动） |
+| GET | `/api/v1/admin/experiment/{id}/dashboard` | 实时看板（分组对比+p 值+显著性） |
+| GET | `/api/v1/admin/experiment/list` | 实验列表 |
+
+---
+
+### 5.20 技师处罚批量导入 + 复训调度
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/api/v1/admin/technician/punish/batch-import` | CSV 批量导入处罚（模板+校验+Preview） |
+| GET | `/api/v1/admin/technician/punish/template-download` | 下载处罚导入模板 |
+| GET | `/api/v1/admin/technician/training/list` | 复训任务列表 |
+| POST | `/api/v1/admin/technician/training/create` | 创建复训任务（4 课时+考核题 20 道） |
+| POST | `/api/v1/admin/technician/training/exam-submit` | 提交考核（≥80 分通过；不通过 7 天后重考） |
+| GET | `/api/v1/admin/technician/training/dashboard` | 复训统计（通过率/不通过/待补考） |
+
+---
+
+### 5.21 工作台自定义布局
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/dashboard/widget/list` | 可用卡片库（KPI/图表/待办） |
+| POST | `/api/v1/admin/dashboard/layout/save` | 保存当前布局（12 列栅格，卡片 1-12 列×1-4 行） |
+| GET | `/api/v1/admin/dashboard/layout/load` | 加载我的布局 |
+| GET | `/api/v1/admin/dashboard/layout/templates` | 模板列表（个人/团队默认/时间触发切换） |
+| GET | `/api/v1/admin/cs/l1/radar` | CS L1 雷达图 6 维评分（含 Top10% 对标红线） |
+
+---
+
+### 5.22 多主体分账（预留 · 二期）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/finance/multi-ledger/list` | 多主体分账流水（PLATFORM/MERCHANT/TECH/PARTNER） |
+| POST | `/api/v1/admin/finance/multi-ledger/rule` | 创建分账规则（**二期**，当前只读预留） |
+
+> 二期落地前仅 list 可用；rule 创建需 OWNER+财务双审 + 独立资金路由引擎。
+
+---
+
+### 5.23 呼叫中心（Call Center · 含录音/质检/坐席管理）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/cs/call/records` | 通话记录列表（多维度筛选+分页）|
+| GET | `/api/v1/admin/cs/call/records/{id}` | 通话详情（录音播放地址+ASR文本+AI质检分）|
+| POST | `/api/v1/admin/cs/call/records/{id}/ai-score` | 触发/重算 AI 质检 |
+| GET | `/api/v1/admin/cs/call/records/{id}/asr` | ASR 转写全文+时间戳分段 |
+| GET | `/api/v1/admin/cs/call/search` | 录音全文检索（关键字+维度筛选）|
+| GET | `/api/v1/admin/cs/call/queues` | 实时队列状态（技能组+排队人数+最长等）|
+| GET | `/api/v1/admin/cs/call/queues/{groupId}` | 某技能组排队明细 |
+| GET | `/api/v1/admin/cs/call/agents/realtime` | 所有坐席实时状态聚合 |
+| GET | `/api/v1/admin/cs/call/agent/{agentId}/status-log` | 坐席状态变更日志 |
+| POST | `/api/v1/admin/cs/call/agent/{agentId}/force-signoff` | 强制坐席签出（OWNER）|
+| PUT | `/api/v1/admin/cs/call/agent/{agentId}/status` | 强制切换坐席状态 |
+| GET | `/api/v1/admin/cs/call/dashboard` | CS 实时大屏数据源 |
+| POST | `/api/v1/admin/cs/call/transfer` | 会话/电话转接 |
+| POST | `/api/v1/admin/cs/call/three-way` | 三方通话 |
+| POST | `/api/v1/admin/cs/call/hold` | 保持/恢复 |
+| POST | `/api/v1/admin/cs/call/record-download` | 录音文件下载（L2+/OWNER）|
+
+---
+
+### 5.24 IVR 配置（可视化流程编辑器）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/cs/ivr/flows` | IVR 流程列表 |
+| POST | `/api/v1/admin/cs/ivr/flows` | 创建 IVR 流程 |
+| PUT | `/api/v1/admin/cs/ivr/flows/{id}` | 修改流程定义 |
+| PUT | `/api/v1/admin/cs/ivr/flows/{id}/publish` | 发布/下线 |
+| PUT | `/api/v1/admin/cs/ivr/flows/{id}/archive` | 归档（保留历史版本）|
+| GET | `/api/v1/admin/cs/ivr/flows/{id}/versions` | 流程版本历史 |
+| GET | `/api/v1/admin/cs/ivr/flows/{id}/simulate` | IVR 流程模拟测试 |
+| POST | `/api/v1/admin/cs/ivr/nodes` | 批量创建/更新节点（CRUD）|
+
+---
+
+### 5.25 外呼任务（回访/召回/问卷/通知 · G17 关闭）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/cs/outbound/tasks` | 外呼任务列表 |
+| POST | `/api/v1/admin/cs/outbound/tasks` | 创建外呼任务（圈选人群+时段+重试）|
+| PUT | `/api/v1/admin/cs/outbound/tasks/{id}` | 编辑任务 |
+| PUT | `/api/v1/admin/cs/outbound/tasks/{id}/start` | 启动任务 |
+| PUT | `/api/v1/admin/cs/outbound/tasks/{id}/pause` | 暂停任务 |
+| PUT | `/api/v1/admin/cs/outbound/tasks/{id}/stop` | 终止任务 |
+| GET | `/api/v1/admin/cs/outbound/tasks/{id}/details` | 明细进度（已呼/接通/成交）|
+| GET | `/api/v1/admin/cs/outbound/tasks/{id}/stats` | 任务指标看板（接通率/转化率/人均产能）|
+
+---
+
+### 5.26 培训考试（课程+题库+考试+G18 关闭）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/cs/training/courses` | 课程列表 |
+| POST | `/api/v1/admin/cs/training/courses` | 创建课程 |
+| PUT | `/api/v1/admin/cs/training/courses/{id}` | 修改/停用 |
+| GET | `/api/v1/admin/cs/training/questions` | 题库列表（按课程+题型+难度筛选）|
+| POST | `/api/v1/admin/cs/training/questions` | 新增题目 |
+| PUT | `/api/v1/admin/cs/training/questions/{id}` | 修改题目 |
+| GET | `/api/v1/admin/cs/training/exams` | 考试记录（坐席+课程+分数+是否通过）|
+| POST | `/api/v1/admin/cs/training/exams/start` | 发起考试 |
+| POST | `/api/v1/admin/cs/training/exams/{id}/submit` | 提交答卷 |
+| GET | `/api/v1/admin/cs/training/exams/{id}/result` | 阅卷结果 |
+| GET | `/api/v1/admin/cs/training/agents/{agentId}/progress` | 坐席学习进度 |
+| GET | `/api/v1/admin/cs/training/dashboard` | 培训 KPI（完成率/通过率/待复训）|
+
+---
+
+### 5.27 工单中心 + 三端 IM 入口（G3/B4 关闭）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/admin/cs/tickets` | 工单列表（多维筛选）|
+| POST | `/api/v1/admin/cs/tickets` | 创建工单 |
+| GET | `/api/v1/admin/cs/tickets/{id}` | 工单详情（IM+录音+操作日志）|
+| PUT | `/api/v1/admin/cs/tickets/{id}/accept` | 受理（90→91）|
+| PUT | `/api/v1/admin/cs/tickets/{id}/evidence` | 发起举证（91→92）|
+| PUT | `/api/v1/admin/cs/tickets/{id}/judge` | 裁决（92→93）|
+| PUT | `/api/v1/admin/cs/tickets/{id}/execute` | 执行裁决（93→94）|
+| PUT | `/api/v1/admin/cs/tickets/{id}/close` | 关闭（94→95）|
+| PUT | `/api/v1/admin/cs/tickets/{id}/escalate` | 升级处理人 |
+| PUT | `/api/v1/admin/cs/tickets/{id}/transfer` | 转接处理人 |
+| POST | `/api/v1/admin/cs/tickets/{id}/merge` | 合并工单（30min同用户）|
+| GET | `/api/v1/admin/cs/tickets/{id}/timeline` | 操作时间线 |
+| GET | `/api/v1/admin/cs/tickets/{id}/satisfaction` | 满意度评价 |
+| GET | `/api/v1/admin/cs/tickets/queue` | 工单分配队列 |
+| GET | `/api/v1/admin/cs/tickets/stats` | 工单统计看板 |
+| POST | `/api/v1/customer/cs/session` | C端创建会话 |
+| GET | `/api/v1/customer/cs/session/{id}/messages` | C端历史消息 |
+| POST | `/api/v1/customer/cs/session/{id}/send` | C端发消息 |
+| POST | `/api/v1/customer/cs/session/{id}/rate` | C端评价会话（1-5星）|
+| GET | `/api/v1/customer/cs/tickets` | C端我的工单 |
+| POST | `/api/v1/customer/cs/tickets` | **C端创建工单（G3/B3 闭环）**（投诉/退款/咨询/建议 · 投诉自动关联当前订单号 · IM 会话自动创建 \| 类型/优先级字典见 14 `ticket_type`/`ticket_priority`）|
+| GET | `/api/v1/customer/cs/tickets/{id}` | **C端工单详情（G3/B3 闭环）**（IM 会话消息 + 操作时间线 + 证据附件列表 · 权限：工单 owner / 平台运营）|
+| POST | `/api/v1/customer/cs/tickets/{id}/attachment` | **C端上传证据附件（G3/B3 闭环）**（JPG/PNG 单文件≤10MB · MSS CDN · 写 ticket_attachment 关联表 \| 07 v1.9 DDL 已含 `ticket_attachment`）|
+| POST | `/api/v1/therapist/cs/session` | 技师端创建会话 |
+| POST | `/api/v1/merchant/cs/session` | 商户端创建会话 |
+
+---
+
+### 5.28 技师端安全中心（G2 紧急联系人 + 一键报警）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/api/v1/therapist/safety/emergency-contacts` | 新增紧急联系人（上限3条，超返 400）|
+| GET | `/api/v1/therapist/safety/emergency-contacts` | 我的紧急联系人列表 |
+| PUT | `/api/v1/therapist/safety/emergency-contacts/{id}` | 编辑联系人 |
+| DELETE | `/api/v1/therapist/safety/emergency-contacts/{id}` | 删除联系人 |
+| POST | `/api/v1/therapist/safety/emergency-contacts/{id}/set-default` | 设为默认联系人 |
+| POST | `/api/v1/therapist/safety/sos-alert` | **一键报警**（实时坐标+当前订单快照→创建 P0 工单 + 给默认联系人发短信）|
+| POST | `/api/v1/therapist/safety/share-trip` | 行程分享（当前订单轨迹推送给默认联系人，含技师姓名/预计到达/实时位置）|
+| GET | `/api/v1/therapist/safety/current-trip` | 获取当前进行中的订单（用于行程分享面板）|
+
+> **权限映射**：紧急联系人 CRUD → `safety:contact`；一键报警 → `safety:sos`；行程分享 → `safety:share`（权限点见 14 v1.2 §7）。
+>
+> **一键报警流程**：①校验 status∈[2,5]（服务中订单）②写 `order_track`（eventType=9 报警态）③创建 `ticket`（type=EMERGENCY/P0 级 SLA=5min）④SMS 通知默认联系人（含技师姓名+实时坐标+最近地标）⑤回写 `cs_call_event` 进 WebSocket 推运营大屏。
+
+---
+
+### 5.29 保险 · 夜间校验 · 行程安全 · 商户赋能（G1/G7/G21/G19 关闭）
 
 | 方法 | 路径 | 说明 | 调用方 |
 |---|---|---|---|
-| POST | `/api/v1/admin/order/{orderNo}/trigger-split` | **T+1 自动触发分账**（内部）；成功置 `order.status=13` + `split_record.is_split_done=2` | XXL-JOB / 运营后台"分账重试"按钮 |
+| POST | `/api/v1/admin/insurance/trigger` | **保险投保触发**（G1：订单支付成功后 MQ 消费本接口 · 保额=service_amount*系数 · 保费¥2落 `insurance_policy` 表 · 保单初始状态 UNDERWRITING=0 · 保险平台回调更新状态至 EFFECTIVE=1）| MQ consumer |
+| GET | `/api/v1/admin/insurance/policy/{orderNo}` | **保单查询**（G1：按订单号查保单号/险种/保额/保费/状态 · 含理赔单号+金额+结论；C端用户等价 GET `/api/v1/user/insurance/policy/{orderNo}`）| 运营后台保险台账页 |
+| POST | `/api/v1/admin/insurance/claim/apply` | **理赔申请**（G1：工单 type=COMPENSATION 提交后 · 生成 claim_no · 同步 insurance_policy 状态 CLAIMING=3 · 上传票据图片3张 · 保险平台回调 SETTLED=4/REJECTED=5）| 运营后台工单中心 |
+| GET | `/api/v1/admin/insurance/dashboard` | **保险数据看板**（G1：今日投保/生效/理赔中/已赔付/拒赔 5口径 + 保额/保费 + 险种分布）| 运营后台保险台账页 |
+| POST | `/api/v1/user/insurance/{policyNo}/claim` | **C 端用户发起理赔**（G1：用户侧报案接口 · 上传出险描述+票据图片（3张）· 生成 claim_no · 同步 insurance_policy 状态 CLAIMING=3 · 运营后台工单中心接单人工初审 → 保险平台回调 SETTLED/REJECTED · 用户端推送消息通知进度）| C端保险理赔页 |
+| GET | `/api/v1/common/merchant/business-hours-check` | **营业时间校验**（G7：商户ID + 当前时段 → 是否在营业时间内；含夜间标记 night_enabled/night_start/night_end/surcharge_ratio；派单+C端下单前置校验）| C端下单前置 / 运营后台派单 |
+| GET | `/api/v1/admin/order/{orderNo}/gps-trail` | **GPS 轨迹回放**（G21：订单维度 GPS 坐标序列 + 速度 + 时间戳 + 里程 · 支持时间范围筛选）| 运营后台订单详情 |
+| POST | `/api/v1/admin/safety/off-route-alert` | **偏离路线预警处理**（G21：GPS 轨迹 vs 服务地址距离 > sys_config off_route_threshold_m → 安全事件工单(type=SAFETY_ALERT/P1) + WS cs_sla_alert 推送报警工作台）| 定时任务(5min) |
+| GET | `/api/v1/admin/merchant/{id}/schedule-config` | **商户排班/绩效数据**（G19 第1组：技师排班出勤率 + 绩效得分 + 准时率 + 投诉率 · 日/周/月）| 商户后台 · 40 §25.5 |
+| GET | `/api/v1/admin/merchant/{id}/customer-retention` | **老客流失预警**（G19 第2组：30天未下单老客数 + 90天流失率 + 召回ROI · 导出流失明细）| 商户后台 · 40 §25.5 |
+| POST | `/api/v1/admin/merchant/{id}/pricing-suggest` | **定价建议**（G19 第3组：区域均价 + 自身评分 + 供需比 → 建议定价区间 · 采纳后更新 service.price）| 商户后台 · 40 §25.5 |
+| GET | `/api/v1/admin/merchant/{id}/business-report` | **商户经营报告**（G19 第4组：GMV/客单价/投诉率/评分趋势 · PDF 导出）| 商户后台 · 40 §25.5 |
+
+> **G1 保险闭环**：下单支付→MQ→insurance/trigger→保单 EFFECTIVE；出险→工单→claim/apply→CLAIMING→回调 SETTLED + 保险看板 dashboard/policy 可查。
+>
+> **G7 夜间规则**：business-hours-check 在 order/create 前置校验；夜间配置落 merchant.business_hours night_config JSON；25 状态机派单前营业时间校验节点。
+>
+> **G21 GPS 回放**：gps-trail 运营后台 5min 定时判定偏离 + P1 安全工单 + WS 经营大屏闪烁。
+>
+> **G19 商户赋能**：4 组接口（schedule-config/customer-retention/pricing-suggest/business-report）落地到 32 商户后台 + 40 §25.5。
+
+---
+
+### 5.30 商户合同管理（B11 合同快照表 · 联动 07 v1.12 §2B merchant_contract 表）
+
+| 方法 | 路径 | 说明 | 调用方 |
+|---|---|---|---|
+| GET | `/api/v1/admin/merchant/{id}/contract` | **商户合同详情**（合同编号/甲方-心飞平台/乙方-商户全称 · 签约日期+生效日期+到期日期 · 抽佣比例快照(taking_rate)+出行费承担方(travel_fee_bearer)+券补贴分摊(coupon_subsidy_share)+平台补贴(platform_subsidy) · 签署状态 status 0=草稿/1=生效/2=待续签/3=到期/4=终止 · 合同快照不可变 · 每次续签生成新版本+新合同号）| 运营后台商户详情 |
+| POST | `/api/v1/admin/merchant/{id}/contract/draft` | **生成签约草稿**（合同编号 contract_no 自动生成 XF-CT-YYYYMMDD-NNN · PII字段加密写入 · audit_log 留痕 · status=0）| 运营后台商户入驻审批通过后 |
+| POST | `/api/v1/admin/merchant/{id}/contract/sign` | **发起电子签署**（对接第三方电子签平台 · 双方签署完成后 status 1 · 合同快照PDF落MSS · 快照JSON写入 contract_snapshot_json）| 运营后台商户入驻审批通过后 |
+| GET | `/api/v1/admin/merchant/{id}/contract/pdf` | **合同 PDF 下载**（MSS CDN URL · 有效期30min · 权限：商户管理员+运营）| 商户后台 + 运营后台 |
+| GET | `/api/v1/admin/merchant/{id}/contract/versions` | **合同版本历史**（合同变更全量快照 · 每版本不可变 · 含版本号+签署时间）| 运营后台商户详情 |
+
+> **合同快照不可变原则**：一旦 status=1（已生效），任何条款修改须走"续签"流程（status=2→新合同号 version+1），原合同快照保留不可变更。
+
+---
+
+## 5.12 分账触发（内部 T+1 专用）  ← §10 引用此节
+
+> 本节为 §10 中引用但正文此前缺失的内部接口定义。本接口由 **RocketMQ 定时消息主触发**（评价完成+24h 逐单投递）；XXL-Job 每 5 分钟扫表兜底补偿（扫 `order.status=8` + `split_record.is_split_done=0`）；运营可在「分账失败人工重试」时手动触发。**不暴露给 C 端 / 技师端**。
+
+| 方法 | 路径 | 说明 | 调用方 |
+|---|---|---|---|
+| POST | `/api/v1/admin/order/{orderNo}/trigger-split` | **T+1 自动触发分账**（内部）；RocketMQ 定时消息主 + XXL-Job 兜底补偿 + 运营手工重试；成功置 `order.status=13` + `split_record.is_split_done=2` | RocketMQ / XXL-JOB / 运营后台"分账重试"按钮 |
 | GET | `/api/v1/admin/order/{orderNo}/split-status` | 查询分账进度（含 SplitChannel 返回的 `channelSerialNo`） | 运营后台分账记录页 |
 
 **`/trigger-split` 请求体** ：
@@ -880,16 +1205,27 @@ GET 请求使用 **pageNum + pageSize**，响应：
 > - 写入 Redis GEO（实时距离计算）+ MySQL（历史轨迹）双写
 > - 不与高敏感交易接口争抢资源
 
-### 7.2 IM WebSocket（可选，替代轮询）
+### 7.2 IM WebSocket + 运营实时推送（替代轮询）
 
 | 事件 | 路径 | 说明 |
 |---|---|---|
 | 建立连接 | `wss://host/ws/im?token=xxx` | 小程序/App 用 Socket.io 或原生 WebSocket |
-| 发送消息 | event: `send_message` | |
-| 接收消息 | event: `new_message` | |
-| 信号通知 | event: `order_signal` | 订单状态变更推送（替代小程序订阅消息）|
+| 建立运营后台连接 | `wss://host/ws/admin?token=xxx` | 运营后台专用通道（独立鉴权） |
+| 发送消息 | event: `send_message` | C 端/技师端 IM |
+| 接收消息 | event: `new_message` | C 端/技师端 IM |
+| 信号通知 | event: `order_signal` | 订单状态变更推送 |
+| **实时派单屏** | event: `dispatch_screen` | 派单监控大屏（10s 刷新统计数据） |
+| **抢单池更新** | event: `grab_pool_update` | 抢单大厅新增/抢走（§5.18 M2） |
+| **活动 ROI** | event: `activity_roi_realtime` | 活动 ROI 看板实时推进（§5.16 M2） |
+| **反作弊告警** | event: `cheat_detection_alert` | 高风险命中（≥0.85）实时推送（§5.14 M2） |
+| **城市配置变更** | event: `city_config_change` | 灰度推进/应急开关触发通知（§5.13 M2） |
+| **实验回滚** | event: `experiment_rollback_alert` | 护栏指标触发自动回滚告警（§5.19 M2） |
+| **CS 队列更新** | event: `cs_queue_update` | 技能组队列人数+最长等待（§5.23 M2）|
+| **CS 坐席状态** | event: `cs_agent_status` | 坐席状态聚合（空闲/通话/小休/离线）（§5.23 M2）|
+| **CS SLA 告警** | event: `cs_sla_alert` | 会话 SLA 进入黄色(<10min)/红色(<2min)（§5.27 M2）|
+| **CS 呼叫事件** | event: `cs_call_event` | 呼入/呼出/挂断事件流（§5.23 M2）|
 
-> 一期可先用「轮询 + 微信订阅消息」，IM 深度放 P1。
+> 一期 M1：send_message / new_message / order_signal / dispatch_screen 四个事件；M2 第一批新增 5 事件（加粗标注）；M2 CS 第二批新增 4 事件（cs_queue_update / cs_agent_status / cs_sla_alert / cs_call_event）。WS 连接需带 token 鉴权，断线重连策略：指数退避（1/2/4/8 秒）+ 最大重试 5 次 → 降级轮询。
 
 ---
 
@@ -916,27 +1252,37 @@ GET 请求使用 **pageNum + pageSize**，响应：
 
 | 端 | C 端 | 技师端 | 商户端 | 运营后台 | 公共 | 合计 |
 |---|---|---|---|---|---|---|
-| HTTP 接口数 | 44 | 31 | 28 | 56（§5.1-§5.12） | 9（含回调 3） | **168** |
+| HTTP 接口数 | **68**（user 60 + customer 8） | **41**（therapist，v1.14 前缀统一后） | **29**（merchant） | **191**（admin） | **10**（common） | **339** |
 
-> **当前生效计数（v1.5）= 168 唯一 HTTP 接口 + 3 个 WebSocket 事件 = 171 个服务端点入口**
+> **当前生效计数（v1.14）= 339 个唯一 HTTP 接口 + 13 个 WebSocket 事件 = 352 个服务端点入口**（v1.14 逐项清点纠偏：旧 §9 明细累计格长期少记 9 行，实测正文 METHOD 行去重 339，原 330 作废；68+41+29+191+10 = 339 端别交叉 ✓）
 >
-> 计数轨迹：v1.4 实测存活 162（其中 C 端 38：40 减 2 个「代码层面不实现」的划线接口）；v1.5 新增 6 个 C 端接口（logout、real-name、privacy-call、地址 PUT/DELETE、unread-count）→ **168**。营销活动/领券/Excel 导出为 M3（09 有入口、08 暂不承载）。
+> 计数轨迹：v1.4 实测存活 162；v1.5 新增 6 → 168；v1.6 M2 补位 59 → 227（含 WS 236）；v1.7 M2 CS 第二批补位 59 → 286（含 WS 299）；v1.8 技师安全中心+退款试算 6接口+§2.5升级 → 292（含 WS 305）；v1.9 个人中心+7（地址设默认1+足迹3+通知3）→ 299（含 WS 312）；v1.10 §5.29 保险/夜间/GPS/商户赋能 11接口 + §3.5 user-confirm-end + §2.5 confirm-start/end + §2.5 user/insurance/policy = +14 → 313（含 WS 326）；v1.11 B3 闭环 +3 C端投诉工单接口（POST创建/GET详情/POST附件）→ 316（含 WS 329）；**v1.13 PIPL 隐私权利 6 + C端理赔 1 · 323→330 · 联动 14 v1.4 新增5字典 + 19 §7 PIPL**；**v1.14 全文正文 METHOD 行 grep/awk 逐项重清点（含去重 `therapist/location/report` §3.5↔§7.1）→ 唯一 339 · 含 WS 端点 352 · 纠偏 330→339**（历史级差 227/286/292/299/313/316/323 各 HTTP 值经逐节复核，差额集中于旧 §9.2 分节行的累计式少记，本次起 §9.2 改为逐节实测值，累计格作废）。
 
-### 9.2 节明细（等价矩阵，加合 = 唯一 168）
+### 9.2 节明细（正文方法行实测矩阵，加合 = 唯一 339；v1.14 起改逐节实测，历史累计格作废）
 
-| 章节 | 说明 | 接口行数 |
+| 章节 | 说明 | 接口行数（唯一） |
 |---|---|---|
-| §2 用户端（C） | 2.1 登录+实名+2.2 首页+2.3 找技师+2.4 服务项目+2.5 下单+2.6 支付+2.7 跟踪+2.8 评价+2.9 个人中心 | **44**（38 存活 + v1.5 新增 6；划线 balance-pay 与 /user/balance 不计） |
-| §3 技师端 | 3.1 认证入驻+3.2 入驻申请+3.3 工作台+3.4 接单+3.5 履约+3.6 排班+3.7 收入+3.8 资料管理 | **31**（其中 §3.5「履约」的 therapist/location/report 与 §7.1 为**同一接口**，计 1 行） |
-| §4 商户端 | 4.1 登录与入驻+4.2 技师管理+4.3 项目管理+4.4 接单派单+4.5 订单管理+4.6 财务对账+4.7 子账号管理 | **28** |
-| §5.1-§5.11 运营后台（对外） | 5.1 登录+5.2 入驻审核+5.3 用户+5.4 技师商户+5.5 派单+5.6 订单监控+5.7 财务+5.8 营销+5.9 内容审核+5.10 风控+5.11 系统管理 | **54**（5.1=3、5.2=4、5.3=4、5.4=6、5.5=4、5.6=6、5.7=5、5.8=6、5.9=4、5.10=5、5.11=8；§5.4 rate 行已改 commission-tier，数不变） |
-| §5.12 分账触发（内部）| trigger-split + split-status（**不暴露给 C 端/技师端**） | **2** |
-| §6 公共 | 6.1 支付/退款/分账回调（3）+6.2 文件上传（2）+6.3 字典+城市（2）+6.4 地图逆地理+地址搜索（2） | **9** |
-| **合计**（按唯一接口行） | | **168** |
+| §2 用户端（C） | 2.1 登录+实名 6 + 2.2 首页 5 + 2.3 找技师 5（**G11 详情追加**）+ 2.4 服务项目 2（**G12 sku_list**）+ 2.5 下单 11（**G6 scene_type/duration_minutes** + G9 **confirm-start/confirm-end**；§2.7 跟踪行载于 §2.5 表内）+ 2.6 支付 2 + 2.8 评价 3 + 2.9 个人中心 23（G5 设默认 1 + G4 足迹 3 + G14 通知 3 + address/coupon 等 + v1.13 PIPL 六权利 6） | **57** |
+| §3 技师端 | 3.1 认证入驻 4 + 3.2 入驻申请 3 + 3.3 工作台 3 + 3.4 接单 5 + 3.5 履约 9（含 G9 用户端 confirm-start/confirm-end 2 行——user 前缀计入 C 端；location/report 与 §7.1 同一接口，按唯一路径归本节计 1）+ 3.6 排班 3 + 3.7 收入 2 + 3.8 资料管理 5 | **34** |
+| §4 商户端 | 4.1-4.7 | **28** |
+| §5.1-§5.11 运营后台（M1 基线） | 5.1 登录 3 + 5.2 入驻审核 4 + 5.3 用户管理 4 + 5.4 技师与商户管理 8（含 **§5.4 补充 B12 资质预警 expiring/exempt 2**）+ 5.5 派单调度 4 + 5.6 订单监控 5 + 5.7 财务管理 5 + 5.8 营销管理 9（**含 §5.8 活动扩展 online/offline/roi 3**）+ 5.9 内容审核 4 + 5.10 风控 5 + 5.11 系统管理 8 | **59** |
+| §5.12 分账触发（内部 T+1） | trigger-split + split-status | **2** |
+| §5.13-§5.22 运营后台（M2 扩展-第一批） | 4+4+5+7+12+4+7+6+5+2 全 10 模块 | **56** |
+| §5.23 运营后台-CS 呼叫中心 | call/records+search+queues+agents+transfer+3way+hold+download | **16** |
+| §5.24 运营后台-CS IVR 配置 | ivr/flows(CRUD+publish+archive+versions+simulate+nodes) | **8** |
+| §5.25 运营后台-CS 外呼任务 | outbound/tasks(CRUD+start+pause+stop+details+stats) | **8** |
+| §5.26 运营后台-CS 培训考试 | training/courses+questions+exams+agents+dashboard | **12** |
+| §5.27 工单中心 + 三端 IM 入口（G3/B4） | admin 15（tickets 7态6操作+merge+timeline+satisfaction+queue+stats）+ customer 8（C端工单/创建/附件，B3 v1.11）+ therapist cs/session 1 + merchant cs/session 1 | **25** |
+| §5.28 技师端安全中心（G2 关闭） | therapist/safety/*（emergency-contacts CRUD+set-default + sos-alert + share-trip + current-trip；v1.14 起前缀统一 therapist） | **8** |
+| §5.29 保险/夜间/GPS/商户赋能（G1/G7/G21/G19 关闭） | admin 10 + user 理赔 1（v1.13）+ common business-hours-check 1（G7） | **12** |
+| §5.30 商户合同管理（B11 关闭） | contract 详情/草稿/电子签署/PDF/版本历史 | **5** |
+| §6 公共接口 | 6.1 支付回调 3 + 6.2 文件上传 2 + 6.3 字典 2 + 6.4 地图/位置 2 | **9** |
+| §7.1 技师 GPS 位置上报 | 与 §3.5 location/report 同一接口，去重后计 0 | **0（去重）** |
+| **合计** | 57+34+28+59+2+56+16+8+8+12+25+8+12+5+9+0 = | **339** |
 
-> 校验：§2(44) + §3(31) + §4(28) + §5(54+2=56) + §6(9) = **168 唯一 HTTP 接口** ✓（§7.1 location/report 与 §3.5 同一接口，已在 §3 去重计 31 中，不重复计入）
->
-> 其它文档同步清单（v1.5：164→168）：00-README / 01-需求 / 11-开发计划 / 12-文件管理 / 17-测试策略 / 18-灰度发布（13 已无计数引用）
+> 校验：57+34+28+59+2+56+16+8+8+12+25+8+12+5+9 = **339 唯一 HTTP 接口** ✓（v1.14 grep/awk 对正文 METHOD 行逐行实测；`therapist/location/report` §3.5↔§7.1 同一接口去重计 1；划线「一期不做」2 行不计入；与 §9.1 端别交叉 68+41+29+191+10 = 339 ✓）。历史累计式（51+7+3+1…=323/330 诸式）因分节归属错位与少记 9 行作废，纠偏见文末 v1.14 变更记录。
+
+> 其它文档同步清单（v1.12：313→323）：00-README / 12-文件管理 / 07 v1.12 / 33 / 40 已联动同步
 
 ---
 
@@ -950,7 +1296,7 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | 3 技师出发 | arrive | 技师/系统（超 60min 未到→9 售后中）|
 | 4 已到达 | start | 技师 |
 | 5 服务中 | complete、extend、extend-confirm（用户确认加时补差，5→5 生效）| 技师/C端 |
-| 6 待评价 | confirm-complete、review-submit、refund-apply | C端/系统（48h 未评自动 5 星好评→7）|
+| 6 待用户确认(G9) | confirm-start(→6a)、confirm-end(→7 · 幂等兜底：confirm_status=0 时自动补发 confirm-start 0→1)、confirm-timeout(24h·→7)、refund-apply | C端/系统（24h 未确认自动通过→7）|
 | 7 已完成 | refund-apply（售后）、trigger-settle（RocketMQ 定时消息 T+1：24h 无售后申请自动 7→8，XXL-Job 每 5min 扫表兜底）| C端/系统自动 |
 | 8 待分账 | trigger-split（成功→13）、refund-apply（售后冻结分账→9）；分账失败**保持 8** 并挂 MANUAL 人工队列 | 系统/运营/C端 |
 | 9 售后中 | refund-audit（退款审核通过→10）、complaint-handle（resolve 部分退款→回 8 / 全额退款→10 / 恢复→7）、force-stop（服务异常终止，适用 5/6→9）| 运营 |
@@ -959,7 +1305,7 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | 12 已取消 | — 终态 | — |
 | 13 已分账 | complaint-handle（售后成立→9，佣金冲正 rollback）| 运营 |
 
-> **AI 开发提示（对齐 25 v1.2，共 14 态 0-13）**：6→7 评价完成后，7→8 由 **RocketMQ 定时消息 T+1** 触发（24h 无售后申请自动进入；6 待评价 48h 超时由系统自动 5 星好评）；8→13 由 `[POST /api/v1/admin/order/{orderNo}/trigger-split]`（内部分账接口，见 §5.12）成功触发；8→9 由售后申请 `refund-apply` 触发（冻结分账）；9→8 部分退款回环（佣金按退款后金额重算）；13→9 售后回退走 `rollback()` 佣金冲正；**分账失败保持 8** 并挂 MANUAL 人工队列（分账运维失败≠售后事件，绝不自动降级）。每个状态转换必须在 `order_status_log` 留痕；非法状态转换返回错误码 `20007`（订单状态不允许该操作，24-§3）。
+> **AI 开发提示（对齐 25 v1.2，共 14 态 0-13）**：6 待用户确认(G9)→7 由 confirm-end(用户主动·幂等兜底)+confirm-timeout(24h系统触发)完成；7→8 由 **RocketMQ 定时消息 T+1** 触发（24h 无售后申请自动进入）；G9 验收通过后 48h 未评由系统自动 5 星好评→7(已完成·评价附属)；8→13 由 `[POST /api/v1/admin/order/{orderNo}/trigger-split]`（内部分账接口，见 §5.12）成功触发；8→9 由售后申请 `refund-apply` 触发（冻结分账）；9→8 部分退款回环（佣金按退款后金额重算）；13→9 售后回退走 `rollback()` 佣金冲正；**分账失败保持 8** 并挂 MANUAL 人工队列（分账运维失败≠售后事件，绝不自动降级）。每个状态转换必须在 `order_status_log` 留痕；非法状态转换返回错误码 `20007`（订单状态不允许该操作，24-§3）。
 
 ---
 
@@ -970,5 +1316,13 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | v1.3 | 2026-10-26 | 设计文档冲突全量修复第 2 批：①§1.4 错误码表整体作废，改为唯一引用 24-错误码完整字典（旧码迁移映射见 24-§6.1；§10 旧码 1002→20007）；②全文 JSON 示例雪花 ID 字段 String 化（C-15）；③金额字段统一单位「分」+ BIGINT、出参序列化为 String（C07/C-23），含 originalPrice/travelFeeRule/splitAmount 等；④业务单号前缀 XD→XF（C23，§5.12）；⑤§10 状态机对齐 25 v1.2：14 态 0-13、7→8 RocketMQ 定时消息 T+1（24h 无售后自动进入）、6 态 48h 自动 5 星好评、8→13 trigger-split 成功、9 态 complaint-handle 部分退款回环、13→9 售后佣金冲正回退、分账失败保持 8 挂 MANUAL 人工队列；⑥时间示例统一 yyyy-MM-dd HH:mm:ss.SSS；⑦§9 接口计数复核仍为 166（无变化） |
 | v1.4 | 2026-10-26 | 删除技师端 `POST /api/v1/therapist/income/withdraw` 与商户端 `POST /api/v1/merchant/finance/withdraw` 两个提现接口（平台无钱包/提现体系，05 §1.3；资金由微信侧 T+1 自动结算）；接口计数 166→**164**（§3 技师 32→31、§4 商户 29→28），00/01/11/12/17/18 六文档同步；§3.7 收入节补无提现说明 |
 | v1.5 | 2026-10-26 | 第 5 批交叉审查（09×08 双向对照 + 三角一致性）：①**计数纠偏**：划线「一期不做」接口不计入，实测存活 162；新增 6 个 C 端接口（auth/logout、auth/real-name、order/{orderNo}/privacy-call 虚拟号、address/{id} PUT+DELETE、message/unread-count）→ **168**（§9 全表重算，§9.2 明细 4 处同步）；②§3 章头补 M1 商户端代操作双主体鉴权拍板注（05 §7）；③§2.7 track 事件扩 5 值（0=已接单/4=服务结束）；④§2.6 补 pay/wechat-jsapi 分工 + M1 Mock 通道说明；⑤§5.4 rate→commission-tier/{id}（对齐 07 无商户扁平费率列）；⑥§5.12 失败示例 20031→90019（24 §6.2 分账专用段）+ topic_order_split_done→TP_PAY_SPLIT_RESULT；⑦§10 状态机补 accept/reject 自环与回池、force-assign、C 端状态 1 取消、refund-audit、force-stop |
+| v1.6 | 2026-10-26 | **M2 接口补位（对齐 40-§19-§20 M2 短板修复）**：①§5.8 活动扩展 3 接口（online/offline/roi）；②新增 §5.13-§5.22 共 10 模块 56 接口（城市配置扩展 4/AI 反作弊 4/发票 5/自定义报表 7/客服机器人 12/派单 2.0 4/AB Test 7/处罚复训 6/工作台布局 5/多主体分账 2）；③§9.1 运营后台 56→115、合计 168→**227** 唯一 HTTP；④§9.2 节明细加 §5.8 活动扩展(+3)+§5.13-§5.22 M2(+56) 两行，校验公式全改 227；⑤§7.2 WebSocket 推扩展为「IM + 运营实时推送」，新增运营后台独立通道 ws/admin + M1 派单大屏事件 dispatch_screen + M2 5 事件（grab_pool_update/activity_roi_realtime/cheat_detection_alert/city_config_change/experiment_rollback_alert）+ 断线重连指数退避策略；⑥WS 事件计数 3→9；⑦40-§20 补录差异标注 $comment（08 已存在的活动/评价/投诉/风控敏感词/城市开通路径不再重复计数） |
+| v1.7 | 2026-10-26 | **M2 CS 客服系统接口补位（对齐 41-客服系统能力升级 + 07 v1.9 11 新表 + G3/G17/G18/B4 关闭）**：①新增 §5.23 呼叫中心 16 接口（call/records+search+queues+agents+transfer+3way+hold+download+cs/call/dashboard）；②新增 §5.24 IVR 配置 8 接口（ivr/flows CRUD+publish/archive/versions+simulate+nodes）；③新增 §5.25 外呼任务 8 接口（outbound/tasks CRUD+start/pause/stop+details+stats·G17 关闭）；④新增 §5.26 培训考试 12 接口（training/courses+questions+exams+agents+dashboard·G18 关闭）；⑤新增 §5.27 工单中心 15 接口（tickets 7态6操作+merge+timeline+satisfaction+queue+stats·G3 关闭）+ 三端 IM 入口 7 接口（C端4+技师1+商户1+工单中心1·B4 关闭）；⑥§9.1 运营后台 115→**169**/合计 227→**286** 唯一 HTTP / WS 事件 9→**13**（合计 299 端点）；⑦§7.2 追加 4 CS WS Topic（cs_queue_update/cs_agent_status/cs_sla_alert/cs_call_event）；⑧§9.2 节明细追加 §5.23-§5.27 五行 + 三端IM 三行，校验公式 286 |
+| v1.8 | 2026-10-27 | **G2 技师安全中心 + G8 退款规则产品化（+6 新接口路径，+8 行计数 · 286→292 · 联动 07 v1.10 + 40 §25 + 25 v1.5 §2）**：①新增 §5.28 技师端安全中心 8 接口（safety/emergency-contacts CRUD+set-default + 一键报警 sos-alert + 行程分享 share-trip + 当前订单 current-trip · G2 关闭）；②§2.5 cancel/refund-apply 升级出参 `refundAmount` 试算（按 07 v1.10 `refund_rule` 规则表档位 + 01 §4.1 四档阈值 · G8 关闭）；③§9.1 技师端 31→40（+8 安全中心 +1 IM）/ 合计 286→**292** / WS 13→**13**（合计 305 端点）；④§9.2 节明细追加 §5.28 行（+8），校验公式 292；⑤§10 状态机补 eventType=9 报警态（对齐 25 v1.5 §2） |
+| **v1.9** | **2026-10-27** | **G4 足迹 + G5 地址设默认 + G14 消息中心 C端（+7接口 · 292→299 · 联动 30个人中心入口 + 14 notification_type字典种子 + 09/36 UI映射）**：①§2.9 个人中心新增 7 接口——address/{id}/set-default 设默认地址（G5）+ footprint/list+POST 上报+DELETE 删除 足迹3接口（G4 · 30天TTL · 幂等key=userId+type+targetId+date · memory不落库 + 项目/技师浏览记录）+ notification/list+read-all+unread-count 通知3接口（G14 · 5类 [售后/系统/活动/工单/退款] · 角标红点分组计数）；②§9.1 用户端 44→**51**（+7个人中心）/ 合计 292→**299** / WS 13 不变（合计 312 端点）；③§9.2 §2 行数 44→51，校验公式 299；④对齐 14 v1.2 §3 `notification_type` 字典种子（6类：after_sale/system/activity/ticket/refund/announce）；⑤联动 30 个人中心入口 + 09/36 通知中心页 UI 映射 |
+| **v1.10** | **2026-10-27** | **G1 保险 + G6 场景 + G7 夜间 + G9 验收双确认 + G11 技师丰富 + G12 多时长 SKU + G21 行程安全 + G19 商户赋能（+14接口 · 299→313 · 联动 07 v1.11 + 40 §25.4-§25.7 + 25 v1.6 + 01 v1.7 + 31 v1.3 + 36 §5）**：①新增 §5.29 保险/夜间校验/行程安全/商户赋能 11 接口……|
+| **v1.11** | **2026-10-27** | **B3 闭环：补 C 端投诉工单 3 接口（+3 · 313→316）**：①§5.27 工单中心追加——`POST /customer/cs/tickets`（C端创建 · 投诉/退款/咨询/建议 · 投诉自动关联当前订单号 · IM 会话自动创建）+ `GET /customer/cs/tickets/{id}`（工单详情 · IM+时间线+附件 · owner/运营鉴权）+ `POST /customer/cs/tickets/{id}/attachment`（证据附件 · JPG/PNG≤10MB · MSS CDN）；②§9.1 用户端 55→**58**/合计 313→**316**（WS 329 端点）；③§9.2 CS行 +7，校验 316 |
+| **v1.13** | **2026-10-29** | **PIPL 隐私权利 6 接口 + C端理赔 1 接口（+7接口 · 323→330 · 联动 19 §7 PIPL + G1 保险闭环 + 14 新增 safety_event_type/priority/insurance_type/status/refund_audit_level 字典）**：①新增 §2.9 C端 `POST /api/v1/user/privacy/data-export` 数据可携权 + `POST account-deactivate` 账户注销权 + `GET data-summary` 查阅权 + `PUT consent-revoke` 撤回同意权 + `DELETE delete-data` 删除权 + `POST profile-edit-request` 更正权（PIPL/GDPR 六项权利一次到位）；②新增 §5.29 `POST /api/v1/user/insurance/{policyNo}/claim` C端用户发起理赔（G1 用户侧报案）；③§9.1 计数 323→**330**（端点 336→343 · WS 事件 13 不变；后经查 v1.14 逐项清点纠偏为 339/352）；④§9.2 追加 §2.9(+6)+§5.29(+1)，校验 330 |
+| **v1.14** | **2026-11-04** | **§9 计数表崩坏纠偏 + 技师端前缀统一（330→339 · 343→352 · 联动 07 v1.14 + 25 v1.7 + 05 §1.1 therapist 权威前缀裁决）**：①**逐项清点方法**：awk 扫正文 L76-1246 全部 METHOD 表格行（`^\|(GET\|POST\|PUT\|DELETE\|PATCH)\|`）共 340 行，METHOD+PATH 全局去重后 **339**（唯一重复 `POST /api/v1/therapist/location/report` 为 §3.5↔§7.1 同一接口）；划线「一期不做」2 行（balance-pay/user/balance）天然不入式；§8 无方法行。②旧 §9 崩坏现场：§9.1 合计格 323 与同表生效行 330/343 并存矛盾，§9.2 合计式实加 341、校验式实加 347、标题「唯一 286」三处互斥——**判定累计式分节归属长期漂移少记 9 行，以实测 339 为准纠偏**（+9 集中于 §5.1-§5.11 基线 54+3→实测 59、§5.27 15→25、§2 51→57 等分节行少记/双记）；§9.1 重写为端别实测（68+41+29+191+10=339 ✓）、§9.2 改为逐节实测矩阵（57+34+28+59+2+56+16+8+8+12+25+8+12+5+9=339 ✓）；生效行 339 HTTP + 13 WS = **352 端点**；头部同步 330/343→339/352。③头部 v1.6/v1.7/v1.8 级差勘正 234/293/301→**236/299/305**、v1.8「8接口」→「6接口」——以变更记录明细与 WS 链（v1.6 期 WS=9，v1.7 +4→13，此后恒 13）交叉验证为准。④技师端前缀统一：§5.27 cs/session 1 行 + §5.28 safety 8 行，共 **9 处 `/api/v1/technician/`→`/api/v1/therapist/`**（05 号曾裁决 tech 前缀作废、§1.1 权威前缀 therapist；admin 侧 `/api/v1/admin/technician/punish|training` 6 行为运营后台资源名，与 07 表 technician_punish/technician_training 对齐，**不改**）；改名后去重清点仍 339 无碰撞。⑤L1334 v1.13 行「WS 336 端点不变」口径修正为「端点 336→343 · WS 事件 13 不变」并加纠偏注。⑥§5.28 sos-alert「创建 P0 工单」为 25 v1.7 报警分流拆分的权威依据（25 侧 9d 行同步 SOS→P0 / GPS偏离→P1） |
 
 ---
