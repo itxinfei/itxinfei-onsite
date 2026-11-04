@@ -1,6 +1,6 @@
 -- ============================================================
 -- 心飞到家 · 初始化数据 SQL
--- 版本 v1.5　日期 2026-11-04
+-- 版本 v1.6　日期 2026-11-04
 -- 数据库：MySQL 8.0 (utf8mb4)
 -- 依赖：[07-数据库表结构设计.md](07-数据库表结构设计.md)（本版列集与 07 逐表对齐；**07 版本号与表数以 07 头部为准**，第 6 批去除原写死 v1.13）
 -- 覆盖：region 省市区 / city_open 城市开通 / sys_dict 字典 /
@@ -414,7 +414,7 @@ INSERT INTO `commission_tier_rule` (`id`, `scope_type`, `merchant_id`, `tier_min
 -- WHERE id = 1;
 
 -- ────────────────────────────────────────────────────────────
--- 11. sys_config 系统配置中心种子（本文件落地 30 条；参数中心 35 全量 32 项 = 本 30 + 首页运营组 2 待补录，全量项数以 35 头部为准）
+-- 11. sys_config 系统配置中心种子（本文件落地 32 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）；全量项数以 35 头部为准）
 --     config_value 以字符串存储 + type 驱动校验（07 §6.2）
 --     config_group 对齐运营后台 11 个菜单分区
 --     id 固定为小整数以便开发（生产走雪花 ID；部署前安全审查）
@@ -479,10 +479,18 @@ VALUES
   -- ---------- SYSTEM 系统级 ----------
   (1201,'system.config_cache_ttl_seconds',  '配置缓存TTL(秒)',           '300',     2, '60-3600','300',   'SYSTEM',    'sys_config Redis 缓存 TTL；变更后 ≤ TTL 时间全节点可见', 1);
 
--- ---------- HOMEPAGE 首页运营（第 6 批登记：种子待补录，本轮不落 INSERT 以免凭空造值） ----------
--- 参数中心 35 §3.13 已定义 #31 homepage.kingkong_slots、#32 homepage.scene_operation_slots（JSON 类型，随 36 号交叉审查登记），
--- 但两键的 config_value / default_value 具体 JSON 结构尚未在 35 定稿；为避免臆造取值，本文件**暂不落此两条种子**，
--- 待 35 首页运营组 §3.13 结构定稿后由 M1 Week0 初始化补录（届时补入上述 30 条 VALUES 之后，id 顺延 1301/1302）。
+-- ---------- HOMEPAGE 首页运营（第 8 批补录：结构定稿于 35 §3.13.1，关闭 45 §8.2 O-2；id 顺延 1301/1302，value_type=5 JSON） ----------
+INSERT INTO `sys_config`
+  (`id`, `config_key`, `config_name`, `config_value`, `value_type`, `allowed_range`, `default_value`, `config_group`, `description`, `is_hot_reload`)
+VALUES
+  (1301,'homepage.kingkong_slots',        '首页服务金刚区配置',
+   '[{"id":1,"icon":"肩颈","badge":"🔥热","title":"肩颈推拿","subtitle":"30分钟解乏","route":"/pages/therapist/list?tag=shoulder","enabled":true},{"id":2,"icon":"全身","badge":"","title":"全身中式","subtitle":"60分钟深透","route":"/pages/therapist/list?tag=fullbody","enabled":true},{"id":3,"icon":"足疗","badge":"","title":"足疗按摩","subtitle":"45分钟足底","route":"/pages/therapist/list?tag=foot","enabled":true},{"id":4,"icon":"腰部","badge":"","title":"腰椎调理","subtitle":"45分钟护腰","route":"/pages/therapist/list?tag=waist","enabled":true},{"id":5,"icon":"特色","badge":"","title":"精油SPA","subtitle":"60分钟放松","route":"/pages/therapist/list?tag=spa","enabled":true},{"id":6,"icon":"券包","badge":"即将","title":"我的卡券","subtitle":"次卡/优惠券","route":"/pages/coupon/list","enabled":false}]',
+   5, '数组≤6；必填id/icon/title/route/enabled（35 §3.13.1）', '[]', 'HOMEPAGE',
+   '服务金刚区六项可配（36 §2.3）；#6 卡券位 enabled=false=M3 启用口径（37 裁决④/40 §15）；⚠ route ?tag= 筛选参数无 08 契约（缺口登记 45 §8.2 O-10，前端路由层消化，禁后端发明 tag）', 1),
+  (1302,'homepage.scene_operation_slots', '首页场景运营位配置',
+   '[{"id":1,"type":"solar_term","label":"🍂霜降护腰季","title":"腰椎调理45min","cta":"立即预约","route":"/pages/therapist/list?tag=waist","start_date":"2026-10-23","end_date":"2026-11-06","enabled":true},{"id":2,"type":"audience","label":"💻程序员肩颈","title":"30min速查","cta":"立即预约","route":"/pages/therapist/list?tag=shoulder","start_date":null,"end_date":null,"enabled":true}]',
+   5, '数组≤3；type∈solar_term/audience/hot_event(M2)（35 §3.13.1）', '[]', 'HOMEPAGE',
+   '场景运营位卡片可配（36 §2.6）；M1 两张=节气+人群；hot_event 枚举 M2 第 3 张预留，M1 种子不得出现；日期为演示值，运营改值=改业务规则', 1);
 
 -- ────────────────────────────────────────────────────────────
 -- 版本历史（Changelog）
@@ -497,6 +505,9 @@ VALUES
 --   ①§11 sys_config 头注「全量 22 项」计数勘误——本文件实际落地 **30 条种子**；参数中心 35 的全量口径为 **32 项**（= 本 30 项 + 首页运营组 2 项：homepage.kingkong_slots / homepage.scene_operation_slots，此 2 键 35 已标「待补录种子」，本文件暂未落，见 §11 尾注）；全量项数以 35 头部为准。
 --   ②运行态业务表 safety_event / insurance_policy / merchant_contract **确认无表行种子**（本文件仅登记其 sys_dict 枚举字典：safety_event_type/safety_priority/insurance_type/insurance_status）——此为**有意设计**（业务事件/保单/合同为运行态数据，非初始化种子），见 §3 尾注；如后续文档声称本文件含这三表种子，属误述。
 --   ③头部「依赖 07 v1.13」写死版本改为「07 版本号以其头部为准」（07 正被并行批次修订）。
+-- v1.6 2026-11-04 第 8 批体系补缺（关闭 45 §8.2 O-2）：HOMEPAGE 两条种子补录（id 1301 homepage.kingkong_slots / 1302 homepage.scene_operation_slots，
+--             value_type=5，JSON 结构定稿于 35 §3.13.1，逐项对齐 36 §2.3/§2.6）；sys_config 种子 30→**32 条**，与 35 全量口径对合；
+--             ⚠ route ?tag= 筛选参数无 08 therapist/list 契约，登记 45 §8.2 O-10（前端路由层消化，禁后端发明 tag）。
 
 -- ────────────────────────────────────────────────────────────
 -- END OF FILE
