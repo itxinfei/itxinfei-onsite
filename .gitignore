@@ -1,0 +1,7 @@
+# 本机私有配置，不入库
+.qoder/settings.local.json
+
+# OS / 编辑器临时文件
+Thumbs.db
+Desktop.ini
+.DS_Store
