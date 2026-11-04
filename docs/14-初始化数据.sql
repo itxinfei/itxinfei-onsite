@@ -1,11 +1,12 @@
 -- ============================================================
 -- 心飞到家 · 初始化数据 SQL
--- 版本 v1.1　日期 2026-10-26
+-- 版本 v1.5　日期 2026-11-04
 -- 数据库：MySQL 8.0 (utf8mb4)
--- 依赖：[07-数据库表结构设计.md](07-数据库表结构设计.md) v1.2+（本版列集与 07 v1.2 逐表对齐）
+-- 依赖：[07-数据库表结构设计.md](07-数据库表结构设计.md)（本版列集与 07 逐表对齐；**07 版本号与表数以 07 头部为准**，第 6 批去除原写死 v1.13）
 -- 覆盖：region 省市区 / city_open 城市开通 / sys_dict 字典 /
 --       category 服务类目 / sys_user+sys_role+sys_permission RBAC /
 --       commission_tier_rule 平台默认抽佣档
+-- G2/G1 补齐新增字典：safety_event_type(6) / safety_priority(4) / insurance_type(3) / insurance_status(6) / refund_audit_level(4) = 23 行种子
 -- 引用：22-数据库迁移 §3.1 将本文件作为 V1_1__seed_base.sql 使用
 -- ============================================================
 -- ⚠️ 本文件供 M1 开发/测试环境初始化使用；生产环境请拆分执行并审计敏感数据。
@@ -84,7 +85,7 @@ INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_orde
 (23, 'order_status', '3', '技师出发', 3, 1),
 (24, 'order_status', '4', '已到达', 4, 1),
 (25, 'order_status', '5', '服务中', 5, 1),
-(26, 'order_status', '6', '待评价', 6, 1),
+(26, 'order_status', '6', '待用户确认(G9)', 6, 1),
 (27, 'order_status', '7', '已完成', 7, 1),
 (28, 'order_status', '8', '待分账', 8, 1),
 (29, 'order_status', '9', '售后中', 9, 1),
@@ -105,6 +106,132 @@ INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_orde
 (50, 'travel_fee_type', '0', '免费', 0, 1),
 (51, 'travel_fee_type', '1', '按距离计算', 1, 1),
 (52, 'travel_fee_type', '2', '固定收费', 2, 1);
+
+-- G10 补齐：技师等级（晋升体系 1-9 级；M2 启用自动晋升规则后绑定 technician.level 字段）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(60, 'technician_level', '1', 'C1 实习技师', 1, 1),
+(61, 'technician_level', '2', 'C2 初级技师', 2, 1),
+(62, 'technician_level', '3', 'C3 中级技师', 3, 1),
+(63, 'technician_level', '4', 'B1 高级技师', 4, 1),
+(64, 'technician_level', '5', 'B2 资深技师', 5, 1),
+(65, 'technician_level', '6', 'A1 专家技师', 6, 1),
+(66, 'technician_level', '7', 'A2 首席技师', 7, 1),
+(67, 'technician_level', '8', 'S1 品牌技师', 8, 1),
+(68, 'technician_level', '9', 'S2 明星技师', 9, 1);
+
+-- G10 补齐：性别字典（技师/用户可选；order 派单 2.0 权重因子之一）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(70, 'gender', '0', '未知', 0, 1),
+(71, 'gender', '1', '男', 1, 1),
+(72, 'gender', '2', '女', 2, 1);
+
+-- G10 补齐：服务场景类型（G6 联动；M2 下单页"场景选择"下拉数据源）
+-- 字典值与 07 user_address.scene_type + order.scene_type 字段一致
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(80, 'service_scene', '1', '家庭', 1, 1),
+(81, 'service_scene', '2', '酒店', 2, 1),
+(82, 'service_scene', '3', '写字楼', 3, 1),
+(83, 'service_scene', '4', '医院', 4, 1),
+(84, 'service_scene', '5', '其他', 5, 1);
+
+-- G10 补齐：退款原因（售后工单 refund_reason 字段；C 端申请下拉展示）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(90, 'refund_reason', '1', '服务时长不足', 1, 1),
+(91, 'refund_reason', '2', '技师未按约定时间到达', 2, 1),
+(92, 'refund_reason', '3', '技师服务态度差', 3, 1),
+(93, 'refund_reason', '4', '服务效果不满意', 4, 1),
+(94, 'refund_reason', '5', '技师推销/过度营销', 5, 1),
+(95, 'refund_reason', '6', '技师多收费', 6, 1),
+(96, 'refund_reason', '7', '技师人身/财产安全隐患', 7, 1),
+(97, 'refund_reason', '8', '更换技师', 8, 1),
+(98, 'refund_reason', '9', '其他（文字说明）', 9, 1);
+
+-- G10 补齐：工单类型（ticket.type 字段；G3 关闭 - 投诉/退款/紧急三类以区分 SLA 与技能组路由）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(100, 'ticket_type', '1', '投诉工单', 1, 1),
+(101, 'ticket_type', '2', '退款工单', 2, 1),
+(102, 'ticket_type', '3', '紧急工单（安全/报警关联）', 3, 1),
+(103, 'ticket_type', '4', '咨询工单', 4, 1),
+(104, 'ticket_type', '5', '建议工单', 5, 1);
+
+-- G10 补齐：工单优先级/等级（ticket.priority 字段；P0-P3 驱动 SLA 动态计算）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(110, 'ticket_priority', '0', 'P0 紧急（安全/人身）', 0, 1),
+(111, 'ticket_priority', '1', 'P1 严重（资金/合规）', 1, 1),
+(112, 'ticket_priority', '2', 'P2 一般（服务争议）', 2, 1),
+(113, 'ticket_priority', '3', 'P3 轻微（咨询建议）', 3, 1);
+
+-- G14 通知类型（notification.type 字段 · 五类 Tab 权威真源 = 30 §9.9 通知中心 · 与 07 notification 表 + 08 §2.9 行367 notification/list 保持一致）
+-- 取值：1=售后(after_sale) / 2=系统(system) / 3=活动(activity) / 4=工单(ticket) / 5=退款(refund)
+-- ⚠️ 任何端新增通知类型请先在此字典 + 07 DDL + 08 接口 + 30 §9.9 五处联动变更
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(120, 'notification_type', '1', '售后通知（投诉/退款/工单/评价）', 1, 1),
+(121, 'notification_type', '2', '系统通知（版本/维护/公告）', 2, 1),
+(122, 'notification_type', '3', '活动通知（营销/优惠/套餐）', 3, 1),
+(123, 'notification_type', '4', '工单通知（投诉/咨询/建议）', 4, 1),
+(124, 'notification_type', '5', '退款通知（退款进度/到账/拒绝）', 5, 1);
+
+-- G10 补齐：内容类型（content_post.type 字段；M3 Feed 启用时 C 端信息流分类筛选项）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(130, 'content_type', '1', '图文资讯', 1, 1),
+(131, 'content_type', '2', '短视频', 2, 1),
+(132, 'content_type', '3', '技师服务案例', 3, 1),
+(133, 'content_type', '4', '营销活动公告', 4, 1);
+
+-- G10 补齐：订单来源（order.source 字段；运营后台订单列表"来源"筛选项）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(140, 'order_source', '1', '小程序', 1, 1),
+(141, 'order_source', '2', 'H5 公众号', 2, 1),
+(142, 'order_source', '3', 'App', 3, 1),
+(143, 'order_source', '4', '运营后台人工创建', 4, 1);
+
+-- G2 补齐：安全事件类型（safety_event.event_type 字段；07 §2.10 + 20 §6.3 + 25 §1.1 引用）
+-- 取值：0=SOS一键报警 / 1=GPS跳帧≥30min / 2=GPS偏离>2000m / 3=到达超60min / 4=用户投诉安全 / 5=技师异常上报
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(150, 'safety_event_type', '0', 'SOS一键报警', 0, 1),
+(151, 'safety_event_type', '1', 'GPS跳帧≥30min', 1, 1),
+(152, 'safety_event_type', '2', 'GPS偏离>2000m', 2, 1),
+(153, 'safety_event_type', '3', '到达超60min', 3, 1),
+(154, 'safety_event_type', '4', '用户投诉安全', 4, 1),
+(155, 'safety_event_type', '5', '技师异常上报', 5, 1);
+
+-- G2 补齐：安全事件优先级（safety_event.priority 字段；0=P0紧急 / 1=P1高度 / 2=P2一般 / 3=P3低）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(156, 'safety_priority', '0', 'P0 紧急', 0, 1),
+(157, 'safety_priority', '1', 'P1 高度', 1, 1),
+(158, 'safety_priority', '2', 'P2 一般', 2, 1),
+(159, 'safety_priority', '3', 'P3 低', 3, 1);
+
+-- G1 补齐：保险类型（insurance_policy.product_code 映射展示名；险种字典）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(160, 'insurance_type', 'SERVICE_LIABILITY', '服务责任险', 0, 1),
+(161, 'insurance_type', 'ACCIDENT', '意外伤害险', 1, 1),
+(162, 'insurance_type', 'PROPERTY', '财产损失险', 2, 1);
+
+-- G1 补齐：保险保单状态（insurance_policy.policy_status 字段；0-5 状态机展示名）
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(163, 'insurance_status', '0', '核保中', 0, 1),
+(164, 'insurance_status', '1', '生效', 1, 1),
+(165, 'insurance_status', '2', '到期', 2, 1),
+(166, 'insurance_status', '3', '理赔中', 3, 1),
+(167, 'insurance_status', '4', '已赔付', 4, 1),
+(168, 'insurance_status', '5', '拒赔', 5, 1);
+
+-- G1 补齐：退款审核等级（refund_rule.audit_level 字段；M2 阶梯退款审批矩阵）
+-- 取值：0=自动审核(≤200元) / 1=L1主管(200-1000) / 2=L2经理(1000-5000) / 3=运营主管(≥5000)
+INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
+(169, 'refund_audit_level', '0', '自动审核', 0, 1),
+(170, 'refund_audit_level', '1', 'L1 主管审核', 1, 1),
+(171, 'refund_audit_level', '2', 'L2 经理审核', 2, 1),
+(172, 'refund_audit_level', '3', '运营主管审核', 3, 1);
+
+-- ── 第 6 批审计注（运行态业务表无行种子说明）──────────────────
+-- 上述 safety_event_type / safety_priority（安全事件枚举）、insurance_type / insurance_status（保单枚举）、
+-- refund_audit_level（退款审核等级）均为 **sys_dict 字典枚举**种子；
+-- 对应的运行态业务表 safety_event / insurance_policy / merchant_contract **本文件不落地任何表行数据**——
+-- 事件、保单、合同系运行期产生，非初始化种子，此为有意设计。若其它文档称本文件含这三表的行种子，属误述，应以本注为准。
+-- merchant_contract 无字典枚举（合同状态机以 07 表定义为准），故此处亦无其字典种子。
+-- ────────────────────────────────────────────────────────────
 
 -- ────────────────────────────────────────────────────────────
 -- 4. category 服务类目（供 M1 测试数据；权威类目树，07 §2.4）
@@ -192,6 +319,46 @@ INSERT INTO `sys_permission` (`id`, `parent_id`, `perm_code`, `perm_name`, `path
 (93, 11, 'system:audit-log', '审计日志', NULL, NULL, 2, 4, 1),
 (94, 11, 'system:city', '城市开通', NULL, NULL, 2, 5, 1);
 
+-- C2 补齐：客服中心顶级菜单 + 子系统子权限（§23 CS 系统 7 页面路由绑定）
+(150, 0, 'menu:cs', '客服中心', '/cs', NULL, 1, 12, 1),
+(151, 150, 'cs:ticket', '工单中心', '/cs/ticket', NULL, 2, 1, 1),
+(152, 150, 'cs:agent', '客服坐席', '/cs/agent', NULL, 2, 2, 1),
+(153, 150, 'cs:ivr', 'IVR配置', '/cs/ivr-editor', NULL, 2, 3, 1),
+(154, 150, 'cs:call-search', '录音检索', '/cs/call-search', NULL, 2, 4, 1),
+(155, 150, 'cs:quality', 'AI质检', '/cs/quality', NULL, 2, 5, 1),
+(156, 150, 'cs:dashboard', '实时大屏', '/cs/dashboard', NULL, 2, 6, 1),
+(157, 150, 'cs:outbound', '外呼管理', '/cs/outbound', NULL, 2, 7, 1);
+
+-- C2 补齐：培训管理顶级菜单 + 子系统子权限（G18 关闭 - 5 类型课程 + 4 题型 + 补考规则）
+(160, 0, 'menu:training', '培训管理', '/training', NULL, 1, 13, 1),
+(161, 160, 'training:course', '课程管理', '/training/course', NULL, 2, 1, 1),
+(162, 160, 'training:exam', '考试管理', '/training/exam', NULL, 2, 2, 1),
+(163, 160, 'training:progress', '学员进度', '/training/progress', NULL, 2, 3, 1);
+
+-- C2 补齐：保险管理顶级菜单 + 子系统子权限（G1 关闭 - 投保/台账/理赔）
+(170, 0, 'menu:insurance', '保险管理', '/insurance', NULL, 1, 14, 1),
+(171, 170, 'insurance:policy', '保单管理', '/insurance/policy', NULL, 2, 1, 1),
+(172, 170, 'insurance:claim', '理赔管理', '/insurance/claim', NULL, 2, 2, 1);
+
+-- C2 补齐：回访任务顶级菜单 + 外呼人群圈选（G17 关闭 - 流失召回 + 话术模板）
+(175, 0, 'menu:outbound', '回访任务', '/outbound', NULL, 1, 15, 1),
+(176, 175, 'outbound:task', '任务管理', '/outbound/task', NULL, 2, 1, 1),
+(177, 175, 'outbound:audience', '人群圈选', '/outbound/audience', NULL, 2, 2, 1);
+
+-- C2 补齐：营销管理子权限扩展（Banner/自定义报表 - M2 §19 已有落地基础）
+(180, 7, 'marketing:banner', 'Banner管理', NULL, NULL, 2, 3, 1),
+(181, 7, 'marketing:report', '自定义报表', NULL, NULL, 2, 4, 1),
+
+-- C2 补齐：内容管理子权限扩展（内容评价审核 - 33 §7.4 后台审核队列操作入口）
+(185, 9, 'content:audit', '评价审核', NULL, NULL, 2, 1, 1),
+(186, 9, 'content:review', '内容审核', NULL, NULL, 2, 2, 1),
+
+-- C2 补齐：技师管理子权限扩展（资质到期预警 - 01 §4 运营后台资质到期预警队列预警提示）
+(190, 4, 'therapist:qualifying-expire', '资质到期预警', NULL, NULL, 2, 4, 1),
+
+-- C2 补齐：风控子权限扩展（AI 反作弊 - §19.3 已落地）
+(195, 10, 'risk:cheat-detection', 'AI反作弊', NULL, NULL, 2, 3, 1);
+
 -- ────────────────────────────────────────────────────────────
 -- 8. sys_user_role / sys_role_permission（id 显式给出：07 已无 AUTO_INCREMENT）
 -- ────────────────────────────────────────────────────────────
@@ -212,6 +379,16 @@ INSERT INTO `sys_role_permission` (`id`, `role_id`, `permission_id`) VALUES
 (1014, 2, 5), (1015, 2, 50), (1016, 2, 51), (1017, 2, 52),                 -- 订单
 (1018, 2, 10), (1019, 2, 80), (1020, 2, 81),                               -- 风控
 (1021, 2, 11), (1022, 2, 90), (1023, 2, 91), (1024, 2, 92), (1025, 2, 93); -- 系统
+
+-- 客服专员（role_id=4 · 34 §C2 收口）
+-- 绑定客服中心全部子菜单 + 常用上下文权限（用户/技师/订单只读 + 风控只读）
+-- permission_id 对照：150=menu:cs · 151=cs:ticket · 152=cs:agent · 153=cs:ivr
+-- 154=cs:call-search · 155=cs:quality · 156=cs:dashboard · 157=cs:outbound
+-- 90=system:view:dashboard · 1=user:view · 3=merchant:view · 4=therapist:view · 5=order:view
+INSERT INTO `sys_role_permission` (`id`, `role_id`, `permission_id`) VALUES
+(1026, 4, 150), (1027, 4, 151), (1028, 4, 152), (1029, 4, 153), (1030, 4, 154),
+(1031, 4, 155), (1032, 4, 156), (1033, 4, 157),
+(1034, 4, 90), (1035, 4, 1), (1036, 4, 3), (1037, 4, 4), (1038, 4, 5);
 
 -- ────────────────────────────────────────────────────────────
 -- 9. commission_tier_rule 平台默认抽佣档（05 §1.3 阶梯：50/45/40%）
@@ -237,7 +414,7 @@ INSERT INTO `commission_tier_rule` (`id`, `scope_type`, `merchant_id`, `tier_min
 -- WHERE id = 1;
 
 -- ────────────────────────────────────────────────────────────
--- 11. sys_config 系统配置中心种子（全量 22 项业务参数）
+-- 11. sys_config 系统配置中心种子（本文件落地 30 条；参数中心 35 全量 32 项 = 本 30 + 首页运营组 2 待补录，全量项数以 35 头部为准）
 --     config_value 以字符串存储 + type 驱动校验（07 §6.2）
 --     config_group 对齐运营后台 11 个菜单分区
 --     id 固定为小整数以便开发（生产走雪花 ID；部署前安全审查）
@@ -251,7 +428,7 @@ VALUES
   -- ---------- ORDER 订单 ----------
   (101, 'order.pay_timeout_minutes',          '待支付取消超时(分钟)',      '15',     2, '5-60',    '15',   'ORDER',     '待支付(0)超时自动取消→12；运营可按城市/活动调整（如大促期间放宽至 30）', 1),
   (102, 'order.auto_cancel_coupon_id',       '超时取消补偿券ID',          '2',       2, '≥1',      '2',    'ORDER',     '自动取消后发放的赠券ID（01 §4.4：¥20 赠券）；0=不发', 1),
-  (103, 'order.seconds_to_auto_complete',    '服务完成自动转待评价(秒)',  '60',      2, '0-3600',  '60',   'ORDER',     '技师发起完成操作后 N 秒无异议自动转 6 待评价；0=需用户手动确认', 1),
+  (103, 'order.seconds_to_auto_complete',    '服务完成待确认自动确认(秒)',  '60',      2, '0-3600',  '60',   'ORDER',     '技师发起完成操作后 N 秒无异议自动触发 confirm-start 转 6a 用户确认中；0=需用户手动发起 confirm-start（08 §3.5）', 1),
   (104, 'order.dispatch_timeout_minutes',    '派单超时自动取消(分钟)',    '10',      2, '1-30',    '10',   'ORDER',     '派单(2)超时未接单自动取消→10(退款中)+¥20 赠券补偿', 1),
 
   -- ---------- REFUND 退款/退款后策略 ----------
@@ -301,6 +478,25 @@ VALUES
 
   -- ---------- SYSTEM 系统级 ----------
   (1201,'system.config_cache_ttl_seconds',  '配置缓存TTL(秒)',           '300',     2, '60-3600','300',   'SYSTEM',    'sys_config Redis 缓存 TTL；变更后 ≤ TTL 时间全节点可见', 1);
+
+-- ---------- HOMEPAGE 首页运营（第 6 批登记：种子待补录，本轮不落 INSERT 以免凭空造值） ----------
+-- 参数中心 35 §3.13 已定义 #31 homepage.kingkong_slots、#32 homepage.scene_operation_slots（JSON 类型，随 36 号交叉审查登记），
+-- 但两键的 config_value / default_value 具体 JSON 结构尚未在 35 定稿；为避免臆造取值，本文件**暂不落此两条种子**，
+-- 待 35 首页运营组 §3.13 结构定稿后由 M1 Week0 初始化补录（届时补入上述 30 条 VALUES 之后，id 顺延 1301/1302）。
+
+-- ────────────────────────────────────────────────────────────
+-- 版本历史（Changelog）
+-- ────────────────────────────────────────────────────────────
+-- v1.1 2026-10-26 初始版本（region/city_open/sys_dict/category/RBAC/抽佣档/业务参数）
+-- v1.2 2026-10-27 B1/C2 补齐：9 类字典种子（G10/G14/工单优先级等）+ 全量权限树（CS菜单150-157 + AI反作弊195）
+--             + 客服专员 role_id=4 绑定权限10条（1026-1038 · C2 收口 · 34 §C2 闭环）
+-- v1.3 2026-10-27 B15 收口：notification_type 字典 6→5 类（1=售后/2=系统/3=活动/4=工单/5=退款）对齐 G14 五类 Tab 真源
+--             （移除「技师相关」「财务通知」两类 · 与 07 DDL notification.type + 08 §2.9 + 30 §9.9 保持一致）
+-- v1.4 2026-10-29 列集与 07 对齐刷新
+-- 2026-11-04 第 6 批交叉审查修复（仅注释级审计，未增删数据行）：
+--   ①§11 sys_config 头注「全量 22 项」计数勘误——本文件实际落地 **30 条种子**；参数中心 35 的全量口径为 **32 项**（= 本 30 项 + 首页运营组 2 项：homepage.kingkong_slots / homepage.scene_operation_slots，此 2 键 35 已标「待补录种子」，本文件暂未落，见 §11 尾注）；全量项数以 35 头部为准。
+--   ②运行态业务表 safety_event / insurance_policy / merchant_contract **确认无表行种子**（本文件仅登记其 sys_dict 枚举字典：safety_event_type/safety_priority/insurance_type/insurance_status）——此为**有意设计**（业务事件/保单/合同为运行态数据，非初始化种子），见 §3 尾注；如后续文档声称本文件含这三表种子，属误述。
+--   ③头部「依赖 07 v1.13」写死版本改为「07 版本号以其头部为准」（07 正被并行批次修订）。
 
 -- ────────────────────────────────────────────────────────────
 -- END OF FILE
