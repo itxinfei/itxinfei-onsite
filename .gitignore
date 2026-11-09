@@ -1,20 +1,63 @@
-# 本机私有配置，不入库
-.qoder/
+# ============================================================
+# 心飞到家（xfdj）· Gitee 只发布可开源内容
+# 规则正文见 AGENTS.md §8；本文件是唯一执行点，禁止 git add -f 绕过。
+# ============================================================
 
-# AI 开发工具产物（不进 Gitee）
-.workbuddy/
-.creative-design/
-
-# AI 协作指令文件（引用内部需求文档，仅本地保留）
+# --- AI 协作指令文件（引用内部需求文档，仅本地保留）---
 /AGENTS.md
 /CLAUDE.md
+.cursorrules
+.github/copilot-instructions.md
 
-# 需求文档仅本地保留：Gitee 只发布代码与本项目品牌 Logo 资产
+# --- AI 开发工具目录（会话/缓存/设计源，不入库）---
+.workbuddy/
+.qoder/
+.creative-design/
+.claude/
+.cursor/
+.codex/
+.aider*
+.continue/
+
+# --- 需求文档仅本地保留：Gitee 只发布代码与品牌 Logo 资产 ---
 docs/*
 !docs/logo/
 !docs/logo/**
 
-# OS / 编辑器临时文件
+# --- 凭据 / 环境 / 证书 ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+application-prod.*
+application-*.local.*
+
+# --- IDE / 编辑器 / OS ---
+.idea/
+.vscode/
+*.iml
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# --- 构建 / 依赖 / 缓存产物 ---
+target/
+node_modules/
+dist/
+build/
+out/
+unpackage/
+coverage/
+*.log
+logs/
+*.tsbuildinfo
+.turbo/
+.cache/
+
+# --- 数据转储 / 发布包 ---
+*.sql.gz
+*.dump
+*.bak
