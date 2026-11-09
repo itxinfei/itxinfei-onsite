@@ -1,6 +1,6 @@
 -- ============================================================
 -- 心飞到家 · 初始化数据 SQL
--- 版本 v1.6　日期 2026-11-04
+-- 版本 v1.7　日期 2026-11-08
 -- 数据库：MySQL 8.0 (utf8mb4)
 -- 依赖：[07-数据库表结构设计.md](07-数据库表结构设计.md)（本版列集与 07 逐表对齐；**07 版本号与表数以 07 头部为准**，第 6 批去除原写死 v1.13）
 -- 覆盖：region 省市区 / city_open 城市开通 / sys_dict 字典 /
@@ -219,6 +219,11 @@ INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_orde
 
 -- G1 补齐：退款审核等级（refund_rule.audit_level 字段；M2 阶梯退款审批矩阵）
 -- 取值：0=自动审核(≤200元) / 1=L1主管(200-1000) / 2=L2经理(1000-5000) / 3=运营主管(≥5000)
+-- ⚠ O-13（45 §8.2，第 10 批登记不裁决）：07 `refund_rule` DDL 为纯时间阶梯结构（tier_code TIER_1-4 / min_hours /
+--    max_hours / refund_ratio / travel_fee_ratio），**无 audit_level 列、亦无金额边界列**，本字典的"字段载体"尚缺；
+--    另 ¥5000 在 30 §7.2.1 表与下行注释中同时属 L2（≤5000）与运营主管（≥5000）双属边界。
+--    M1 退款审批实现前须经 05 §7 裁决载体选型（07 refund_rule 增金额边界列 + audit_level vs sys_config 参数组）
+--    与边界归属后，方可写入代码；禁编码期自行加列或硬编码（AGENTS.md §3.2/§3.5）。
 INSERT INTO `sys_dict` (`id`, `dict_type`, `dict_code`, `dict_value`, `sort_order`, `is_active`) VALUES
 (169, 'refund_audit_level', '0', '自动审核', 0, 1),
 (170, 'refund_audit_level', '1', 'L1 主管审核', 1, 1),
@@ -414,7 +419,7 @@ INSERT INTO `commission_tier_rule` (`id`, `scope_type`, `merchant_id`, `tier_min
 -- WHERE id = 1;
 
 -- ────────────────────────────────────────────────────────────
--- 11. sys_config 系统配置中心种子（本文件落地 32 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）；全量项数以 35 头部为准）
+-- 11. sys_config 系统配置中心种子（本文件落地 35 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）+ SAFETY 安全组 3（v1.7 补录）；全量项数以 35 头部为准）
 --     config_value 以字符串存储 + type 驱动校验（07 §6.2）
 --     config_group 对齐运营后台 11 个菜单分区
 --     id 固定为小整数以便开发（生产走雪花 ID；部署前安全审查）
@@ -492,6 +497,17 @@ VALUES
    5, '数组≤3；type∈solar_term/audience/hot_event(M2)（35 §3.13.1）', '[]', 'HOMEPAGE',
    '场景运营位卡片可配（36 §2.6）；M1 两张=节气+人群；hot_event 枚举 M2 第 3 张预留，M1 种子不得出现；日期为演示值，运营改值=改业务规则', 1);
 
+-- ---------- SAFETY 安全（O-11 补录：40 §25.3 安全规则参数入册，关闭 45 §8.2 O-11；id 顺延 1401-1403，value_type=2 INT，config_group=SAFETY） ----------
+INSERT INTO `sys_config`
+  (`id`, `config_key`, `config_name`, `config_value`, `value_type`, `allowed_range`, `default_value`, `config_group`, `description`, `is_hot_reload`)
+VALUES
+  (1401,'safety.sos_cooldown_seconds',   '一键报警冷却期(秒)',  '120', 2, '60-600',   '120', 'SAFETY',
+   '报警冷却防连击（40 §25.3 / 08 §5.28 sos-alert）；冷却期内重复 sos-alert 拒绝并提示', 1),
+  (1402,'safety.sos_grace_seconds',      '长按触发秒数(秒)',    '3',   2, '1-5',      '3',   'SAFETY',
+   '一键报警长按触发时长——秒数归属统一 3s（对齐 01 §4.9 #33/§2.1、09、40 §25.3 示例文案；原 40 参数值 2 已 v1.7 纠偏）', 1),
+  (1403,'safety.share_interval_seconds', '行程分享间隔(秒)',    '300', 2, '60-1800',  '300', 'SAFETY',
+   '行程分享轨迹推送间隔（08 §5.28 share-trip）；推送默认联系人含实时位置短链', 1);
+
 -- ────────────────────────────────────────────────────────────
 -- 版本历史（Changelog）
 -- ────────────────────────────────────────────────────────────
@@ -508,6 +524,12 @@ VALUES
 -- v1.6 2026-11-04 第 8 批体系补缺（关闭 45 §8.2 O-2）：HOMEPAGE 两条种子补录（id 1301 homepage.kingkong_slots / 1302 homepage.scene_operation_slots，
 --             value_type=5，JSON 结构定稿于 35 §3.13.1，逐项对齐 36 §2.3/§2.6）；sys_config 种子 30→**32 条**，与 35 全量口径对合；
 --             ⚠ route ?tag= 筛选参数无 08 therapist/list 契约，登记 45 §8.2 O-10（前端路由层消化，禁后端发明 tag）。
+-- v1.7 2026-11-08 O-11 闭环（安全参数补录，关闭 45 §8.2 O-11）：SAFETY 组 3 条种子（id 1401 safety.sos_cooldown_seconds=120 /
+--             1402 safety.sos_grace_seconds=3 / 1403 safety.share_interval_seconds=300，value_type=2，40 §25.3 为口径来源）；
+--             sys_config 种子 32→**35 条**，与 35 v1.3 全量口径对合；sos_grace_seconds 秒数归属统一 3s（40 v1.7 参数值 2→3 纠偏）。
+-- v1.7 补录 2026-11-08 第 10 批（仅注释级，未增删数据行）：①头部版本号由 v1.6 补登为 v1.7（与 O-11 闭环批次对齐）；
+--             ②refund_audit_level 字典上方补 O-13 注（45 §8.2 第 10 批登记：07 refund_rule 无 audit_level/金额边界列载体，
+--             ¥5000 双属边界；M1 退款审批实现前须 05 裁决，禁编码期加列/硬编码）；数据行一字未动。
 
 -- ────────────────────────────────────────────────────────────
 -- END OF FILE
