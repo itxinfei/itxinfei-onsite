@@ -1,6 +1,6 @@
 -- ============================================================
 -- 心飞到家 · 初始化数据 SQL
--- 版本 v1.8　日期 2026-11-09
+-- 版本 v1.9　日期 2026-11-09
 -- 数据库：MySQL 8.0 (utf8mb4)
 -- 依赖：[07-数据库表结构设计.md](07-数据库表结构设计.md)（本版列集与 07 逐表对齐；**07 版本号与表数以 07 头部为准**，第 6 批去除原写死 v1.13）
 -- 覆盖：region 省市区 / city_open 城市开通 / sys_dict 字典 /
@@ -417,7 +417,7 @@ INSERT INTO `commission_tier_rule` (`id`, `scope_type`, `merchant_id`, `tier_min
 -- WHERE id = 1;
 
 -- ────────────────────────────────────────────────────────────
--- 11. sys_config 系统配置中心种子（本文件落地 35 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）+ SAFETY 安全组 3（v1.7 补录）；全量项数以 35 头部为准）
+-- 11. sys_config 系统配置中心种子（本文件落地 37 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）+ SAFETY 安全组 5（v1.7 补录 3 + v1.9 补录 2）；全量项数以 35 头部为准）
 --     config_value 以字符串存储 + type 驱动校验（07 §6.2）
 --     config_group 对齐运营后台 11 个菜单分区
 --     id 固定为小整数以便开发（生产走雪花 ID；部署前安全审查）
@@ -495,7 +495,7 @@ VALUES
    5, '数组≤3；type∈solar_term/audience/hot_event(M2)（35 §3.13.1）', '[]', 'HOMEPAGE',
    '场景运营位卡片可配（36 §2.6）；M1 两张=节气+人群；hot_event 枚举 M2 第 3 张预留，M1 种子不得出现；日期为演示值，运营改值=改业务规则', 1);
 
--- ---------- SAFETY 安全（O-11 补录：40 §25.3 安全规则参数入册，关闭 45 §8.2 O-11；id 顺延 1401-1403，value_type=2 INT，config_group=SAFETY） ----------
+-- ---------- SAFETY 安全（O-11 补录 1401-1403；O-12 补录 1404-1405；40 §25.3 安全规则参数入册，value_type=2 INT，config_group=SAFETY） ----------
 INSERT INTO `sys_config`
   (`id`, `config_key`, `config_name`, `config_value`, `value_type`, `allowed_range`, `default_value`, `config_group`, `description`, `is_hot_reload`)
 VALUES
@@ -504,7 +504,11 @@ VALUES
   (1402,'safety.sos_grace_seconds',      '长按触发秒数(秒)',    '3',   2, '1-5',      '3',   'SAFETY',
    '一键报警长按触发时长——秒数归属统一 3s（对齐 01 §4.9 #33/§2.1、09、40 §25.3 示例文案；原 40 参数值 2 已 v1.7 纠偏）', 1),
   (1403,'safety.share_interval_seconds', '行程分享间隔(秒)',    '300', 2, '60-1800',  '300', 'SAFETY',
-   '行程分享轨迹推送间隔（08 §5.28 share-trip）；推送默认联系人含实时位置短链', 1);
+   '行程分享轨迹推送间隔（08 §5.28 share-trip）；推送默认联系人含实时位置短链', 1),
+  (1404,'safety.auto_alert_radius_m',    'GPS漂移去重半径(米)', '500', 2, '100-2000', '500', 'SAFETY',
+   '距离上次上报 <500m 不重复报警，抑制轨迹抖动误报（40 §25.3 / 08 §5.29 off-route-alert）；O-12 补录', 1),
+  (1405,'safety.off_route_threshold_m',  '偏离路线告警阈值(米)', '2000', 2, '500-5000', '2000', 'SAFETY',
+   '订单轨迹 vs 服务地址距离 > 阈值 → P1 安全工单 + WS 告警（01 §4.3/§4.9 #40 · 08 §5.29）；O-12 补录', 1);
 
 -- ────────────────────────────────────────────────────────────
 -- 12. refund_audit_rule 退款审批金额档位种子（v1.8 新增 · 05 §7 第 12 批 · close 45 §8.2 O-13）
@@ -545,6 +549,9 @@ INSERT INTO `refund_audit_rule` (`id`, `rule_code`, `rule_name`, `min_fen`, `max
 -- v1.8 2026-11-09 O-13 闭环（退款审批载体落地，关闭 45 §8.2 O-13）：新增 §12 `refund_audit_rule` 四行种子
 --             （id 1-4：RAR_200/RAR_1000/RAR_5000/RAR_5000_UP；金额单位分，min 开/max 闭、末档 NULL 无上限；
 --             ¥5000 唯一归运营主管）；refund_audit_level 字典上方 O-13 注转已闭环；表结构见 07 v1.15 §2.14.4。
+-- v1.9 2026-11-09 O-12 闭环（G21 GPS 阈值入册，关闭 45 §8.2 O-12）：SAFETY 组补录 2 行
+--             （id 1404 safety.auto_alert_radius_m=500 / 1405 safety.off_route_threshold_m=2000，value_type=2，
+--             40 §25.3 为口径来源）；sys_config 种子 35→**37 条**，与 35 v1.4 全量口径对合。
 
 -- ────────────────────────────────────────────────────────────
 -- END OF FILE
