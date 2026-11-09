@@ -40,7 +40,7 @@
 2. **禁止发明表与列**：DDL 唯一来源 07；迁移脚本走 Flyway，版号顺延以 22 占用登记为准。
 3. **状态机零绕行**：所有订单状态迁移严格按 25 §2 矩阵 + `order_status_log` 留痕；每个转换接口校验前置状态，非法转换返回 20007。
 4. **错误码只用 24 已注册码**；新增码须先补 24 再写代码。
-5. **业务参数零硬编码**：可配置项一律走 sys_config + ConfigService（35 的 32 项清单），运营改值=改业务规则。
+5. **业务参数零硬编码**：可配置项一律走 sys_config + ConfigService（35 的 35 项清单），运营改值=改业务规则。
 6. **金额**：单位**分**、BIGINT、出参序列化为 String（10 §1）。
 7. **时间**：Asia/Shanghai 本地存储口径（05 §3；13/07 摘要冲突以此为准，细则见 10）。
 8. **ID**：Long 出参转 String（前端精度安全）。
@@ -51,7 +51,7 @@
 
 - 后端：**JDK 25（Temurin）+ Spring Boot 4.1.2 + Spring Cloud 2025.1.3 + SCA 2025.1.0.0**（BOM 导入顺序 Boot 优先）；一期 **Spring Modulith 模块化单体**单部署单元（13 §16.1）；Nacos/Gateway 微服务化 = M4 后。
 - 数据/中间件：MySQL 8.0（utf8mb4，严禁 H2）、Redis 7.x（Lettuce + GEO 派单）、RocketMQ 5.3.x（事务消息=订单/支付/分账，定时消息=超时取消/派单兜底/T+1）。
-- 后端组件：Sa-Token 1.46、MyBatis-Flex boot4-starter ≥3.5.17、MapStruct（13 §15.2 已审批依赖清单，禁止清单外依赖）。
+- 后端组件：Sa-Token 1.46、**MyBatis-Plus `mybatis-plus-spring-boot4-starter` ≥3.5.17**、MapStruct（13 §15.2 已审批依赖清单，禁止清单外依赖）。
 - 前端：**uni-app 经典版 + Vue 3.5 + TypeScript（strict 全开）+ Vite + unibest + wot-ui + Pinia + luch-request**；PC 后台（商户/运营共用 RBAC）= Vue3 + Vite + Element Plus；官网 vite-ssg。
 - **前端依赖未钉版**：M1 Week0 初始化时锁定并回填 13 §15.2.1，开工前先看该表是否已回填。
 - TabBar/路由：uni-app 以 `pages.json` 为准（09 勘误注）。
