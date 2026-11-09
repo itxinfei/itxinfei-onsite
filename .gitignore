@@ -1,5 +1,18 @@
 # 本机私有配置，不入库
-.qoder/settings.local.json
+.qoder/
+
+# AI 开发工具产物（不进 Gitee）
+.workbuddy/
+.creative-design/
+
+# AI 协作指令文件（引用内部需求文档，仅本地保留）
+/AGENTS.md
+/CLAUDE.md
+
+# 需求文档仅本地保留：Gitee 只发布代码与本项目品牌 Logo 资产
+docs/*
+!docs/logo/
+!docs/logo/**
 
 # OS / 编辑器临时文件
 Thumbs.db
