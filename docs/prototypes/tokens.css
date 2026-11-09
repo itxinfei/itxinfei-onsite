@@ -1,0 +1,68 @@
+/* Hallmark · tokens · theme: custom (brand-inherited) · brand: 心飞到家 v1.0
+ * paper: oklch(100% 0 0) · paper-2: oklch(97.4% 0.003 174) · accent: oklch(78.2% 0.159 163)
+ * accent-ink: oklch(36.9% 0.070 169) · alert: oklch(67.9% 0.213 37) · axes: light/grotesk-sans/chromatic-green */
+:root {
+  /* scale: fixed app steps, ratio 1.125–1.2 */
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px; --space-3xl: 64px; --space-4xl: 96px;
+  --text-2xs: 0.6875rem; --text-xs: 0.75rem; --text-sm: 0.8125rem; --text-md: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 1.75rem; --text-display-s: 1.5rem; --text-display: 1.75rem; --text-section: 1.125rem; --text-title: 1rem; --text-lead: 1rem;
+  --leading-tight: 1.18; --leading-snug: 1.35; --leading-body: 1.6;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+
+  /* brand surfaces */
+  --color-paper: oklch(100% 0 0);
+  --color-paper-2: oklch(97.4% 0.003 174);
+  --color-paper-3: oklch(97.2% 0.022 172);
+  --color-ink: oklch(22% 0.004 170);
+  --color-ink-2: oklch(32.1% 0 90);
+  --color-muted: oklch(48% 0.01 172);
+  --color-rule: oklch(92.7% 0.006 170);
+  --color-rule-strong: oklch(86% 0.008 170);
+
+  /* brand accents — mint fill, deep-green ink, dark mint for text */
+  --color-accent: oklch(78.2% 0.159 163);
+  --color-accent-ink: oklch(36.9% 0.070 169);
+  --color-accent-deep: oklch(50.5% 0.104 166);
+  --color-accent-soft: oklch(97.2% 0.022 172);
+  --color-accent-mid: oklch(93% 0.055 166);
+  --color-focus: oklch(36.9% 0.070 169);
+
+  /* functional signals — brand values, text variants darkened for 4.5:1 */
+  --color-alert: oklch(67.9% 0.213 37);
+  --color-alert-strong: oklch(50% 0.18 33);
+  --color-alert-text: oklch(54% 0.19 33);
+  --color-alert-soft: oklch(96.5% 0.024 37);
+  --color-warn: oklch(77% 0.174 64);
+  --color-warn-text: oklch(50% 0.12 70);
+  --color-warn-soft: oklch(97% 0.03 80);
+  --color-success: oklch(67.3% 0.162 144);
+  --color-success-text: oklch(47% 0.12 148);
+  --color-success-soft: oklch(96% 0.03 148);
+  --color-star: oklch(84.4% 0.172 85);
+  --color-ink-inverse: oklch(99% 0 0);
+  --color-shade: oklch(4% 0.02 168);
+
+  /* shell */
+  --color-shell: oklch(36.9% 0.070 169);
+  --color-shell-ink: oklch(97% 0.012 168);
+  --color-shell-ink-2: oklch(86% 0.03 168);
+  --color-shell-ink-3: oklch(80% 0.03 168);
+  --color-shell-rule: oklch(45% 0.06 168);
+
+  --font-display: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-num: "SF Pro Text", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-body);
+
+  --radius-xs: 6px; --radius-sm: 10px; --radius-card: 14px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(30% 0.02 170 / 0.06), 0 8px 24px -16px oklch(30% 0.05 170 / 0.28);
+  --shadow-lift: 0 2px 4px oklch(30% 0.02 170 / 0.06), 0 18px 36px -20px oklch(30% 0.05 170 / 0.32);
+  --shadow-pin: 0 -6px 24px -12px oklch(30% 0.04 170 / 0.22);
+
+  /* layout */
+  --container: 1440px; --gutter: 32px; --gap-columns: 24px; --section-gap-s: 32px; --section-gap: 48px;
+  --sidebar: 232px; --topbar: 56px; --mobile: 390px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  --tracking-display: -0.01em;
+}

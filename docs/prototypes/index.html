@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家界面视觉稿总览：C 端首页、技师端、商户端、运营中台与状态页，依据 docs/36-40 绘制。">
+<title>心飞到家 · 界面视觉稿 · 总览</title>
+<style>
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (brand-inherited) · job: reference
+ * paper: oklch(100% 0 0) · accent: oklch(78.2% 0.159 163) · display: PingFang SC / system sans · body: same
+ * nav: review bar only · signature: the four screens listed as one indexed table of contents, not a gallery wall
+ * states: n/a (index) · axes: light/grotesk-sans/chromatic-green · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P_ H_ E_ S_ R_ V_ · weakest: an index can look like a card grid, so the screens are numbered in one ruled list and the tokens sit beside it */
+@import url("./app.css");
+
+body { background: var(--color-paper-2); }
+.wrap { max-width: 1120px; margin-inline: auto; padding: var(--space-2xl) var(--space-lg) var(--space-2xl); }
+.head { display: flex; align-items: flex-end; gap: var(--space-lg); }
+.head h1 { font-size: var(--text-2xl); font-weight: 600; }
+.head p { margin-top: var(--space-2xs); max-width: 62ch; font-size: var(--text-sm); color: var(--color-muted); }
+.head .mark { margin-left: auto; flex: none; display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-xs); color: var(--color-muted); }
+.head .mark img { width: 34px; height: 34px; border-radius: 9px; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: var(--space-2xl); margin-top: var(--space-xl); align-items: start; }
+
+.screens { border-top: 1px solid var(--color-rule-strong); }
+.screen { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--space-md); padding: var(--space-md) 0; border-bottom: 1px solid var(--color-rule); text-decoration: none; color: var(--color-ink); }
+.screen:hover { background: var(--color-paper); }
+.screen__no { padding-top: var(--space-3xs); font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-xs); color: var(--color-muted); }
+.screen__name { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-md); font-weight: 600; }
+.screen__name .tag { font-weight: 500; }
+.screen__sig { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); }
+.screen__go { align-self: center; flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-xs); font-weight: 600; color: var(--color-accent-deep); }
+.screen:hover .screen__go { text-decoration: underline; }
+
+.side { display: flex; flex-direction: column; gap: var(--space-lg); }
+.block { padding: var(--space-md) var(--space-md) var(--space-lg); }
+.block h2 { font-size: var(--text-md); font-weight: 600; }
+.block p { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); }
+.swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); margin-top: var(--space-sm); }
+.swatch { min-width: 0; }
+.swatch i { display: block; height: 40px; border: 1px solid var(--color-rule); border-radius: var(--radius-xs); }
+.swatch b { display: block; margin-top: var(--space-2xs); font-size: var(--text-2xs); font-weight: 500; }
+.swatch span { display: block; font-size: var(--text-2xs); color: var(--color-muted); }
+
+.scale { display: flex; flex-direction: column; gap: var(--space-2xs); margin-top: var(--space-sm); }
+.scale__row { display: flex; align-items: baseline; gap: var(--space-sm); }
+.scale__row b { flex: 1; min-width: 0; font-weight: 600; }
+.scale__row span { flex: none; font-size: var(--text-2xs); color: var(--color-muted); }
+.scale__row.is-display b { font-size: var(--text-2xl); }
+.scale__row.is-title b { font-size: var(--text-lg); }
+.scale__row.is-body b { font-size: var(--text-md); font-weight: 400; }
+.scale__row.is-meta b { font-size: var(--text-xs); font-weight: 400; color: var(--color-muted); }
+
+.files { display: flex; flex-direction: column; gap: var(--space-2xs); margin-top: var(--space-sm); font-size: var(--text-xs); }
+.files code { font-family: var(--font-num); color: var(--color-ink-2); }
+.files span { color: var(--color-muted); }
+
+.note { margin-top: var(--space-2xl); padding: var(--space-md) var(--space-lg); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); font-size: var(--text-sm); color: var(--color-ink-2); }
+.note b { font-weight: 600; }
+.note p + p { margin-top: var(--space-xs); }
+
+@media (max-width: 900px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .head { flex-wrap: wrap; }
+  .head .mark { margin-left: 0; }
+}
+@media (max-width: 620px) {
+  .wrap { padding-inline: var(--space-md); }
+  .screen { grid-template-columns: 28px minmax(0, 1fr); }
+  .screen__go { display: none; }
+  .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<nav class="proto-bar" aria-label="视觉稿导航">
+  <span class="proto-brand">心飞到家 · 视觉稿</span>
+  <a href="index.html" aria-current="page">总览</a>
+  <a href="c-home.html">C 端首页</a>
+  <a href="technician.html">技师端</a>
+  <a href="merchant.html">商户端</a>
+  <a href="operator.html">运营端</a>
+  <a href="states.html">状态</a>
+  <span class="proto-demo">示例数据</span>
+</nav>
+
+<main class="wrap">
+  <header class="head">
+    <div>
+      <h1>心飞到家 · 界面视觉稿</h1>
+      <p>四端关键页与状态规范。版式依据 docs/36 至 docs/40，颜色、字体、间距全部走一套令牌，可直接对照施工。</p>
+    </div>
+    <p class="mark"><img src="../logo/icon/app-icon.png" alt="心飞到家">v1.0 · 2026-11-09</p>
+  </header>
+
+  <div class="cols">
+    <section aria-labelledby="screens-title">
+      <h2 id="screens-title" class="sr-only">页面</h2>
+      <div class="screens">
+        <a class="screen" href="c-home.html">
+          <span class="screen__no">01</span>
+          <span>
+            <span class="screen__name">C 端首页<span class="tag">390px</span></span>
+            <span class="screen__sig">到达时段轨放在首屏：现在、30 分钟、今晚，下单前先看见人什么时候到。</span>
+          </span>
+          <span class="screen__go">打开
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+        <a class="screen" href="technician.html">
+          <span class="screen__no">02</span>
+          <span>
+            <span class="screen__name">技师端工作台<span class="tag">390px</span></span>
+            <span class="screen__sig">今日动线与距出发倒计时同屏，下一单的出发时间先于收入出现。</span>
+          </span>
+          <span class="screen__go">打开
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+        <a class="screen" href="merchant.html">
+          <span class="screen__no">03</span>
+          <span>
+            <span class="screen__name">商户端工作台<span class="tag">1440px</span></span>
+            <span class="screen__sig">订单流转带把待接单、待派单、服务中、待结算连成一条可点的通路。</span>
+          </span>
+          <span class="screen__go">打开
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+        <a class="screen" href="operator.html">
+          <span class="screen__no">04</span>
+          <span>
+            <span class="screen__name">运营中台<span class="tag">1440px</span></span>
+            <span class="screen__sig">P0 值守条压在所有页面之上，5 分钟 SLA 以熔断条和倒计时同时表达。</span>
+          </span>
+          <span class="screen__go">打开
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+        <a class="screen" href="states.html">
+          <span class="screen__no">05</span>
+          <span>
+            <span class="screen__name">状态与控件<span class="tag">规范</span></span>
+            <span class="screen__sig">数据区域四态与控件八态并排展示，四端共用同一套写法。</span>
+          </span>
+          <span class="screen__go">打开
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel block" aria-labelledby="color-title">
+        <h2 id="color-title">品牌色</h2>
+        <p>薄荷绿只做填充，深墨绿承担文字与壳层。</p>
+        <div class="swatches">
+          <div class="swatch"><i style="background: var(--color-accent)"></i><b>薄荷绿</b><span>accent</span></div>
+          <div class="swatch"><i style="background: var(--color-accent-ink)"></i><b>深墨绿</b><span>accent-ink</span></div>
+          <div class="swatch"><i style="background: var(--color-accent-mid)"></i><b>浅薄荷</b><span>accent-mid</span></div>
+          <div class="swatch"><i style="background: var(--color-alert)"></i><b>警示橙</b><span>alert</span></div>
+          <div class="swatch"><i style="background: var(--color-warn)"></i><b>待办黄</b><span>warn</span></div>
+          <div class="swatch"><i style="background: var(--color-success)"></i><b>完成绿</b><span>success</span></div>
+        </div>
+      </section>
+
+      <section class="panel block" aria-labelledby="type-title">
+        <h2 id="type-title">字阶</h2>
+        <p>固定步长，四端不另起字号。</p>
+        <div class="scale">
+          <div class="scale__row is-display"><b>今日 GMV</b><span>24</span></div>
+          <div class="scale__row is-title"><b>订单流转</b><span>18</span></div>
+          <div class="scale__row is-body"><b>正文与表格单元格</b><span>14</span></div>
+          <div class="scale__row is-meta"><b>辅助说明与时间戳</b><span>11 或 12</span></div>
+        </div>
+      </section>
+
+      <section class="panel block" aria-labelledby="files-title">
+        <h2 id="files-title">文件</h2>
+        <p>页面只写各自布局，原语与壳层共享。</p>
+        <div class="files">
+          <div><code>tokens.css</code> <span>颜色、字阶、间距、圆角</span></div>
+          <div><code>app.css</code> <span>按钮、标签、输入、骨架与移动壳</span></div>
+          <div><code>pc.css</code> <span>双后台共用的顶栏、侧栏与页框</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="note" aria-label="使用说明">
+    <p><b>数据说明</b>　五页中的姓名、金额、单量均为示例，用于验证信息密度与版式；上线前由接口真实数据替换。</p>
+    <p><b>施工对照</b>　每页的模块顺序对应 docs/36 至 docs/40 的小节；验收后再回写 09 与对应布局手册，改动走 docs/12 修订程序。</p>
+    <p><b>响应式</b>　移动端为 390px 单列，后台在 1180px 收起搜索、900px 收起侧栏文字、620px 单列；均已按断点出图。</p>
+  </section>
+</main>
+</body>
+</html>
