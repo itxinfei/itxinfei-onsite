@@ -1,0 +1,22 @@
+package com.xinfei.xfdj.common.error;
+
+/**
+ * 业务异常（最常用）：业务规则不满足时主动抛出，由全局处理器按错误码返回。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+public class BusinessException extends BaseException {
+
+    public BusinessException(ErrorCode errorCode) {
+        super(errorCode);
+    }
+
+    public BusinessException(ErrorCode errorCode, String message) {
+        super(errorCode, message);
+    }
+
+    public BusinessException(ErrorCode errorCode, String message, Throwable cause) {
+        super(errorCode, message, cause);
+    }
+}

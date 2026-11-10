@@ -1,0 +1,18 @@
+package com.xinfei.xfdj.common.error;
+
+/**
+ * 参数异常：业务校验中发现入参不合法时抛出，默认错误码 10002。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+public class ParamException extends BaseException {
+
+    public ParamException(String message) {
+        super(SystemErrorCode.PARAM_INVALID, message);
+    }
+
+    public ParamException(ErrorCode errorCode, String message) {
+        super(errorCode, message);
+    }
+}
