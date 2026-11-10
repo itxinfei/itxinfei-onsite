@@ -16,9 +16,11 @@
 .hallmark/
 .claude/
 .cursor/
+.agents/
 .codex/
 .aider*
 .continue/
+.serena/
 
 # --- 需求文档仅本地保留：Gitee 只发布代码与品牌 Logo 资产 ---
 docs/*
