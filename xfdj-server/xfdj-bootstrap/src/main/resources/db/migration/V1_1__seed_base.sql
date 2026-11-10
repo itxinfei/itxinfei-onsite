@@ -431,7 +431,7 @@ VALUES
   -- ---------- ORDER 订单 ----------
   (101, 'order.pay_timeout_minutes',          '待支付取消超时(分钟)',      '15',     2, '5-60',    '15',   'ORDER',     '待支付(0)超时自动取消→12；运营可按城市/活动调整（如大促期间放宽至 30）', 1),
   (102, 'order.auto_cancel_coupon_id',       '超时取消补偿券ID',          '2',       2, '≥1',      '2',    'ORDER',     '自动取消后发放的赠券ID（01 §4.4：¥20 赠券）；0=不发', 1),
-  (103, 'order.seconds_to_auto_complete',    '服务完成待确认自动确认(秒)',  '60',      2, '0-3600',  '60',   'ORDER',     '技师发起完成操作后 N 秒无异议自动触发 confirm-start 转 6a 用户确认中；0=需用户手动发起 confirm-start（08 §3.5）', 1),
+  (103, 'order.seconds_to_auto_complete',    '用户验收确认(G9)超时自动通过(秒)','86400',  2, '0-259200','86400','ORDER',    '进入待用户确认态(6/6a)后 N 秒未操作，系统自动 confirm-end 默认通过（6a→7、confirm_status→3）；默认 86400=24h（05 第7批终裁，旧 60s 自动 confirm-start 提案已作废）；0=不自动、需用户手动 confirm-end', 1),
   (104, 'order.dispatch_timeout_minutes',    '派单超时自动取消(分钟)',    '10',      2, '1-30',    '10',   'ORDER',     '派单(2)超时未接单自动取消→10(退款中)+¥20 赠券补偿', 1),
 
   -- ---------- REFUND 退款/退款后策略 ----------
@@ -552,6 +552,11 @@ INSERT INTO `refund_audit_rule` (`id`, `rule_code`, `rule_name`, `min_fen`, `max
 -- v1.9 2026-11-09 O-12 闭环（G21 GPS 阈值入册，关闭 45 §8.2 O-12）：SAFETY 组补录 2 行
 --             （id 1404 safety.auto_alert_radius_m=500 / 1405 safety.off_route_threshold_m=2000，value_type=2，
 --             40 §25.3 为口径来源）；sys_config 种子 35→**37 条**，与 35 v1.4 全量口径对合。
+-- 基线勘误 2026-11-10（O-35/O-36 闭环，对齐 05 第 7 批 G9 终裁）：id103 order.seconds_to_auto_complete
+--             由作废的「60s 自动 confirm-start」纠正为 G9 验收超时 86400s(24h) 自动 confirm-end，
+--             allowed_range 0-3600→0-259200、名称/描述同步；与 14-初始化数据.sql v1.10 同源一致。
+--             本脚本 Flyway 尚未在任何环境实跑（库未初始化），无 checksum 历史负担，文件名 V1_1 维持不变；
+--             #13 retry_interval 仅文档语义修订，种子值 5 不变；参数总数仍 37 条。
 
 -- ────────────────────────────────────────────────────────────
 -- END OF FILE
