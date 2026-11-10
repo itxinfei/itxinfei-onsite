@@ -1,9 +1,14 @@
 # 心飞到家 · 第三方 SDK 清单与集成序列图
 
-> 版本 v1.0　日期 2026-10-28
+> 版本 v2.0　日期 2026-11-10
 > 依赖：[15-第三方对接手册](15-第三方对接手册.md) · [24-错误码完整字典](24-错误码完整字典.md)
 > 覆盖：SDK 总表 / 微信支付 SDK / 腾讯云 IM / 高德地图 / 微信小程序 / 内容安全 / 推送 / HTTP 客户端 / 风险缓解
 > 状态：SDK 集成技术规格说明书
+
+> **v2.0 摘要（第 32 批 · O-27 闭环 + O-37 机械对齐 · 45 v1.19）**：
+> ① **O-27 鉴权链重写**——§6.1 前端登录存储与 §6.2 `mini-login` 集成序列由 JWT 双令牌（accessToken+refreshToken）改为 **Sa-Token 1.46 单 token 会话**（`StpLogic.login` 发牌、Redis 持久化、无 Refresh Token、无 `/auth/refresh`），Controller 路径 `/api/v1/auth/**` 修正为四端契约前缀 `/api/v1/user/auth/**`（08 §2.1），出参严格对齐 `token/expiresIn/isNewUser/userId`；
+> ② **O-37 边界对齐（纯标注，不改技术内容）**——#2/#3 腾讯云 IM 标注 **M1 全 STUB、真通道 M2/M3**（`im.phase1_scope=STUB`，35 #23）；#17 支付宝标注 **M3 后**（M1 仅 Mock 微信支付）；#22 Sentinel 标注 **M4 后、一期不引入**（一期限流走 Redisson RRateLimiter，02/13），并修正 #22/#23 失效指针「对应文档 24→15」；
+> ③ token 有效期不写死字面量，悬置 45 O-38；§9 Resilience4j、§10.1 Gradle 等基线外项登记 O-38 不在本批擅改。依据 02 §4.1 / 13 §15.2+§16.1 / 08 §1.2+§2.1 / 15 / 24。
 
 ---
 
@@ -12,8 +17,8 @@
 | # | 供应商 | 产品名 | Maven / Gradle 坐标 | 版本 | 功能描述 | 关键类名 | 对应文档 | 环境依赖 |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 微信支付 | 微信支付 V3 SDK | `com.github.wechatpay-apiv3:wechatpay-java` | 0.2.12 | 下单/回调验签/退款/分账 | `WXPayV3Client`, `RSASigner`, `AESDecryptor` | 15 §2 | 小程序/App/H5 |
-| 2 | 腾讯云 | 即时通信 IM SDK | `com.tencentcloud:tencentcloud-im-sdk-java` | 1.1.18 | C2C 群聊/消息回调 | `TXIMSDKManager`, `TIMUserSign` | 15 §3 | 全端 |
-| 3 | 腾讯云 | IM RestAPI SDK SDK | `com.tencentcloud:tim-restapi-sdk` | 3.0.97 | 服务端发消息/账号导入 | `TIMRestApiService` | 15 §3 | 服务端 |
+| 2 | 腾讯云 | 即时通信 IM SDK | `com.tencentcloud:tencentcloud-im-sdk-java` | 1.1.18 | 【M1 仅 STUB，M2/M3 接真通道】C2C 群聊/消息回调 | `TXIMSDKManager`, `TIMUserSign` | 15 §3 | 全端 |
+| 3 | 腾讯云 | IM RestAPI SDK SDK | `com.tencentcloud:tim-restapi-sdk` | 3.0.97 | 【M1 仅 STUB，M2/M3 接真通道】服务端发消息/账号导入 | `TIMRestApiService` | 15 §3 | 服务端 |
 | 4 | 腾讯位置服务 | WebService API SDK | `com.tencent.map:qqmap-sdk` | 1.1.0 | 逆编码/POI 搜索/距离矩阵 | `QQMapGeoService`, `QQMapSearchService` | 15 §4.1 | 服务端 |
 | 5 | 高德地图 | Android SDK | 原生: `implementation 'com.amap.api:location:6.4.7'` | 6.4.7 | 室内定位+保活上报 | `AMapLocationClient`, `UNIMapView` | 15 §4.2 | Android App |
 | 6 | 高德地图 | iOS SDK | CocoaPods: `pod 'AMapLocation','3.0.0'` | 3.0.0 | 室内定位+保活上报 | `AMapLocationManager` | 15 §4.2 | iOS App |
@@ -27,13 +32,13 @@
 | 14 | DCloud | uni-stat 统计 | `uni-stat` 插件 | 2.0.1 | 端/小程序数据上报 | `uni-stat` | 15 §8 | 全端 |
 | 15 | 腾讯 CI | 人脸核身 | 微信插件 `wx-face-detect` / Rest API | 1.0 | 活体检测+身份证 OCR | `FaceDetectClient`, `wx-face-detect` | 15 §5 | 小程序/App |
 | 16 | 数美 | 图片审核 TIEBA SDK | `com.riskfender:tieba-sdk:2.3.0` | 2.3.0 | 证件图/人像内容审核 | `ContentAuditService` | 15 §8 | 服务端 |
-| 17 | 微信支付 | 支付宝 SDK（备用）| `com.alipay.sdk:alipaysdk-java:4.38.157.ALL` | 4.38.157 | 备用支付通道 | `AlipayClient`, `AlipayTradePayRequest` | 15 §1 | 小程序/App |
+| 17 | 微信支付 | 支付宝 SDK（备用）| `com.alipay.sdk:alipaysdk-java:4.38.157.ALL` | 4.38.157 | 【M3 后引入；M1 仅 Mock 微信支付，不接任何真实支付通道】备用支付通道 | `AlipayClient`, `AlipayTradePayRequest` | 15 §1 | 小程序/App |
 | 18 | 华为 | HMS Push Kit | `com.huawei.hms:push:6.11.0.300` | 6.11.0.300 | 华为厂商通道推送 | `HmsPushClient` | 15 §8 | Android |
 | 19 | 小米 | MiPush SDK | `com.xiaomi:mipush:6.0.6` | 6.0.6 | 小米厂商推送通道 | `MiPushClient` | 15 §8 | Android |
 | 20 | OPPO | OPPO Push SDK | com.heytap.msp:push:3.0.0 | 3.0.0 | OPPO 厂商通道 | `HeytapPushManager` | 15 §8 | Android |
 | 21 | vivo | vivo Push SDK | com.vivo.push:sdk:4.0.4 | 4.0.4 | vivo 厂商通道 | `VivoPushClient` | 15 §8 | Android |
-| 22 | Spring | spring-cloud-starter-alibaba-sentinel | `com.alibaba.cloud:spring-cloud-starter-alibaba-sentinel:2023.0.3.2` | 2023.0.3.2 | 熔断/限流/降级 | `SentinelProtectInterceptor` | 24 | 服务端 |
-| 23 | OkHttp | HTTP 客户端 (封装) | `com.squareup.okhttp3:okhttp:4.12.0` | 4.12.0 | 统一 HTTP 底层 | `OkHttpClient`, `RetryInterceptor` | 24 | 服务端 |
+| 22 | Spring | spring-cloud-starter-alibaba-sentinel | `com.alibaba.cloud:spring-cloud-starter-alibaba-sentinel`（M4 后随 SCA BOM 定版）| 1.8.9（02 §4.1 SCA 矩阵；旧稿 2023.0.3.2 违基线作废）| 【M4 后引入，M0–M4 不部署】熔断/限流/降级；一期不引入，限流走 Redisson RRateLimiter（02 行29/13 §14）| `SentinelProtectInterceptor` | 02 §4.1 / 13 §14 | 服务端 |
+| 23 | OkHttp | HTTP 客户端 (封装) | `com.squareup.okhttp3:okhttp:4.12.0` | 4.12.0 | 统一 HTTP 底层（**清单外依赖**：未入 13 §15.2 审批清单；Boot 4 优先 RestClient/JDK HttpClient，是否引 OkHttp 施工前补审批，见 O-38）| `OkHttpClient`, `RetryInterceptor` | 13 §15.2（待审批 · O-38）| 服务端 |
 | 24 | 微信支付 | JSAPI 工具包 (H5/H5App)| WeChatJS-SDK CDN: `https://res.wx.qq.com/open/js/jweixin-1.6.0.js` | 1.6.0 | 微信支付 JS 通信 | `wx.chooseWXPay`, `wx.config` | 15 §2 | H5 |
 | 25 | 微信支付 | 小程序支付 | (uni-app 内置) uni.requestPayment() | N/A | 小程序端支付 | `uni.requestPayment()` | 15 §2 | 微信小程序 |
 
@@ -176,6 +181,8 @@ sequenceDiagram
 ---
 
 ## 3. 腾讯云 IM SDK
+
+> 🚧 **里程碑边界（O-37 对齐，M1 不施工）**：腾讯云 IM 真通道（含本章 UserSig 生成、SDK init/login、消息回调）属 **M2/M3**；M1 阶段 `im.phase1_scope=STUB`（35 #23、`14-初始化数据.sql` id901），四端 IM 入口全部置灰、后端只留 Stub 占位，**不得在 M1 引入本章 SDK 依赖、不得开通真实 IM 服务**。以下方法表/序列图作为 M2 施工规格保留，M1 不落地。
 
 ### 3.1 TXIMSDKManager 方法列表
 
@@ -443,14 +450,15 @@ sequenceDiagram
 export async function login() {
   const { code } = await uni.login({ provider: 'weixin' });
   const response = await uni.request({
-    url: `${process.env.VUE_APP_API_BASE}/api/v1/auth/mini-login`,
+    url: `${process.env.VUE_APP_API_BASE}/api/v1/user/auth/mini-login`, // 四端前缀 /user/（08 §2.1）
     method: 'POST',
     data: { code }
   });
-  const { accessToken, refreshToken, expiresIn } = response.data;
-  uni.setStorageSync('access_token', accessToken);
-  uni.setStorageSync('refresh_token', refreshToken);
-  return { accessToken, expiresIn };
+  // Sa-Token 单 token 会话（08 §2.1 出参 token/expiresIn/isNewUser/userId）：
+  // 无 refreshToken、无 /auth/refresh；token 到期后端返 20001，前端重新 wx.login 静默续登
+  const { token, expiresIn, isNewUser, userId } = response.data;
+  uni.setStorageSync('token', token);
+  return { token, expiresIn, isNewUser, userId };
 }
 ```
 
@@ -467,7 +475,7 @@ async function getUserProfile() {
     url: `${process.env.VUE_APP_API_BASE}/api/v1/users/me/profile`,
     method: 'PUT',
     data: { nickname: userInfo.nickName, avatar: userInfo.avatarUrl },
-    header: { Authorization: `Bearer ${uni.getStorageSync('access_token')}` }
+    header: { Authorization: `Bearer ${uni.getStorageSync('token')}` }
   });
 }
 ```
@@ -502,7 +510,7 @@ async function payOrder(orderId) {
 
 ```java
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping("/api/v1/user/auth")   // 四端前缀 /user/（08 §2.1）；鉴权归 Sa-Token，落 module-auth（13 §16.1）
 public class MiniProgramAuthController {
 
     @Value("${wechat.mini-app.appid}")
@@ -511,7 +519,7 @@ public class MiniProgramAuthController {
     @Value("${wechat.mini-app.secret}")
     private String appSecret;
 
-    private static final String CODE2SESSION_URL = 
+    private static final String CODE2SESSION_URL =
         "https://api.weixin.qq.com/sns/jscode2session?appid=%s&secret=%s&js_code=%s&grant_type=authorization_code";
 
     @PostMapping("/mini-login")
@@ -528,17 +536,22 @@ public class MiniProgramAuthController {
         String unionid = wxResp.getUnionid();
         String sessionKey = wxResp.getSessionKey();  // 不存储，不返回前端
 
-        // 2. 查询或创建内部用户
+        // 2. 查询或创建内部用户（服务同时给出是否新用户标记）
         User user = userService.findOrCreateByWxOpenid(openid, unionid);
 
-        // 3. 签发 JWT
-        String accessToken = jwtService.generateAccessToken(user.getId(), user.getRole());
-        String refreshToken = jwtService.generateRefreshToken(user.getId());
+        // 3. Sa-Token 登录发牌：user 端独立 StpLogic（多端会话隔离），会话经 SaTokenDao 落 Redis（xfdj:auth: 前缀）
+        //    不再签发 JWT、不生成 refreshToken、无 /auth/refresh（08 无此契约）
+        StpUserUtil.login(user.getId());
+        StpLogic stpLogic = StpUserUtil.stpLogic();
+        String token = stpLogic.getTokenValue();
+        long expiresIn = stpLogic.getTokenTimeout();   // 实际剩余秒数回填，禁止硬编码 3600/7200（O-38 悬置）
 
+        // 单 token 出参，严格对齐 08 §2.1；userId 雪花 ID 序列化为 String（AGENTS §3.8）
         return AuthResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
-                .expiresIn(3600)
+                .token(token)
+                .expiresIn(expiresIn)
+                .isNewUser(user.isNewUser())
+                .userId(String.valueOf(user.getId()))
                 .build();
     }
 
@@ -973,5 +986,17 @@ src/
 
 | 文档 | 关联章节 |
 |---|---|
+| [02-技术选型与架构设计](02-技术选型与架构设计.md) | §4.1 Sa-Token 1.46 终裁、Sentinel 1.8.9 M4 后、Redisson 限流器 |
+| [08-接口设计(API)](08-接口设计(API).md) | §1.2 四端前缀/Bearer、§2.1 mini-login 单 token 出参契约 |
+| [13-AI 编程规约（大厂级）](13-AI编程规约(大厂级).md) | §15.2 已审批依赖清单、§16.1 module-auth/starter 落点 |
 | [15-第三方对接手册](15-第三方对接手册.md) | §2-§11 对接总览、支付、IM、LBS、核身、SMS、存储、推送、Checklist |
 | [24-错误码完整字典](24-错误码完整字典.md) | 全量 SDK 调用错误码映射（网络错误、业务错误、支付错误） |
+
+---
+
+## 变更记录
+
+| 版本 | 日期 | 批次 | 变更摘要 |
+|---|---|---|---|
+| v1.0 | 2026-10-28 | — | 初版 |
+| v2.0 | 2026-11-10 | 第 32 批（O-27 闭环 + O-37 对齐）| **主版本升级**。**O-27 鉴权链重写**：①§6.1 前端 `login()` 由 accessToken+refreshToken 双令牌改 Sa-Token 单 token，存储键 `access_token/refresh_token` → `token`，URL `/api/v1/auth/mini-login` → `/api/v1/user/auth/mini-login`（四端前缀，08 §2.1）；②§6.2 `MiniProgramAuthController` 路径 `/api/v1/auth` → `/api/v1/user/auth`，删除 `jwtService.generateAccessToken/RefreshToken`，改 `StpUserUtil.login` + `StpLogic.getTokenValue/getTokenTimeout`，`AuthResponse` 删 refreshToken、出参对齐 `token/expiresIn/isNewUser/userId`（userId 转 String），expiresIn 取实际剩余秒数不硬编码。**O-37 机械对齐（不改技术内容）**：③总表 #2/#3 腾讯 IM 标 M1 STUB/M2 真通道、§3 章首加 `im.phase1_scope=STUB` 警示；④#17 支付宝标 M3 后（M1 仅 Mock 微信支付）；⑤#22 Sentinel 标 M4 后/M0–M4 不部署、版本 2023.0.3.2 改正为 02 钉版 1.8.9、失效指针 24→02 §4.1/13 §14，一期限流改指 Redisson RRateLimiter；⑥#23 OkHttp 实测未入 13 §15.2 审批清单，指针改 13 §15.2 并标清单外待审批。**登记 O-38 不在本批擅改**：§9 Resilience4j 熔断限流（一期单体进程内、与 Redisson 限流职责重叠）、§10.1 Gradle（项目实际 Maven）、#23 OkHttp 清单外依赖、附录 A 包名 `com.xfdj` 与 13 基线 `com.xinfei.xfdj` 漂移、token 有效期定值。 |
