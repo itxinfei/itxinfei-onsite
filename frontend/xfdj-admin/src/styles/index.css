@@ -1,0 +1,12 @@
+/* 全局样式入口（PC 端 px 布局）：设计令牌见 09 §1，页面布局以 40 为准 */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
