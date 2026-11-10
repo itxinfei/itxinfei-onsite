@@ -1,0 +1,10 @@
+# ============================================================
+# dev profile：本地开发与联调（激活方式：SPRING_PROFILES_ACTIVE=dev）
+# 仅本 profile（与 test）加载 db/seed-dev 造数目录；prod 永不加载（07 §6）
+# ============================================================
+spring:
+  flyway:
+    # 主配置的 classpath:db/migration 不会被继承合并，须在此显式重列全部 location
+    locations:
+      - classpath:db/migration
+      - classpath:db/seed-dev
