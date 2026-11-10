@@ -1,7 +1,8 @@
 # 心飞到家 · Week0 前端初始化执行手册
 
-> 项目：心飞到家　版本 v1.0　日期 2026-11-08
+> 项目：心飞到家　版本 v1.1　日期 2026-11-09
 > 范围：M1 Week0 四个前端工程初始化、依赖钉版落锁与 13 §15.2.1 回填（关闭 45 §8.2 O-1）的可执行操作手册
+> v1.1：Week0 执行完毕，回写实测结果——§4 增「施工实测与偏差」6 条（非交互创建 / manifest 生成与 `prepare` 修正 / 目录对齐落地 / 合规清理 / 验证口径 / 端口顺延）；§6 审计补镜像无 audit 端点须改公共源 + 移动端 79 项高危传递依赖登记 O-15；§7 八行占位全部替换为实测版本并补记 axios 1.21.0；§8 Checklist 增实测列。
 > 关联文档：[13-AI编程规约](13-AI编程规约(大厂级).md) §15.2.1/§16.2 · [02-技术选型](02-技术选型与架构设计.md) §4.1/§4.4 · [09-原型与UI规范](09-原型与UI规范.md) §6 · [10-工程规范](10-工程规范与开发约定.md) · [45-需求实现追踪矩阵](45-需求实现追踪矩阵.md) §8.2 O-1 · [00-README](00-README.md)
 
 ---
@@ -70,6 +71,15 @@ pnpm create unibest xfdj-therapist -t base -u wot-ui-v2 -p h5,mp-weixin
 | 4 | 目录对齐 | 按 13 §16.2 校正 `src/api|pages|components|stores|utils|static`（unibest 约定式路由与 13 §16.2 兼容；冲突时 13 为准，`utils/request.ts` 唯一请求实例红线不可破） |
 | 5 | 禁装 vue-router | uni-app 端用 `pages.json`（13 §15.2.1 明文） |
 
+**施工实测与偏差（2026-11-09，两工程一致）**
+
+1. **非交互创建**：CLI 仍会弹交互项，须 `printf '\r' | pnpm create unibest <name> -t base -u wot-ui-v2 -p h5,mp-weixin -l false -i false`（`-l false` 关登录策略、`-i false` 关 i18n；图表多选无对应 flag，回车取空数组）。
+2. **`src/manifest.json` / `src/pages.json` 缺失**：两文件由 `scripts/create-base-files.js` 从 `manifest.config.ts` / `pages.config.ts` 生成；pnpm 10 默认不执行 `predev:h5`（仅 `predev` / `predev:app` / `predev:mp` 存在），故首次 `pnpm dev:h5` 直接报 `ENOENT src/manifest.json`。处置：① 首次执行 `pnpm init-baseFiles`；② 把脚手架 `prepare` 由 `pnpm init-husky & pnpm init-baseFiles` 改为 `pnpm init-baseFiles`——同时消除 `git init` 在子目录建嵌套仓库的风险（husky 钩子在父仓库不生效）。
+3. **目录对齐落地**：`src/store/` → `src/stores/`；请求实例由 `src/http/http.ts` 迁至 `src/utils/request.ts`（13 §16.2 红线路径），拦截器/类型/枚举收至 `src/utils/http/`；删除脚手架 alova 演示层（`http/alova.ts`、`http/vue-query.ts`、`api/foo-alova.ts`、`service/`）并移除 `alova` / `@alova/adapter-uniapp` / `@alova/shared` 三个依赖——请求层改为零新增依赖的 `uni.request` 封装（与 02 §4.1 点名的 luch-request 口径分歧登记 45 §8.2 O-15）。
+4. **合规清理**：删除脚手架自带的 `AGENTS.md`、`.agents/`、`.cursor/`、`hermes/`（AGENTS §8.1 禁止入 Gitee）；`vue-router` 从移动端 `package.json` 移除（13 §15.2.1 与表 4-2 第 5 步）。
+5. **验证口径**：`pnpm build:h5` + `pnpm build:mp-weixin` 均 `Build complete`；`pnpm type-check` 项目源码 0 错（`@wot-ui/ui` 自带 d.ts 有 20+ 历史类型噪声，非本项目代码，暂不处理）。mp-weixin 构建尾部「打开微信开发者工具失败」为本机未装该工具，不影响产物。
+6. **端口占用**：9000 / 5173 / 5174 常被本机其他进程占用，vite 会自动顺延（9001 / 5175），冒烟以日志 `Local:` 行为准，勿硬编码端口断言。
+
 ## 5. PC 两工程初始化（create-vue + Element Plus）
 
 **表 5-1 创建命令（Vue 官方脚手架 create-vue）**
@@ -92,15 +102,20 @@ npm create vue@latest xfdj-admin
 
 ## 6. 依赖钉版与落锁（13 §15.1 红线）
 
-1. **去前缀**：四工程 `package.json` 中所有 `dependencies`/`devDependencies` 的 `^`/`~` 前缀全部移除（保留精确版本）。批量校验：
+1. **去前缀**：四工程 `package.json` 中所有 `dependencies`/`devDependencies` 的 `^`/`~` 前缀全部移除（保留精确版本）。两步校验：
 
 ```bash
-# 校验脚本：输出仍带 ^ 或 ~ 的依赖行（应为空）
+# ① 粗筛（命中项须逐条确认；本仓实测仅剩 PC 工程 engines.node 运行环境约束，非依赖，保留）
 grep -nE '"(\^|~)[0-9]' frontend/*/package.json
+
+# ② 精检：只看 dependencies/devDependencies，输出 "OK: 零前缀" 为通过
+node -e "const fs=require('fs');const bad=[];for(const d of ['xfdj-user','xfdj-therapist','xfdj-merchant','xfdj-admin']){const p=JSON.parse(fs.readFileSync('frontend/'+d+'/package.json','utf8'));for(const s of ['dependencies','devDependencies'])for(const [k,v] of Object.entries(p[s]||{}))if(/^[\^~]/.test(v))bad.push(d+' '+k+' '+v)}console.log(bad.length?bad.join('\n'):'OK: 零前缀')"
 ```
 
-2. **重新落锁**：去前缀后每工程执行 `pnpm install` 刷新 `pnpm-lock.yaml`，锁文件**必须入库**（`.gitignore` 不得排除）。
+2. **重新落锁**：去前缀后每工程执行 `pnpm install` 刷新 `pnpm-lock.yaml`，锁文件**必须入库**（`.gitignore` 不得排除）；随后 `pnpm install --frozen-lockfile` 必须零差异通过。
 3. **审计**：每工程 `pnpm audit --prod` 记录结果（13 §15.1 流程第 4 步）；高危项按 §15.1 更新流程处理。
+   - 工程 `.npmrc` 指向 npmmirror，该镜像**不实现 audit 端点**（`ERR_PNPM_AUDIT_ENDPOINT_NOT_EXISTS`），须显式改源复测：`pnpm audit --prod --registry https://registry.npmjs.org`。
+   - Week0 实测（2026-11-09）：`xfdj-merchant` / `xfdj-admin` 0 项；`xfdj-user` / `xfdj-therapist` 各 79 项（high 34 / moderate 36 / low 9），高危集中于 uni-app 工具链传递依赖（vite 5.2.8、rollup、postcss、js-yaml、picomatch、immutable、vue-i18n 9.1.9 等），修复须升 uni-app / vite 主版本并全量回归 → 已登记 45 §8.2 **O-15**，Week0 不擅自升版。
 4. **私有 registry**：`@xfdj/shared` 发布用 Gitea Packages 地址（`npm publish --registry <gitea-npm-url>`），与淘宝镜像并存于工程 `.npmrc`（发布源/安装源分离）。
 
 ## 7. 13 §15.2.1 回填模板（版本矩阵）
@@ -109,30 +124,32 @@ grep -nE '"(\^|~)[0-9]' frontend/*/package.json
 
 | 依赖 | xfdj-user | xfdj-therapist | xfdj-merchant | xfdj-admin | 13 §15.2.1 对应行 |
 |---|---|---|---|---|---|
-| uni-app（@dcloudio/* 主版本） | x.y.z | x.y.z | — | — | uni-app 行 |
-| Vue | x.y.z | x.y.z | x.y.z | x.y.z | Vue 行 |
-| Vite | x.y.z | x.y.z | x.y.z | x.y.z | Vite 行 |
-| Pinia | x.y.z | x.y.z | x.y.z | x.y.z | Pinia 行 |
-| wot-ui | x.y.z | x.y.z | — | — | wot-ui 行 |
-| unibest（脚手架/CLI 版本） | x.y.z | x.y.z | — | — | unibest 行 |
-| Element Plus | — | — | x.y.z | x.y.z | Element Plus 行 |
-| vue-router | — | — | x.y.z | x.y.z | vue-router 行 |
+| uni-app（@dcloudio/* 主版本） | 3.0.0-5020620260917001 | 3.0.0-5020620260917001 | — | — | uni-app 行 |
+| Vue | 3.4.21 | 3.4.21 | 3.5.45 | 3.5.45 | Vue 行 |
+| Vite | 5.2.8 | 5.2.8 | 8.3.7 | 8.3.7 | Vite 行 |
+| Pinia | 2.0.36 | 2.0.36 | 4.1.0 | 4.1.0 | Pinia 行 |
+| wot-ui | @wot-ui/ui 2.4.0 | @wot-ui/ui 2.4.0 | — | — | wot-ui 行 |
+| unibest（脚手架/CLI 版本） | CLI 4.0.18 / 模板 4.4.1 | CLI 4.0.18 / 模板 4.4.1 | — | — | unibest 行 |
+| Element Plus | — | — | 2.14.8 | 2.14.8 | Element Plus 行 |
+| vue-router | — | — | 5.4.0 | 5.4.0 | vue-router 行 |
 
 > 回填规则：同一依赖多工程版本不一致时，13 表按"移动端 / PC 端"双值记录并注明工程来源（13 本表不独立裁决版本号）。
+> 附带记录（13 §15.2.1 无独立行）：PC 请求层 `axios` **1.21.0**（本手册 §5 指定唯一实例）；移动端请求层为脚手架自带 `uni.request` 封装（零新增依赖），实现路径 `src/utils/request.ts`——与 02 §4.1 点名的 luch-request 存在口径分歧，登记 45 §8.2 O-15。
+> 移动端 TypeScript **5.8.3**、PC 端 TypeScript **6.0.3**（随各自脚手架基线，同属构建工具链，不入 13 八行）。
 
 ## 8. 验收 Checklist 与 O-1 关闭流程
 
-**表 8-1 验收 Checklist**
+**表 8-1 验收 Checklist（含 2026-11-09 Week0 实测结果）**
 
-| # | 检查项 | 通过标准 |
-|---|---|---|
-| 1 | 四工程存在且可启动 | `pnpm dev*` 冒烟通过 |
-| 2 | 零前缀 | §6 校验脚本输出为空 |
-| 3 | 锁文件入库 | 四份 `pnpm-lock.yaml` 在 git 内 |
-| 4 | 目录合规 | 移动端 = 13 §16.2 uni-app 结构；PC = §16.2 PC 要点 |
-| 5 | 请求实例唯一 | 全仓 grep 无第二处 axios/uni.request 实例化 |
-| 6 | 13 回填 | §7 矩阵全部实值，无占位残留 |
-| 7 | 审计 | `pnpm audit` 结果已记录 |
+| # | 检查项 | 通过标准 | Week0 实测 |
+|---|---|---|---|
+| 1 | 四工程存在且可启动 | `pnpm dev*` 冒烟通过 | ✅ 移动端 `dev:h5` HTTP 200；PC `pnpm dev` HTTP 200（5173/5174 被占时顺延 5175，移动端 9000 被占时顺延 9001，均以日志 `Local:` 行为准） |
+| 2 | 零前缀 | §6 校验脚本输出为空 | ✅ 精检 `OK: 零前缀`；粗筛仅剩 PC `engines.node`（非依赖） |
+| 3 | 锁文件入库 | 四份 `pnpm-lock.yaml` 在 git 内 | ✅ 四份锁文件已生成且 `--frozen-lockfile` 零差异 |
+| 4 | 目录合规 | 移动端 = 13 §16.2 uni-app 结构；PC = §16.2 PC 要点 | ✅ 移动端 `api/pages/components/stores/utils/static`（`store/` 改 `stores/`，请求实例落 `utils/request.ts`）；PC `router`(含守卫)`/views/<domain>//api//store//layout//styles/` |
+| 5 | 请求实例唯一 | 全仓 grep 无第二处 axios/uni.request 实例化 | ✅ 移动端仅 `src/utils/request.ts` 一处 `uni.request`；PC 仅 `src/utils/request.ts` 一处 `axios.create`（脚手架 alova/vue-query 演示层已移除） |
+| 6 | 13 回填 | §7 矩阵全部实值，无占位残留 | ✅ 八行已回填（见 §7），并补记 axios / TypeScript |
+| 7 | 审计 | `pnpm audit` 结果已记录 | ✅ PC 0 项；移动端各 79 项（high 34）已记录并登记 O-15 |
 
 **表 8-2 O-1 关闭流程（四步台账联动，缺一不可）**
 
@@ -156,4 +173,5 @@ grep -nE '"(\^|~)[0-9]' frontend/*/package.json
 
 | 版本 | 日期 | 变更内容 |
 |---|---|---|
+| **v1.1** | **2026-11-09** | Week0 执行回写：§4 施工实测与偏差（unibest 非交互参数 / `init-baseFiles` 与 `prepare` 修正 / stores 与 utils/request.ts 对齐 / 删除脚手架 AI 目录与 alova 演示层 / build+type-check 验证口径 / 端口顺延）；§6 审计改公共源复测（PC 0 项、移动端各 79 项）并登记 O-15；§7 实测版本矩阵；§8 Checklist 实测列 |
 | **v1.0** | **2026-11-08** | 初版：四工程初始化命令序列（unibest CLI 已核对官方文档 / create-vue 官方脚手架）+ 钉版落锁红线 + 13 §15.2.1 回填模板 + O-1 关闭四步台账流程；工具链实测 Node 22.22.2 / pnpm 10.28.0 / git 2.55.0 全部满足前置；本手册不裁决版本号、不产生新业务口径 |

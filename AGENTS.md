@@ -102,7 +102,7 @@
 
 ### 8.2 允许上传（白名单；新增顶层目录必须先在本表登记）
 
-1. 业务代码：后端模块目录、`src/`、`pages.json`、小程序/PC 前端工程
+1. 业务代码：后端模块目录、`src/`、`pages.json`、小程序/PC 前端工程——**`frontend/`**（2026-11-09 第 16 批登记：xfdj-user / xfdj-therapist / xfdj-merchant / xfdj-admin 四工程，仅代码/配置/锁文件；构建产物由各工程 `.gitignore` 与根 `.gitignore` 排除）
 2. 品牌资产：`docs/logo/**`（15 件）
 3. 工程配置：`pom.xml`、`package.json`、`pnpm-lock.yaml`/`package-lock.json`、`vite.config.*`、`tsconfig.json`、`Dockerfile`、`docker-compose.dev.yml`、脱敏后的 `nginx.conf`、`.gitignore`、`README.md`、`LICENSE`
 4. 数据库脚本：`sql/` 下 Flyway 迁移——**只放结构与脱敏种子**；`14-初始化数据.sql` 不得原样搬入，须先脱敏评审
