@@ -417,7 +417,7 @@ INSERT INTO `commission_tier_rule` (`id`, `scope_type`, `merchant_id`, `tier_min
 -- WHERE id = 1;
 
 -- ────────────────────────────────────────────────────────────
--- 11. sys_config 系统配置中心种子（本文件落地 43 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）+ SAFETY 安全组 5（v1.7 补录 3 + v1.9 补录 2）+ 履约/拒单阈值 6（v1.11 第 48 批 O-28/O-29 补录：ORDER id 105-109 五键 + GEO id 604 一键）；全量项数以 35 头部为准）
+-- 11. sys_config 系统配置中心种子（本文件落地 44 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）+ SAFETY 安全组 5（v1.7 补录 3 + v1.9 补录 2）+ 履约/拒单阈值 6（v1.11 第 48 批 O-28/O-29 补录：ORDER id 105-109 五键 + GEO id 604 一键）+ 服务时长动态系数 1（v1.12 第 49 批 O-47 补录：ORDER id 110，全库首个 value_type=4 DECIMAL）；全量项数以 35 头部为准）
 --     config_value 以字符串存储 + type 驱动校验（07 §6.2）
 --     config_group 对齐运营后台 11 个菜单分区
 --     id 固定为小整数以便开发（生产走雪花 ID；部署前安全审查）
@@ -438,7 +438,9 @@ VALUES
   (106, 'order.reject_ban_hours',                 '拒单超限禁接时长(小时)',    '1',    2, '1-24',    '1',    'ORDER',     'O-28：触达 id105 日拒单上限后禁止接单的小时数（01 §4.5.3 原「禁 1h」参数化）', 1),
   (107, 'order.service_min_duration_minutes',     '单次服务最短时长(分钟)',    '15',   2, '5-120',   '15',   'ORDER',     'O-29：单次服务实际时长低于该值标记异常·运营核查（01 §4.3/§4.9 #16 原 15min 参数化）', 1),
   (108, 'order.arrival_timeout_minutes',          '出发到到达超时(分钟)',      '60',   2, '10-240',  '60',   'ORDER',     'O-29：技师出发(status3)后超过该分钟未到达，自动进售后 status 3→9（01 §4.3/§4.9 #17 原 60min 参数化）', 1),
-  (109, 'order.service_max_duration_minutes',     '单次服务最长时限标量(分钟)', '120',  2, '30-480',  '120',  'ORDER',     'O-29：单次服务最长时限的绝对标量上限，超限暂停分派+告警（01 §4.3/§4.9 #19 原 120min 参数化）；⚠ 复合规则另受 duration×1.5 动态系数约束，系数承载见 45 O-47 待裁，补裁前禁代码硬编码 1.5', 1),
+  (109, 'order.service_max_duration_minutes',     '单次服务最长时限标量(分钟)', '120',  2, '30-480',  '120',  'ORDER',     'O-29：单次服务最长时限的绝对标量上限，超限暂停分派+告警（01 §4.3/§4.9 #19 原 120min 参数化）；复合规则另受 duration×1.5 动态系数约束（OR 关系），系数见 id110 order.service_max_duration_ratio（O-47 已于 v1.12 关闭、value_type=4 DECIMAL）', 1),
+  -- v1.12 第 49 批 O-47 补录（35 #44，value_type=4 DECIMAL，config_group=ORDER；全库首个 DECIMAL 键，经 ConfigService.getDecimal() 读取，热更=1）
+  (110, 'order.service_max_duration_ratio',       '单次服务最长时限动态系数',   '1.5',  4, '1.00-3.00','1.5', 'ORDER',     'O-47：实际服务时长 ≥ 下单 service.duration × 该系数即触发运营核查，与 id109 标量上限构成 OR 复合规则（01 §4.3/§4.9 #19 原 duration×1.5 参数化）；全库首个 value_type=4 DECIMAL，经 ConfigService.getDecimal() 读取，默认 1.5 采 01 现行阈值不臆造', 1),
 
   -- ---------- REFUND 退款/退款后策略 ----------
   (201, 'refund.coupon_return_policy',       '退款后优惠券策略',          'RETURN',  6, 'RETURN/EXPIRE', 'RETURN', 'REFUND', '退款发起后券如何处理；RETURN=退回用户券包，EXPIRE=随订单作废', 1),
@@ -571,6 +573,11 @@ INSERT INTO `refund_audit_rule` (`id`, `rule_code`, `rule_name`, `min_fen`, `max
 --             109 order.service_max_duration_minutes=120（单次最长时限标量部分）；GEO 组 id604（35 #43）geo.gps_jump_alert_minutes=30（GPS 跳帧告警、工单 status=92）。
 --             全部 value_type=2、is_hot_reload=1，默认值采 01 现行阈值不臆造；参数总数 37→43 条，与 35 v1.7 全量口径对合。
 --             O-29④ 复合规则 duration×1.5 系数承载转 45 O-47 待裁（sys_config 无小数 value_type，不发明类型、补裁前禁硬编码 1.5）。
+--             本脚本 Flyway 尚未在任何环境实跑（库未初始化），无 checksum 历史负担，文件名 V1_1 维持不变。
+-- 基线勘误 2026-11-11（O-47 闭环，对齐 05 v3.28 终裁、与 14-初始化数据.sql v1.12 同源一致）：
+--             更正第 48 批 O-47 登记取证遗漏——07 §6.2/35 §1.2 字典本注册 value_type=4 DECIMAL（ConfigService 有 getDecimal()），仅此前零使用，「无小数类型」前提不成立。
+--             sys_config 补录 1 行：ORDER 组 id110（35 #44）order.service_max_duration_ratio=1.5，value_type=4（全库首个 DECIMAL）、allowed_range 1.00-3.00、is_hot_reload=1，
+--             承载 01 §4.3「单次时长 ≥120min 或 duration×1.5」动态系数，与 id109 标量 OR 协同；同步更新 id109 描述（O-47 待裁注→指向 id110）。参数总数 43→44 条，与 35 v1.8 对合。
 --             本脚本 Flyway 尚未在任何环境实跑（库未初始化），无 checksum 历史负担，文件名 V1_1 维持不变。
 
 -- ────────────────────────────────────────────────────────────
