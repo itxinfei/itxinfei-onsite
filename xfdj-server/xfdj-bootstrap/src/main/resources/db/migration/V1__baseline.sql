@@ -1,15 +1,19 @@
 -- ============================================================
 -- V1__baseline.sql · 心飞到家数据库基线（Flyway 首个迁移）
--- DDL 唯一来源：07-数据库表结构设计.md v1.16（现行 75 张表，与 07 表名集合逐表对账一致）
+-- DDL 唯一来源：07-数据库表结构设计.md v1.18（现行 75 张表，与 07 表名集合逐表对账一致；
+--               v1.18 起 07 表数锚点正式裁准 75，见 45 §8.2 O-19 关闭）
 -- 全局约定：雪花 BIGINT UNSIGNED 主键 / DATETIME(6) 本地时间 / 金额 BIGINT 分 /
 --           utf8mb4 / InnoDB / 全库无物理外键（22 §9.2）
 -- 表顺序：22 §9.1 八层（M1 表）→ M2 扩展表按 07 章节顺序追加
--- 相对 07 原文的偏差记录（仅三类，均有凭据，禁顺手改任何列定义）：
+-- 相对 07 原文的偏差记录（禁顺手改任何列定义）：
 --   ① 11 张表 DDL 曾因列 COMMENT 内含半角分号被首轮正则截断，已按 07 原文逐表补全
 --      （commission_tier_rule/merchant/therapist/service/order_status_log/split_record/
 --       ledger_entry/emergency_contact/refund_rule/refund_audit_rule/insurance_policy）
+--      ——纯抽取事故，07 源文档本就正确，永久保留为施工留痕
 --   ② merchant_contract 在 07 中位于 markdown 代码围栏外被漏抽，已按 07 §2.2 原文补为第 75 张
+--      ——07 v1.18 已将该 DDL 归入 ```sql 围栏（O-17 关闭），本脚本与现行源一致，偏差消除
 --   ③ order_refund.audit_user 行首 0x07(BEL) 控制字符系 07 源文档笔误，已删除该 1 字节
+--      ——07 v1.18 已删除同源字符（O-17 关闭），本脚本与现行源一致，偏差消除
 -- 待裁决冲突（不在本脚本擅改，登记后由文档修订程序处理）：
 --   service_change_log.change_type/operator_role 沿用 07 的 ENUM 类型，与 22 §9.2 禁 ENUM 冲突
 -- ============================================================
