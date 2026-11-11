@@ -1,7 +1,8 @@
 -- ============================================================
 -- V1__baseline.sql · 心飞到家数据库基线（Flyway 首个迁移）
--- DDL 唯一来源：07-数据库表结构设计.md v1.18（现行 75 张表，与 07 表名集合逐表对账一致；
---               v1.18 起 07 表数锚点正式裁准 75，见 45 §8.2 O-19 关闭）
+-- DDL 唯一来源：07-数据库表结构设计.md v1.20（现行 75 张表，与 07 表名集合逐表对账一致；
+--               v1.18 起 07 表数锚点正式裁准 75，见 45 §8.2 O-19 关闭；
+--               v1.20 起 service_change_log 两列 ENUM 转 TINYINT，见 45 §8.2 O-16 关闭）
 -- 全局约定：雪花 BIGINT UNSIGNED 主键 / DATETIME(6) 本地时间 / 金额 BIGINT 分 /
 --           utf8mb4 / InnoDB / 全库无物理外键（22 §9.2）
 -- 表顺序：22 §9.1 八层（M1 表）→ M2 扩展表按 07 章节顺序追加
@@ -14,8 +15,9 @@
 --      ——07 v1.18 已将该 DDL 归入 ```sql 围栏（O-17 关闭），本脚本与现行源一致，偏差消除
 --   ③ order_refund.audit_user 行首 0x07(BEL) 控制字符系 07 源文档笔误，已删除该 1 字节
 --      ——07 v1.18 已删除同源字符（O-17 关闭），本脚本与现行源一致，偏差消除
--- 待裁决冲突（不在本脚本擅改，登记后由文档修订程序处理）：
---   service_change_log.change_type/operator_role 沿用 07 的 ENUM 类型，与 22 §9.2 禁 ENUM 冲突
+-- 已裁决冲突收口（05 §7 第 43 批 · 45 §8.2 O-16 关闭）：
+--   service_change_log.change_type/operator_role 原沿用 07 的 ENUM 类型、与 22 §9.2 禁 ENUM 冲突，
+--   裁准对齐全库 TINYINT 自描述规范——07 v1.20 与本脚本同步转 TINYINT，序号沿用原 ENUM 声明顺序、枚举值集合不变
 -- ============================================================
 
 -- ------------------------------------------------------------
@@ -409,9 +411,9 @@ CREATE TABLE `service` (
 CREATE TABLE `service_change_log` (
     `id`               BIGINT UNSIGNED  NOT NULL COMMENT '雪花ID(应用侧生成)',
     `service_id`       BIGINT UNSIGNED  NOT NULL,
-    `change_type`      ENUM('CREATE','EDIT','ON_SALE','OFF_SALE','DELETE') NOT NULL,
+    `change_type`      TINYINT          NOT NULL COMMENT '变更类型（v1.20 O-16：原ENUM转TINYINT对齐22§9.2，序号沿用原ENUM声明顺序，枚举值集合不变）：1CREATE新建 2EDIT编辑 3ON_SALE上架 4OFF_SALE下架 5DELETE删除',
     `operator_id`      BIGINT UNSIGNED  NOT NULL COMMENT '操作人（sys=0）',
-    `operator_role`    ENUM('MERCHANT','ADMIN','SYS') NOT NULL,
+    `operator_role`    TINYINT          NOT NULL COMMENT '操作角色（v1.20 O-16：原ENUM转TINYINT对齐22§9.2，序号沿用原ENUM声明顺序，枚举值集合不变）：1MERCHANT商户 2ADMIN管理员 3SYS系统',
     `snapshot_before`  JSON             DEFAULT NULL,
     `snapshot_after`   JSON             DEFAULT NULL,
     `created_at`       DATETIME(6)     NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
