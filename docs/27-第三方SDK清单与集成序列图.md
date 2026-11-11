@@ -1,9 +1,11 @@
 # 心飞到家 · 第三方 SDK 清单与集成序列图
 
-> 版本 v2.2　日期 2026-11-11
+> 版本 v2.3　日期 2026-11-11
 > 依赖：[15-第三方对接手册](15-第三方对接手册.md) · [24-错误码完整字典](24-错误码完整字典.md)
 > 覆盖：SDK 总表 / 微信支付 SDK / 腾讯云 IM / 高德地图 / 微信小程序 / 内容安全 / 推送 / HTTP 客户端 / 风险缓解
 > 状态：SDK 集成技术规格说明书
+
+> **v2.3 摘要（第 53 批 · O-38②③④⑤ 裁决收口＋⑥漏网补收 · 45 v1.39）**：用户四口径拍板，O-38 复合项整体关闭。②**spring-security-crypto 批准补登 13 §15.2**（见 13 v2.5 / 26 v2.3，本文不涉该依赖正文）；③**OkHttp 否决**——删总表 #23 行，HTTP 统一 Spring Boot 4 原生 **RestClient**（JDK HttpClient 请求工厂），不引任何清单外 HTTP 库；④**Resilience4j 否决**——§9.2 原 `RestClientConfig/RateLimiterConfig/CircuitBreakerConfig/DefaultRetryPolicy` 系发明 API（Spring 无此类），整节重写为真实 `RestClient.builder()` 体系：限流归已审批 **Redisson RRateLimiter**（拦截器承载，01/02/13/26/28 一致基线）、熔断归**应用层重试＋降级**（专业熔断 Sentinel 1.8.9 仍 M4 后，#22 不变）；⑤**Gradle→Maven**——§10.1 重写为根 `pom.xml`（BOM 导入＋maven-enforcer `bannedDependencies`），§10.4 License 扫描 Maven 化，原 okhttp/bcprov/gson/resilience4j 四个 `force` 全清（bcprov/gson 全库无正文使用、gson 撞 13 §15.2 Jackson3 统一令，改入 enforcer 禁入清单防传递带入）；⑥**补收**——附录 A 目录树两处裸 `com/xinfei/xfdj/`（第 41 批漏网）对齐 13 §16 包名根 `com.xinfei.xfdj`。§9.3 调用示例同步校正为真实 RestClient API；表数 75/接口 350 HTTP/363 端点/WS13/文档 46/错误码 122 全不变。
 
 > **v2.2 摘要（第 46 批 · O-38① token 有效期裁决收口 · 45 v1.32）**：用户拍板 token 绝对有效期＝**7 天（604800 秒）**，走 `application.yml` 的 `sa-token.timeout` 框架级配置、不进 35 `sys_config`；§6.2 mini-login 集成序列行549 注释「O-38 悬置」转裁决口径——`expiresIn` 仍取 `StpLogic.getTokenTimeout()` 动态回填、禁止硬编码 3600/7200，超时值由 yml 统一注入而非代码字面量。O-38②③④⑤（spring-security-crypto/OkHttp/Resilience4j 依赖审批、Gradle→Maven）维持待裁。
 
@@ -18,7 +20,7 @@
 
 ## 1. SDK 总表
 
-| # | 供应商 | 产品名 | Maven / Gradle 坐标 | 版本 | 功能描述 | 关键类名 | 对应文档 | 环境依赖 |
+| # | 供应商 | 产品名 | Maven 坐标 | 版本 | 功能描述 | 关键类名 | 对应文档 | 环境依赖 |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 微信支付 | 微信支付 V3 SDK | `com.github.wechatpay-apiv3:wechatpay-java` | 0.2.12 | 下单/回调验签/退款/分账 | `WXPayV3Client`, `RSASigner`, `AESDecryptor` | 15 §2 | 小程序/App/H5 |
 | 2 | 腾讯云 | 即时通信 IM SDK | `com.tencentcloud:tencentcloud-im-sdk-java` | 1.1.18 | 【M1 仅 STUB，M2/M3 接真通道】C2C 群聊/消息回调 | `TXIMSDKManager`, `TIMUserSign` | 15 §3 | 全端 |
@@ -42,9 +44,10 @@
 | 20 | OPPO | OPPO Push SDK | com.heytap.msp:push:3.0.0 | 3.0.0 | OPPO 厂商通道 | `HeytapPushManager` | 15 §8 | Android |
 | 21 | vivo | vivo Push SDK | com.vivo.push:sdk:4.0.4 | 4.0.4 | vivo 厂商通道 | `VivoPushClient` | 15 §8 | Android |
 | 22 | Spring | spring-cloud-starter-alibaba-sentinel | `com.alibaba.cloud:spring-cloud-starter-alibaba-sentinel`（M4 后随 SCA BOM 定版）| 1.8.9（02 §4.1 SCA 矩阵；旧稿 2023.0.3.2 违基线作废）| 【M4 后引入，M0–M4 不部署】熔断/限流/降级；一期不引入，限流走 Redisson RRateLimiter（02 行29/13 §14）| `SentinelProtectInterceptor` | 02 §4.1 / 13 §14 | 服务端 |
-| 23 | OkHttp | HTTP 客户端 (封装) | `com.squareup.okhttp3:okhttp:4.12.0` | 4.12.0 | 统一 HTTP 底层（**清单外依赖**：未入 13 §15.2 审批清单；Boot 4 优先 RestClient/JDK HttpClient，是否引 OkHttp 施工前补审批，见 O-38）| `OkHttpClient`, `RetryInterceptor` | 13 §15.2（待审批 · O-38）| 服务端 |
 | 24 | 微信支付 | JSAPI 工具包 (H5/H5App)| WeChatJS-SDK CDN: `https://res.wx.qq.com/open/js/jweixin-1.6.0.js` | 1.6.0 | 微信支付 JS 通信 | `wx.chooseWXPay`, `wx.config` | 15 §2 | H5 |
 | 25 | 微信支付 | 小程序支付 | (uni-app 内置) uni.requestPayment() | N/A | 小程序端支付 | `uni.requestPayment()` | 15 §2 | 微信小程序 |
+
+> **#23 编号留痕（第 53 批 O-38③ 裁决）**：原 #23 OkHttp 4.12.0 行经用户拍板**否决引入**——13 §15.2 审批清单从未收录、与同文档 §9 RestClient 正文自相矛盾；HTTP 统一 Spring Boot 4 原生 RestClient（JDK HttpClient 请求工厂，见 §9），编号 #23 断号保留不复用，历史变更记录（v2.0/v2.1/v2.2 行）按判例纪律不回写。
 
 ---
 
@@ -757,67 +760,58 @@ flowchart LR
 
     subgraph RestClient 统一层
         RC{Route by target}
-        RC -->|外部第三方| EX[External RestClient<br/>外部第三方<br/>超时 3s 限流 100/s]
-        RC -->|内部 GW| GW[Internal RestClient<br/>内部微服务<br/>超时 500ms 熔断 50%]
+        RC -->|外部第三方| EX[External RestClient<br/>外部第三方<br/>connect 3s/read 10s<br/>限流＝Redisson 拦截器]
+        RC -->|内部 GW（M4 后启用，一期单体无内部 HTTP）| GW[Internal RestClient<br/>内部微服务<br/>M4 微服务化后同 builder 模式另建]
     end
 ```
 
+> 边界（第 53 批 O-38③④ 裁决）：一期 HTTP 客户端唯一实现＝Spring Boot 4 原生 **RestClient**（JDK HttpClient 请求工厂），不引 OkHttp；**RestClient 只承载 HTTP 通信本身**——限流由已审批的 Redisson RRateLimiter 拦截器承载、熔断/重试由应用层重试＋降级承载（专业熔断 Sentinel 1.8.9 维持 M4 后，总表 #22），不在客户端构造链上挂任何 Resilience4j 组件。
+
 ### 9.2 HttpClientConfig.java
+
+> 第 53 批 O-38③④ 裁决重写：旧稿 `new RestClient(RestClientConfig.builder()…)` 链式（含 `RateLimiterConfig`/`CircuitBreakerConfig`/`DefaultRetryPolicy`）系**发明 API**——Spring 不存在这些类，已整节替换为 Spring Boot 4 真实 RestClient 构造体系；OkHttp/Resilience4j 均裁决不引入（13 §15.2 清单外）。
 
 ```java
 @Configuration
 public class HttpClientConfig {
 
+    /**
+     * 外部第三方调用 RestClient（微信支付 / 腾讯云 IM / 高德 / SMS 等）。
+     * 超时口径：connect 3s、read 10s（02 §4.1 三方调用基线）。
+     * 三方地址各不相同，不设 baseUrl，调用时 uri() 传完整 URL。
+     */
     @Bean("externalRestClient")
-    public RestClient externalRestClient() {
-        return new RestClient(RestClientConfig.builder()
-                .baseUrl(null) // 动态 URL
-                .connectTimeout(Duration.ofSeconds(2))
-                .readTimeout(Duration.ofSeconds(5))
-                .writeTimeout(Duration.ofSeconds(3))
-                .maxConnections(200)
-                .maxConnectionsPerRoute(50)
-                .retryPolicy(new DefaultRetryPolicy(3, Duration.ofMillis(500)))
-                .rateLimiter(RateLimiterConfig.custom()
-                        .limitForPeriod(100)      // 100 req/s
-                        .limitRefreshPeriod(Duration.ofSeconds(1))
-                        .timeoutDuration(Duration.ofSeconds(2))
-                        .build())
-                .circuitBreaker(CircuitBreakerConfig.custom()
-                        .failureRateThreshold(50) // 50% 失败率熔断
-                        .slowCallRateThreshold(80) // 80% 慢调用熔断
-                        .slowCallDurationThreshold(Duration.ofSeconds(3))
-                        .waitDurationInOpenState(Duration.ofSeconds(30))
-                        .permittedNumberOfCallsInHalfOpenState(10)
-                        .slidingWindowSize(20)
-                        .build())
-                .interceptors(List.of(
-                        new TraceIdInterceptor(),           // 链路追踪
-                        new MetricsInterceptor(),           // Prometheus 指标
-                        new LoggingInterceptor(Level.INFO)  // 结构化日志
-                ))
-                .build());
-    }
-
-    @Bean("internalRestClient")
-    public RestClient internalRestClient() {
-        return new RestClient(RestClientConfig.builder()
-                .baseUrl(null)
-                .connectTimeout(Duration.ofMillis(300))
-                .readTimeout(Duration.ofSeconds(1))
-                .maxConnections(500)
-                .maxConnectionsPerRoute(200)
-                .retryPolicy(new DefaultRetryPolicy(2, Duration.ofMillis(100)))
-                .circuitBreaker(CircuitBreakerConfig.custom()
-                        .failureRateThreshold(30)
-                        .waitDurationInOpenState(Duration.ofSeconds(15))
-                        .slidingWindowSize(50)
-                        .build())
-                .interceptors(List.of(new TraceIdInterceptor(), new MetricsInterceptor()))
-                .build());
+    public RestClient externalRestClient(
+            TraceIdInterceptor traceIdInterceptor,    // 链路追踪（项目自定义 Bean）
+            MetricsInterceptor metricsInterceptor,    // Prometheus 指标（项目自定义 Bean）
+            LoggingInterceptor loggingInterceptor) {  // 结构化日志（项目自定义 Bean，PII 脱敏见 13/19）
+        ClientHttpRequestFactorySettings settings = ClientHttpRequestFactorySettings.defaults()
+                .withConnectTimeout(Duration.ofSeconds(3))
+                .withReadTimeout(Duration.ofSeconds(10));
+        // Boot 4 默认请求工厂＝JDK HttpClient，无需引入 OkHttp/Apache HttpClient
+        ClientHttpRequestFactory requestFactory =
+                ClientHttpRequestFactories.get(JdkClientHttpRequestFactory.class, settings);
+        return RestClient.builder()
+                .requestFactory(requestFactory)
+                .requestInterceptor(traceIdInterceptor)
+                .requestInterceptor(metricsInterceptor)
+                .requestInterceptor(loggingInterceptor)
+                .build();
     }
 }
 ```
+
+真实类坐标（Spring Boot 4.1.x / Framework 7）：
+
+- `org.springframework.web.client.RestClient`——HTTP 客户端入口，`RestClient.builder()…build()` 是唯一标准构造方式；
+- `org.springframework.boot.http.client.ClientHttpRequestFactorySettings` / `ClientHttpRequestFactories`——超时等工厂设置（Boot 3.4 起迁入 `org.springframework.boot.http.client` 包）；
+- `org.springframework.http.client.JdkClientHttpRequestFactory`——JDK `java.net.http.HttpClient` 适配工厂，连接复用由 JDK HttpClient 内置，**不存在** `maxConnectionsPerRoute` 一类 Apache/OkHttp 专有配置项；如需定制线程池/版本协商，经 `new JdkClientHttpRequestFactory(HttpClient.newBuilder()…build())` 传入。
+
+职责边界（一期模块化单体）：
+
+1. **限流**：不在本配置类挂载——统一由 Redisson `RRateLimiter` 在 Web 拦截器/Service 切面承载（13 §14「Nginx + 拦截器 + Redisson 限流器」，01/02/26/28 同口径），限流阈值走 sys_config 可配（35），禁代码硬编码；
+2. **重试与熔断**：一期为**应用层**职责——调用方按通道约定做有限次指数退避重试（微信支付通道 3 次，13 §15/29 §5），耗尽后走 §10.3 降级路径表返回业务兜底（如「支付通道忙」）；专业熔断/滑窗/半开探测归 Sentinel 1.8.9，**M4 后**随 SCA 引入（总表 #22），一期不引 Resilience4j；
+3. **internalRestClient 一期不建**：一期 Spring Modulith 单部署单元、模块间走本地接口与 Modulith 事件、无内部 HTTP RPC（02 §4.1：RestClient/`@HttpExchange` 内部调用列 M4 后）；M4 微服务化后按本类同一 `RestClient.builder()` 模式另建内部 Bean（超时另定，不沿用旧稿发明的 500ms/50% 熔断参数，届时以 NFR 文档 28 实测值为准）。
 
 ### 9.3 使用示例
 
@@ -829,7 +823,10 @@ public class WeChatPaymentService {
     private RestClient externalClient;
 
     public PrepayResponse prepayForJSAPI(PrepayRequest request) {
-        return externalClient.post("https://api.mch.weixin.qq.com/v3/pay/transactions/jsapi")
+        // 真实 RestClient API：post() 无参 → uri() 传地址 → retrieve().body(Class) 收响应
+        // 旧稿 post(url).execute().handle(Class) 系发明链式，不存在于 Spring API
+        return externalClient.post()
+                .uri("https://api.mch.weixin.qq.com/v3/pay/transactions/jsapi")
                 .header("Accept", "application/json")
                 .header("Content-Type", "application/json")
                 .header("Wechatpay-Serial", mchSerialNo)
@@ -837,11 +834,13 @@ public class WeChatPaymentService {
                 .header("Wechatpay-Nonce", nonce)
                 .header("Wechatpay-Signature", sign(request))
                 .body(request)
-                .execute()
-                .handle(PrepayResponse.class);
+                .retrieve()
+                .body(PrepayResponse.class);
     }
 }
 ```
+
+> 错误处理走 `onStatus(...)`（4xx/5xx 映射为 24 字典已注册错误码，禁止自造码）；通道级重试/降级在本 Service 外层按 §9.2 职责边界第 2 条实现，RestClient 自身不挂熔断组件。
 
 ---
 
@@ -849,34 +848,65 @@ public class WeChatPaymentService {
 
 ### 10.1 SDK 版本锁定（BOM 锁定规则）
 
-```groovy
-// build.gradle 根项目 BOM 锁定规则
-dependencyResolutionManagement {
-    versionCatalog {
-        register('wechatBom', 'com.github.wechatpay-apiv3:wechatpay-java-bom:0.2.12')
-		register('tencentBom', 'com.tencentcloud:tencentcloud-sdk-java-bom:3.1.1139')
-	    }
-    resolutionStrategy {
-        failOnVersionConflict()
-        force 'com.squareup.okhttp3:okhttp:4.12.0'
-        force 'org.bouncycastle:bcprov-jdk15to18:1.78'
-        force 'com.google.code.gson:gson:2.11.0'
-        force 'io.github.resilience4j:resilience4j-spring-boot3:2.2.0'
-    }
+> 第 53 批 O-38⑤ 裁决重写：项目实际构建工具为 **Maven**（13 §15.2、22 Flyway 脚本均为 Maven 工程口径），旧稿 Gradle Groovy `resolutionStrategy.force` 与物理工程不符，整节替换为根 `pom.xml` 口径；原四个 `force` 全部清除——okhttp/resilience4j 经 O-38③④ 裁决**不引入**，bcprov/gson 全库无正文使用（gson 另撞 13 §15.2「全项目统一 Jackson 3、禁 fastjson/Jackson 2 以外 JSON 库」口径），改为 enforcer 显式禁入防传递依赖带入。
 
-    // 禁止引入的 License 包
-    dependencies {
-        modules {
-            module("org.json:json") {
-                replacedBy("com.vaadin.external.google:android-json", "GPL 禁止")
-            }
-            module("org.apache.xmlgraphics:batik-css") {
-                reject("LGPL 污染风险")
-            }
-        }
-    }
-}
+```xml
+<!-- 根 pom.xml：BOM 导入（Boot 优先，顺序见 02 §4.1 / 13 §15.2） -->
+<dependencyManagement>
+    <dependencies>
+        <!-- Spring Boot 4.1.2 BOM：spring-security-crypto 等 Spring 系构件版本统一托管，不独立钉版 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-dependencies</artifactId>
+            <version>4.1.2</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+        <!-- 三方 SDK BOM：版本随 §1 总表钉版（微信支付 / 腾讯云等），坐标以总表为准 -->
+    </dependencies>
+</dependencyManagement>
+
+<build>
+    <plugins>
+        <!-- 依赖守门：JDK 版本 + 清单外依赖/License 风险包禁入（13 §15.1 五步流程的构建期卡点） -->
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-enforcer-plugin</artifactId>
+            <executions>
+                <execution>
+                    <id>enforce-dependency-rules</id>
+                    <goals>
+                        <goal>enforce</goal>
+                    </goals>
+                    <configuration>
+                        <rules>
+                            <requireJavaVersion>
+                                <version>[25,)</version>
+                            </requireJavaVersion>
+                            <bannedDependencies>
+                                <excludes>
+                                    <!-- O-38③ 裁决不引入：HTTP 统一 RestClient，禁 OkHttp -->
+                                    <exclude>com.squareup.okhttp3:okhttp</exclude>
+                                    <!-- O-38④ 裁决不引入：限流归 Redisson、熔断归应用层/Sentinel(M4 后) -->
+                                    <exclude>io.github.resilience4j:*</exclude>
+                                    <!-- 全库零使用且撞 Jackson 3 统一令，禁 gson/bcprov 传递带入 -->
+                                    <exclude>com.google.code.gson:gson</exclude>
+                                    <exclude>org.bouncycastle:bcprov-jdk15to18</exclude>
+                                    <!-- License 风险包（原 Gradle 规则平移）：GPL/LGPL Copyleft 禁入 -->
+                                    <exclude>org.json:json</exclude>
+                                    <exclude>org.apache.xmlgraphics:batik-css</exclude>
+                                </excludes>
+                            </bannedDependencies>
+                        </rules>
+                    </configuration>
+                </execution>
+            </executions>
+        </plugin>
+    </plugins>
+</build>
 ```
+
+> 说明：①Maven 无 Gradle `replacedBy` 等价机制，原 `org.json:json → android-json` 替换规则收敛为直接禁入，JSON 统一走 Jackson 3；②版本冲突发现依赖 `mvn dependency:tree` 分析（13 §15.1 第 4 步漏洞扫描同口径），BOM 托管内构件不允许在子模块覆写版本；③新增运行时依赖必须先过 13 §15.2 审批清单，清单外构件同步补入本禁入评审，禁止「先引后补」。
 
 ### 10.2 供应商接口变更监测
 
@@ -925,36 +955,36 @@ spec:
 
 ### 10.4 License 兼容性扫描
 
+> 第 53 批 O-38⑤ 随 §10.1 一并由 Gradle 口径重写为 Maven；工具候选与原口径保持「插件报告 或 FOSSA」二选一，不新增运行时依赖（插件仅构建期生效）。
+
 ```bash
-# CI Pipeline 加入 License 扫描（禁止 GPL 污染开源仓库）
-# 工具: license-checker 或 FOSSA
-
 #!/bin/bash
-# scripts/license-scan.sh（Java / Gradle 项目 License 扫描）
-# 工具: license-gradle-plugin 或 FOSSA CLI
+# scripts/license-scan.sh（Maven 工程 License 扫描，CI Pipeline 调用，禁止 GPL 污染开源仓库）
+set -euo pipefail
 
-# 方式 1：生成依赖 License 报告
-./gradlew generateLicenseReport
+# 方式 1：MojoHaus license-maven-plugin 生成第三方依赖 License 报告
+#   产物：target/site/aggregate-third-party-report.html
+#         target/generated-sources/license/THIRD-PARTY.txt
+mvn --no-transfer-progress org.codehaus.mojo:license-maven-plugin:aggregate-third-party-report
 
-# 方式 2：解析报告并校验白名单/黑名单
-ALLOWED_LICENSES="MIT,Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,Unicode-DFS-2016,EPL-2.0"
-FORBIDDEN_LICENSES="GPL-2.0,GPL-3.0,AGPL-3.0,LGPL-2.1,LGPL-3.0,SSPL-1.0"
-
-# 解析 build/reports/dependencies/license-report.csv
-while IFS=',' read -r artifact license; do
-    license_clean=$(echo "$license" | tr -d '"' | xargs)
-    if echo ",$FORBIDDEN_LICENSES," | grep -q ",$license_clean,"; then
-        echo "❌ FORBIDDEN: $artifact → $license_clean"
-        exit 1
+# 方式 2：对报告文本做黑名单卡口（Copyleft 零容忍）
+# 注：THIRD-PARTY.txt 多为 License 全名，CI 落地时按报告实际文案维护 SPDX/全名映射表
+REPORT="target/generated-sources/license/THIRD-PARTY.txt"
+FORBIDDEN_LICENSES="GPL-2.0 GPL-3.0 AGPL-3.0 LGPL-2.1 LGPL-3.0 SSPL-1.0"
+hit=0
+for lic in $FORBIDDEN_LICENSES; do
+    if grep -q -- "$lic" "$REPORT"; then
+        echo "❌ FORBIDDEN license detected: $lic"
+        hit=1
     fi
-    echo "✅ $artifact → $license_clean"
-done < <(tail -n +2 build/reports/dependencies/license-report.csv)
+done
+[ "$hit" -eq 0 ] || exit 1
 
-# 白名单（商业友好 License）
-ALLOWED_LICENSES="MIT,Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,Unicode-DFS-2016,EPL-2.0"
+# 白名单（商业友好 License，报告复核基准）
+ALLOWED_LICENSES="MIT Apache-2.0 BSD-2-Clause BSD-3-Clause ISC Unicode-DFS-2016 EPL-2.0"
+echo "✅ License scan passed"
 
-# 黑名单（禁止带 Copyleft 的 License）
-FORBIDDEN_LICENSES="GPL-2.0,GPL-3.0,AGPL-3.0,LGPL-2.1,LGPL-3.0,SSPL-1.0"
+# 备选：FOSSA CLI 按项目策略直接输出退出码（fossa test），与方式 1/2 二选一接入 CI
 ```
 
 ---
@@ -963,7 +993,7 @@ FORBIDDEN_LICENSES="GPL-2.0,GPL-3.0,AGPL-3.0,LGPL-2.1,LGPL-3.0,SSPL-1.0"
 
 ```
 src/
-├── main/java/com/xfdj/
+├── main/java/com/xinfei/xfdj/
 │   ├── config/
 │   │   ├── WechatPayConfig.java        # 微信支付 SDK 配置
 │   │   ├── TencentIMConfig.java        # 腾讯云 IM SDK 配置
@@ -979,7 +1009,7 @@ src/
 │   └── controller/
 │       └── MiniProgramAuthController.java  # 小程序登录 + code2session（§6.2）
 └── test/
-    └── java/com/xfdj/mocks/
+    └── java/com/xinfei/xfdj/mocks/
         ├── MockWeChatPayService.java
         └── MockTXIMService.java
 ```
@@ -1006,3 +1036,4 @@ src/
 | v2.0 | 2026-11-10 | 第 32 批（O-27 闭环 + O-37 对齐）| **主版本升级**。**O-27 鉴权链重写**：①§6.1 前端 `login()` 由 accessToken+refreshToken 双令牌改 Sa-Token 单 token，存储键 `access_token/refresh_token` → `token`，URL `/api/v1/auth/mini-login` → `/api/v1/user/auth/mini-login`（四端前缀，08 §2.1）；②§6.2 `MiniProgramAuthController` 路径 `/api/v1/auth` → `/api/v1/user/auth`，删除 `jwtService.generateAccessToken/RefreshToken`，改 `StpUserUtil.login` + `StpLogic.getTokenValue/getTokenTimeout`，`AuthResponse` 删 refreshToken、出参对齐 `token/expiresIn/isNewUser/userId`（userId 转 String），expiresIn 取实际剩余秒数不硬编码。**O-37 机械对齐（不改技术内容）**：③总表 #2/#3 腾讯 IM 标 M1 STUB/M2 真通道、§3 章首加 `im.phase1_scope=STUB` 警示；④#17 支付宝标 M3 后（M1 仅 Mock 微信支付）；⑤#22 Sentinel 标 M4 后/M0–M4 不部署、版本 2023.0.3.2 改正为 02 钉版 1.8.9、失效指针 24→02 §4.1/13 §14，一期限流改指 Redisson RRateLimiter；⑥#23 OkHttp 实测未入 13 §15.2 审批清单，指针改 13 §15.2 并标清单外待审批。**登记 O-38 不在本批擅改**：§9 Resilience4j 熔断限流（一期单体进程内、与 Redisson 限流职责重叠）、§10.1 Gradle（项目实际 Maven）、#23 OkHttp 清单外依赖、附录 A 包名 `com.xfdj` 与 13 基线 `com.xinfei.xfdj` 漂移、token 有效期定值。 |
 | v2.1 | 2026-11-11 | 第 41 批（O-38⑥ 机械收口）| **包名漂移对齐 13 §16 基线，纯包名根替换、零技术内容变更**：§3.2 行207 UserSig 生成器示例 `package com.xfdj.im` → `package com.xinfei.xfdj.im`（子包 im 原样保留，不发明新子包）；物理 `xfdj-server` 源码实测全部 `com.xinfei.xfdj.*`、裸包名零残留。同批同源漂移收口：26 号 3 处（security.crypto 包名、logback conversionRule/logger）、35 号 1 处（infrastructure.config 包名）。v2.0 变更行内 `com.xfdj` 历史登记文字按判例纪律保留不回写。**O-38⑤ Gradle（§10.1/§10.4 两段示例，含待审批 okhttp/resilience4j）及①②③④ 维持待裁** |
 | v2.2 | 2026-11-11 | 第 46 批（O-38① 裁决收口）| **token 有效期定值落裁，SDK 集成技术内容零变更、不引入清单外依赖**：§6.2 mini-login 集成序列行549 注释「禁止硬编码 3600/7200（O-38 悬置）」转裁决口径——超时由 `application.yml` 的 `sa-token.timeout=604800`（7 天，O-38① 裁决）统一配置，`expiresIn` 仍取 `StpLogic.getTokenTimeout()` 动态回填、禁代码字面量。O-38②（spring-security-crypto）③（OkHttp 4.12.0）④（Resilience4j 2.2.0）依赖审批、⑤ Gradle→Maven 重写维持待裁。联动 08 v1.19、26 v2.2、01 v1.24、30 v1.9、32 v1.6、45 v1.32、05 v3.25 |
+| v2.3 | 2026-11-11 | 第 53 批（O-38②③④⑤ 裁决收口＋⑥漏网补收）| **O-38 复合项整体关闭，HTTP 客户端与构建口径对齐工程基线**。②spring-security-crypto 经用户拍板批准补登 13 §15.2（见 13 v2.5、26 v2.3，本文无该依赖正文）；③**OkHttp 否决**——总表 #23 整行删除（编号断号留痕、表后补裁决注，#24/#25 不重排），表头「Maven / Gradle 坐标」改「Maven 坐标」，HTTP 统一 Spring Boot 4 原生 RestClient；④**Resilience4j 否决、§9.2 发明 API 整节重写**——删除不存在的 `new RestClient(RestClientConfig.builder()…)` 及 `RateLimiterConfig/CircuitBreakerConfig/DefaultRetryPolicy`，替换为真实 `RestClient.builder()`＋`ClientHttpRequestFactorySettings/ClientHttpRequestFactories`＋`JdkClientHttpRequestFactory`（connect 3s/read 10s 对齐 02 §4.1），限流改注 Redisson RRateLimiter 拦截器承载、熔断改注应用层重试＋§10.3 降级（Sentinel 1.8.9 仍 M4 后、#22 不变），internalRestClient 一期不建（单体无内部 HTTP、M4 后同模式另建）；§9.3 调用示例 `post(url).execute().handle()` 校正为真实 `post().uri().retrieve().body()`；⑤**§10.1 Gradle Groovy 整节重写为 Maven 根 pom.xml**（spring-boot-dependencies BOM 导入＋maven-enforcer：requireJavaVersion 25＋bannedDependencies 禁 okhttp/resilience4j/gson/bcprov/org.json/batik-css），四个 `force` 全清（bcprov/gson 全库零使用、gson 撞 Jackson 3 统一令）；§10.4 License 扫描由 `./gradlew generateLicenseReport` 改 MojoHaus `license-maven-plugin:aggregate-third-party-report`＋THIRD-PARTY.txt 黑名单卡口（FOSSA CLI 备选保留）；⑥**补收第 41 批漏网**——附录 A 目录树两处裸 `com/xfdj/`→`com/xinfei/xfdj/`（包名根对齐 13 §16，斜杠形式全文仅这两处）。历史摘要块与 v2.0-v2.2 变更行按判例纪律不回写。表数 75/接口 350 HTTP/363 端点/WS13/文档 46/错误码 122 全不变 |
