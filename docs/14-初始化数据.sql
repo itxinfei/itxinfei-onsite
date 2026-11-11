@@ -417,7 +417,7 @@ INSERT INTO `commission_tier_rule` (`id`, `scope_type`, `merchant_id`, `tier_min
 -- WHERE id = 1;
 
 -- ────────────────────────────────────────────────────────────
--- 11. sys_config 系统配置中心种子（本文件落地 37 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）+ SAFETY 安全组 5（v1.7 补录 3 + v1.9 补录 2）；全量项数以 35 头部为准）
+-- 11. sys_config 系统配置中心种子（本文件落地 43 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）+ SAFETY 安全组 5（v1.7 补录 3 + v1.9 补录 2）+ 履约/拒单阈值 6（v1.11 第 48 批 O-28/O-29 补录：ORDER id 105-109 五键 + GEO id 604 一键）；全量项数以 35 头部为准）
 --     config_value 以字符串存储 + type 驱动校验（07 §6.2）
 --     config_group 对齐运营后台 11 个菜单分区
 --     id 固定为小整数以便开发（生产走雪花 ID；部署前安全审查）
@@ -433,6 +433,12 @@ VALUES
   (102, 'order.auto_cancel_coupon_id',       '超时取消补偿券ID',          '2',       2, '≥1',      '2',    'ORDER',     '自动取消后发放的赠券ID（01 §4.4：¥20 赠券）；0=不发', 1),
   (103, 'order.seconds_to_auto_complete',    '用户验收确认(G9)超时自动通过(秒)','86400',  2, '0-259200','86400','ORDER',    '进入待用户确认态(6/6a)后 N 秒未操作，系统自动 confirm-end 默认通过（6a→7、confirm_status→3）；默认 86400=24h（05 第7批终裁，旧 60s 自动 confirm-start 提案已作废）；0=不自动、需用户手动 confirm-end', 1),
   (104, 'order.dispatch_timeout_minutes',    '派单超时自动取消(分钟)',    '10',      2, '1-30',    '10',   'ORDER',     '派单(2)超时未接单自动取消→10(退款中)+¥20 赠券补偿', 1),
+  -- v1.11 第 48 批 O-28/O-29 补录（35 #38-42，value_type=2 INT，config_group=ORDER；默认值采 01 现行阈值，运营热更=改业务规则）
+  (105, 'order.max_daily_reject_count',           '技师日拒单上限(次)',        '5',    2, '1-20',    '5',    'ORDER',     'O-28：技师单日拒单达该次数触发禁接（01 §4.5.3/§4.9 #26 原 N=5 参数化）；禁接时长见 id106', 1),
+  (106, 'order.reject_ban_hours',                 '拒单超限禁接时长(小时)',    '1',    2, '1-24',    '1',    'ORDER',     'O-28：触达 id105 日拒单上限后禁止接单的小时数（01 §4.5.3 原「禁 1h」参数化）', 1),
+  (107, 'order.service_min_duration_minutes',     '单次服务最短时长(分钟)',    '15',   2, '5-120',   '15',   'ORDER',     'O-29：单次服务实际时长低于该值标记异常·运营核查（01 §4.3/§4.9 #16 原 15min 参数化）', 1),
+  (108, 'order.arrival_timeout_minutes',          '出发到到达超时(分钟)',      '60',   2, '10-240',  '60',   'ORDER',     'O-29：技师出发(status3)后超过该分钟未到达，自动进售后 status 3→9（01 §4.3/§4.9 #17 原 60min 参数化）', 1),
+  (109, 'order.service_max_duration_minutes',     '单次服务最长时限标量(分钟)', '120',  2, '30-480',  '120',  'ORDER',     'O-29：单次服务最长时限的绝对标量上限，超限暂停分派+告警（01 §4.3/§4.9 #19 原 120min 参数化）；⚠ 复合规则另受 duration×1.5 动态系数约束，系数承载见 45 O-47 待裁，补裁前禁代码硬编码 1.5', 1),
 
   -- ---------- REFUND 退款/退款后策略 ----------
   (201, 'refund.coupon_return_policy',       '退款后优惠券策略',          'RETURN',  6, 'RETURN/EXPIRE', 'RETURN', 'REFUND', '退款发起后券如何处理；RETURN=退回用户券包，EXPIRE=随订单作废', 1),
@@ -459,6 +465,8 @@ VALUES
   (601, 'geo.arrival_radius_meters',        '到达围栏半径(米)',           '300',     2, '50-1000', '300',  'GEO',       '技师 GPS 打卡与订单地址距离 ≤ 该值才认定「已到达」(0=关闭围栏)', 1),
   (602, 'geo.therapist_heartbeat_interval',  '技师心跳上报间隔(秒)',       '30',      2, '10-120',  '30',   'GEO',       '技师端心跳上报 Redis GEOADD 间隔（影响实时位置精度 vs 流量）', 1),
   (603, 'geo.therapist_heartbeat_ttl',      '技师心跳 TTL(秒)',           '90',      2, '60-300',  '90',   'GEO',       '技师心跳过期时长；TTL 内无上报=离线（10 §5.4 对齐）', 1),
+  -- v1.11 第 48 批 O-29 补录（35 #43，value_type=2 INT，config_group=GEO）
+  (604, 'geo.gps_jump_alert_minutes',       'GPS跳帧告警阈值(分钟)',      '30',      2, '5-120',   '30',   'GEO',       'O-29：技师位置上报出现≥该分钟空档判 GPS 跳帧，运营告警弹窗+生成工单 status=92 举证（01 §4.3/§4.9 #18 原「≥30min」参数化）', 1),
 
   -- ---------- PAYMENT 支付 ----------
   (701, 'payment.fallback_channel',         '支付降级通道',               'NONE',   6, 'NONE/ALIPAY', 'NONE', 'PAYMENT', '主支付通道故障时的降级方案；NONE=不降级仅提示稍后重试', 1),
@@ -558,6 +566,12 @@ INSERT INTO `refund_audit_rule` (`id`, `rule_code`, `rule_name`, `min_fen`, `max
 --             allowed_range 0-3600→0-259200、config_name/description 同步重写（0=不自动、需手动 confirm-end）；
 --             物理脚本 V1_1__seed_base.sql 行434 同源同步（Flyway 尚未实跑、无 checksum 历史负担）。
 --             参数总数仍 37 条，无增删键；#13 retry_interval 仅 35 文档语义修订，种子值 5 不变。
+-- v1.11 2026-11-11 O-28/O-29 闭环（硬编码阈值参数化，关闭 45 §8.2 O-28/O-29，履行 05 v3.27 终裁、走 12 程序）：sys_config 补录 6 行种子
+--             ORDER 组 id105-109（35 #38-42）：105 order.max_daily_reject_count=5 / 106 order.reject_ban_hours=1（O-28，01 §4.5.3 与 §4.9 #26 的 N=5/禁 1h）、
+--             107 order.service_min_duration_minutes=15（服务最短时长，01 §4.3/§4.9 #16）、108 order.arrival_timeout_minutes=60（出发→到达超时 status 3→9，#17）、
+--             109 order.service_max_duration_minutes=120（单次最长时限标量部分，#19）；GEO 组 id604（35 #43）geo.gps_jump_alert_minutes=30（GPS 跳帧告警、工单 status=92，#18）。
+--             全部 value_type=2、is_hot_reload=1，默认值采 01 现行阈值不臆造；sys_config 种子 37→**43 条**，与 35 v1.7 全量口径对合。
+--             O-29④ 复合规则 duration×1.5 系数的入册承载转 45 O-47 待裁（sys_config 现 value_type 无小数类型，不发明类型、补裁前禁代码硬编码 1.5）；物理 V1_1__seed_base.sql 同源同步。
 
 -- ────────────────────────────────────────────────────────────
 -- END OF FILE
