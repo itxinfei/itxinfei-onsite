@@ -417,7 +417,7 @@ INSERT INTO `commission_tier_rule` (`id`, `scope_type`, `merchant_id`, `tier_min
 -- WHERE id = 1;
 
 -- ────────────────────────────────────────────────────────────
--- 11. sys_config 系统配置中心种子（本文件落地 44 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）+ SAFETY 安全组 5（v1.7 补录 3 + v1.9 补录 2）+ 履约/拒单阈值 6（v1.11 第 48 批 O-28/O-29 补录：ORDER id 105-109 五键 + GEO id 604 一键）+ 服务时长动态系数 1（v1.12 第 49 批 O-47 补录：ORDER id 110，全库首个 value_type=4 DECIMAL）；全量项数以 35 头部为准）
+-- 11. sys_config 系统配置中心种子（本文件落地 46 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）+ SAFETY 安全组 5（v1.7 补录 3 + v1.9 补录 2）+ 履约/拒单阈值 6（v1.11 第 48 批 O-28/O-29 补录：ORDER id 105-109 五键 + GEO id 604 一键）+ 服务时长动态系数 1（v1.12 第 49 批 O-47 补录：ORDER id 110，全库首个 value_type=4 DECIMAL）+ 拒单质控/申诉时效 2（v1.13 第 50 批 O-48 补录：RISK id1003 月拒单率 DECIMAL + COMPLAINT id803 申诉裁决时限 INT）；全量项数以 35 头部为准）
 --     config_value 以字符串存储 + type 驱动校验（07 §6.2）
 --     config_group 对齐运营后台 11 个菜单分区
 --     id 固定为小整数以便开发（生产走雪花 ID；部署前安全审查）
@@ -477,6 +477,8 @@ VALUES
   -- ---------- COMPLAINT 投诉/售后 ----------
   (801, 'complaint.max_attachments',         '投诉最大附件数',             '9',       2, '0-20',   '9',    'COMPLAINT', '用户投诉允许上传最大图片数', 1),
   (802, 'complaint.auto_close_hours',       '售后超时自动关闭(小时)',      '168',     2, '1-720',  '168',  'COMPLAINT', '售后工单超时未操作自动关闭（7 天）；0=不自动关闭', 1),
+  -- v1.13 第 50 批 O-48 补录（35 #46，value_type=2 INT，config_group=COMPLAINT；单位天，热更=1）
+  (803, 'complaint.reject_appeal_decision_days', '拒单申诉裁决时限(天)',    '3',       2, '1-30',   '3',    'COMPLAINT', 'O-48：技师拒绝申诉经 IM→运营仲裁的裁决时限，超期按客服 SLA 升级（01 §4.5.3/§4.9 #28 原「3 日内裁决」参数化）；默认 3 采 01 现行阈值不臆造', 1),
 
   -- ---------- IM 即时通讯 ----------
   (901, 'im.phase1_scope',                   'IM一期范围',                  'STUB',   6, 'FULL/STUB', 'STUB', 'IM',       'IM 一期建设范围：STUB=建表+桩 CorpService，FULL=完整 IM 链路（08/15 引用）', 1),
@@ -485,6 +487,8 @@ VALUES
   -- ---------- RISK 风控/诚信分 ----------
   (1001,'risk.freeze_threshold_score',      '诚信分冻结阈值',              '60',      2, '0-100',  '60',    'RISK',      '商户/技师诚信分低于该阈值触发冻结（01 §5 / 33 §2.5 引用）', 1),
   (1002,'risk.max_login_failures',          '连续登录失败锁定次数',       '5',       2, '1-20',   '5',     'RISK',      '连续登录失败超该次数锁定账号 30 分钟', 1),
+  -- v1.13 第 50 批 O-48 补录（35 #45，value_type=4 DECIMAL，config_group=RISK；百分数口径，经 ConfigService.getDecimal() 读取，热更=1）
+  (1003,'risk.monthly_reject_rate_threshold','月拒单率阈值(百分比)',      '30.00',   4, '0.00-100.00','30.00','RISK',   'O-48：技师月拒单率（月拒单数/月派单推送数）超该百分比触发复训/降级（01 §4.5.3/§4.9 #27 原「>30%」参数化）；value_type=4 DECIMAL，默认 30.00 采 01 现行阈值不臆造', 1),
 
   -- ---------- EDI 合规 ----------
   (1101,'edi.license_required',              'EDI经营许可证是否必需',       'false',  3, 'true/false', 'false', 'EDI',    '是否校验 EDI 经营许可证（一期收付通二级商户直达可豁免；05/11 引用）', 1),
@@ -578,6 +582,12 @@ INSERT INTO `refund_audit_rule` (`id`, `rule_code`, `rule_name`, `min_fen`, `max
 --             更正第 48 批 O-47 登记取证遗漏——07 §6.2/35 §1.2 字典本注册 value_type=4 DECIMAL（ConfigService 有 getDecimal()），仅此前零使用，「无小数类型」前提不成立。
 --             sys_config 补录 1 行：ORDER 组 id110（35 #44）order.service_max_duration_ratio=1.5，value_type=4（全库首个 DECIMAL）、allowed_range 1.00-3.00、is_hot_reload=1，
 --             承载 01 §4.3「单次时长 ≥120min 或 duration×1.5」动态系数，与 id109 标量 OR 协同；同步更新 id109 描述（O-47 待裁注→指向 id110）。参数总数 43→44 条，与 35 v1.8 对合。
+--             本脚本 Flyway 尚未在任何环境实跑（库未初始化），无 checksum 历史负担，文件名 V1_1 维持不变。
+-- 基线勘误 2026-11-11（O-48 闭环，对齐 05 v3.29 终裁、与 14-初始化数据.sql v1.13 同源一致）：
+--             01 §4.5.3 拒单处罚表另两个相邻硬编码参数化，用户拍板按语义域归口，sys_config 补 2 行：
+--             RISK 组 id1003（35 #45）risk.monthly_reject_rate_threshold=30.00，value_type=4 DECIMAL（百分数、range 0.00-100.00），月拒单率超该值触发复训/降级（01 §4.9 #27 原 >30%）；
+--             COMPLAINT 组 id803（35 #46）complaint.reject_appeal_decision_days=3，value_type=2 INT（天、range 1-30），拒单申诉 IM→运营仲裁裁决时限（01 §4.9 #28 原 3 日）。
+--             参数总数 44→46 条，与 35 v1.9 对合；DECIMAL 承载沿用 O-47 已启用的 value_type=4。
 --             本脚本 Flyway 尚未在任何环境实跑（库未初始化），无 checksum 历史负担，文件名 V1_1 维持不变。
 
 -- ────────────────────────────────────────────────────────────
