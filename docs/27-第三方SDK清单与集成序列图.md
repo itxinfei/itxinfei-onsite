@@ -1,9 +1,11 @@
 # 心飞到家 · 第三方 SDK 清单与集成序列图
 
-> 版本 v2.1　日期 2026-11-11
+> 版本 v2.2　日期 2026-11-11
 > 依赖：[15-第三方对接手册](15-第三方对接手册.md) · [24-错误码完整字典](24-错误码完整字典.md)
 > 覆盖：SDK 总表 / 微信支付 SDK / 腾讯云 IM / 高德地图 / 微信小程序 / 内容安全 / 推送 / HTTP 客户端 / 风险缓解
 > 状态：SDK 集成技术规格说明书
+
+> **v2.2 摘要（第 46 批 · O-38① token 有效期裁决收口 · 45 v1.32）**：用户拍板 token 绝对有效期＝**7 天（604800 秒）**，走 `application.yml` 的 `sa-token.timeout` 框架级配置、不进 35 `sys_config`；§6.2 mini-login 集成序列行549 注释「O-38 悬置」转裁决口径——`expiresIn` 仍取 `StpLogic.getTokenTimeout()` 动态回填、禁止硬编码 3600/7200，超时值由 yml 统一注入而非代码字面量。O-38②③④⑤（spring-security-crypto/OkHttp/Resilience4j 依赖审批、Gradle→Maven）维持待裁。
 
 > **v2.1 摘要（第 41 批 · O-38⑥ 包名漂移机械收口 · 45 v1.27）**：§3.2 行207 腾讯 IM UserSig 示例 `package com.xfdj.im` 对齐 13 §16 基线包名根 → `com.xinfei.xfdj.im`（子包 im 原样保留）；物理源码实测全包 `com.xinfei.xfdj.*`、裸包名零残留。同批 26/35 两文档同源漂移一并收口（详见 45 O-38⑥）。**O-38⑤ Gradle 漂移（§10.1 Groovy BOM/§10.4 license 脚本，混有待审批的 okhttp/resilience4j）与①②③④ 维持待裁，本批不触碰**。
 
@@ -546,7 +548,7 @@ public class MiniProgramAuthController {
         StpUserUtil.login(user.getId());
         StpLogic stpLogic = StpUserUtil.stpLogic();
         String token = stpLogic.getTokenValue();
-        long expiresIn = stpLogic.getTokenTimeout();   // 实际剩余秒数回填，禁止硬编码 3600/7200（O-38 悬置）
+        long expiresIn = stpLogic.getTokenTimeout();   // 实际剩余秒数回填，禁止硬编码 3600/7200；超时由 application.yml sa-token.timeout=604800（7 天，O-38① 裁决）统一配置
 
         // 单 token 出参，严格对齐 08 §2.1；userId 雪花 ID 序列化为 String（AGENTS §3.8）
         return AuthResponse.builder()
@@ -1003,3 +1005,4 @@ src/
 | v1.0 | 2026-10-28 | — | 初版 |
 | v2.0 | 2026-11-10 | 第 32 批（O-27 闭环 + O-37 对齐）| **主版本升级**。**O-27 鉴权链重写**：①§6.1 前端 `login()` 由 accessToken+refreshToken 双令牌改 Sa-Token 单 token，存储键 `access_token/refresh_token` → `token`，URL `/api/v1/auth/mini-login` → `/api/v1/user/auth/mini-login`（四端前缀，08 §2.1）；②§6.2 `MiniProgramAuthController` 路径 `/api/v1/auth` → `/api/v1/user/auth`，删除 `jwtService.generateAccessToken/RefreshToken`，改 `StpUserUtil.login` + `StpLogic.getTokenValue/getTokenTimeout`，`AuthResponse` 删 refreshToken、出参对齐 `token/expiresIn/isNewUser/userId`（userId 转 String），expiresIn 取实际剩余秒数不硬编码。**O-37 机械对齐（不改技术内容）**：③总表 #2/#3 腾讯 IM 标 M1 STUB/M2 真通道、§3 章首加 `im.phase1_scope=STUB` 警示；④#17 支付宝标 M3 后（M1 仅 Mock 微信支付）；⑤#22 Sentinel 标 M4 后/M0–M4 不部署、版本 2023.0.3.2 改正为 02 钉版 1.8.9、失效指针 24→02 §4.1/13 §14，一期限流改指 Redisson RRateLimiter；⑥#23 OkHttp 实测未入 13 §15.2 审批清单，指针改 13 §15.2 并标清单外待审批。**登记 O-38 不在本批擅改**：§9 Resilience4j 熔断限流（一期单体进程内、与 Redisson 限流职责重叠）、§10.1 Gradle（项目实际 Maven）、#23 OkHttp 清单外依赖、附录 A 包名 `com.xfdj` 与 13 基线 `com.xinfei.xfdj` 漂移、token 有效期定值。 |
 | v2.1 | 2026-11-11 | 第 41 批（O-38⑥ 机械收口）| **包名漂移对齐 13 §16 基线，纯包名根替换、零技术内容变更**：§3.2 行207 UserSig 生成器示例 `package com.xfdj.im` → `package com.xinfei.xfdj.im`（子包 im 原样保留，不发明新子包）；物理 `xfdj-server` 源码实测全部 `com.xinfei.xfdj.*`、裸包名零残留。同批同源漂移收口：26 号 3 处（security.crypto 包名、logback conversionRule/logger）、35 号 1 处（infrastructure.config 包名）。v2.0 变更行内 `com.xfdj` 历史登记文字按判例纪律保留不回写。**O-38⑤ Gradle（§10.1/§10.4 两段示例，含待审批 okhttp/resilience4j）及①②③④ 维持待裁** |
+| v2.2 | 2026-11-11 | 第 46 批（O-38① 裁决收口）| **token 有效期定值落裁，SDK 集成技术内容零变更、不引入清单外依赖**：§6.2 mini-login 集成序列行549 注释「禁止硬编码 3600/7200（O-38 悬置）」转裁决口径——超时由 `application.yml` 的 `sa-token.timeout=604800`（7 天，O-38① 裁决）统一配置，`expiresIn` 仍取 `StpLogic.getTokenTimeout()` 动态回填、禁代码字面量。O-38②（spring-security-crypto）③（OkHttp 4.12.0）④（Resilience4j 2.2.0）依赖审批、⑤ Gradle→Maven 重写维持待裁。联动 08 v1.19、26 v2.2、01 v1.24、30 v1.9、32 v1.6、45 v1.32、05 v3.25 |
