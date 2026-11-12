@@ -1,7 +1,6 @@
 package com.xinfei.xfdj.modules.auth.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.modules.auth.dto.LoginReq;
@@ -11,10 +10,10 @@ import com.xinfei.xfdj.modules.auth.dto.RealNameReq;
 import com.xinfei.xfdj.modules.auth.dto.RealNameResp;
 import com.xinfei.xfdj.modules.auth.dto.SmsSendReq;
 import com.xinfei.xfdj.modules.auth.dto.WechatBindReq;
-import com.xinfei.xfdj.modules.auth.entity.User;
 import com.xinfei.xfdj.modules.auth.error.UserAuthErrorCode;
-import com.xinfei.xfdj.modules.auth.mapper.UserMapper;
 import com.xinfei.xfdj.modules.auth.service.UserAuthService;
+import com.xinfei.xfdj.modules.user.api.UserApi;
+import com.xinfei.xfdj.modules.user.entity.User;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
@@ -30,6 +29,8 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * <p>M1 全 Mock 口径（05 §7 终裁、11 Week2）：微信登录 code 直接派生 openid 不调真实 API；
  * 短信验证码存 Redis、日志模拟不接真实通道。
+ *
+ * <p>用户数据经 {@link UserApi} 跨模块操作（Spring Modulith，User 实体归 xfdj-user，13 §16.1）。
  *
  * @author xfdj
  * @since 1.0.0
@@ -51,11 +52,11 @@ public class UserAuthServiceImpl implements UserAuthService {
     /** 验证码最大失败次数。 */
     private static final int SMS_MAX_FAIL = 5;
 
-    private final UserMapper userMapper;
+    private final UserApi userApi;
     private final RedissonClient redissonClient;
 
-    public UserAuthServiceImpl(UserMapper userMapper, RedissonClient redissonClient) {
-        this.userMapper = userMapper;
+    public UserAuthServiceImpl(UserApi userApi, RedissonClient redissonClient) {
+        this.userApi = userApi;
         this.redissonClient = redissonClient;
     }
 
@@ -70,11 +71,11 @@ public class UserAuthServiceImpl implements UserAuthService {
             long id = IdWorker.getId();
             // 微信登录用户未绑手机号，mobile 用 "t"+雪花 ID 临时占位（uk_mobile 唯一 + NOT NULL），后续绑定更新
             user = buildUser(id, "t" + id, openid, req.nickname(), req.avatar());
-            userMapper.insert(user);
+            userApi.insert(user);
             isNew = true;
         } else {
             touchLogin(user);
-            userMapper.updateById(user);
+            userApi.updateById(user);
         }
         StpUtil.login(user.getId());
         return new LoginResp(StpUtil.getTokenValue(), StpUtil.getTokenTimeout(), isNew, String.valueOf(user.getId()));
@@ -120,11 +121,11 @@ public class UserAuthServiceImpl implements UserAuthService {
         if (user == null) {
             long id = IdWorker.getId();
             user = buildUser(id, mobile, null, null, null);
-            userMapper.insert(user);
+            userApi.insert(user);
             isNew = true;
         } else {
             touchLogin(user);
-            userMapper.updateById(user);
+            userApi.updateById(user);
         }
         StpUtil.login(user.getId());
         return new LoginResp(StpUtil.getTokenValue(), StpUtil.getTokenTimeout(), isNew, String.valueOf(user.getId()));
@@ -136,19 +137,19 @@ public class UserAuthServiceImpl implements UserAuthService {
         long userId = StpUtil.getLoginIdAsLong();
         // M1 Mock：code 派生 openid，不调真实微信 API
         String openid = "mock_" + req.code();
-        User user = userMapper.selectById(userId);
+        User user = userApi.getById(userId);
         if (user == null) {
             throw new BusinessException(UserAuthErrorCode.TOKEN_INVALID);
         }
         user.setWechatOpenid(openid);
-        userMapper.updateById(user);
+        userApi.updateById(user);
     }
 
     @Override
     @Transactional
     public RealNameResp realName(RealNameReq req) {
         long userId = StpUtil.getLoginIdAsLong();
-        User user = userMapper.selectById(userId);
+        User user = userApi.getById(userId);
         if (user == null) {
             throw new BusinessException(UserAuthErrorCode.TOKEN_INVALID);
         }
@@ -156,7 +157,7 @@ public class UserAuthServiceImpl implements UserAuthService {
         // 注：id_card_no 一期 Mock 明文，M2 按 26 加密规范改造
         user.setRealName(req.realName());
         user.setIdCardNo(req.idCardNo());
-        userMapper.updateById(user);
+        userApi.updateById(user);
         return new RealNameResp(true, 2); // 2=二要素通过（08 §2.1）
     }
 
@@ -166,11 +167,11 @@ public class UserAuthServiceImpl implements UserAuthService {
     }
 
     private User findByOpenid(String openid) {
-        return userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getWechatOpenid, openid));
+        return userApi.getByOpenid(openid);
     }
 
     private User findByMobile(String mobile) {
-        return userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getMobile, mobile));
+        return userApi.getByMobile(mobile);
     }
 
     private int incrFail(String mobile) {
