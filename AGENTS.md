@@ -134,6 +134,7 @@
 4. 数据库脚本：Flyway 迁移脚本位于 `xfdj-server/xfdj-bootstrap/src/main/resources/db/migration/`（`spring.flyway.locations: classpath:db/migration`，权威见 22 §2.2，仓库根不设 `sql/` 目录）——**只放结构与脱敏种子**；`14-初始化数据.sql` 不得原样搬入，须先脱敏评审
 5. 测试：`src/test/**` 与脱敏测试数据（手机号 `138****`、地址虚构）
 6. 工程工具脚本：`scripts/`（2026-11-12 登记：`scripts/hooks/pre-commit` 提交闸门自检脚本，多 Agent 克隆后 `git config core.hooksPath scripts/hooks` 启用，见 §6.1 ④）
+7. README 配图：`assets/`（2026-11-12 第 17 批登记：`assets/diagrams/` 内系统架构图与订单主链路图的 SVG/PNG 及生成脚本 `build_diagrams.py`，仅承载公开技术架构与业务流程，不含业务参数、接口清单或内部数据）
 
 ### 8.3 发布流程（唯一合法推送路径）
 
