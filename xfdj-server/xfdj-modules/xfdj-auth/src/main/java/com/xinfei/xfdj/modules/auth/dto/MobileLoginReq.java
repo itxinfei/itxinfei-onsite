@@ -1,0 +1,19 @@
+package com.xinfei.xfdj.modules.auth.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+
+/**
+ * 手机号 + 验证码登录入参（08 §2.1 `POST /api/v1/user/auth/mobile-login`）。
+ *
+ * @param mobile 手机号
+ * @param code   短信验证码
+ * @author xfdj
+ * @since 1.0.0
+ */
+public record MobileLoginReq(
+        @NotBlank(message = "手机号不能为空")
+        @Pattern(regexp = "^1\\d{10}$", message = "手机号格式不正确") String mobile,
+        @NotBlank(message = "验证码不能为空") String code
+) {
+}

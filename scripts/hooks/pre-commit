@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# pre-commit 自检：拦截 AGENTS.md §8.1 严禁上传内容（§8.3 四条自检的提交前版本）。
+#
+# 区分两类，避免误拦 §8.4 允许的本地内部文件历史：
+#   - 凭据/证书（.env 非 example、*.pem/*.key/*.p12/*.jks、application-prod.*）：任何暂存都拦，凭据不得留 git 历史。
+#   - 其他 §8.1 内容（docs/*、内部指令、AI 工具目录、构建产物）：已被 .gitignore 排除的放行（本地合法提交，
+#     §8.4，不会进入 §8.3 发布快照的 git add -A）；未被排除的拦截（会被快照带入，必须拦）。
+# 禁止 git add -f 绕过 .gitignore（AGENTS.md §8.4）；本钩子是第二道闸门。
+set -euo pipefail
+
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged" ] && exit 0
+
+violations=""
+
+# 1. 凭据 / 证书（.env.example 除外）——一律拦截
+v=$(printf '%s\n' "$staged" | grep -E '\.(pem|key|p12|jks)$|^application-prod\.|^application-.*\.local\.' || true)
+[ -n "$v" ] && violations+="[凭据/证书]\n$v\n\n"
+
+v=$(printf '%s\n' "$staged" | grep -E '^\.env(\..+)?$' | grep -vE '^\.env\.example$' || true)
+[ -n "$v" ] && violations+="[环境文件]\n$v\n\n"
+
+# 2. 其他 §8.1 内容——仅拦未被 .gitignore 排除的（会被发布快照 git add -A 带入）
+other_re='^docs/|^(AGENTS\.md|CLAUDE\.md|\.cursorrules)$|^.github/copilot-instructions\.md$|(^|/)\.(workbuddy|qoder|creative-design|claude|cursor|codex|aider|continue|serena|hallmark|joycode)/|(^|/)(target|node_modules|dist|build|out|unpackage|coverage)/|(^|/)logs/|\.log$'
+
+v=$(printf '%s\n' "$staged" | grep -E "$other_re" || true)
+if [ -n "$v" ]; then
+  not_ignored=""
+  while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    if git check-ignore --no-index -q -- "$f" 2>/dev/null; then
+      : # 被 .gitignore 排除，本地合法提交，放行
+    else
+      not_ignored+="$f"$'\n'
+    fi
+  done <<< "$v"
+  [ -n "$not_ignored" ] && violations+="[未忽略的严禁内容·会进入发布快照]\n$not_ignored\n\n"
+fi
+
+if [ -n "$violations" ]; then
+  printf '==============================================\n'
+  printf 'pre-commit 自检未通过，已阻断提交（AGENTS.md §8.1）\n'
+  printf '==============================================\n'
+  printf '%b' "$violations"
+  printf '修复：git restore --staged <违规文件> 移除暂存，或补 .gitignore 后重新提交。\n'
+  printf '禁止 git add -f 绕过 .gitignore（AGENTS.md §8.4）。\n'
+  exit 1
+fi
+
+printf 'pre-commit 自检通过。\n'
