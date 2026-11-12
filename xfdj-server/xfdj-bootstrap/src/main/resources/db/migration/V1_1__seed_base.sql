@@ -417,7 +417,7 @@ INSERT INTO `commission_tier_rule` (`id`, `scope_type`, `merchant_id`, `tier_min
 -- WHERE id = 1;
 
 -- ────────────────────────────────────────────────────────────
--- 11. sys_config 系统配置中心种子（本文件落地 46 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）+ SAFETY 安全组 5（v1.7 补录 3 + v1.9 补录 2）+ 履约/拒单阈值 6（v1.11 第 48 批 O-28/O-29 补录：ORDER id 105-109 五键 + GEO id 604 一键）+ 服务时长动态系数 1（v1.12 第 49 批 O-47 补录：ORDER id 110，全库首个 value_type=4 DECIMAL）+ 拒单质控/申诉时效 2（v1.13 第 50 批 O-48 补录：RISK id1003 月拒单率 DECIMAL + COMPLAINT id803 申诉裁决时限 INT）；全量项数以 35 头部为准）
+-- 11. sys_config 系统配置中心种子（本文件落地 52 条 = 30 业务参数 + HOMEPAGE 运营组 2（v1.6 补录）+ SAFETY 安全组 5（v1.7 补录 3 + v1.9 补录 2）+ 履约/拒单阈值 6（v1.11 第 48 批 O-28/O-29 补录：ORDER id 105-109 五键 + GEO id 604 一键）+ 服务时长动态系数 1（v1.12 第 49 批 O-47 补录：ORDER id 110，全库首个 value_type=4 DECIMAL）+ 拒单质控/申诉时效 2（v1.13 第 50 批 O-48 补录：RISK id1003 月拒单率 DECIMAL + COMPLAINT id803 申诉裁决时限 INT）+ 留存归档 5（v1.14 第 55 批 O-50 补录：SYSTEM id1202-1206，录音 3 + 审计 2）+ 用户地址簿上限 1（v1.15 第 56 批 O-55 补录：USER id1501，value_type=2 INT）；全量项数以 35 头部为准）
 --     config_value 以字符串存储 + type 驱动校验（07 §6.2）
 --     config_group 对齐运营后台 11 个菜单分区
 --     id 固定为小整数以便开发（生产走雪花 ID；部署前安全审查）
@@ -529,6 +529,13 @@ VALUES
    '距离上次上报 <500m 不重复报警，抑制轨迹抖动误报（40 §25.3 / 08 §5.29 off-route-alert）；O-12 补录', 1),
   (1405,'safety.off_route_threshold_m',  '偏离路线告警阈值(米)', '2000', 2, '500-5000', '2000', 'SAFETY',
    '订单轨迹 vs 服务地址距离 > 阈值 → P1 安全工单 + WS 告警（01 §4.3/§4.9 #40 · 08 §5.29）；O-12 补录', 1);
+
+-- ---------- USER 用户（第 61 批 O-59 补录：地址簿上限参数化，35 §3.15，value_type=2 INT，config_group=USER） ----------
+INSERT INTO `sys_config`
+  (`id`, `config_key`, `config_name`, `config_value`, `value_type`, `allowed_range`, `default_value`, `config_group`, `description`, `is_hot_reload`)
+VALUES
+  (1501,'user.address_max_count', '用户地址簿上限(条)', '10', 2, '1-50', '10', 'USER',
+   'O-55：用户地址簿上限条数（07 user_address 表注「每用户上限 10 条」应用层约束、24 错误码 20023「地址簿已达上限（{max} 条）」带占位，二者参数化）；地址创建接口经 ConfigService.getInt 读取校验，超限抛 20023', 1);
 
 -- ────────────────────────────────────────────────────────────
 -- 12. refund_audit_rule 退款审批金额档位种子（v1.8 新增 · 05 §7 第 12 批 · close 45 §8.2 O-13）
