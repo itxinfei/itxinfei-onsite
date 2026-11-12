@@ -1,8 +1,9 @@
 # 心飞到家 · Week0 前端初始化执行手册
 
-> 项目：心飞到家　版本 v1.1　日期 2026-11-09
-> 范围：M1 Week0 四个前端工程初始化、依赖钉版落锁与 13 §15.2.1 回填（关闭 45 §8.2 O-1）的可执行操作手册
+> 项目：心飞到家　版本 v1.2　日期 2026-11-12
+> v1.2：第 58 批 O-15① 关闭回写——请求库选型经 05 v3.37 裁准**维持零依赖 `uni.request` 自封装**，02 v1.4 §4.1 选型表已删 luch-request 收口对齐；§4/§6 原「口径分歧登记 O-15」措辞转已裁决，O-15② 传递依赖高危项（移动端各 79 项）维持开放、随 uni-app/vite 升级按 13 §15.1 第 5 步消化。施工事实（删 alova、request.ts 唯一实例）不变。
 > v1.1：Week0 执行完毕，回写实测结果——§4 增「施工实测与偏差」6 条（非交互创建 / manifest 生成与 `prepare` 修正 / 目录对齐落地 / 合规清理 / 验证口径 / 端口顺延）；§6 审计补镜像无 audit 端点须改公共源 + 移动端 79 项高危传递依赖登记 O-15；§7 八行占位全部替换为实测版本并补记 axios 1.21.0；§8 Checklist 增实测列。
+> 范围：M1 Week0 四个前端工程初始化、依赖钉版落锁与 13 §15.2.1 回填（关闭 45 §8.2 O-1）的可执行操作手册
 > 关联文档：[13-AI编程规约](13-AI编程规约(大厂级).md) §15.2.1/§16.2 · [02-技术选型](02-技术选型与架构设计.md) §4.1/§4.4 · [09-原型与UI规范](09-原型与UI规范.md) §6 · [10-工程规范](10-工程规范与开发约定.md) · [45-需求实现追踪矩阵](45-需求实现追踪矩阵.md) §8.2 O-1 · [00-README](00-README.md)
 
 ---
@@ -75,7 +76,7 @@ pnpm create unibest xfdj-therapist -t base -u wot-ui-v2 -p h5,mp-weixin
 
 1. **非交互创建**：CLI 仍会弹交互项，须 `printf '\r' | pnpm create unibest <name> -t base -u wot-ui-v2 -p h5,mp-weixin -l false -i false`（`-l false` 关登录策略、`-i false` 关 i18n；图表多选无对应 flag，回车取空数组）。
 2. **`src/manifest.json` / `src/pages.json` 缺失**：两文件由 `scripts/create-base-files.js` 从 `manifest.config.ts` / `pages.config.ts` 生成；pnpm 10 默认不执行 `predev:h5`（仅 `predev` / `predev:app` / `predev:mp` 存在），故首次 `pnpm dev:h5` 直接报 `ENOENT src/manifest.json`。处置：① 首次执行 `pnpm init-baseFiles`；② 把脚手架 `prepare` 由 `pnpm init-husky & pnpm init-baseFiles` 改为 `pnpm init-baseFiles`——同时消除 `git init` 在子目录建嵌套仓库的风险（husky 钩子在父仓库不生效）。
-3. **目录对齐落地**：`src/store/` → `src/stores/`；请求实例由 `src/http/http.ts` 迁至 `src/utils/request.ts`（13 §16.2 红线路径），拦截器/类型/枚举收至 `src/utils/http/`；删除脚手架 alova 演示层（`http/alova.ts`、`http/vue-query.ts`、`api/foo-alova.ts`、`service/`）并移除 `alova` / `@alova/adapter-uniapp` / `@alova/shared` 三个依赖——请求层改为零新增依赖的 `uni.request` 封装（与 02 §4.1 点名的 luch-request 口径分歧登记 45 §8.2 O-15）。
+3. **目录对齐落地**：`src/store/` → `src/stores/`；请求实例由 `src/http/http.ts` 迁至 `src/utils/request.ts`（13 §16.2 红线路径），拦截器/类型/枚举收至 `src/utils/http/`；删除脚手架 alova 演示层（`http/alova.ts`、`http/vue-query.ts`、`api/foo-alova.ts`、`service/`）并移除 `alova` / `@alova/adapter-uniapp` / `@alova/shared` 三个依赖——请求层改为零新增依赖的 `uni.request` 封装（第 58 批 O-15① 裁准维持此方案，02 v1.4 §4.1 已删 luch-request 收口对齐，05 v3.37；O-15② 传递依赖治理维持开放）。
 4. **合规清理**：删除脚手架自带的 `AGENTS.md`、`.agents/`、`.cursor/`、`hermes/`（AGENTS §8.1 禁止入 Gitee）；`vue-router` 从移动端 `package.json` 移除（13 §15.2.1 与表 4-2 第 5 步）。
 5. **验证口径**：`pnpm build:h5` + `pnpm build:mp-weixin` 均 `Build complete`；`pnpm type-check` 项目源码 0 错（`@wot-ui/ui` 自带 d.ts 有 20+ 历史类型噪声，非本项目代码，暂不处理）。mp-weixin 构建尾部「打开微信开发者工具失败」为本机未装该工具，不影响产物。
 6. **端口占用**：9000 / 5173 / 5174 常被本机其他进程占用，vite 会自动顺延（9001 / 5175），冒烟以日志 `Local:` 行为准，勿硬编码端口断言。
@@ -134,7 +135,7 @@ node -e "const fs=require('fs');const bad=[];for(const d of ['xfdj-user','xfdj-t
 | vue-router | — | — | 5.4.0 | 5.4.0 | vue-router 行 |
 
 > 回填规则：同一依赖多工程版本不一致时，13 表按"移动端 / PC 端"双值记录并注明工程来源（13 本表不独立裁决版本号）。
-> 附带记录（13 §15.2.1 无独立行）：PC 请求层 `axios` **1.21.0**（本手册 §5 指定唯一实例）；移动端请求层为脚手架自带 `uni.request` 封装（零新增依赖），实现路径 `src/utils/request.ts`——与 02 §4.1 点名的 luch-request 存在口径分歧，登记 45 §8.2 O-15。
+> 附带记录（13 §15.2.1 无独立行）：PC 请求层 `axios` **1.21.0**（本手册 §5 指定唯一实例）；移动端请求层为脚手架自带 `uni.request` 封装（零新增依赖），实现路径 `src/utils/request.ts`——第 58 批 O-15① 裁准维持该方案，02 v1.4 §4.1 已删 luch-request 收口对齐（05 v3.37）；O-15② 传递依赖高危项维持开放。
 > 移动端 TypeScript **5.8.3**、PC 端 TypeScript **6.0.3**（随各自脚手架基线，同属构建工具链，不入 13 八行）。
 
 ## 8. 验收 Checklist 与 O-1 关闭流程
@@ -173,5 +174,6 @@ node -e "const fs=require('fs');const bad=[];for(const d of ['xfdj-user','xfdj-t
 
 | 版本 | 日期 | 变更内容 |
 |---|---|---|
+| **v1.2** | **2026-11-12** | 第 58 批 O-15① 关闭回写（用户拍板甲案，履行 05 v3.37 终裁）：请求库选型裁准**维持零依赖 `uni.request` 自封装**——①§4 目录对齐落地条与 §6 附带记录两处「与 02 §4.1 luch-request 口径分歧登记 O-15」措辞转已裁决（02 v1.4 已删 luch-request 收口对齐）；②施工事实零改动（alova 演示层移除、`src/utils/request.ts` 唯一实例、四工程零 luch-request 依赖）；③O-15② 传递依赖高危项（移动端各 79 项）维持开放，随 uni-app/vite 升级按 13 §15.1 第 5 步全量回归后消化。联动 02 v1.4、13 v2.6、45 v1.44、00/12 v6.34 |
 | **v1.1** | **2026-11-09** | Week0 执行回写：§4 施工实测与偏差（unibest 非交互参数 / `init-baseFiles` 与 `prepare` 修正 / stores 与 utils/request.ts 对齐 / 删除脚手架 AI 目录与 alova 演示层 / build+type-check 验证口径 / 端口顺延）；§6 审计改公共源复测（PC 0 项、移动端各 79 项）并登记 O-15；§7 实测版本矩阵；§8 Checklist 实测列 |
 | **v1.0** | **2026-11-08** | 初版：四工程初始化命令序列（unibest CLI 已核对官方文档 / create-vue 官方脚手架）+ 钉版落锁红线 + 13 §15.2.1 回填模板 + O-1 关闭四步台账流程；工具链实测 Node 22.22.2 / pnpm 10.28.0 / git 2.55.0 全部满足前置；本手册不裁决版本号、不产生新业务口径 |
