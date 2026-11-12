@@ -21,6 +21,11 @@
             <groupId>com.xinfei</groupId>
             <artifactId>xfdj-starter</artifactId>
         </dependency>
+        <!-- 用户域：UserApi 跨模块契约（User 实体归 xfdj-user，13 §16.1） -->
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-user</artifactId>
+        </dependency>
         <!-- Lombok：编译期注解处理器，provided 不向下游传递，业务模块需显式声明（13 §15.2） -->
         <dependency>
             <groupId>org.projectlombok</groupId>
