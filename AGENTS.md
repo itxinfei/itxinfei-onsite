@@ -75,6 +75,32 @@
 - 代码评审清单：13（自检指令章）+ 10。
 - **本地 `main` 含内部需求文档，禁止直接 `git push`**；对 Gitee 的发布只走 §8.3 快照流程。
 
+### 6.1 多 Agent 协作防冲突规约（多 Agent 并行开发强制）
+
+多 Agent 同时施工易产生「同文件抢改」「同模块重复实现」「误提交内部文档」三类冲突，本规约从所有权、分支、防重复、提交闸门四层预防。
+
+**① 模块所有权（防同文件抢改）**
+- 每个 Agent 独占一个业务模块目录，开工前先声明所有权，期间不碰他人目录：
+  - 后端：`xfdj-server/xfdj-modules/xfdj-<模块>/`（如 `xfdj-auth`、`xfdj-order`）。
+  - 前端：`frontend/xfdj-<端>/`（如 `xfdj-user`、`xfdj-admin`）。
+- 跨模块只走接口/事件（13 §2），不得直接改他人模块的 Entity/Mapper/Service/Controller。
+- 共享层（`xfdj-common`、根 `pom.xml`、`application.yml`）为公共区，改动前必须在本规约登记「改动人 + 改动点 + 预计完成时间」，避免多人同时改同一公共文件。
+
+**② 分支隔离（防并行直改 main 致合并冲突）**
+- 每个 Agent 一个特性分支：`feat/<模块>-<任务简述>`（如 `feat/auth-login`、`feat/user-home`），禁止多人同时在 `main` 上直改。
+- 分支从最新 `main` 切出，完工后 `git rebase origin/main` 预检冲突再合并，禁止 `merge` 产生多余合并提交。
+- 合并前跑本节 ④ 提交闸门自检。
+
+**③ 开工前防重复（防同模块重复实现）**
+- 开工前先查 `docs/45-需求实现追踪矩阵.md` 对应功能行，确认该功能是否已有实现或正在施工。
+- 再查目标模块目录是否已有同类文件（Controller/Service/Entity），已有则不重复新建，改为续接或对接。
+- 功能缺口先登记 45 §8 冲突账本，不自造接口/表/枚举（§3.1）。
+
+**④ 提交闸门（防误提交内部文档/产物）**
+- 克隆后一次性执行：`git config core.hooksPath scripts/hooks`，启用 `scripts/hooks/pre-commit` 自检钩子。
+- 每次 `git commit` 自动扫描暂存区，拦截 §8.1 严禁上传内容（需求文档、内部指令、.env、AI 工具目录、构建产物、凭据证书），命中即阻断并列出违规路径。
+- 钩子是 `.gitignore` 之后的第二道闸门，禁止 `git add -f` 绕过（§8.4）。
+
 ## 7. 文档地图速查
 
 - 业务与功能：01（需求规格）/ 05（决策）/ 06（市场调研）/ 11（计划）/ 42（缺口台账）/ 44（缺口闭环设计）
@@ -107,6 +133,7 @@
 3. 工程配置：`pom.xml`、`package.json`、`pnpm-lock.yaml`/`package-lock.json`、`vite.config.*`、`tsconfig.json`、`Dockerfile`、`docker-compose.dev.yml`、脱敏后的 `nginx.conf`、`.gitignore`、`README.md`、`LICENSE`
 4. 数据库脚本：Flyway 迁移脚本位于 `xfdj-server/xfdj-bootstrap/src/main/resources/db/migration/`（`spring.flyway.locations: classpath:db/migration`，权威见 22 §2.2，仓库根不设 `sql/` 目录）——**只放结构与脱敏种子**；`14-初始化数据.sql` 不得原样搬入，须先脱敏评审
 5. 测试：`src/test/**` 与脱敏测试数据（手机号 `138****`、地址虚构）
+6. 工程工具脚本：`scripts/`（2026-11-12 登记：`scripts/hooks/pre-commit` 提交闸门自检脚本，多 Agent 克隆后 `git config core.hooksPath scripts/hooks` 启用，见 §6.1 ④）
 
 ### 8.3 发布流程（唯一合法推送路径）
 

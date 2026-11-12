@@ -49,7 +49,7 @@ mybatis-plus:
 sa-token:
   token-name: Authorization
   prefix: Bearer
-  timeout: 2592000 # 30 天
+  timeout: 604800 # 7 天（O-38① 裁决：token 绝对有效期，08 §2.1；框架级配置，不进 sys_config）
   active-timeout: -1
   is-concurrent: true
   token-style: uuid

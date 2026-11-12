@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.xinfei</groupId>
+        <artifactId>xfdj-server</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>xfdj-auth</artifactId>
+    <name>xfdj-auth</name>
+    <description>认证模块：账号/登录/token（02 §5.1 auth-service；08 §2.1 C 端认证）</description>
+
+    <dependencies>
+        <!-- 技术组件聚合：MyBatis-Plus / Sa-Token / Redisson / Flyway / springdoc / validation（13 §16.1） -->
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-starter</artifactId>
+        </dependency>
+        <!-- Lombok：编译期注解处理器，provided 不向下游传递，业务模块需显式声明（13 §15.2） -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+</project>
