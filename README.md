@@ -2,13 +2,11 @@
 
 <div align="center">
 
-<img src="docs/logo/master/hero-opening.png" width="760" alt="心飞到家" />
+<img src="docs/logo/lockup/lockup-horizontal.png" width="280" alt="心飞到家" />
 
-<p><b>到家推拿 / 康养调理 O2O 平台</b>　·　用户、技师、商户三方连接</p>
+<p>上门推拿 / 康养调理 O2O 平台　·　用户、技师、商户三方连接</p>
 
-<p>LBS 找技师 → 费用试算 → 下单支付 → 商户派单 → 上门履约 → 结算分账 → 评价售后</p>
-
-<p><b>M1 施工中</b>　·　后端 Spring Boot 4.1.2 + JDK 25　·　前端 uni-app / Vue 3 + TypeScript　·　数据 MySQL 8.0</p>
+<p><b>M1 施工中</b>　·　Spring Boot 4.1.2 + JDK 25　·　uni-app / Vue 3 + TypeScript　·　MySQL 8.0</p>
 
 </div>
 
@@ -16,23 +14,45 @@
 
 ## 目录
 
-- [项目简介](#项目简介)　·　[当前进度](#当前进度)　·　[端与工程](#端与工程)　·　[技术栈](#技术栈)
-- [仓库结构](#仓库结构)　·　[本地运行](#本地运行)　·　[接口与数据约定](#接口与数据约定)　·　[工程约定](#工程约定)
-- [品牌资产](#品牌资产)　·　[已知限制](#已知限制)　·　[开源边界](#开源边界)　·　[许可与致谢](#许可与致谢)
+- [项目简介](#项目简介)　·　[系统架构](#系统架构)　·　[订单主链路](#订单主链路)　·　[当前进度](#当前进度)
+- [端与工程](#端与工程)　·　[技术栈](#技术栈)　·　[仓库结构](#仓库结构)　·　[本地运行](#本地运行)
+- [接口与数据约定](#接口与数据约定)　·　[工程约定](#工程约定)　·　[品牌资产](#品牌资产)　·　[已知限制](#已知限制)
+- [开源边界](#开源边界)　·　[许可与致谢](#许可与致谢)
 
 ## 项目简介
 
-心飞到家是一个到家推拿、康养调理服务的 O2O 平台。用户在小程序里按位置找到技师并预约上门服务，技师（手艺人）负责履约，商户（门店或机构）负责招募技师、接单派单与结算。
+心飞到家是一个到家推拿、康养调理的 O2O 平台。用户在小程序里按位置找到技师、预约上门服务，技师负责履约，商户负责招人、派单与结算——三方的活儿从下单到分账被一条订单链路串起来。
 
-这是一个真实运营的孵化项目，不是演示 Demo：需求合同先定稿，再由 AI 编程工具链按合同施工，代码与需求文档严格分离。本仓库只承载可开源的代码、工程配置与品牌资产；需求规格、接口契约、决策记录等内部资料不随开源版发布，边界见[开源边界](#开源边界)。
-
-**三方职责**
+这是个真实运营的孵化项目，不是演示 Demo。需求合同先定稿，再由 AI 编程工具链按合同施工，代码和需求文档严格分开：仓库只放可开源的代码、工程配置与品牌资产，需求规格、接口契约、决策记录这些内部资料不进开源版，边界见[开源边界](#开源边界)。
 
 | 角色 | 在平台里做什么 |
 |---|---|
 | 用户 | 选技师、下单预约、跟踪履约、支付、评价与售后 |
 | 技师 | 接单、上门服务、履约节点打卡、收入查看（M2 起有独立 App） |
 | 商户 | 招募与审核技师、派单改派、订单管理、对账结算 |
+
+## 系统架构
+
+<img src="assets/diagrams/architecture.png" width="100%" alt="系统架构图" />
+
+四层从上往下看：
+
+- **四端接入**：用户端小程序 / H5、技师端 App、商户与运营 PC 后台，共用 `/api/v1/{端}` 统一前缀，Sa-Token 统一鉴权。
+- **单部署单元**：后端是一期唯一服务，按业务域分包，Spring Modulith 在单测里校验模块边界，跨模块只能调用对方的 `api` 包。
+- **组件薄封装**：`xfdj-starter` 把 ORM、缓存、消息、存储、调度、接口文档的接入收敛成一层，业务模块不直接依赖第三方细节。
+- **基础设施**：MySQL、Redis、RocketMQ、MinIO、XXL-Job 由 `deploy/docker-compose.dev.yml` 一键起，端口在本机已错开常见冲突。
+
+图中标注了真实状态：认证、用户两个模块已挂载，商户在建，订单 / 技师 / 财务 / 内容按周次推进。一期不做网关、注册中心和微服务拆分，那些属于 M4 之后。
+
+## 订单主链路
+
+<img src="assets/diagrams/order-flow.png" width="100%" alt="订单主链路图" />
+
+八个节点对应一笔订单的完整一生：定位选人 → 费用试算 → 下单支付 → 商户派单 → 上门履约 → 完成服务 → 结算分账 → 评价售后。三点需要说明：
+
+- **状态机说了算**：每次状态迁移写留痕表，非法流转直接拒绝，不做隐式跳转，避免订单卡在半路。
+- **M1 只跑通流程**：支付走 Mock，技师端操作由商户后台代行，先把闭环跑通再谈真实资金。
+- **资金在 M2**：真实支付、分账与结算随微信收付通一起接入，平台不自建钱包与提现体系。
 
 ## 当前进度
 
@@ -46,7 +66,7 @@
 | **M3** | 增长与内容 | 未开始 | 优惠券、秒杀、发现页、IM |
 | **M4** | 规模化 | 未开始 | 多实例部署、性能与可观测 |
 
-落到代码层的现状：后端可启动，已挂载认证（`xfdj-auth`）与用户（`xfdj-user`）两个业务模块，商户模块代码起步中；四端前端工程已初始化并完成依赖钉版与锁文件；订单主流程与各端业务页面正按里程碑补齐。
+落到代码层：后端可启动，认证（`xfdj-auth`）与用户（`xfdj-user`）两个业务模块已挂载，商户模块起步；四个前端工程完成初始化、依赖钉版与锁文件；订单主流程和各端业务页面按里程碑补齐。
 
 ## 端与工程
 
@@ -58,11 +78,11 @@
 | 运营后台 | PC 后台 | `frontend/xfdj-admin` | Vue 3 + Element Plus | 脚手架就绪；独立运营后台随 M2 交付 |
 | 服务端 | 模块化单体 | `xfdj-server` | Spring Boot 4.1.2 + Spring Modulith | 可启动，业务模块逐个挂载 |
 
-一期只有 `xfdj-server` 一个部署单元，按业务域分包并由 Spring Modulith 强制模块边界；网关、注册中心、分布式事务、微服务拆分都属于 M4 之后的规划。
+一期只有 `xfdj-server` 一个部署单元，按业务域分包并由 Spring Modulith 强制边界；网关、注册中心、分布式事务与微服务拆分都排在 M4 之后。
 
 ## 技术栈
 
-> 版本全部钉死在 `xfdj-server/pom.xml` 与各工程 `package.json`，下表按当前锁定值列出，改动以文件为准。
+> 版本钉在 `xfdj-server/pom.xml` 与各工程 `package.json`，下表按当前锁定值列出，改动以文件为准。
 
 | 层 | 选型 | 版本 |
 |---|---|---|
@@ -83,9 +103,9 @@
 | PC 端 | Vue 3 + Vite + Element Plus + Pinia + vue-router | 3.5.45 / 8.3.7 / 2.14.8 / TS 6.0.3 |
 | 部署 | Docker Compose 单体拓扑，镜像构建用 Jib | — |
 
-移动端请求层为 `uni.request` 自封装（`src/utils/request.ts` 是唯一实例），不额外引入请求库；PC 端以 `axios` 唯一实例收口。
+移动端请求层用 `uni.request` 自封装（`src/utils/request.ts` 是唯一实例），不额外引请求库；PC 端以 `axios` 唯一实例收口。
 
-一期不引入：Nacos、Gateway、Seata、Sentinel、ShardingSphere、Elasticsearch，也不做微服务拆分，以上均属 M4 之后的规划。
+一期不引入 Nacos、Gateway、Seata、Sentinel、ShardingSphere、Elasticsearch，也不做微服务拆分。
 
 ## 仓库结构
 
@@ -107,6 +127,7 @@ xfdj/
 │   ├── xfdj-starter/               #   技术组件薄封装（MyBatis-Plus / Redisson / Sa-Token / springdoc）
 │   └── xfdj-modules/               #   业务模块聚合（auth / user 已挂载，其余按周次推进）
 ├── deploy/                         # 开发环境编排：docker-compose.dev.yml + mysql/ + rocketmq/
+├── assets/diagrams/                # README 配图：架构图、主链路图（SVG + PNG + 生成脚本）
 ├── docs/                           # 内部需求与设计资料（不入开源版；docs/logo 品牌资产随仓库发布）
 └── .gitignore                      # 开源发布边界的唯一执行点
 ```
@@ -119,7 +140,7 @@ xfdj/
 |---|---|---|
 | JDK | Temurin 25.x | `JAVA_HOME` 指向 JDK 25，`maven-enforcer` 会拦低版本 |
 | Maven | 3.9+ | 仓库未带 wrapper，需本机安装 |
-| Node.js | 22.18+（或 24.12+） | PC 端 `engines` 要求 `^22.18.0 || >=24.12.0` |
+| Node.js | 22.18+（或 24.12+） | PC 端 `engines` 要求 `^22.18.0 \|\| >=24.12.0` |
 | pnpm | 10.x | 四工程 `packageManager` 均为 `pnpm@10.10.0` |
 | Docker | Desktop / Engine | 起 MySQL、Redis、RocketMQ、XXL-Job、MinIO |
 
@@ -138,10 +159,10 @@ docker compose -f docker-compose.dev.yml ps
 
 几个容易踩的点：
 
-- MySQL 首次启动会执行 `deploy/mysql/init.sql`，建好 `xfdj` 库与应用账号 `xfdj_app`（口令 `xfdj_app_dev_2026`，仅限 dev，生产严禁沿用）。
+- MySQL 首次启动执行 `deploy/mysql/init.sql`，建好 `xfdj` 库与应用账号 `xfdj_app`（口令 `xfdj_app_dev_2026`，仅限 dev，生产严禁沿用）。
 - XXL-Job 首次启动前需把官方 2.4.1 的 `tables_xxl_job.sql` 导入 `xxl_job` 库，否则调度中心启动即报「表不存在」。
 - MinIO 端口刻意设为 `9100`（API）/ `9101`（控制台），避让 unibest H5 默认的 9000。
-- 只做认证与用户接口联调时，MySQL + Redis 起来就够了；RocketMQ、XXL-Job 在超时取消、结算这类任务才会被用到。
+- 只联调认证与用户接口时，MySQL + Redis 起来就够；RocketMQ、XXL-Job 在超时取消、结算这类任务里才用到。
 
 ### 2. 启动后端
 
@@ -154,9 +175,9 @@ mvn -DskipTests package
 java -jar xfdj-bootstrap/target/xfdj-bootstrap-1.0.0-SNAPSHOT.jar
 ```
 
-最后一条命令里的 jar 名随版本号变化，以 `xfdj-bootstrap/target/` 下实际生成的 jar 为准；在 IDE 里直接运行 `XfdjApplication` 等价。
+最后一条的 jar 名随版本号变化，以 `xfdj-bootstrap/target/` 下实际生成的 jar 为准；在 IDE 里直接运行 `XfdjApplication` 等价。
 
-启动时 Flyway 会自动执行迁移：全量基线 → 基础种子；`dev` profile 额外加载 `db/seed-dev` 的造数脚本，生产不激活该 profile 即天然不加载。连接参数走环境变量覆盖（`DB_URL` / `DB_USER` / `DB_PASS` / `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASS`），默认指向 `127.0.0.1`。
+启动时 Flyway 自动执行迁移：全量基线 → 基础种子；`dev` profile 额外加载 `db/seed-dev` 的造数脚本，生产不激活该 profile 即天然不加载。连接参数走环境变量覆盖（`DB_URL` / `DB_USER` / `DB_PASS` / `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASS`），默认指向 `127.0.0.1`。
 
 验证：
 
@@ -173,7 +194,7 @@ pnpm install
 pnpm dev:h5        # http://localhost:9000
 ```
 
-联调前把 `env/.env` 里的 `VITE_SERVER_BASEURL` 指到后端（例如 `http://127.0.0.1:8080`），需要跨端口时把 `VITE_APP_PROXY_ENABLE` 置为 `true`。当前仓库里该值仍是脚手架默认地址，`src/api/` 也还是模板示例路径，对接时按后端真实路径 `/api/v1/user/...` 改写。
+联调前把 `env/.env` 里的 `VITE_SERVER_BASEURL` 指到后端（例如 `http://127.0.0.1:8080`），需要跨端口时把 `VITE_APP_PROXY_ENABLE` 置为 `true`。当前该值仍是脚手架默认地址，`src/api/` 也还是模板示例路径，对接时按后端真实路径 `/api/v1/user/...` 改写。
 
 - 小程序用 `pnpm dev:mp`，需在微信开发者工具里换成自己的 AppID，`manifest` 中的占位 AppID 不可用。
 - 首次启动若报 `src/manifest.json` / `src/pages.json` 缺失，先执行 `pnpm init-baseFiles`（这两个文件由脚本从 `manifest.config.ts` / `pages.config.ts` 生成）。
@@ -208,7 +229,7 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 
 这些约定对贡献者同样是硬约束，和代码走同一套规则：
 
-1. **模块边界**：Spring Modulith 强制，跨模块只准调用对方的 `api` 包接口；`ApplicationModules.verify()` 在单测里执行（`XfdjModulithTests`），越界即单测失败。
+1. **模块边界**：Spring Modulith 强制，跨模块只准调用对方的 `api` 包接口；`ApplicationModules.verify()` 在单测里跑（`XfdjModulithTests`），越界即单测失败。
 2. **DDL 唯一入口**：Flyway（`classpath:db/migration`）。全量基线后按版本号顺延增量脚本，已执行脚本不改；开发造数放 `db/seed-dev`，不随生产加载。
 3. **业务参数零硬编码**：阈值、时效、上限一律落 `sys_config`，由 `ConfigService` 读取，运营改值即改业务规则。
 4. **Redis key 统一 `xfdj:` 前缀**；日志统一带 traceId，写日志前必须做 PII 脱敏（手机号、证件号、住址不进日志）。
@@ -216,9 +237,7 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 
 ## 品牌资产
 
-品牌母版结构、用色与使用规则统一在 [`docs/logo/README.md`](docs/logo/README.md) 维护：实心薄荷绿正圆 + 圆内白色负形（心形与屋顶一形两读）+ 右侧深墨绿「心飞到家」字标，所有变体从同一母版派生，不另造第二套图形。
-
-**品牌用色**
+母版结构、用色与使用规则统一在 [`docs/logo/README.md`](docs/logo/README.md) 维护：实心薄荷绿正圆 + 圆内白色负形（心形与屋顶一形两读）+ 右侧深墨绿「心飞到家」字标，所有变体从同一母版派生，不另造第二套图形。
 
 | 角色 | 色值 | 用法 |
 |---|---|---|
@@ -228,45 +247,46 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 
 > 功能色（警示、折扣、成功）只用于界面状态，不进入 Logo 本体。
 
-**母版与标准组合**
+**首屏主视觉与母版**
 
-| 预览 | 文件 | 变体与用途 |
+| 预览 | 文件 | 用途 |
 |---|---|---|
-| <img src="docs/logo/master/logo-master-color.png" width="210" alt="彩色主标" /> | `master/logo-master-color.png` | 平面彩色主标（横版组合）：官网页眉、后台浅色侧栏、H5 顶栏、分享卡片 |
-| <img src="docs/logo/master/logo-master-mono-black.png" width="210" alt="黑色单色版" /> | `master/logo-master-mono-black.png` | 黑色单色版：单色印刷、传真 / 复印、低反白场景 |
-| <img src="docs/logo/master/logo-master-reverse-white.png" width="210" alt="白色反白版" /> | `master/logo-master-reverse-white.png` | 白色反白版（黑底）：深色侧栏、品牌绿 / 深底页眉、深色登录页 |
+| <img src="docs/logo/master/hero-opening.png" width="240" alt="首屏主视觉" /> | `master/hero-opening.png` | 16:9 首屏主视觉：品牌封面、对外介绍页头图 |
+| <img src="docs/logo/master/logo-master-color.png" width="150" alt="彩色主标" /> | `master/logo-master-color.png` | 平面彩色主标：官网页眉、后台浅色侧栏、H5 顶栏 |
+| <img src="docs/logo/master/logo-master-mono-black.png" width="150" alt="黑色单色版" /> | `master/logo-master-mono-black.png` | 黑色单色版：单色印刷、传真 / 复印、低反白场景 |
+| <img src="docs/logo/master/logo-master-reverse-white.png" width="150" alt="白色反白版" /> | `master/logo-master-reverse-white.png` | 白色反白版（黑底）：深色侧栏、品牌绿或深底页眉、深色登录页 |
 
 **组合标**
 
-| 预览 | 文件 | 变体与用途 |
+| 预览 | 文件 | 用途 |
 |---|---|---|
-| <img src="docs/logo/lockup/lockup-horizontal.png" width="220" alt="横版组合标" /> | `lockup/lockup-horizontal.png` | 横版组合标（= 彩色母版副本）：宽幅页眉、顶栏 |
-| <img src="docs/logo/lockup/lockup-vertical.png" width="150" alt="竖版组合标" /> | `lockup/lockup-vertical.png` | 竖版组合标（图形在上、字标在下）：窄高空间、竖版名片 / 门贴 |
+| <img src="docs/logo/lockup/lockup-horizontal.png" width="170" alt="横版组合标" /> | `lockup/lockup-horizontal.png` | 横版组合标（= 彩色母版副本）：宽幅页眉、顶栏 |
+| <img src="docs/logo/lockup/lockup-vertical.png" width="110" alt="竖版组合标" /> | `lockup/lockup-vertical.png` | 竖版组合标（图形在上、字标在下）：窄高空间、竖版名片与门贴 |
 
 **图形标与 App 图标**
 
-| 预览 | 文件 | 变体与用途 |
+| 预览 | 文件 | 用途 |
 |---|---|---|
-| <img src="docs/logo/icon/icon-symbol-color.png" width="130" alt="彩色图形标" /> | `icon/icon-symbol-color.png` | 独立彩色图形标（无文字）：小程序头像、分享头像、圆形头像位 |
-| <img src="docs/logo/icon/icon-symbol-small.png" width="130" alt="小尺寸图形标" /> | `icon/icon-symbol-small.png` | 小尺寸简化图形标：favicon 导出源、标签、窄条 |
-| <img src="docs/logo/icon/app-icon.png" width="130" alt="App 图标" /> | `icon/app-icon.png` | App 圆角方形图标成品（反白图形）：用户端 / 技师端桌面图标，两端同源同图 |
+| <img src="docs/logo/icon/icon-symbol-color.png" width="90" alt="彩色图形标" /> | `icon/icon-symbol-color.png` | 独立彩色图形标（无文字）：小程序头像、分享头像、圆形头像位 |
+| <img src="docs/logo/icon/icon-symbol-small.png" width="90" alt="小尺寸图形标" /> | `icon/icon-symbol-small.png` | 小尺寸简化图形标：favicon 导出源、标签、窄条 |
+| <img src="docs/logo/icon/app-icon.png" width="90" alt="App 图标" /> | `icon/app-icon.png` | App 圆角方形图标成品（反白图形）：用户端与技师端桌面图标，两端同源同图 |
 
 **实体物料示意**
 
 | 预览 | 文件 | 用途 |
 |---|---|---|
-| <img src="docs/logo/merchandise/badge-id-card.png" width="170" alt="员工工牌" /> | `merchandise/badge-id-card.png` | 员工工牌 / 胸牌落位示意（二维码为示意点阵，字段为占位） |
-| <img src="docs/logo/merchandise/apron-service.png" width="120" alt="服务围裙" /> | `merchandise/apron-service.png` | 技师上门服务围裙穿戴示意，胸口标识居中 |
+| <img src="docs/logo/merchandise/badge-id-card.png" width="130" alt="员工工牌" /> | `merchandise/badge-id-card.png` | 员工工牌 / 胸牌落位示意（二维码为示意点阵，字段为占位） |
+| <img src="docs/logo/merchandise/apron-service.png" width="90" alt="服务围裙" /> | `merchandise/apron-service.png` | 技师上门服务围裙穿戴示意，胸口标识居中 |
 
 **favicon 三档**
 
-<img src="docs/logo/favicon/favicon-16.png" width="16" alt="favicon 16" />　`favicon/favicon-16.png`　（16×16，浏览器标签最小档）　·　<img src="docs/logo/favicon/favicon-32.png" width="32" alt="favicon 32" />　`favicon/favicon-32.png`　（32×32，常用档）　·　<img src="docs/logo/favicon/favicon-48.png" width="48" alt="favicon 48" />　`favicon/favicon-48.png`　（48×48，书签 / 任务栏）
+<img src="docs/logo/favicon/favicon-16.png" width="16" alt="favicon 16" />　`favicon/favicon-16.png`　16×16 最小档　·　<img src="docs/logo/favicon/favicon-32.png" width="32" alt="favicon 32" />　`favicon/favicon-32.png`　32×32 常用档　·　<img src="docs/logo/favicon/favicon-48.png" width="48" alt="favicon 48" />　`favicon/favicon-48.png`　48×48 书签档
 
-> 页首横幅为 `master/hero-opening.png`（16:9 首屏主视觉）。资产规则：安全区净空不小于图形圆半径的一半；浅色底用彩色版，深色 / 品牌绿 / 摄影底用反白版；不拉伸、不换色、不加渐变投影、不拆字改写。当前交付均为 PNG 位图（非矢量，无 Alpha），商标尚未注册，正式商用前需完成检索与注册。
+> 使用规则：安全区净空不小于图形圆半径的一半；浅色底用彩色版，深色 / 品牌绿 / 摄影底用反白版；不拉伸、不换色、不加渐变投影、不拆字改写。当前交付均为 PNG 位图（非矢量、无 Alpha），商标尚未注册，正式商用前需完成检索与注册。
 
 ## 已知限制
 
-- M1 全链路按 Mock 跑：支付、短信、实名核身、IM 均为 Mock 或置灰（IM 在 M1 是 STUB），只负责把流程打通。
+- M1 全链路按 Mock 跑：支付、短信、实名核身、IM 都是 Mock 或置灰（IM 在 M1 是 STUB），只负责把流程打通。
 - M1 没有独立技师 App，履约节点由商户后台代操作；M2 才拆出独立 App 与真实分账。
 - 平台不自建钱包、储值余额与提现体系，资金链路随 M2 接入微信收付通。
 - 四端前端当前是脚手架 + 少量框架改造，`src/api` 内的模板示例会在对接时整体替换。
@@ -276,7 +296,8 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 ## 开源边界
 
 - `docs/` 下的需求规格、接口契约、决策记录、初始化业务数据属于内部资料，不随开源版发布；这条边界由仓库根 `.gitignore` 与提交前自检固定住。
-- 仓库发布内容限定为：业务代码、工程配置与锁文件、Flyway 结构与脱敏种子、脱敏测试数据、`docs/logo/` 品牌资产。
+- 仓库发布内容限定为：业务代码、工程配置与锁文件、Flyway 结构与脱敏种子、脱敏测试数据、`docs/logo/` 品牌资产、`assets/` 下的 README 配图。
+- 架构图与链路图只画公开的分层、技术与业务流程，不含接口清单、表结构、业务参数与资金规则。
 - 任何凭据只走环境变量或本地 `.env`，`.env` 系列文件不入库；示例口令一律改掉再用。
 
 ## 许可与致谢
