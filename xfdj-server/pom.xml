@@ -59,6 +59,21 @@
                 <artifactId>xfdj-starter</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.xinfei</groupId>
+                <artifactId>xfdj-user</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.xinfei</groupId>
+                <artifactId>xfdj-auth</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.xinfei</groupId>
+                <artifactId>xfdj-merchant</artifactId>
+                <version>${project.version}</version>
+            </dependency>
 
             <!-- Spring Modulith BOM（模块边界强制，02 §5.1；2.1.x 为 Boot 4.1 对应稳定线） -->
             <dependency>

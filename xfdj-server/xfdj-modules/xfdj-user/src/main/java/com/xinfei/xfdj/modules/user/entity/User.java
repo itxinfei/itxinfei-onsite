@@ -1,0 +1,77 @@
+package com.xinfei.xfdj.modules.user.entity;
+
+import java.time.LocalDateTime;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * C 端用户实体（07 §2 `user` 表）。
+ *
+ * <p>用户域核心实体，归 xfdj-user 模块所有（Spring Modulith 领域边界，13 §16.1）；
+ * xfdj-auth 等其他模块通过 {@code UserApi} 接口操作，不得直接注入本模块 Mapper。
+ *
+ * <p>注意：`user` 表无 `deleted` 逻辑删除列，故**不继承 BasePO**，时间列单独映射，
+ * 以 `status`（0 禁用 / 1 正常）承载软状态（07 §2 全局约定）。
+ * 主键雪花 ID、时间列 DATETIME(6) 由数据库 DEFAULT 维护，应用侧不手写。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+@Getter
+@Setter
+@TableName("user")
+public class User {
+
+    /** 用户 ID（雪花，应用侧生成）。 */
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
+
+    /** 手机号（唯一键 uk_mobile）。 */
+    private String mobile;
+
+    /** 昵称。 */
+    private String nickname;
+
+    /** 头像 URL。 */
+    private String avatar;
+
+    /** 性别：0 未知 / 1 男 / 2 女。 */
+    private Integer gender;
+
+    /** 微信 openid（唯一键 uk_openid）。 */
+    private String wechatOpenid;
+
+    /** 微信 unionid。 */
+    private String wechatUnionid;
+
+    /** 实名姓名。 */
+    private String realName;
+
+    /** 身份证号（加密存储）。 */
+    private String idCardNo;
+
+    /** 人脸核身：0 未 / 1 已。 */
+    private Integer faceVerify;
+
+    /** 状态：0 禁用 / 1 正常。 */
+    private Integer status;
+
+    /** 首登时间。 */
+    private LocalDateTime firstLoginAt;
+
+    /** 最近登录时间。 */
+    private LocalDateTime lastLoginAt;
+
+    /** 注册城市 ID。 */
+    private Integer registerCityId;
+
+    /** 创建时间（DATETIME(6)，数据库 DEFAULT 维护）。 */
+    private LocalDateTime createdAt;
+
+    /** 更新时间（DATETIME(6)，ON UPDATE 维护）。 */
+    private LocalDateTime updatedAt;
+}

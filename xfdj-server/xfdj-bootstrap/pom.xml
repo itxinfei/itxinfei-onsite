@@ -21,6 +21,20 @@
             <artifactId>xfdj-starter</artifactId>
         </dependency>
 
+        <!-- 业务模块（Week2 起逐模块挂载，13 §16.1） -->
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-auth</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-user</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-merchant</artifactId>
+        </dependency>
+
         <!-- Spring Modulith 运行时模块边界（02 §5.1；不通则退 ArchUnit，先按主线装配） -->
         <dependency>
             <groupId>org.springframework.modulith</groupId>
