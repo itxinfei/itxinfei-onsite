@@ -1,0 +1,26 @@
+package com.xinfei.xfdj.modules.user.dto;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
+
+/**
+ * 修改个人资料请求（08 §2.9 PUT /api/v1/user/profile）。
+ *
+ * <p>仅允许改昵称/头像/性别；手机号、实名信息不经此接口变更（手机号变更走 PIPL 更正权，08 §2.9）。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+public record ProfileUpdateReq(
+        @Size(max = 64, message = "昵称长度不能超过 64")
+        String nickname,
+
+        @Size(max = 512, message = "头像 URL 长度不能超过 512")
+        String avatar,
+
+        @Min(value = 0, message = "性别取值非法")
+        @Max(value = 2, message = "性别取值非法")
+        Integer gender
+) {
+}
