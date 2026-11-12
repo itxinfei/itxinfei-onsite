@@ -770,11 +770,14 @@ CREATE TABLE `user_favorite` (
 CREATE TABLE `user_footprint` (
     `id`               BIGINT UNSIGNED  NOT NULL COMMENT '雪花ID(应用侧生成)',
     `user_id`          BIGINT UNSIGNED  NOT NULL,
-    `therapist_id`     BIGINT UNSIGNED  NOT NULL,
+    `type`             TINYINT          NOT NULL COMMENT '浏览对象类型：1=项目(project) 2=技师(technician)',
+    `target_id`        BIGINT UNSIGNED  NOT NULL COMMENT '浏览对象ID（type=1为项目ID、type=2为技师ID，统一承载）',
+    `view_duration`    INT UNSIGNED     NOT NULL DEFAULT 0 COMMENT '浏览时长(秒)',
+    `source`           TINYINT          NOT NULL DEFAULT 1 COMMENT '浏览来源：1=搜索 2=运营位 3=分享 4=复购',
     `viewed_at`        DATETIME(6)     NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     PRIMARY KEY (`id`),
-    KEY `idx_user_time` (`user_id`, `viewed_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='技师浏览足迹';
+    KEY `idx_user_type_time` (`user_id`, `type`, `viewed_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户浏览足迹（项目/技师）';
 
 -- ------------------------------------------------------------
 -- 39. im_session
