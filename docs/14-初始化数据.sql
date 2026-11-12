@@ -530,6 +530,13 @@ VALUES
   (1405,'safety.off_route_threshold_m',  '偏离路线告警阈值(米)', '2000', 2, '500-5000', '2000', 'SAFETY',
    '订单轨迹 vs 服务地址距离 > 阈值 → P1 安全工单 + WS 告警（01 §4.3/§4.9 #40 · 08 §5.29）；O-12 补录', 1);
 
+-- ---------- USER 用户（第 61 批 O-59 补录：地址簿上限参数化，35 §3.15，value_type=2 INT，config_group=USER） ----------
+INSERT INTO `sys_config`
+  (`id`, `config_key`, `config_name`, `config_value`, `value_type`, `allowed_range`, `default_value`, `config_group`, `description`, `is_hot_reload`)
+VALUES
+  (1501,'user.address_max_count', '用户地址簿上限(条)', '10', 2, '1-50', '10', 'USER',
+   'O-55：用户地址簿上限条数（07 user_address 表注「每用户上限 10 条」应用层约束、24 错误码 20023「地址簿已达上限（{max} 条）」带占位，二者参数化）；地址创建接口经 ConfigService.getInt 读取校验，超限抛 20023', 1);
+
 -- ────────────────────────────────────────────────────────────
 -- 12. refund_audit_rule 退款审批金额档位种子（v1.8 新增 · 05 §7 第 12 批 · close 45 §8.2 O-13）
 --     区间语义（07 v1.15 §2.14.4）：min_fen 开 / max_fen 闭，末档 max_fen=NULL 无上限；
