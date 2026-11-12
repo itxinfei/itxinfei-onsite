@@ -1,20 +1,38 @@
+# 心飞到家 · xfdj
+
 <div align="center">
 
-<img src="docs/logo/lockup/lockup-horizontal.png" width="260" alt="心飞到家" />
+<img src="docs/logo/master/hero-opening.png" width="760" alt="心飞到家" />
 
-**心飞到家（xfdj）· 到家服务 O2O 平台**
+<p><b>到家推拿 / 康养调理 O2O 平台</b>　·　用户、技师、商户三方连接</p>
 
-用户 · 技师 · 商户三方连接　|　LBS 找技师 → 下单 → 派单 → 上门履约 → 结算 → 评价
+<p>LBS 找技师 → 费用试算 → 下单支付 → 商户派单 → 上门履约 → 结算分账 → 评价售后</p>
 
-后端 Spring Boot 4.1.2 + JDK 25　·　前端 uni-app / Vue 3 + TypeScript　·　数据 MySQL 8.0
+<p><b>M1 施工中</b>　·　后端 Spring Boot 4.1.2 + JDK 25　·　前端 uni-app / Vue 3 + TypeScript　·　数据 MySQL 8.0</p>
 
 </div>
 
+---
+
+## 目录
+
+- [项目简介](#项目简介)　·　[当前进度](#当前进度)　·　[端与工程](#端与工程)　·　[技术栈](#技术栈)
+- [仓库结构](#仓库结构)　·　[本地运行](#本地运行)　·　[接口与数据约定](#接口与数据约定)　·　[工程约定](#工程约定)
+- [品牌资产](#品牌资产)　·　[已知限制](#已知限制)　·　[开源边界](#开源边界)　·　[许可与致谢](#许可与致谢)
+
 ## 项目简介
 
-心飞到家是一个到家推拿、康养调理服务的 O2O 平台。用户在小程序里按位置找到技师并预约上门服务，技师（手艺人）负责履约，商户（门店或机构）负责招募技师、接单派单与结算。核心交易链路固定为：LBS 找技师 → 费用试算 → 下单支付 → 商户派单 → 上门履约 → 结算分账 → 评价售后。
+心飞到家是一个到家推拿、康养调理服务的 O2O 平台。用户在小程序里按位置找到技师并预约上门服务，技师（手艺人）负责履约，商户（门店或机构）负责招募技师、接单派单与结算。
 
-这是一个真实运营的孵化项目，不是演示 Demo：整套需求合同先定稿，再由 AI 编程工具链按合同施工，代码与需求文档分离。本仓库只承载可开源的代码、工程配置与品牌资产；需求规格、接口契约、决策记录等内部资料不随开源版发布，边界见「开源边界」一节。
+这是一个真实运营的孵化项目，不是演示 Demo：需求合同先定稿，再由 AI 编程工具链按合同施工，代码与需求文档严格分离。本仓库只承载可开源的代码、工程配置与品牌资产；需求规格、接口契约、决策记录等内部资料不随开源版发布，边界见[开源边界](#开源边界)。
+
+**三方职责**
+
+| 角色 | 在平台里做什么 |
+|---|---|
+| 用户 | 选技师、下单预约、跟踪履约、支付、评价与售后 |
+| 技师 | 接单、上门服务、履约节点打卡、收入查看（M2 起有独立 App） |
+| 商户 | 招募与审核技师、派单改派、订单管理、对账结算 |
 
 ## 当前进度
 
@@ -22,11 +40,11 @@
 
 | 阶段 | 名称 | 状态 | 目标 |
 |---|---|---|---|
-| M0 | 设计与打样 | 已完成 | 技术栈定稿、原型与视觉令牌、数据库基线、接口契约 |
-| M1 | 最小闭环 | 施工中 | 用户端下单履约闭环 + 商户端接单派单 + 后端业务模块，支付走 Mock |
-| M2 | 履约与资金 | 未开始 | 独立技师 App、真实微信支付与分账、退款、完整运营后台 |
-| M3 | 增长与内容 | 未开始 | 优惠券、秒杀、发现页、IM |
-| M4 | 规模化 | 未开始 | 多实例部署、性能与可观测 |
+| **M0** | 设计与打样 | 已完成 | 技术栈定稿、原型与视觉令牌、数据库基线、接口契约 |
+| **M1** | 最小闭环 | 施工中 | 用户端下单履约闭环 + 商户端接单派单 + 后端业务模块，支付走 Mock 通道 |
+| **M2** | 履约与资金 | 未开始 | 独立技师 App、真实微信支付与分账、退款、完整运营后台 |
+| **M3** | 增长与内容 | 未开始 | 优惠券、秒杀、发现页、IM |
+| **M4** | 规模化 | 未开始 | 多实例部署、性能与可观测 |
 
 落到代码层的现状：后端可启动，已挂载认证（`xfdj-auth`）与用户（`xfdj-user`）两个业务模块，商户模块代码起步中；四端前端工程已初始化并完成依赖钉版与锁文件；订单主流程与各端业务页面正按里程碑补齐。
 
@@ -44,7 +62,7 @@
 
 ## 技术栈
 
-版本全部钉死在 `xfdj-server/pom.xml` 与各工程 `package.json`，下表按当前锁定值列出，改动以文件为准。
+> 版本全部钉死在 `xfdj-server/pom.xml` 与各工程 `package.json`，下表按当前锁定值列出，改动以文件为准。
 
 | 层 | 选型 | 版本 |
 |---|---|---|
@@ -89,7 +107,7 @@ xfdj/
 │   ├── xfdj-starter/               #   技术组件薄封装（MyBatis-Plus / Redisson / Sa-Token / springdoc）
 │   └── xfdj-modules/               #   业务模块聚合（auth / user 已挂载，其余按周次推进）
 ├── deploy/                         # 开发环境编排：docker-compose.dev.yml + mysql/ + rocketmq/
-├── docs/                           # 内部需求与设计资料（不入开源版，仅 docs/logo 品牌资产随仓库发布）
+├── docs/                           # 内部需求与设计资料（不入开源版；docs/logo 品牌资产随仓库发布）
 └── .gitignore                      # 开源发布边界的唯一执行点
 ```
 
@@ -97,10 +115,15 @@ xfdj/
 
 ### 环境要求
 
-- JDK 25（Temurin 25.x）与 Maven 3.9+，`JAVA_HOME` 指向 JDK 25
-- Node.js 22.18+（或 24.12+）与 pnpm 10.x
-- Docker Desktop（MySQL / Redis / RocketMQ / XXL-Job / MinIO）
-- Windows、macOS、Linux 均可；下面命令以 PowerShell 书写，bash 等价替换
+| 依赖 | 版本要求 | 说明 |
+|---|---|---|
+| JDK | Temurin 25.x | `JAVA_HOME` 指向 JDK 25，`maven-enforcer` 会拦低版本 |
+| Maven | 3.9+ | 仓库未带 wrapper，需本机安装 |
+| Node.js | 22.18+（或 24.12+） | PC 端 `engines` 要求 `^22.18.0 || >=24.12.0` |
+| pnpm | 10.x | 四工程 `packageManager` 均为 `pnpm@10.10.0` |
+| Docker | Desktop / Engine | 起 MySQL、Redis、RocketMQ、XXL-Job、MinIO |
+
+Windows、macOS、Linux 均可；下面命令以 PowerShell 书写，bash 等价替换。
 
 ### 1. 启动中间件
 
@@ -125,7 +148,7 @@ docker compose -f docker-compose.dev.yml ps
 ```powershell
 cd xfdj-server
 $env:SPRING_PROFILES_ACTIVE = "dev"
-$env:DB_PASS = "xfdj_app_dev_2026"          # 与 deploy/mysql/init.sql 里的 xfdj_app 口令一致
+$env:DB_PASS = "xfdj_app_dev_2026"                      # 与 deploy/mysql/init.sql 里的 xfdj_app 口令一致
 $env:REDIS_PASS = "<deploy/.env 里的 REDIS_PASSWORD>"   # dev 的 Redis 也开了口令，漏配会连不上
 mvn -DskipTests package
 java -jar xfdj-bootstrap/target/xfdj-bootstrap-1.0.0-SNAPSHOT.jar
@@ -173,12 +196,13 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 
 ## 接口与数据约定
 
-- 统一前缀 `/api/v1/{user|therapist|merchant|admin}`，按端分 Controller 切片。
-- 统一响应体 `{ "code": 0, "message": "success", "data": {...}, "traceId": "..." }`，`code = 0` 为成功；错误码五段划分：`10xxx` 系统级、`20xxx` 用户端、`30xxx` 商户端、`40xxx` 运营端、`90xxx` 第三方对接。
-- 金额单位一律为**分**，`BIGINT` 存储，出参序列化为字符串，避免浮点误差。
-- 主键等 `Long` 型 ID 出参统一转字符串，规避前端精度丢失。
-- 时间口径为 `Asia/Shanghai` 本地存储与序列化，`DATETIME(6)` 精度不截断。
-- 鉴权走 Sa-Token，请求头 `Authorization: Bearer <token>`，无 Refresh Token，token 绝对有效期由服务端配置。
+- **统一前缀**：`/api/v1/{user|therapist|merchant|admin}`，按端分 Controller 切片。
+- **统一响应体**：`{ "code": 0, "message": "success", "data": {...}, "traceId": "..." }`，`code = 0` 为成功。
+- **错误码五段**：`10xxx` 系统级、`20xxx` 用户端、`30xxx` 商户端、`40xxx` 运营端、`90xxx` 第三方对接。
+- **金额**：单位一律为**分**，`BIGINT` 存储，出参序列化为字符串，避免浮点误差。
+- **ID**：主键等 `Long` 型出参统一转字符串，规避前端精度丢失。
+- **时间**：口径 `Asia/Shanghai` 本地存储与序列化，`DATETIME(6)` 精度不截断。
+- **鉴权**：Sa-Token，请求头 `Authorization: Bearer <token>`，无 Refresh Token，token 绝对有效期由服务端配置。
 
 ## 工程约定
 
@@ -189,6 +213,56 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 3. **业务参数零硬编码**：阈值、时效、上限一律落 `sys_config`，由 `ConfigService` 读取，运营改值即改业务规则。
 4. **Redis key 统一 `xfdj:` 前缀**；日志统一带 traceId，写日志前必须做 PII 脱敏（手机号、证件号、住址不进日志）。
 5. **分支与提交**：按 `feat/<模块>-<简述>` 开分支开发；commit message 用中文 `type: 简述`（feat / fix / refactor / docs / test / chore / perf / ci）；凭据、构建产物、内部资料不入库。
+
+## 品牌资产
+
+品牌母版结构、用色与使用规则统一在 [`docs/logo/README.md`](docs/logo/README.md) 维护：实心薄荷绿正圆 + 圆内白色负形（心形与屋顶一形两读）+ 右侧深墨绿「心飞到家」字标，所有变体从同一母版派生，不另造第二套图形。
+
+**品牌用色**
+
+| 角色 | 色值 | 用法 |
+|---|---|---|
+| 品牌主色 | `#2BD79B` | 图形圆底、主视觉底色、强调色 |
+| 字标深墨绿 | `#084B39` | 「心飞到家」四字、深色文字层级 |
+| 负形白 | `#FFFFFF` | 圆内心形 / 屋顶 / 承接弧线、反白底 |
+
+> 功能色（警示、折扣、成功）只用于界面状态，不进入 Logo 本体。
+
+**母版与标准组合**
+
+| 预览 | 文件 | 变体与用途 |
+|---|---|---|
+| <img src="docs/logo/master/logo-master-color.png" width="210" alt="彩色主标" /> | `master/logo-master-color.png` | 平面彩色主标（横版组合）：官网页眉、后台浅色侧栏、H5 顶栏、分享卡片 |
+| <img src="docs/logo/master/logo-master-mono-black.png" width="210" alt="黑色单色版" /> | `master/logo-master-mono-black.png` | 黑色单色版：单色印刷、传真 / 复印、低反白场景 |
+| <img src="docs/logo/master/logo-master-reverse-white.png" width="210" alt="白色反白版" /> | `master/logo-master-reverse-white.png` | 白色反白版（黑底）：深色侧栏、品牌绿 / 深底页眉、深色登录页 |
+
+**组合标**
+
+| 预览 | 文件 | 变体与用途 |
+|---|---|---|
+| <img src="docs/logo/lockup/lockup-horizontal.png" width="220" alt="横版组合标" /> | `lockup/lockup-horizontal.png` | 横版组合标（= 彩色母版副本）：宽幅页眉、顶栏 |
+| <img src="docs/logo/lockup/lockup-vertical.png" width="150" alt="竖版组合标" /> | `lockup/lockup-vertical.png` | 竖版组合标（图形在上、字标在下）：窄高空间、竖版名片 / 门贴 |
+
+**图形标与 App 图标**
+
+| 预览 | 文件 | 变体与用途 |
+|---|---|---|
+| <img src="docs/logo/icon/icon-symbol-color.png" width="130" alt="彩色图形标" /> | `icon/icon-symbol-color.png` | 独立彩色图形标（无文字）：小程序头像、分享头像、圆形头像位 |
+| <img src="docs/logo/icon/icon-symbol-small.png" width="130" alt="小尺寸图形标" /> | `icon/icon-symbol-small.png` | 小尺寸简化图形标：favicon 导出源、标签、窄条 |
+| <img src="docs/logo/icon/app-icon.png" width="130" alt="App 图标" /> | `icon/app-icon.png` | App 圆角方形图标成品（反白图形）：用户端 / 技师端桌面图标，两端同源同图 |
+
+**实体物料示意**
+
+| 预览 | 文件 | 用途 |
+|---|---|---|
+| <img src="docs/logo/merchandise/badge-id-card.png" width="170" alt="员工工牌" /> | `merchandise/badge-id-card.png` | 员工工牌 / 胸牌落位示意（二维码为示意点阵，字段为占位） |
+| <img src="docs/logo/merchandise/apron-service.png" width="120" alt="服务围裙" /> | `merchandise/apron-service.png` | 技师上门服务围裙穿戴示意，胸口标识居中 |
+
+**favicon 三档**
+
+<img src="docs/logo/favicon/favicon-16.png" width="16" alt="favicon 16" />　`favicon/favicon-16.png`　（16×16，浏览器标签最小档）　·　<img src="docs/logo/favicon/favicon-32.png" width="32" alt="favicon 32" />　`favicon/favicon-32.png`　（32×32，常用档）　·　<img src="docs/logo/favicon/favicon-48.png" width="48" alt="favicon 48" />　`favicon/favicon-48.png`　（48×48，书签 / 任务栏）
+
+> 页首横幅为 `master/hero-opening.png`（16:9 首屏主视觉）。资产规则：安全区净空不小于图形圆半径的一半；浅色底用彩色版，深色 / 品牌绿 / 摄影底用反白版；不拉伸、不换色、不加渐变投影、不拆字改写。当前交付均为 PNG 位图（非矢量，无 Alpha），商标尚未注册，正式商用前需完成检索与注册。
 
 ## 已知限制
 
@@ -202,7 +276,7 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 ## 开源边界
 
 - `docs/` 下的需求规格、接口契约、决策记录、初始化业务数据属于内部资料，不随开源版发布；这条边界由仓库根 `.gitignore` 与提交前自检固定住。
-- 仓库发布内容限定为：业务代码、工程配置与锁文件、Flyway 结构与脱敏种子、脱敏测试数据、品牌 Logo 资产。
+- 仓库发布内容限定为：业务代码、工程配置与锁文件、Flyway 结构与脱敏种子、脱敏测试数据、`docs/logo/` 品牌资产。
 - 任何凭据只走环境变量或本地 `.env`，`.env` 系列文件不入库；示例口令一律改掉再用。
 
 ## 许可与致谢
@@ -213,4 +287,4 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 
 ---
 
-参与开发：提 issue 请附现象与复现路径；提 PR 前先跑通「提交前自检」，并在描述里说明改动涉及哪一端、哪个模块。
+参与开发：提 issue 请附现象与复现路径；提 PR 前先跑通[提交前自检](#4-提交前自检)，并在描述里说明改动涉及哪一端、哪个模块。
