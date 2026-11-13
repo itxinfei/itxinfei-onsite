@@ -50,6 +50,10 @@
             <groupId>com.xinfei</groupId>
             <artifactId>xfdj-ticket</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-admin</artifactId>
+        </dependency>
 
         <!-- Spring Modulith 运行时模块边界（02 §5.1；不通则退 ArchUnit，先按主线装配） -->
         <dependency>
