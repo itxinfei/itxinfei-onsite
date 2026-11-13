@@ -74,6 +74,26 @@
                 <artifactId>xfdj-merchant</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.xinfei</groupId>
+                <artifactId>xfdj-therapist</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.xinfei</groupId>
+                <artifactId>xfdj-catalog</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.xinfei</groupId>
+                <artifactId>xfdj-order</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.xinfei</groupId>
+                <artifactId>xfdj-ticket</artifactId>
+                <version>${project.version}</version>
+            </dependency>
 
             <!-- Spring Modulith BOM（模块边界强制，02 §5.1；2.1.x 为 Boot 4.1 对应稳定线） -->
             <dependency>
