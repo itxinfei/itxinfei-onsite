@@ -16,6 +16,9 @@ public enum UserErrorCode implements ErrorCode {
     /** 用户未登录或 token 已失效（20001，24）。 */
     TOKEN_INVALID(20001, "用户未登录或 token 已失效", HttpStatus.UNAUTHORIZED),
 
+    /** 人脸核身失败（20004，24）。 */
+    FACE_VERIFY_FAILED(20004, "人脸核身失败", HttpStatus.BAD_REQUEST),
+
     /** 地址簿已达上限（20023，24；{max}=上限条数）。 */
     ADDRESS_LIMIT_EXCEEDED(20023, "地址簿已达上限（{max} 条）", HttpStatus.BAD_REQUEST),
 

@@ -60,6 +60,20 @@ public class User {
     /** 状态：0 禁用 / 1 正常。 */
     private Integer status;
 
+    /**
+     * PIPL 授权状态（JSON 列，String 承载，07 v1.24）。
+     *
+     * <p>格式 {@code {"marketing":1,"profile":1,"location":1}}，1=授予 0=撤回（19 §5.1 三项单独同意）；
+     * NULL 视为全部授予（默认态）。撤回时由 consent-revoke 接口标记 + 写 consent_log 审计。
+     */
+    private String consentStatus;
+
+    /** 注销申请时间（14 天冷静期起点，08 §2.9 account-deactivate；冷静期内登录即恢复置 NULL）。 */
+    private LocalDateTime deactivateAt;
+
+    /** 注销状态：0=正常 / 1=冷静期 / 2=已注销（期满清除实名+PII，07 v1.24）。 */
+    private Integer cancelStatus;
+
     /** 首登时间。 */
     private LocalDateTime firstLoginAt;
 
