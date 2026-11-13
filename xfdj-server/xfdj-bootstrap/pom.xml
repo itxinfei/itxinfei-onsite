@@ -34,6 +34,22 @@
             <groupId>com.xinfei</groupId>
             <artifactId>xfdj-merchant</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-therapist</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-catalog</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-order</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-ticket</artifactId>
+        </dependency>
 
         <!-- Spring Modulith 运行时模块边界（02 §5.1；不通则退 ArchUnit，先按主线装配） -->
         <dependency>

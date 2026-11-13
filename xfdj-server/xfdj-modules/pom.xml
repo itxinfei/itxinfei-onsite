@@ -19,6 +19,10 @@
         <module>xfdj-user</module>
         <module>xfdj-auth</module>
         <module>xfdj-merchant</module>
+        <module>xfdj-therapist</module>
+        <module>xfdj-catalog</module>
+        <module>xfdj-order</module>
+        <module>xfdj-ticket</module>
     </modules>
 
 </project>
