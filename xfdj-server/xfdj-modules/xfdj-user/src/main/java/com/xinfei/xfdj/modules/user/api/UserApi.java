@@ -1,6 +1,10 @@
 package com.xinfei.xfdj.modules.user.api;
 
+import java.util.List;
+
+import com.xinfei.xfdj.modules.user.entity.Notification;
 import com.xinfei.xfdj.modules.user.entity.User;
+import com.xinfei.xfdj.modules.user.entity.UserAddress;
 
 /**
  * 用户域对外 API（Spring Modulith 跨模块契约，13 §16.1）。
@@ -27,4 +31,32 @@ public interface UserApi {
 
     /** 按 ID 更新用户（非空字段更新）。 */
     void updateById(User user);
+
+    /**
+     * 按 ID 查询用户地址（order 模块下单时取地址快照）。
+     *
+     * @param id 地址 ID
+     * @return 地址实体，不存在返回 null
+     */
+    UserAddress getAddressById(Long id);
+
+    /**
+     * 查询用户已收藏的技师 ID 集合（C 端技师列表/详情 isFavorite 标记，08 §2.3）。
+     *
+     * @param userId 用户 ID
+     * @return 已收藏技师 ID 集合，空返回空列表
+     */
+    List<Long> listFavoriteTherapistIds(Long userId);
+
+    /**
+     * 查询用户站内公告通知（首页 announcements，08 §2.2）。
+     *
+     * <p>仅系统(2)/活动(3)类型（14 §3 notification_type 种子），
+     * 按创建时间倒序取前 N 条。
+     *
+     * @param userId 用户 ID
+     * @param limit  条数上限
+     * @return 通知实体列表，空返回空列表
+     */
+    List<Notification> listAnnouncements(Long userId, int limit);
 }
