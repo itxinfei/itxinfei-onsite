@@ -1,8 +1,9 @@
 -- ============================================================
 -- V1__baseline.sql · 心飞到家数据库基线（Flyway 首个迁移）
--- DDL 唯一来源：07-数据库表结构设计.md v1.20（现行 75 张表，与 07 表名集合逐表对账一致；
+-- DDL 唯一来源：07-数据库表结构设计.md v1.24（现行 78 张表，与 07 表名集合逐表对账一致；
 --               v1.18 起 07 表数锚点正式裁准 75，见 45 §8.2 O-19 关闭；
---               v1.20 起 service_change_log 两列 ENUM 转 TINYINT，见 45 §8.2 O-16 关闭）
+--               v1.20 起 service_change_log 两列 ENUM 转 TINYINT，见 45 §8.2 O-16 关闭；
+--               v1.24 第 65 批 O-65 新增 consent_log/deletion_log/audit_queue 三张 PIPL 审计表 + user 三承载列，75→78，见 45 §8.2 O-65 关闭）
 -- 全局约定：雪花 BIGINT UNSIGNED 主键 / DATETIME(6) 本地时间 / 金额 BIGINT 分 /
 --           utf8mb4 / InnoDB / 全库无物理外键（22 §9.2）
 -- 表顺序：22 §9.1 八层（M1 表）→ M2 扩展表按 07 章节顺序追加
@@ -164,6 +165,10 @@ CREATE TABLE `user` (
     `first_login_at`   DATETIME(6)     DEFAULT NULL COMMENT '首登时间',
     `last_login_at`    DATETIME(6)     DEFAULT NULL COMMENT '最近登录',
     `register_city_id` INT UNSIGNED     DEFAULT NULL COMMENT '注册城市ID',
+    -- v1.24（第 65 批 O-65）：PIPL 隐私权利承载列（19 §5.1/§7 · 08 §2.9）
+    `consent_status`   JSON             DEFAULT NULL COMMENT 'PIPL授权状态：{"marketing":1,"profile":1,"location":1}，1授予0撤回（19 §5.1 三项单独同意，撤回标记+个性化降级判断）',
+    `deactivate_at`    DATETIME(6)      DEFAULT NULL COMMENT '注销申请时间(14天冷静期起点，08 §2.9 account-deactivate；冷静期内登录即恢复置NULL)',
+    `cancel_status`    TINYINT          NOT NULL DEFAULT 0 COMMENT '注销状态：0=正常 1=冷静期 2=已注销(期满清除实名+PII)',
     -- v1.2：删除 balance 账户余额列——平台不自建钱包（收付通模式下资金在微信侧，见 29/05 §1.3）
     `created_at`       DATETIME(6)     NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     `updated_at`       DATETIME(6)     NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
@@ -778,6 +783,55 @@ CREATE TABLE `user_footprint` (
     PRIMARY KEY (`id`),
     KEY `idx_user_type_time` (`user_id`, `type`, `viewed_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户浏览足迹（项目/技师）';
+
+-- ------------------------------------------------------------
+-- 38a. consent_log（PIPL 撤回同意审计 · 08 §2.9 consent-revoke · 19 §7）
+-- ------------------------------------------------------------
+CREATE TABLE `consent_log` (
+    `id`            BIGINT UNSIGNED  NOT NULL COMMENT '雪花ID(应用侧生成)',
+    `user_id`       BIGINT UNSIGNED  NOT NULL COMMENT '用户ID',
+    `consent_type`  TINYINT          NOT NULL COMMENT '授权类型：1=营销推送 2=画像分析 3=位置采集',
+    `action`        TINYINT          NOT NULL COMMENT '动作：1=授予 2=撤回',
+    `ip`            VARCHAR(64)      DEFAULT NULL COMMENT '操作IP',
+    `created_at`    DATETIME(6)      NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (`id`),
+    KEY `idx_user_type_time` (`user_id`, `consent_type`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='PIPL撤回同意审计（append-only；撤回时同步标记 user.consent_status，19 §5.1）';
+
+-- ------------------------------------------------------------
+-- 38b. deletion_log（PIPL 删除权审计 · 08 §2.9 delete-data · 19 §7 · 30天软删）
+-- ------------------------------------------------------------
+CREATE TABLE `deletion_log` (
+    `id`                 BIGINT UNSIGNED  NOT NULL COMMENT '雪花ID(应用侧生成)',
+    `user_id`            BIGINT UNSIGNED  NOT NULL COMMENT '用户ID',
+    `delete_scope`       TINYINT          NOT NULL COMMENT '删除范围：1=浏览记录 2=地址 3=IM记录',
+    `request_id`         VARCHAR(64)      DEFAULT NULL COMMENT '请求幂等ID',
+    `status`             TINYINT          NOT NULL DEFAULT 0 COMMENT '状态：0=处理中 1=已软删 2=已物理删除',
+    `soft_deleted_at`    DATETIME(6)      DEFAULT NULL COMMENT '软删除时间',
+    `physical_delete_at` DATETIME(6)      DEFAULT NULL COMMENT '物理删除时间(软删后30天，19 §7)',
+    `created_at`         DATETIME(6)      NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (`id`),
+    KEY `idx_user_status` (`user_id`, `status`),
+    KEY `idx_status_physical` (`status`, `physical_delete_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='PIPL删除权审计（30天软删→物理删；不影响已进行订单的法律保留）';
+
+-- ------------------------------------------------------------
+-- 38c. audit_queue（PIPL 更正权人工审核队列 · 08 §2.9 profile-edit-request · 19 §7 · 3工作日）
+-- ------------------------------------------------------------
+CREATE TABLE `audit_queue` (
+    `id`            BIGINT UNSIGNED  NOT NULL COMMENT '雪花ID(应用侧生成)',
+    `user_id`       BIGINT UNSIGNED  NOT NULL COMMENT '用户ID',
+    `request_type`  TINYINT          NOT NULL COMMENT '更正类型：1=手机号 2=姓名 3=其他资料',
+    `request_body`  JSON             DEFAULT NULL COMMENT '更正请求内容(原值/新值；手机号/姓名变更需重新人脸核)',
+    `status`        TINYINT          NOT NULL DEFAULT 0 COMMENT '审核状态：0=待审核 1=通过 2=驳回',
+    `reviewer_id`   BIGINT UNSIGNED  DEFAULT NULL COMMENT '审核运营ID(关联 sys_user)',
+    `review_at`     DATETIME(6)      DEFAULT NULL COMMENT '审核时间',
+    `sla_deadline`  DATETIME(6)      DEFAULT NULL COMMENT 'SLA截止(提交后3工作日，19 §5.1)',
+    `created_at`    DATETIME(6)      NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (`id`),
+    KEY `idx_user_status` (`user_id`, `status`),
+    KEY `idx_status_sla` (`status`, `sla_deadline`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='PIPL更正权人工审核队列（3工作日处置，运营后台审核）';
 
 -- ------------------------------------------------------------
 -- 39. im_session
