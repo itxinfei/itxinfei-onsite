@@ -28,5 +28,11 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
+        <!-- 修改点：A7 运营接口单测（JUnit5 + Mockito，版本随 Boot BOM，仅 test 域，17 测试策略） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>
