@@ -1,0 +1,16 @@
+package com.xinfei.xfdj.modules.admin.mapper;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.xinfei.xfdj.modules.admin.entity.SysUserRole;
+
+/**
+ * 用户-角色关联 Mapper（07 §2 {@code sys_user_role} 表）。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+@Mapper
+public interface SysUserRoleMapper extends BaseMapper<SysUserRole> {
+}
