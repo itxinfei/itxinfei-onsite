@@ -1,0 +1,68 @@
+package com.xinfei.xfdj.modules.order.mapper;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.xinfei.xfdj.modules.order.entity.Order;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+
+/**
+ * 主订单 Mapper（07 §2 `order` 表）。
+ *
+ * <p>归 xfdj-order 模块所有；跨模块不得直接注入（AGENTS §6.1）。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+@Mapper
+public interface OrderMapper extends BaseMapper<Order> {
+
+    /** 按订单编号查询（uk_order_no 唯一）。 */
+    default Order findByNo(String orderNo) {
+        return selectOne(new LambdaQueryWrapper<Order>().eq(Order::getOrderNo, orderNo));
+    }
+
+    /**
+     * CAS 更新状态（25 §5.1 步骤 4 乐观锁：WHERE status = 期望当前值）。
+     *
+     * <p>order 表无 version 列（07 §2），以当前状态值作 CAS 条件；
+     * 返回 0 表示并发冲突或状态已被其他线程迁移。
+     *
+     * @param id         订单 ID
+     * @param fromStatus 期望当前状态值
+     * @param toStatus   目标状态值
+     * @return 受影响行数（1=成功，0=冲突）
+     */
+    @Update("UPDATE `order` SET status = #{toStatus} WHERE id = #{id} AND status = #{fromStatus}")
+    int casUpdateStatus(@Param("id") Long id,
+                        @Param("fromStatus") Integer fromStatus,
+                        @Param("toStatus") Integer toStatus);
+
+    /** 已完成订单数（status IN 7/8/13，complete_time >= since）——工作台今日/本月单量统计。 */
+    @Select("SELECT COUNT(*) FROM `order` WHERE therapist_id = #{therapistId} "
+            + "AND status IN (7, 8, 13) AND complete_time >= #{since}")
+    long countCompleted(@Param("therapistId") Long therapistId,
+                        @Param("since") java.time.LocalDateTime since);
+
+    /** 已完成订单实付金额合计（分，status IN 7/8/13，complete_time >= since）。 */
+    @Select("SELECT COALESCE(SUM(pay_amount), 0) FROM `order` WHERE therapist_id = #{therapistId} "
+            + "AND status IN (7, 8, 13) AND complete_time >= #{since}")
+    long sumCompletedPayAmount(@Param("therapistId") Long therapistId,
+                               @Param("since") java.time.LocalDateTime since);
+
+    /** 进行中订单数（status IN 2/3/4/5/6，工作台待办）。 */
+    @Select("SELECT COUNT(*) FROM `order` WHERE therapist_id = #{therapistId} AND status IN (2, 3, 4, 5, 6)")
+    long countPending(@Param("therapistId") Long therapistId);
+
+    /** 累计已完成订单实付金额合计（分，status IN 7/8/13，收入概览 totalIncome）。 */
+    @Select("SELECT COALESCE(SUM(pay_amount), 0) FROM `order` WHERE therapist_id = #{therapistId} "
+            + "AND status IN (7, 8, 13)")
+    long sumAllCompletedPayAmount(@Param("therapistId") Long therapistId);
+
+    /** 待结算金额（分，status=8 待分账，收入概览 pendingSettle）。 */
+    @Select("SELECT COALESCE(SUM(pay_amount), 0) FROM `order` WHERE therapist_id = #{therapistId} "
+            + "AND status = 8")
+    long sumPendingSettlePayAmount(@Param("therapistId") Long therapistId);
+}
