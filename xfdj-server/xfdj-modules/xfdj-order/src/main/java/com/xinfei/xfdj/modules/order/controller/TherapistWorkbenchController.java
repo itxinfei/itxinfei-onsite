@@ -1,0 +1,58 @@
+package com.xinfei.xfdj.modules.order.controller;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.xinfei.xfdj.common.web.R;
+import com.xinfei.xfdj.modules.order.dto.WorkbenchResp;
+import com.xinfei.xfdj.modules.order.service.TherapistWorkbenchService;
+import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
+import com.xinfei.xfdj.modules.therapist.util.TherapistContext;
+
+/**
+ * 技师工作台接口（08 §3.3）。
+ *
+ * <p>放 xfdj-order 模块：工作台数据源为 order 表（单量/收入/待办），
+ * 与 TherapistOrderController 同理。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+@RestController
+@RequestMapping("/api/v1/therapist")
+public class TherapistWorkbenchController {
+
+    private final TherapistWorkbenchService workbenchService;
+    private final TherapistApi therapistApi;
+
+    public TherapistWorkbenchController(TherapistWorkbenchService workbenchService,
+                                        TherapistApi therapistApi) {
+        this.workbenchService = workbenchService;
+        this.therapistApi = therapistApi;
+    }
+
+    /** 工作台数据（今日单量、收入、待办，08 §3.3）。 */
+    @GetMapping("/workbench")
+    public R<WorkbenchResp> workbench() {
+        long therapistId = TherapistContext.requireTherapistId();
+        return R.ok(workbenchService.getWorkbench(therapistId));
+    }
+
+    /** 上线接单（online_status 0→1，08 §3.3）。 */
+    @PostMapping("/online")
+    public R<Void> online() {
+        long therapistId = TherapistContext.requireTherapistId();
+        therapistApi.updateOnlineStatus(therapistId, 1);
+        return R.ok();
+    }
+
+    /** 下线停止接单（online_status →0，08 §3.3）。 */
+    @PostMapping("/offline")
+    public R<Void> offline() {
+        long therapistId = TherapistContext.requireTherapistId();
+        therapistApi.updateOnlineStatus(therapistId, 0);
+        return R.ok();
+    }
+}

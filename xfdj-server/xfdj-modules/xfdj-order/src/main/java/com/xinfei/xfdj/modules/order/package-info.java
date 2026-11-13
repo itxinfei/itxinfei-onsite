@@ -1,0 +1,11 @@
+/**
+ * 订单核心流模块（11 Week4）。
+ *
+ * <p>聚合 order / order_item / order_status_log / order_track 四表，
+ * 承载费用试算、创建订单、Mock 支付、14 态状态流转（25 状态机矩阵）。
+ * 跨模块依赖经 CatalogApi / UserApi 契约接口，禁止直注他域 Mapper（AGENTS §6.1）。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+package com.xinfei.xfdj.modules.order;
