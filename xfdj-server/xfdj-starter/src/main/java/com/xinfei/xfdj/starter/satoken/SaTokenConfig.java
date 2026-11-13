@@ -19,6 +19,8 @@ public class SaTokenConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new SaInterceptor())
-                .addPathPatterns("/**");
+                .addPathPatterns("/**")
+                // 支付回调由签名/幂等机制保证安全，无需登录态（08 §7 回调契约）
+                .excludePathPatterns("/api/v1/common/callback/**");
     }
 }
