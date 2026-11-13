@@ -1,0 +1,32 @@
+package com.xinfei.xfdj.modules.catalog.api;
+
+import com.xinfei.xfdj.modules.catalog.entity.ServiceItem;
+
+/**
+ * 服务类目域对外 API（Spring Modulith 跨模块契约，13 §16.1）。
+ *
+ * <p>归 xfdj-catalog 模块暴露；xfdj-order 等其他模块下单前须经本接口校验项目
+ * 上架状态与价格，不得直接注入 {@code ServiceItemMapper}（AGENTS.md §6.1 模块所有权）。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+public interface CatalogApi {
+
+    /**
+     * 按 ID 查询项目（任意状态，含已删除）。
+     *
+     * @param id 项目 ID
+     * @return 实体，不存在返回 null
+     */
+    ServiceItem getById(Long id);
+
+    /**
+     * 按 ID 查询上架项目（下单前置校验用）。
+     *
+     * @param id 项目 ID
+     * @return 实体
+     * @throws com.xinfei.xfdj.modules.catalog.error.CatalogErrorCode#NOT_FOUND_OR_OFF_SALE 项目不存在或已下架
+     */
+    ServiceItem getOnSaleById(Long id);
+}
