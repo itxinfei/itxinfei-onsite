@@ -54,8 +54,8 @@ body { background: var(--color-paper-2); }
 .hero__spokes .spokes-text { writing-mode: vertical-rl; font-size: var(--text-2xs); color: oklch(100% 0 0 / 0.72); letter-spacing: 0.08em; }
 .proof-row { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); color: oklch(100% 0 0 / 0.82); }
 .proof-row b { font-family: var(--font-num); font-weight: 700; color: oklch(100% 0 0); }
-.proof-pill { display: inline-flex; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-pill); background: oklch(100% 0 0 / 0.22); font-size: var(--text-sm); font-weight: 600; }
-.proof-pill b { font-family: var(--font-num); color: oklch(100% 0 0); }
+.proof-pill { display: inline-flex; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-md); border-radius: var(--radius-pill); background: oklch(100% 0 0 / 0.92); color: var(--color-accent-ink); font-size: var(--text-sm); font-weight: 600; }
+.proof-pill b { font-family: var(--font-num); color: var(--color-alert-strong); }
 
 /* 功能金刚（绿头内嵌 4 位；一期未开放项置灰标注） */
 .hero__kk { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); margin: var(--space-md) calc(-1 * var(--space-md)) 0; padding: var(--space-md) var(--space-xs); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: oklch(100% 0 0 / 0.12); }
@@ -118,6 +118,10 @@ body { background: var(--color-paper-2); }
 .deal__flag svg { width: 11px; height: 11px; }
 .deal__drop { position: absolute; top: var(--space-2xs); right: var(--space-2xs); display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; padding: 3px var(--space-2xs); border-radius: var(--radius-xs); background: var(--color-alert); color: oklch(100% 0 0); font-weight: 700; }
 .deal__drop small { font-size: 10px; font-weight: 500; opacity: 0.9; }
+/* 封面右下大红价角标（对齐东郊：现价红底白字 + 划线原价） */
+.deal__price-tag { position: absolute; right: var(--space-2xs); bottom: var(--space-2xs); z-index: 1; display: inline-flex; align-items: baseline; gap: var(--space-2xs); padding: 3px var(--space-2xs); border-radius: var(--radius-xs) 0 0 var(--radius-xs); background: var(--color-alert); color: oklch(100% 0 0); }
+.deal__price-tag b { font-family: var(--font-num); font-size: var(--text-md); font-weight: 700; }
+.deal__price-tag s { font-size: 10px; color: oklch(100% 0 0 / 0.85); }
 .deal__body { padding: var(--space-sm); }
 .deal__name { font-size: var(--text-md); font-weight: 600; }
 .deal__tagline { margin-top: var(--space-3xs); font-size: var(--text-2xs); color: var(--color-alert-text); }
@@ -276,7 +280,8 @@ body { background: var(--color-paper-2); }
       </div>
       <div class="hero__proof">
         <span class="proof-pill">已覆盖全城 <b>30+</b> 服务片区</span>
-        <span class="proof-row">注册用户超 <b>1.2 万人</b> · 认证技师 <b>800+</b> 位</span>
+        <span class="proof-row">注册用户超 <b>1.2 万人</b></span>
+        <span class="proof-row">认证技师 <b>800+</b> 位</span>
       </div>
     </div>
 
@@ -356,11 +361,12 @@ body { background: var(--color-paper-2); }
           <span class="deal__drop"><small>直降</small>¥40</span>
           <span class="deal__dur">80 分钟</span>
           <span class="deal__points"><span>✓ 祛湿通络</span><span>✓ 激活能量</span></span>
+          <span class="deal__price-tag"><s>¥198</s><b>¥158</b></span>
         </div>
         <div class="deal__body">
           <p class="deal__name">肩颈疏通 60 min</p>
           <p class="deal__tagline">释放压力 · 舒缓疲劳</p>
-          <p class="deal__price"><b>¥158</b><s>¥198</s><span class="deal__sold">已售 2.3k+</span></p>
+          <p class="deal__sold">近期已售 2.3k+</p>
           <div class="deal__dots"><i class="on"></i><i></i><i></i></div>
         </div>
       </article>
