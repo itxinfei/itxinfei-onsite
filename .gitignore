@@ -66,3 +66,6 @@ logs/
 *.sql.gz
 *.dump
 *.bak
+
+# --- 内网运维手册（含内网 IP 与测试口令，不进公开快照，见 AGENTS §8.1/§8.4） ---
+deploy/local-dev-vm.md
