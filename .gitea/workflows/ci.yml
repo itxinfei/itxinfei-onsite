@@ -27,6 +27,8 @@ jobs:
           test -r /opt/xfdj/ci/ci.env && echo "ci.env 可读" || echo "缺 /opt/xfdj/ci/ci.env"
 
       - name: 执行 VM CI
-        run: bash scripts/ci-actions.sh
+        # 走宿主机绝对路径：runner 的工作区 checkout 不保证可用，CI 本身也不需要它
+        # （ci.sh 会自己从 Gitea 拉源码，并按 CI_COMMIT_SHA 校验 commit 一致性）
+        run: bash /opt/xfdj/ci/gitea-actions.sh
         env:
           CI_COMMIT_SHA: ${{ github.sha }}
