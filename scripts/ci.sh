@@ -68,6 +68,11 @@ finish() {
   log "完整日志：$RUNLOG"
 }
 
+# ---------- 数据保护：测试只能写 xfdj_test；任何阶段都不许让 dev 库 xfdj 掉行 ----------
+. "$CI_ROOT/lib-dbguard.sh"
+
+
+
 trap 'finish' EXIT
 
 # ---------- 0 预检 ----------
@@ -77,6 +82,15 @@ mvn -v 2>&1 | head -1 | tee -a "$RUNLOG"
 if [ "${WITH_FRONTEND:-0}" = "1" ]; then
   if [ -s "$HOME/.nvm/nvm.sh" ]; then . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1; nvm use 24 >/dev/null 2>&1; fi
   node -v | tee -a "$RUNLOG"; pnpm -v | tee -a "$RUNLOG"
+fi
+
+# 全流程起点快照：CI 结束后任何表掉行都视为数据事故
+SNAP_START=$LOGDIR/dbcount-$RUN_ID-start.txt
+if snapshot_dev_db "$SNAP_START" 2>/dev/null; then
+  log "dev 库起点快照：$(wc -l < "$SNAP_START") 张表"
+else
+  rm -f "$SNAP_START"
+  log "⚠ 连不上 dev 库，本次不做数据完整性检查"
 fi
 
 # ---------- 1 取源码 ----------
@@ -94,10 +108,24 @@ run "backend package" bash -c "cd '$SRC/xfdj-server' && mvn -B -DskipTests clean
 JAR="$SRC/xfdj-server/xfdj-bootstrap/target/xfdj-bootstrap-1.0.0-SNAPSHOT.jar"
 if [ -f "$JAR" ]; then log "产物: $JAR ($(du -h "$JAR" | cut -f1))"; else log "未找到 jar：$JAR"; fi
 
-# ---------- 3 后端单测 ----------
+# ---------- 3 后端单测（隔离库，绝不碰 dev 库 xfdj） ----------
 if [ "${WITH_TESTS:-0}" = "1" ]; then
-  stage "3. 后端单测（SPRING_PROFILES_ACTIVE=test）"
-  run "backend test" env SPRING_PROFILES_ACTIVE=test bash -c "cd '$SRC/xfdj-server' && mvn -B test"
+  stage "3. 后端单测（DB 指向 ${TEST_DB}，与 dev 库物理隔离）"
+  SNAP_BEFORE=$LOGDIR/dbcount-$RUN_ID-before-test.txt
+  if snapshot_dev_db "$SNAP_BEFORE"; then
+    log "测试前 dev 库快照：$(wc -l < "$SNAP_BEFORE") 张表"
+  else
+    log "⚠ 取不到 dev 库快照，仍会跑测试（结果里不会有数据完整性检查）"
+    rm -f "$SNAP_BEFORE"
+  fi
+  # 关键：把 DB_URL 指到 xfdj_test。万一将来有人加了 Spring 上下文测试，
+  # Flyway 也只会在测试库建表，不会落到 dev 库上。
+  run "backend test" env SPRING_PROFILES_ACTIVE=test \
+      DB_URL="$TEST_DB_URL" DB_USER=xfdj_app DB_PASS=xfdj_app_dev_2026 \
+      bash -c "cd '$SRC/xfdj-server' && mvn -B test"
+  if [ -f "$SNAP_BEFORE" ]; then
+    run "dev 库数据完整性（测试阶段）" check_data_loss "$SNAP_BEFORE" "$LOGDIR/dbcount-$RUN_ID-after-test.txt"
+  fi
 fi
 
 # ---------- 4 前端 ----------
@@ -150,4 +178,10 @@ if [ "${WITH_DEPLOY:-0}" = "1" ]; then
   stage "6. 部署 app（compose up -d）"
   run "compose up" bash -c "cd '$SRC/deploy' && docker compose -f docker-compose.single.yml -f docker-compose.vm.yml up -d --no-deps app"
   run "health check" bash -c 'for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/actuator/health | grep -q "\"status\":\"UP\"" && echo UP && exit 0; sleep 2; done; echo "health 未通过"; exit 1'
+fi
+
+# ---------- 7 全流程数据完整性 ----------
+if [ -f "$SNAP_START" ]; then
+  stage "7. dev 库数据完整性（全流程不得掉行）"
+  run "data integrity" check_data_loss "$SNAP_START" "$LOGDIR/dbcount-$RUN_ID-end.txt"
 fi
