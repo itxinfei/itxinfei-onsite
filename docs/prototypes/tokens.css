@@ -58,9 +58,9 @@
   --font-outlier: var(--font-body);
 
   --radius-xs: 8px; --radius-sm: 12px; --radius-card: 16px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
-  --shadow-card: 0 1px 2px oklch(40% 0.05 30 / 0.06), 0 8px 20px -14px oklch(40% 0.08 30 / 0.20);
+  --shadow-card: 0 1px 2px oklch(40% 0.05 160 / 0.06), 0 8px 20px -14px oklch(40% 0.08 160 / 0.20);
   --shadow-lift: 0 2px 6px oklch(40% 0.05 160 / 0.08), 0 18px 36px -20px oklch(40% 0.1 160 / 0.28);
-  --shadow-pin: 0 -6px 24px -12px oklch(40% 0.08 30 / 0.18);
+  --shadow-pin: 0 -6px 24px -12px oklch(40% 0.08 160 / 0.18);
 
   /* layout */
   --container: 1440px; --gutter: 32px; --gap-columns: 24px; --section-gap-s: 32px; --section-gap: 48px;
