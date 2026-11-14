@@ -96,6 +96,8 @@ fi
 # ---------- 1 取源码 ----------
 stage "1. 拉取源码（$BRANCH）"
 if [ -d "$SRC/.git" ]; then
+  # 工作克隆的 origin 必须跟着本次 REPO_URL 走，否则换远端（Gitee↔Gitea）后会一直拉旧源
+  run "git remote set-url" bash -c "cd '$SRC' && git remote set-url origin '$REPO_URL'"
   run "git fetch+reset" bash -c "cd '$SRC' && git fetch --prune origin && git reset --hard origin/$BRANCH && git clean -fd -e node_modules"
 else
   run "git clone" bash -c "mkdir -p '$CI_ROOT' && git clone --branch '$BRANCH' '$REPO_URL' '$SRC'"
