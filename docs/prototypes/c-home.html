@@ -235,6 +235,77 @@ body { background: var(--color-paper-2); }
 .tab--brand .tab__wrap { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--color-accent); color: var(--color-ink-inverse); font-weight: 700; font-size: var(--text-sm); box-shadow: 0 2px 8px -3px oklch(55% 0.16 155 / 0.55); }
 .tab--brand svg { color: var(--color-ink-inverse); }
 
+/* ============ 交互层：筛选 / 排序 / 预约弹层 / 提示 ============ */
+/* 卡片过滤与空态（不动原有像素尺寸） */
+.tech[hidden] { display: none; }
+.tech-empty { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 0 30px; color: var(--color-muted); font-size: 13px; }
+.tech-empty b { color: var(--color-ink); font-size: 14px; }
+.tech-empty a { color: var(--color-accent-ink); font-size: 13px; font-weight: 600; text-decoration: none; }
+
+/* 排序菜单（贴在 sec-head 下方，轻量浮层） */
+.sortmenu { position: absolute; z-index: 40; display: none; min-width: 132px; padding: 6px; border-radius: 12px; background: var(--color-paper); box-shadow: 0 8px 24px -8px oklch(30% 0.03 160 / 0.42); }
+.sortmenu.is-open { display: block; animation: sortIn 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+.sortmenu button { display: flex; width: 100%; align-items: center; gap: 6px; padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--color-ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.sortmenu button[aria-checked="true"] { color: var(--color-accent-ink); font-weight: 700; background: var(--color-accent-soft); }
+.sortmenu button:active { background: var(--color-paper-3); }
+.sortmenu svg { color: var(--color-accent-deep); opacity: 0; }
+.sortmenu button[aria-checked="true"] svg { opacity: 1; }
+@keyframes sortIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* 底部弹层：预约确认 */
+.sheet-scrim { position: fixed; inset: 0; z-index: 200; display: none; background: oklch(18% 0.02 160 / 0.42); backdrop-filter: blur(2px); }
+.sheet-scrim.is-open { display: block; animation: scrimIn 240ms ease-out; }
+@keyframes scrimIn { from { opacity: 0; } to { opacity: 1; } }
+.sheet { position: fixed; left: 50%; bottom: 0; z-index: 201; display: none; flex-direction: column; width: 100%; max-width: var(--mobile); max-height: 86dvh; transform: translateX(-50%); border-radius: 22px 22px 0 0; background: var(--color-paper); box-shadow: 0 -12px 40px -18px oklch(30% 0.04 160 / 0.5); }
+.sheet.is-open { display: flex; animation: sheetIn 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes sheetIn { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
+.sheet__grab { flex: none; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 999px; background: var(--color-rule-strong); }
+.sheet__head { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 16px 10px; }
+.sheet__head .avatar { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; }
+.sheet__head .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.sheet__who { min-width: 0; }
+.sheet__who p { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.2; }
+.sheet__who span { font-size: 11px; color: var(--color-muted); }
+.sheet__close { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--color-paper-3); color: var(--color-ink-2); cursor: pointer; }
+.sheet__body { flex: 1; overflow-y: auto; padding: 0 16px 8px; }
+.sheet__field { margin-top: 14px; }
+.sheet__label { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--color-ink); }
+.sheet__label span { font-size: 11px; font-weight: 500; color: var(--color-muted); }
+.sheet__opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sheet__opt { padding: 0 14px; height: 34px; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--color-rule-strong); border-radius: 999px; background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: 13px; cursor: pointer; }
+.sheet__opt[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-ink); font-weight: 700; }
+.sheet__opt:active { transform: scale(0.97); }
+.sheet__opt:disabled { opacity: 0.4; cursor: not-allowed; }
+.sheet__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sheet__slot { height: 40px; display: grid; place-items: center; border: 1px solid var(--color-rule-strong); border-radius: 10px; background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sheet__slot[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.sheet__slot:disabled { color: var(--color-muted); background: var(--color-paper-2); text-decoration: line-through; cursor: not-allowed; }
+.sheet__foot { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); }
+.sheet__sum { display: flex; flex-direction: column; gap: 1px; }
+.sheet__sum span { font-size: 11px; color: var(--color-muted); }
+.sheet__sum b { font-family: var(--font-num); font-size: 20px; line-height: 1; color: var(--color-alert); }
+.sheet__foot .btn { margin-left: auto; min-height: 42px; padding: 0 22px; font-size: 15px; font-weight: 700; }
+/* 预约成功态 */
+.sheet__done { display: none; flex-direction: column; align-items: center; gap: 10px; padding: 18px 24px 26px; text-align: center; }
+.sheet.is-done .sheet__body, .sheet.is-done .sheet__foot { display: none; }
+.sheet.is-done .sheet__done { display: flex; }
+.sheet__tick { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent-ink); animation: tickPop 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+.sheet__done h3 { margin: 0; font-size: 18px; font-weight: 800; color: var(--color-ink); }
+.sheet__done p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--color-ink-2); }
+.sheet__done .btn { margin-top: 6px; min-height: 42px; padding: 0 28px; }
+@keyframes tickPop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+
+/* 轻提示 */
+.toast { position: fixed; left: 50%; bottom: 108px; z-index: 210; transform: translate(-50%, 8px); padding: 10px 16px; border-radius: 999px; background: oklch(24% 0.02 160 / 0.92); color: oklch(99% 0 0); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* 键盘可达：只在键盘导航时出现焦点环 */
+.cat:focus-visible, .hkk:focus-visible, .tab:focus-visible, .tab__cta:focus-visible,
+.person:focus-visible, .scene:focus-visible, .sheet__opt:focus-visible, .sheet__slot:focus-visible,
+.sheet__close:focus-visible, .sortmenu button:focus-visible { outline: 2px solid var(--color-accent-ink); outline-offset: 2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .sheet-scrim, .sortmenu, .sheet__tick, .toast { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body>
@@ -329,19 +400,19 @@ body { background: var(--color-paper-2); }
 
   <!-- 分类头像行：资质分级入口 -->
   <section class="cats" aria-label="按资质分类">
-    <button class="cat" type="button">
+    <button data-cat="senior" aria-pressed="false" class="cat" type="button">
       <span class="cat__avatar" aria-hidden="true"><img src="assets/avatars/tech-senior.jpg" alt=""></span>
       <span class="cat__name">资深</span>
     </button>
-    <button class="cat" type="button">
+    <button data-cat="expert" aria-pressed="false" class="cat" type="button">
       <span class="cat__avatar" aria-hidden="true"><img src="assets/avatars/tech-expert.jpg" alt=""></span>
       <span class="cat__name">专家</span>
     </button>
-    <button class="cat" type="button">
+    <button data-cat="care" aria-pressed="false" class="cat" type="button">
       <span class="cat__avatar" aria-hidden="true"><img src="assets/avatars/tech-care.jpg" alt=""></span>
       <span class="cat__name">保健</span>
     </button>
-    <button class="cat is-on" type="button">
+    <button data-cat="all" aria-pressed="true" class="cat is-on" type="button">
       <span class="cat__avatar cat__avatar--all" aria-hidden="true"><i><img src="assets/avatars/tech-senior.jpg" alt=""></i><i><img src="assets/avatars/tech-care.jpg" alt=""></i><i><img src="assets/avatars/tech-expert.jpg" alt=""></i><i></i></span>
       <span class="cat__name">全部</span>
     </button>
@@ -376,7 +447,7 @@ body { background: var(--color-paper-2); }
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
       </div>
-      <article class="deal" role="listitem">
+      <article class="deal" role="listitem" data-book="name:就近技师|item:肩颈疏通|dur:60|price:158|avatar:assets/avatars/tech-senior.jpg">
         <div class="deal__cover">
           <img class="cover-photo" src="assets/deals/deal-shoulder.jpg" alt="肩颈推拿实拍">
           <span class="deal__flag"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>限时秒杀</span>
@@ -453,7 +524,7 @@ body { background: var(--color-paper-2); }
       </a>
     </div>
     <div class="tech-row" role="list">
-      <article class="tech" role="listitem">
+      <article class="tech" role="listitem" data-cat="senior" data-dist="0.8" data-score="4.9" data-price="158">
         <div class="tech__slot"><span class="tech__time num">19:40</span><span class="muted xs">可上门</span><span class="tag tag--brand">最近</span></div>
         <div class="tech__head">
           <span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-senior.jpg" alt=""></span>
@@ -470,9 +541,9 @@ body { background: var(--color-paper-2); }
           <span class="tag">高级推拿</span><span class="tag">中医康复</span>
         </div>
         <div class="tech__stats"><span><i></i>98% 好评</span><span><i></i>42% 回头</span></div>
-        <div class="tech__foot"><span class="tech__price">起 <b>¥158</b></span><button class="btn btn--primary btn--sm" type="button">立即预约</button></div>
+        <div class="tech__foot"><span class="tech__price">起 <b>¥158</b></span><button class="btn btn--primary btn--sm" type="button" data-book="name:张小芳|item:肩颈疏通|dur:60|price:158|avatar:assets/avatars/tech-senior.jpg">立即预约</button></div>
       </article>
-      <article class="tech" role="listitem">
+      <article class="tech" role="listitem" data-cat="senior" data-dist="1.2" data-score="4.8" data-price="158">
         <div class="tech__slot"><span class="tech__time num">20:10</span><span class="muted xs">可上门</span></div>
         <div class="tech__head">
           <span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-care.jpg" alt=""></span>
@@ -487,9 +558,9 @@ body { background: var(--color-paper-2); }
         </div>
         <div class="tech__tags"><span class="tag">高级推拿</span></div>
         <div class="tech__stats"><span><i></i>95% 好评</span><span><i></i>38% 回头</span></div>
-        <div class="tech__foot"><span class="tech__price">起 <b>¥158</b></span><button class="btn btn--primary btn--sm" type="button">立即预约</button></div>
+        <div class="tech__foot"><span class="tech__price">起 <b>¥158</b></span><button class="btn btn--primary btn--sm" type="button" data-book="name:李大勇|item:肩颈疏通|dur:60|price:158|avatar:assets/avatars/tech-care.jpg">立即预约</button></div>
       </article>
-      <article class="tech" role="listitem">
+      <article class="tech" role="listitem" data-cat="expert" data-dist="1.5" data-score="5.0" data-price="158">
         <div class="tech__slot"><span class="tech__time num">21:30</span><span class="muted xs">可上门</span></div>
         <div class="tech__head">
           <span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-expert.jpg" alt=""></span>
@@ -504,7 +575,24 @@ body { background: var(--color-paper-2); }
         </div>
         <div class="tech__tags"><span class="tag">康复理疗</span><span class="tag">VIP 服务</span></div>
         <div class="tech__stats"><span><i></i>100% 好评</span><span><i></i>55% 回头</span></div>
-        <div class="tech__foot"><span class="tech__price">起 <b>¥158</b></span><button class="btn btn--primary btn--sm" type="button">立即预约</button></div>
+        <div class="tech__foot"><span class="tech__price">起 <b>¥158</b></span><button class="btn btn--primary btn--sm" type="button" data-book="name:王婷|item:肩颈疏通|dur:60|price:158|avatar:assets/avatars/tech-expert.jpg">立即预约</button></div>
+      </article>
+      <article class="tech" role="listitem" data-cat="care" data-dist="2.0" data-score="4.7" data-price="128">
+        <div class="tech__slot"><span class="tech__time num">22:00</span><span class="muted xs">可上门</span></div>
+        <div class="tech__head">
+          <span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-care.jpg" alt=""></span>
+          <div class="tech__id">
+            <p class="tech__name">李梦</p>
+            <p class="tech__meta">2.0 km · 6 年经验</p>
+          </div>
+          <span class="tech__rating">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L12 16.8 6.4 20l1.4-6.2L3 9.5l6.4-.6L12 3Z"/></svg>
+            4.7
+          </span>
+        </div>
+        <div class="tech__tags"><span class="tag">足底养生</span><span class="tag">精油舒缓</span></div>
+        <div class="tech__stats"><span><i></i>96% 好评</span><span><i></i>31% 回头</span></div>
+        <div class="tech__foot"><span class="tech__price">起 <b>¥128</b></span><button class="btn btn--primary btn--sm" type="button" data-book="name:李梦|item:足底养生|dur:60|price:128|avatar:assets/avatars/tech-care.jpg">立即预约</button></div>
       </article>
     </div>
   </section>
@@ -516,7 +604,7 @@ body { background: var(--color-paper-2); }
       <span class="sub">今天最该放松的地方</span>
     </div>
     <div class="scene-grid">
-      <a class="scene scene--green" href="#season">
+      <a class="scene scene--green" href="#season" data-book="name:就近技师|item:腰椎调理|dur:60|price:198">
         <span class="scene__flag">霜降 · 护腰季</span>
         <h3>腰椎调理</h3>
         <p>45 min · 先热敷再推拿</p>
@@ -524,7 +612,7 @@ body { background: var(--color-paper-2); }
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
       </a>
-      <a class="scene scene--amber" href="#office">
+      <a class="scene scene--amber" href="#office" data-book="name:就近技师|item:程序员肩颈速查|dur:60|price:168">
         <span class="scene__flag">久坐人群</span>
         <h3>程序员肩颈速查</h3>
         <p>30 min · 先松斜方肌</p>
@@ -619,10 +707,259 @@ body { background: var(--color-paper-2); }
 </nav>
 
 <script>
-  document.querySelectorAll('.cat').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('.cat').forEach((o) => o.classList.remove('is-on'));
-    b.classList.add('is-on');
-  }));
+(function () {
+  var techRow = document.querySelector('.tech-row');
+  var cats = Array.prototype.slice.call(document.querySelectorAll('.cat'));
+  var techs = Array.prototype.slice.call(document.querySelectorAll('.tech'));
+  var sub = document.querySelector('#tech-title').parentElement.querySelector('.sub');
+  var filterLink = document.querySelector('#tech-title').parentElement.querySelector('a');
+
+  /* ---------- 1. 分类真实过滤 ---------- */
+  var empty = document.createElement('div');
+  empty.className = 'tech-empty';
+  empty.hidden = true;
+  empty.innerHTML = '<b>这个资质暂时没有在线技师</b><span>换成「全部」看看其他可选技师</span><a href="#" data-reset>查看全部技师</a>';
+  techRow.appendChild(empty);
+
+  function applyCat(cat) {
+    var shown = 0;
+    techs.forEach(function (t) {
+      var hit = cat === 'all' || t.dataset.cat === cat;
+      t.hidden = !hit;
+      if (hit) shown++;
+    });
+    empty.hidden = shown > 0;
+    cats.forEach(function (c) {
+      var on = c.dataset.cat === cat;
+      c.classList.toggle('is-on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    techRow.scrollLeft = 0;
+  }
+  cats.forEach(function (c) {
+    c.addEventListener('click', function () { applyCat(c.dataset.cat); });
+  });
+  empty.addEventListener('click', function (e) {
+    if (e.target.closest('[data-reset]')) { e.preventDefault(); applyCat('all'); }
+  });
+
+  /* ---------- 2. 排序 ---------- */
+  var sorts = [
+    { key: 'distance', label: '按距离排序', unit: '' },
+    { key: 'score', label: '按评分排序', unit: '' },
+    { key: 'price', label: '按价格排序', unit: '' }
+  ];
+  var currentSort = 'distance';
+  var menu = document.createElement('div');
+  menu.className = 'sortmenu';
+  menu.setAttribute('role', 'menu');
+  menu.innerHTML = sorts.map(function (s) {
+    return '<button type="button" role="menuitemradio" data-sort="' + s.key + '" aria-checked="false">' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 5 5 9-11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      s.label + '</button>';
+  }).join('');
+  document.body.appendChild(menu);
+
+  function markSort() {
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-checked', b.dataset.sort === currentSort ? 'true' : 'false');
+    });
+    var item = sorts.filter(function (s) { return s.key === currentSort; })[0];
+    sub.textContent = item.label;
+  }
+  function closeMenu() { menu.classList.remove('is-open'); }
+  filterLink.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (menu.classList.contains('is-open')) { closeMenu(); return; }
+    var r = filterLink.getBoundingClientRect();
+    var root = menu.parentElement.getBoundingClientRect();
+    menu.style.top = (r.bottom - root.top + 6) + 'px';
+    menu.style.left = Math.min(r.left - root.left, root.width - 148) + 'px';
+    menu.classList.add('is-open');
+    menu.querySelector('button[aria-checked="true"]').focus();
+  });
+  menu.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sort]');
+    if (!b) return;
+    currentSort = b.dataset.sort;
+    markSort();
+    closeMenu();
+    var sorted = techs.slice().sort(function (a, b2) {
+      var map = { distance: 'dist', score: 'score', price: 'price' };
+      return parseFloat(a.dataset[map[currentSort]]) - parseFloat(b2.dataset[map[currentSort]]);
+    });
+    sorted.forEach(function (t) { techRow.insertBefore(t, empty); });
+    techRow.scrollLeft = 0;
+  });
+  document.addEventListener('click', function (e) {
+    if (!menu.contains(e.target) && !filterLink.contains(e.target)) closeMenu();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+
+  /* ---------- 3. 预约弹层 ---------- */
+  var scrim = document.createElement('div');
+  scrim.className = 'sheet-scrim';
+  var sheet = document.createElement('div');
+  sheet.className = 'sheet';
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.setAttribute('aria-label', '预约确认');
+  sheet.innerHTML = [
+    '<span class="sheet__grab"></span>',
+    '<div class="sheet__head">',
+    '  <span class="avatar"><img alt="" src="assets/avatars/tech-senior.jpg"></span>',
+    '  <div class="sheet__who"><p></p><span></span></div>',
+    '  <button class="sheet__close" type="button" aria-label="关闭">',
+    '    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    '  </button>',
+    '</div>',
+    '<div class="sheet__body">',
+    '  <div class="sheet__field"><p class="sheet__label">服务时长</p><div class="sheet__opts" data-group="dur">',
+    '    <button class="sheet__opt" type="button" data-dur="60" aria-pressed="true">60 分钟</button>',
+    '    <button class="sheet__opt" type="button" data-dur="90">90 分钟</button>',
+    '    <button class="sheet__opt" type="button" data-dur="120">120 分钟</button>',
+    '  </div></div>',
+    '  <div class="sheet__field"><p class="sheet__label">上门时间 <span>今天 11 月 14 日</span></p><div class="sheet__grid" data-group="time">',
+    '    <button class="sheet__slot" type="button" aria-pressed="true">19:40</button>',
+    '    <button class="sheet__slot" type="button">20:10</button>',
+    '    <button class="sheet__slot" type="button">21:30</button>',
+    '    <button class="sheet__slot" type="button">22:00</button>',
+    '    <button class="sheet__slot" type="button" disabled>22:40</button>',
+    '    <button class="sheet__slot" type="button">明天 09:00</button>',
+    '  </div></div>',
+    '  <div class="sheet__field"><p class="sheet__label">服务地址 <span>下单后可修改</span></p><div class="sheet__opts">',
+    '    <button class="sheet__opt" type="button" aria-pressed="true">家里 · 黄冈 西湖桥路 12 号</button>',
+    '  </div></div>',
+    '</div>',
+    '<div class="sheet__foot"><div class="sheet__sum"><span>合计</span><b>¥<i>158</i></b></div><button class="btn btn--primary" type="button" data-confirm>确认预约</button></div>',
+    '<div class="sheet__done">',
+    '  <span class="sheet__tick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 5 5 9-11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
+    '  <h3>预约已提交</h3><p></p>',
+    '  <button class="btn btn--primary" type="button" data-finish>完成</button>',
+    '</div>'
+  ].join('');
+  document.body.appendChild(scrim);
+  document.body.appendChild(sheet);
+
+  var state = { name: '张小芳', item: '肩颈疏通', dur: 60, time: '19:40', price: 158, avatar: 'assets/avatars/tech-senior.jpg' };
+  var lastFocus = null;
+
+  function money() {
+    var base = state.price;
+    var extra = state.dur === 60 ? 0 : (state.dur === 90 ? 60 : 118);
+    return base + extra;
+  }
+  function render() {
+    sheet.querySelector('.sheet__who p').textContent = state.name + ' · ' + state.item;
+    sheet.querySelector('.sheet__who span').textContent = '4.9 分 · 8 年经验 · 800 m · 可上门';
+    sheet.querySelector('.avatar img').src = state.avatar;
+    sheet.querySelector('.sheet__sum b i').textContent = money();
+  }
+  function openSheet(data, trigger) {
+    Object.keys(data).forEach(function (k) { if (data[k]) state[k] = data[k]; });
+    state.dur = 60; state.time = '19:40';
+    if (data && data.dur) {
+      var want = parseInt(data.dur, 10);
+      if ([60, 90, 120].indexOf(want) >= 0) state.dur = want;
+    }
+    Array.prototype.forEach.call(sheet.querySelectorAll('[data-group="dur"] .sheet__opt'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.dur === String(state.dur) ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(sheet.querySelectorAll('[data-group="time"] .sheet__slot'), function (b, i) {
+      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      if (b.textContent.indexOf('明天') >= 0) b.setAttribute('aria-pressed', 'false');
+    });
+    sheet.classList.remove('is-done');
+    render();
+    document.body.style.overflow = 'hidden';
+    lastFocus = trigger || document.activeElement;
+    scrim.classList.add('is-open');
+    sheet.classList.add('is-open');
+    setTimeout(function () { sheet.querySelector('.sheet__close').focus(); }, 80);
+  }
+  function closeSheet() {
+    document.body.style.overflow = '';
+    scrim.classList.remove('is-open');
+    sheet.classList.remove('is-open');
+    sheet.classList.remove('is-done');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  scrim.addEventListener('click', closeSheet);
+  sheet.querySelector('.sheet__close').addEventListener('click', closeSheet);
+  sheet.querySelector('[data-finish]').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sheet.classList.contains('is-open')) closeSheet();
+    if (e.key === 'Tab' && sheet.classList.contains('is-open')) {
+      var f = sheet.querySelectorAll('button:not([disabled])');
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  sheet.addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.dur) {
+      state.dur = parseInt(t.dataset.dur, 10);
+      Array.prototype.forEach.call(sheet.querySelectorAll('[data-group="dur"] .sheet__opt'), function (b) {
+        b.setAttribute('aria-pressed', b === t ? 'true' : 'false');
+      });
+      render();
+    } else if (t.classList.contains('sheet__slot')) {
+      state.time = t.textContent.trim();
+      Array.prototype.forEach.call(sheet.querySelectorAll('[data-group="time"] .sheet__slot'), function (b) {
+        b.setAttribute('aria-pressed', b === t ? 'true' : 'false');
+      });
+    } else if (t.hasAttribute('data-confirm')) {
+      sheet.querySelector('.sheet__done p').innerHTML = '技师 <b>' + state.name + '</b> 已接单，' +
+        state.time + ' 上门提供 <b>' + state.item + ' ' + state.dur + ' 分钟</b><br>合计 ¥' + money() + '，到店后支付';
+      sheet.classList.add('is-done');
+      setTimeout(function () { sheet.querySelector('[data-finish]').focus(); }, 60);
+    }
+  });
+
+  /* 所有预约入口 */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-book]');
+    if (!t) return;
+    e.preventDefault();
+    var d = {};
+    t.dataset.book.split('|').forEach(function (pair) {
+      var kv = pair.split(':');
+      if (kv.length === 2) d[kv[0].trim()] = kv[1].trim();
+    });
+    openSheet(d, t);
+  });
+
+  /* ---------- 4. TabBar ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabbar .tab'));
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  var toastTimer = null;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('is-on'); }, 1900);
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (o) { o.classList.remove('is-on'); o.removeAttribute('aria-current'); });
+      t.classList.add('is-on');
+      t.setAttribute('aria-current', 'page');
+      if (i > 0) say('「' + t.textContent.trim() + '」在 M2 开放，一期先看首页');
+    });
+  });
+  var cta = document.querySelector('.tab__cta');
+  if (cta) cta.addEventListener('click', function () { openSheet({ name: '就近技师', item: '智能派单' }, cta); });
+
+  /* 首次进入：默认全部 + 距离排序 */
+  applyCat('all');
+  markSort();
+})();
+
 </script>
 </body>
 </html>

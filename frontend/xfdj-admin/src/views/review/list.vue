@@ -1,0 +1,159 @@
+<script setup lang="ts">
+import { onMounted, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { getReviewList, auditReview } from '@/api/admin'
+import type { IAdminReviewResp } from '@/api/admin'
+import { formatTime } from '@/utils/format'
+
+const loading = ref(false)
+const list = ref<IAdminReviewResp[]>([])
+const total = ref(0)
+
+const query = reactive({
+  isVisible: undefined as number | undefined,
+  therapistId: '',
+  page: 1,
+  pageSize: 20,
+})
+
+async function loadData() {
+  loading.value = true
+  try {
+    const resp = await getReviewList({
+      isVisible: query.isVisible,
+      therapistId: query.therapistId || undefined,
+      page: query.page,
+      pageSize: query.pageSize,
+    })
+    list.value = resp.list
+    total.value = Number(resp.total)
+  }
+  finally {
+    loading.value = false
+  }
+}
+
+async function handleAudit(row: IAdminReviewResp, visible: boolean) {
+  await ElMessageBox.confirm(
+    visible ? `确认显示该评价？` : `确认隐藏该评价？（隐藏不物理删除）`,
+    visible ? '显示评价' : '隐藏评价',
+  )
+  await auditReview(row.id, visible)
+  ElMessage.success(visible ? '已显示' : '已隐藏')
+  loadData()
+}
+
+function ratingType(rating: number) {
+  if (rating >= 4)
+    return 'success'
+  if (rating >= 3)
+    return 'warning'
+  return 'danger'
+}
+
+onMounted(loadData)
+</script>
+
+<template>
+  <div>
+    <el-card shadow="never" class="filter-bar">
+      <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">
+        <el-form-item label="可见状态">
+          <el-select v-model="query.isVisible" placeholder="全部" clearable style="width: 120px">
+            <el-option label="可见" :value="1" />
+            <el-option label="已隐藏" :value="0" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="技师ID">
+          <el-input
+            v-model="query.therapistId"
+            placeholder="按技师ID筛选"
+            clearable
+            style="width: 200px"
+            @keyup.enter="() => { query.page = 1; loadData() }"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="() => { query.page = 1; loadData() }">
+            查询
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
+
+    <el-card shadow="never">
+      <el-table v-loading="loading" :data="list" stripe>
+        <el-table-column prop="orderId" label="订单ID" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="userId" label="用户ID" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="therapistId" label="技师ID" min-width="140" show-overflow-tooltip />
+        <el-table-column label="综合评分" width="90" align="center">
+          <template #default="{ row }">
+            <el-tag :type="ratingType(row.overallRating)">
+              {{ row.overallRating }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="skillRating" label="技能" width="60" align="center" />
+        <el-table-column prop="serviceRating" label="服务" width="60" align="center" />
+        <el-table-column prop="punctualRating" label="守时" width="60" align="center" />
+        <el-table-column prop="content" label="评价内容" min-width="240" show-overflow-tooltip>
+          <template #default="{ row }">
+            {{ row.isAnonymous === 1 ? '[匿名] ' : '' }}{{ row.content }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="tags" label="标签" width="120" show-overflow-tooltip>
+          <template #default="{ row }">
+            {{ row.tags || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="isVisible" label="状态" width="80">
+          <template #default="{ row }">
+            <el-tag :type="row.isVisible === 1 ? 'success' : 'info'">
+              {{ row.isVisible === 1 ? '可见' : '隐藏' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createdAt" label="评价时间" width="170">
+          <template #default="{ row }">
+            {{ formatTime(row.createdAt) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="120" fixed="right">
+          <template #default="{ row }">
+            <el-button v-if="row.isVisible === 1" link type="danger" @click="handleAudit(row, false)">
+              隐藏
+            </el-button>
+            <el-button v-else link type="success" @click="handleAudit(row, true)">
+              显示
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <el-pagination
+        v-model:current-page="query.page"
+        v-model:page-size="query.pageSize"
+        :total="total"
+        :page-sizes="[10, 20, 50]"
+        layout="total, sizes, prev, pager, next, jumper"
+        class="page-bar"
+        @size-change="loadData"
+        @current-change="loadData"
+      />
+    </el-card>
+  </div>
+</template>
+
+<style scoped>
+.filter-bar {
+  margin-bottom: 12px;
+}
+
+.filter-bar :deep(.el-form-item) {
+  margin-bottom: 0;
+}
+
+.page-bar {
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+</style>

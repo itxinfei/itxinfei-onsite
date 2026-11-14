@@ -40,7 +40,7 @@ async function setupStore(list: CustomTabBarItem[], userInfo?: { role?: string, 
   configState.list = list
   const { useUserStore } = await import('@/stores/user')
   if (userInfo) {
-    useUserStore().setUserInfo({ userId: 1, username: 'u', nickname: 'U', ...userInfo })
+    useUserStore().setUserInfo({ id: '1', mobile: '138****8000', nickname: 'U', ...userInfo })
   }
   return import('./store')
 }
@@ -100,7 +100,7 @@ describe('curIdx 高亮', () => {
 
     // 登录成为 admin：可见变成 [首页, 关于, 我的]，仍然应该高亮「我的」
     const { useUserStore } = await import('@/stores/user')
-    useUserStore().setUserInfo({ userId: 1, username: 'u', nickname: 'U', roles: ['admin'] })
+    useUserStore().setUserInfo({ id: '1', mobile: '138****8000', nickname: 'U', roles: ['admin'] })
 
     expect(tabbarList.value.map(i => i.text)).toEqual(['首页', '关于', '我的'])
     expect(tabbarList.value[tabbarStore.curIdx].text).toBe('我的')

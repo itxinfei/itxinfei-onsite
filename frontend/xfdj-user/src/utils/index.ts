@@ -149,3 +149,20 @@ export const isDoubleTokenMode = import.meta.env.VITE_AUTH_MODE === 'double'
  * 通常为 /pages/index/index
  */
 export const HOME_PAGE = `/${(pages as PageMetaDatum[]).find(page => page.type === 'home')?.path || (pages as PageMetaDatum[])[0].path}`
+
+/**
+ * 金额分转元（后端分制 BIGINT 出参 String，13 §16.2 红线）
+ * @param cents 分（string 或 number）
+ * @param withSymbol 是否带 ¥ 符号
+ * @returns 如 "158" 或 "¥158"，小数位最多 2 位、尾零省略
+ */
+export function formatPrice(cents: string | number | null | undefined, withSymbol = false): string {
+  if (cents === null || cents === undefined || cents === '')
+    return withSymbol ? '¥0' : '0'
+  const n = Number(cents)
+  if (Number.isNaN(n))
+    return withSymbol ? '¥0' : '0'
+  const yuan = n / 100
+  const str = Number.isInteger(yuan) ? String(yuan) : yuan.toFixed(2)
+  return withSymbol ? `¥${str}` : str
+}

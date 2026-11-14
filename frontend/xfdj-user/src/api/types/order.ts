@@ -1,0 +1,166 @@
+/** 费用试算请求（OrderCalcReq） */
+export interface IOrderCalcReq {
+  serviceId: string // 雪花ID，String 传输避免 JS 精度丢失
+  therapistId?: string
+  appointTime: string // yyyy-MM-dd HH:mm:ss
+  addressId: string
+  couponId?: string
+  durationMinutes?: number
+  sceneType?: number // 1家庭 2酒店 3写字楼 4医院 5其他
+}
+
+/** 费用试算响应（OrderCalcResp） */
+export interface IOrderCalcResp {
+  amount: string // 分
+  travelFee: string
+  discountAmount: string
+  payAmount: string
+}
+
+/** 创建订单请求（OrderCreateReq） */
+export interface IOrderCreateReq {
+  serviceId: string // 雪花ID，String 传输避免 JS 精度丢失
+  therapistId?: string
+  appointTime: string
+  addressId: string
+  userRemark?: string
+  couponId?: string
+  durationMinutes?: number
+  sceneType?: number
+  hotelName?: string
+  roomNo?: string
+}
+
+/** 创建订单响应（OrderCreateResp） */
+export interface IOrderCreateResp {
+  orderNo: string
+  amount: string
+  travelFee: string
+  discountAmount: string
+  payAmount: string
+  status: number
+  payDeadline: string
+}
+
+/** 订单详情响应（OrderDetailResp） */
+export interface IOrderDetail {
+  orderId: string // 订单主键 ID（评价提交需要）
+  orderNo: string
+  status: number
+  statusLabel: string
+  serviceId: string
+  serviceName: string
+  duration: number
+  amount: string
+  travelFee: string
+  discountAmount: string
+  payAmount: string
+  appointTime: string
+  therapistId: string | null
+  merchantId: string
+  addressSnapshot: string
+  userRemark: string | null
+  cancelReason: string | null
+  payTime: string | null
+  createdAt: string
+}
+
+/** 订单列表项（OrderListResp） */
+export interface IOrderListItem {
+  orderNo: string
+  status: number
+  statusLabel: string
+  serviceName: string
+  payAmount: string
+  appointTime: string
+  createdAt: string
+}
+
+/** Mock 支付响应（MockPayResp） */
+export interface IMockPayResp {
+  payUrl: string
+  payNo: string
+}
+
+/** 支付状态查询响应（PayStatusResp） */
+export interface IPayStatusResp {
+  orderNo: string
+  payStatus: 'UNPAID' | 'PAID'
+  payTime: string | null
+}
+
+/** Mock 支付回调请求（PayCallbackMockReq，08 §6.1 M1 Mock 通道） */
+export interface IPayCallbackMockReq {
+  orderNo: string
+  payNo: string
+  amount: number // 分，Long
+}
+
+/** 催单响应（UrgeResp） */
+export interface IUrgeResp {
+  urgeCount: number
+  nextUrgeAfterSec: number
+}
+
+/** 履约轨迹技师摘要（OrderTrackResp.TherapistBrief） */
+export interface ITrackTherapist {
+  id: string
+  name: string
+  avatar: string
+  mobileMask: string
+}
+
+/** 地理坐标（OrderTrackResp.Location） */
+export interface ITrackLocation {
+  longitude: number
+  latitude: number
+}
+
+/** 轨迹点（TrackPointResp） */
+export interface ITrackPoint {
+  eventType: number // 0已接单 1出发 2到达 3开始 4结束 5异常 9报警
+  eventTypeLabel: string
+  longitude: number | null
+  latitude: number | null
+  snapshotImage: string | null
+  createdAt: string
+}
+
+/** 履约轨迹响应（OrderTrackResp） */
+export interface IOrderTrack {
+  orderNo: string
+  status: number
+  therapist: ITrackTherapist | null
+  tracks: ITrackPoint[]
+  currentLocation: ITrackLocation | null
+}
+
+/** 订单状态枚举（25 §1.1，0-13） */
+export const ORDER_STATUS = {
+  PENDING_PAY: 0, // 待支付
+  PENDING_ACCEPT: 1, // 待接单
+  PENDING_DISPATCH: 2, // 待派单
+  ACCEPTED: 3, // 已接单
+  DEPARTED: 4, // 已出发
+  ARRIVED: 5, // 已到达
+  IN_SERVICE: 6, // 服务中
+  COMPLETED: 7, // 已完成
+  SETTLEMENT_PENDING: 8, // 待分账
+  AFTER_SALE: 9, // 售后中
+  CANCELLED: 10, // 已取消
+  REFUNDED: 11, // 已退款
+  CLOSED: 12, // 已关闭
+  SETTLED: 13, // 已分账
+} as const
+
+/** 退款申请请求（RefundApplyReq） */
+export interface IRefundApplyReq {
+  reason: string // 退款原因（必填，≤512）
+}
+
+/** 退款申请响应（RefundApplyResp） */
+export interface IRefundApplyResp {
+  refundNo: string
+  refundAmount: string // 分，String 出参
+  status: number // 退款单状态（0=申请）
+}

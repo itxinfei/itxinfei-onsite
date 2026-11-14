@@ -1,69 +1,52 @@
-import type { IAuthLoginRes, ICaptcha, IDoubleTokenRes, IUpdateInfo, IUpdatePassword, IUserInfoRes } from './types/login'
+import type { IAuthLoginRes, IUserInfoRes } from './types/login'
 import { http } from '@/utils/request'
 
 /**
- * 登录表单
+ * 手机号+验证码登录表单（对齐后端 MobileLoginReq）
  */
 export interface ILoginForm {
-  username: string
-  password: string
+  mobile: string
+  code: string
 }
 
 /**
- * 获取验证码
- * @returns ICaptcha 验证码
+ * 发送短信验证码（08 §2.1 POST /api/v1/user/auth/sms-send）
+ * M1 Mock：验证码存 Redis、日志模拟发送
  */
-export function getCode() {
-  return http.get<ICaptcha>('/user/getCode')
+export function smsSend(mobile: string) {
+  return http.post<void>('/api/v1/user/auth/sms-send', { mobile })
 }
 
 /**
- * 用户登录
- * @param loginForm 登录表单
+ * 手机号+验证码登录（08 §2.1 POST /api/v1/user/auth/mobile-login）
  */
 export function login(loginForm: ILoginForm) {
-  return http.post<IAuthLoginRes>('/auth/login', loginForm)
+  return http.post<IAuthLoginRes>('/api/v1/user/auth/mobile-login', loginForm)
 }
 
 /**
- * 刷新token
- * @param refreshToken 刷新token
- */
-export function refreshToken(refreshToken: string) {
-  return http.post<IDoubleTokenRes>('/auth/refreshToken', { refreshToken })
-}
-
-/**
- * 获取用户信息
- */
-export function getUserInfo() {
-  return http.get<IUserInfoRes>('/user/info')
-}
-
-/**
- * 退出登录
+ * 退出登录（08 §2.1 POST /api/v1/user/auth/logout，需登录态）
  */
 export function logout() {
-  return http.get<void>('/auth/logout')
+  return http.post<void>('/api/v1/user/auth/logout')
 }
 
 /**
- * 修改用户信息
+ * 获取个人资料（08 §2.9 GET /api/v1/user/profile，需登录态）
  */
-export function updateInfo(data: IUpdateInfo) {
-  return http.post('/user/updateInfo', data)
+export function getUserInfo() {
+  return http.get<IUserInfoRes>('/api/v1/user/profile')
 }
 
 /**
- * 修改用户密码
+ * 刷新 token（M1 单 token 模式不支持，保留签名兼容 token store）
  */
-export function updateUserPassword(data: IUpdatePassword) {
-  return http.post('/user/updatePassword', data)
+export function refreshToken(_refreshToken: string) {
+  return Promise.reject(new Error('单 token 模式不支持刷新 token'))
 }
 
 /**
  * 获取微信登录凭证
- * @returns Promise 包含微信登录凭证(code)
  */
 export function getWxCode() {
   return new Promise<UniApp.LoginRes>((resolve, reject) => {
@@ -76,10 +59,9 @@ export function getWxCode() {
 }
 
 /**
- * 微信登录
- * @param params 微信登录参数，包含code
- * @returns Promise 包含登录结果
+ * 微信小程序一键登录（08 §2.1 POST /api/v1/user/auth/mini-login）
+ * M1 Mock：后端模拟微信登录
  */
 export function wxLogin(data: { code: string }) {
-  return http.post<IAuthLoginRes>('/auth/wxLogin', data)
+  return http.post<IAuthLoginRes>('/api/v1/user/auth/mini-login', data)
 }

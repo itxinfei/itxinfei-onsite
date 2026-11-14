@@ -33,6 +33,8 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  */
 public record OrderDetailResp(
 
+        String orderId,
+
         String orderNo,
 
         Integer status,
