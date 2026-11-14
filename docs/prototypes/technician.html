@@ -26,7 +26,6 @@ body { background: var(--color-paper-2); }
 .tt-state { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 28px; padding: 0 var(--space-xs); border-radius: var(--radius-pill); background: oklch(100% 0 0); color: var(--color-accent-ink); font-size: var(--text-xs); font-weight: 700; }
 .tt-state i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
 .tt-rest { display: inline-flex; align-items: center; min-height: 28px; margin-left: var(--space-xs); padding: 0 var(--space-xs); border: 1px solid oklch(100% 0 0 / 0.4); border-radius: var(--radius-pill); background: transparent; color: oklch(100% 0 0 / 0.92); font: inherit; font-size: var(--text-xs); cursor: pointer; }
-.tt-rest:hover { border-color: oklch(100% 0 0 / 0.7); color: var(--color-ink-inverse); background: oklch(100% 0 0 / 0.1); }
 .tt-loc { display: flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-xs); font-size: var(--text-xs); color: oklch(100% 0 0 / 0.78); }
 .tt-loc svg { flex: none; }
 .tt-loc b { font-weight: 600; color: var(--color-ink-inverse); }
@@ -44,9 +43,7 @@ body { background: var(--color-paper-2); }
 .tt-cta { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-xs); margin-top: var(--space-sm); }
 .tt-cta .btn { min-height: 42px; font-size: var(--text-base); }
 .tt-cta .btn--primary { background: oklch(100% 0 0); color: var(--color-accent-ink); border-color: oklch(100% 0 0); box-shadow: 0 4px 12px -6px oklch(40% 0.1 160 / 0.35); }
-.tt-cta .btn--primary:hover { background: oklch(98% 0.01 70); }
 .tt-cta .btn--dark { background: oklch(100% 0 0 / 0.12); border-color: oklch(100% 0 0 / 0.45); color: var(--color-ink-inverse); }
-.tt-cta .btn--dark:hover { background: oklch(100% 0 0 / 0.2); border-color: oklch(100% 0 0 / 0.7); }
 
 /* sheet that overlaps the header */
 .sheet { position: relative; z-index: 1; margin: calc(-1 * var(--space-lg)) var(--space-sm) 0; padding: var(--space-md); border-radius: var(--radius-lg); background: var(--color-paper); box-shadow: var(--shadow-card); }
@@ -55,7 +52,6 @@ body { background: var(--color-paper-2); }
 .sheet__head h2 { font-size: var(--text-lg); font-weight: 700; }
 .sheet__head span { font-size: var(--text-xs); color: var(--color-muted); }
 .sheet__head a { margin-left: auto; font-size: var(--text-sm); color: var(--color-accent-ink); text-decoration: none; }
-.sheet__head a:hover { text-decoration: underline; }
 
 /* timeline */
 .tl { margin-top: var(--space-md); }
@@ -98,8 +94,7 @@ body { background: var(--color-paper-2); }
 
 /* quick actions */
 .quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); margin-top: var(--space-sm); }
-.quick__btn { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-2xs); border: 1px solid var(--color-rule); border-radius: var(--radius-sm); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-xs); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-short) var(--ease-out); }
-.quick__btn:hover { background: var(--color-accent-soft); border-color: var(--color-accent-mid); color: var(--color-accent-ink); transform: translateY(-2px); }
+.quick__btn { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-2xs); border: 1px solid var(--color-rule); border-radius: var(--radius-sm); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-xs); cursor: pointer; }
 .quick__btn svg { color: var(--color-accent-ink); }
 
 /* messages */
@@ -114,7 +109,6 @@ body { background: var(--color-paper-2); }
 
 /* SOS */
 .sos { position: fixed; right: max(16px, calc(50vw - 195px + 16px)); bottom: 104px; z-index: var(--z-toast); display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--color-alert-strong); color: var(--color-ink-inverse); box-shadow: var(--shadow-lift); cursor: pointer; font: inherit; font-size: var(--text-2xs); font-weight: 700; }
-.sos:hover { background: var(--color-alert-text); transform: scale(1.06); }
 .sos svg { margin-bottom: var(--space-3xs); }
 
 /* tab bar — 5 entries */
