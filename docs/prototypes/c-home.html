@@ -7,7 +7,7 @@
 <title>心飞到家 · C 端首页 · 视觉稿</title>
 <style>
 /* 心飞到家 · C 端首页 · 东郊到家设计语言 v2.4
- * nav: 顶部城市/搜索 + 四入口底栏 · signature: 通栏绿头 + 功能金刚 + 分类头像行 + 双栏推荐
+ * nav: 顶部城市/搜索 + 四入口底栏 · signature: 通栏绿头 + 服务金刚 + 分类头像行 + 双栏推荐
  * 动效：首屏入场一次，时段轨切换过渡，禁用 reduced-motion；App 端无 hover 悬停特效，仅 :active 按压反馈 */
 @import url("./app.css");
 
@@ -44,27 +44,32 @@ body { background: var(--color-paper-2); }
 .search svg { flex: none; color: var(--color-muted); }
 .search__near { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-accent-ink); font-weight: 600; font-size: var(--text-xs); }
 
-/* 品牌心智 + 数据背书（右侧给代言人立绘留位，文字区不越界） */
-.hero__intro { position: relative; margin-top: var(--space-md); min-height: 116px; }
-.hero__title { display: flex; align-items: baseline; gap: var(--space-sm); flex-wrap: nowrap; padding-right: 104px; }
-.hero__title h1 { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink-inverse); white-space: nowrap; }
-.hero__title .slogan { font-size: var(--text-sm); color: oklch(100% 0 0 / 0.85); white-space: nowrap; }
-.hero__proof { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2xs); padding-right: 104px; margin-top: var(--space-sm); }
-/* 右侧代言人立绘（半身贴绿头右下，竖排文案在最右） */
-.hero__spokes { position: absolute; right: 0; bottom: 0; z-index: 1; display: flex; align-items: flex-end; gap: var(--space-2xs); }
-.hero__spokes .avatar { width: 86px; height: 108px; border-radius: var(--radius-md, 16px) var(--radius-md, 16px) 0 0; background: oklch(100% 0 0 / 0.16); color: oklch(100% 0 0 / 0.9); overflow: hidden; }
+/* 品牌心智 + 数据背书（右侧给代言人立绘留位，文字区不越界）
+   规格实测东郊真机(内屏841→390px, 比例0.4637)：
+   品牌名4字宽200→22px/字重800；slogan 高21→11px；胶囊222×36→103×17、字号10；
+   数据行高35→13px(数字14px)；背书块左缘距屏129→左缩进108px */
+.hero__intro { position: relative; margin-top: var(--space-md); min-height: 120px; }
+.hero__title { display: flex; align-items: baseline; gap: var(--space-xs); flex-wrap: nowrap; padding-right: 96px; }
+.hero__title h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; color: var(--color-ink-inverse); white-space: nowrap; }
+.hero__title .slogan { font-size: 11px; color: oklch(100% 0 0 / 0.88); white-space: nowrap; }
+.hero__proof { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding-left: 108px; padding-right: 8px; margin-top: var(--space-sm); }
+/* 右侧代言人立绘（半身贴绿头右下，竖排文案在最右）：实测 184×184 → 86×86 */
+.hero__spokes { position: absolute; right: 0; bottom: 0; z-index: 1; display: flex; align-items: flex-end; gap: 2px; }
+.hero__spokes .avatar { width: 86px; height: 86px; border-radius: 14px 14px 0 0; background: oklch(100% 0 0 / 0.16); color: oklch(100% 0 0 / 0.9); overflow: hidden; }
 .hero__spokes .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.hero__spokes .spokes-text { writing-mode: vertical-rl; font-size: var(--text-2xs); color: oklch(100% 0 0 / 0.72); letter-spacing: 0.08em; }
-.proof-row { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); color: oklch(100% 0 0 / 0.82); }
-.proof-row b { font-family: var(--font-num); font-weight: 700; color: oklch(100% 0 0); }
-.proof-pill { display: inline-flex; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-md); border-radius: var(--radius-pill); background: oklch(100% 0 0 / 0.92); color: var(--color-accent-ink); font-size: var(--text-sm); font-weight: 600; }
+.hero__spokes .spokes-text { writing-mode: vertical-rl; font-size: 9px; line-height: 1.25; color: oklch(100% 0 0 / 0.72); letter-spacing: 0.04em; }
+.proof-row { display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: 13px; color: oklch(100% 0 0 / 0.85); }
+.proof-row b { font-family: var(--font-num); font-weight: 700; font-size: 14px; color: oklch(100% 0 0); }
+.proof-pill { display: inline-flex; align-items: center; gap: var(--space-3xs); height: 17px; padding: 0 8px; border-radius: var(--radius-pill); background: oklch(98% 0.02 160); color: var(--color-accent-ink); font-size: 10px; font-weight: 600; }
 .proof-pill b { font-family: var(--font-num); color: var(--color-alert-strong); }
 
-/* 功能金刚（深绿实心圆角卡片嵌于绿头下缘；一期未开放项置灰标注） */
-.hero__kk { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); margin: var(--space-sm) calc(-1 * var(--space-md)) 0; padding: var(--space-sm) var(--space-xs); border-radius: var(--radius-card) var(--radius-card) 0 0; background: #1BC27C; }
-.hkk { display: flex; flex-direction: column; align-items: center; gap: var(--space-3xs); border: 0; background: transparent; color: var(--color-ink-inverse); font: inherit; cursor: pointer; text-align: center; }
-.hkk svg { width: 22px; height: 22px; }
-.hkk__name { font-size: var(--text-xs); }
+/* 服务金刚（深绿实心圆角卡片嵌于绿头下缘）：面板高125→58px；
+   图标44×38→20px、文字4字宽92→11px；图标与文字间距约9px；
+   面板顶距上一数据行36→16px */
+.hero__kk { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); margin: var(--space-md) calc(-1 * var(--space-md)) 0; padding: 10px var(--space-xs); border-radius: var(--radius-card) var(--radius-card) 0 0; background: #1BC27C; }
+.hkk { display: flex; flex-direction: column; align-items: center; gap: 9px; border: 0; background: transparent; color: var(--color-ink-inverse); font: inherit; cursor: pointer; text-align: center; }
+.hkk svg { width: 20px; height: 20px; }
+.hkk__name { font-size: 11px; line-height: 1; }
 .hkk--soon { opacity: 0.55; }
 
 /* ============ 分类头像行 ============ */
@@ -292,22 +297,22 @@ body { background: var(--color-paper-2); }
       </div>
     </div>
 
-    <nav class="hero__kk" aria-label="快捷功能">
-      <button class="hkk hkk--soon" type="button" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18" stroke="currentColor" stroke-width="1.6"/></svg>
-        <span class="hkk__name">心飞骏卡</span>
+    <nav class="hero__kk" aria-label="服务分类">
+      <button class="hkk" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 11V5.5a1.5 1.5 0 0 1 3 0V11m-3 0V8a1.5 1.5 0 0 1 3 0v5a5 5 0 0 1-5 5H8a5 5 0 0 1-4-2L4.5 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="hkk__name">推拿按摩</span>
       </button>
-      <button class="hkk hkk--soon" type="button" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 19c0-3.2 2.5-5 5.5-5s5.5 1.8 5.5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17.5 14.2c1.6.6 3 2 3 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <span class="hkk__name">商户入驻</span>
+      <button class="hkk" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 3v7c0 1.5 1 2 2 2s2 .5 2 2v5c0 1.5 1 2 2 2s2 .5 2 2v3M9 3c-1.5 0-2.5 1.5-2.5 3S8 8 9 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="hkk__name">足疗</span>
       </button>
-      <button class="hkk hkk--soon" type="button" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        <span class="hkk__name">收藏商户</span>
+      <button class="hkk" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="hkk__name">SPA</span>
       </button>
-      <button class="hkk hkk--soon" type="button" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <span class="hkk__name">我浏览过</span>
+      <button class="hkk" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 4c-2.5 0-4 2.5-4 5s2 5 4 5c1.5 0 2-1 2-2.5S9.5 9 8 9c-.8 0-1.2.6-1.2 1.5S7 12 8 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="hkk__name">采耳</span>
       </button>
     </nav>
   </header>
