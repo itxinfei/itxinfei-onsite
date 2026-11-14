@@ -1,7 +1,8 @@
-/* 心飞到家 · 设计令牌 · 东郊到家设计语言 v2.1
- * 色彩：东郊红品牌体系——品牌红承担主操作与填充，深红承担文字，金色只用于星级
+/* 心飞到家 · 设计令牌 · 对标东郊到家设计语言 v2.3
+ * 色彩：翠绿品牌体系（09 §1.4 权威 v1.15，按东郊 App 真机首屏实测取色）——翠绿承担主操作与填充，深墨绿承担文字与外壳，金色只用于星级
  * 纸面：白卡 + 暖中性灰底 · 圆角：卡片 16 / 大卡 20 · 阴影：暖调软阴影
- * 字阶：固定步长，四端不另起字号 · 动效：微交互层（悬停抬升 / 按压 / 首屏入场） */
+ * 字阶：固定步长，四端不另起字号 · 动效：微交互层（悬停抬升 / 按压 / 首屏入场）
+ * 注：子页面其余色阶/组件细节以东郊线上可访问真机为准逐屏复核；头部渐变见 --color-accent-gradient */
 :root {
   /* scale: fixed app steps, ratio 1.125–1.2 */
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px; --space-3xl: 64px; --space-4xl: 96px;
@@ -20,25 +21,26 @@
   --color-rule: oklch(93% 0.012 60);
   --color-rule-strong: oklch(87% 0.014 60);
 
-  /* brand red family — 东郊红：填充、主操作、价格 */
-  --color-accent: oklch(67% 0.19 28);
-  --color-accent-ink: oklch(49% 0.165 28);
-  --color-accent-deep: oklch(58% 0.18 28);
-  --color-accent-soft: oklch(96.5% 0.04 28);
-  --color-accent-mid: oklch(88% 0.095 28);
-  --color-focus: oklch(49% 0.165 28);
+  /* brand green family — 翠绿（09 §1.4 v1.15，真机实测）：填充、主操作、关键数字、成功态 */
+  --color-accent: oklch(72.5% 0.169 155);   /* #27C475 */
+  --color-accent-ink: oklch(47% 0.092 167); /* #0C6B50 深墨绿，浅绿底文字/深色外壳/焦点环 */
+  --color-accent-deep: oklch(64.9% 0.147 158); /* #16A96B，白底可点文字/链接 */
+  --color-accent-soft: oklch(98.7% 0.018 179); /* #EFFFFB，选中/提示/悬停底 */
+  --color-accent-mid: oklch(94.4% 0.037 168);  /* #D6F5E8 */
+  --color-accent-gradient: linear-gradient(180deg, #39C981 0%, #1BC27C 55%, #0EC086 100%); /* 头部品牌渐变 */
+  --color-focus: oklch(47% 0.092 167);
 
-  /* functional signals — 价格与警示同族红，文本色加深保 4.5:1 */
-  --color-alert: oklch(65% 0.19 27);
-  --color-alert-strong: oklch(55% 0.18 26);
-  --color-alert-text: oklch(50% 0.17 27);
-  --color-alert-soft: oklch(96.5% 0.04 27);
-  --color-warn: oklch(80% 0.155 75);
-  --color-warn-text: oklch(55% 0.13 68);
-  --color-warn-soft: oklch(97% 0.035 80);
-  --color-success: oklch(67% 0.15 150);
-  --color-success-text: oklch(47% 0.12 150);
-  --color-success-soft: oklch(96% 0.03 150);
+  /* functional signals — 价格珊瑚红（09 §1.4.1 #FF7358 系），文本色加深保 4.5:1 */
+  --color-alert: oklch(71.9% 0.176 33);     /* #FF7358 价格珊瑚红 */
+  --color-alert-strong: oklch(64.4% 0.178 33); /* #E55A3F 深珊瑚，白字红底条 */
+  --color-alert-text: oklch(54% 0.19 33);   /* 白底错误文字 */
+  --color-alert-soft: oklch(96.5% 0.04 37);
+  --color-warn: oklch(69.6% 0.201 40);      /* #FF6525 秒杀橙 */
+  --color-warn-text: oklch(50% 0.12 70);
+  --color-warn-soft: oklch(97% 0.03 80);
+  --color-success: oklch(72.5% 0.169 155);  /* 主绿同族 #27C475 */
+  --color-success-text: oklch(47% 0.092 167);
+  --color-success-soft: oklch(96% 0.03 148);
   --color-star: oklch(85% 0.155 88);
   --color-ink-inverse: oklch(99% 0 0);
   --color-shade: oklch(4% 0.02 40);
@@ -57,7 +59,7 @@
 
   --radius-xs: 8px; --radius-sm: 12px; --radius-card: 16px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
   --shadow-card: 0 1px 2px oklch(40% 0.05 30 / 0.06), 0 8px 20px -14px oklch(40% 0.08 30 / 0.20);
-  --shadow-lift: 0 2px 6px oklch(40% 0.05 30 / 0.08), 0 18px 36px -20px oklch(40% 0.1 30 / 0.28);
+  --shadow-lift: 0 2px 6px oklch(40% 0.05 160 / 0.08), 0 18px 36px -20px oklch(40% 0.1 160 / 0.28);
   --shadow-pin: 0 -6px 24px -12px oklch(40% 0.08 30 / 0.18);
 
   /* layout */

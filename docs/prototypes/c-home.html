@@ -7,7 +7,7 @@
 <title>心飞到家 · C 端首页 · 视觉稿</title>
 <style>
 /* 心飞到家 · C 端首页 · 东郊到家设计语言 v2.1
- * nav: 顶部城市/搜索 + 四入口底栏 · signature: 东郊红渐变首屏 + 到达时段轨
+ * nav: 顶部城市/搜索 + 四入口底栏 · signature: 深墨绿渐变首屏 + 到达时段轨
  * 动效：首屏入场一次，卡片悬停抬升，时段轨切换过渡，禁用 reduced-motion */
 @import url("./app.css");
 
@@ -32,8 +32,8 @@ body { background: var(--color-paper-2); }
 .search svg { flex: none; color: var(--color-muted); }
 .search__near { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-accent-ink); font-weight: 600; font-size: var(--text-xs); }
 
-/* hero — 东郊红渐变横幅 */
-.eta { position: relative; margin: var(--space-md) var(--space-md) 0; padding: 22px 20px 20px; border-radius: var(--radius-lg); background: linear-gradient(135deg, oklch(48% 0.18 26) 0%, oklch(58% 0.185 29) 52%, oklch(62% 0.18 31) 100%); color: var(--color-ink-inverse); overflow: hidden; box-shadow: 0 14px 30px -18px oklch(50% 0.18 26 / 0.6); }
+/* hero — 头部品牌渐变横幅（09 §1.4 accent-gradient，真机 #39C981→#1BC27C→#0EC086） */
+.eta { position: relative; margin: var(--space-md) var(--space-md) 0; padding: 22px 20px 20px; border-radius: var(--radius-lg); background: linear-gradient(135deg, #39C981 0%, #1BC27C 52%, #0EC086 100%); color: var(--color-ink-inverse); overflow: hidden; box-shadow: 0 14px 30px -18px oklch(37% 0.07 160 / 0.6); }
 .eta::before { content: ""; position: absolute; inset: auto calc(-1 * 60px) auto auto; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, oklch(100% 0 0 / 0.22), transparent 62%); pointer-events: none; }
 .eta::after { content: ""; position: absolute; inset: auto calc(-1 * 40px) calc(-1 * 90px) auto; width: 200px; height: 200px; border-radius: 50%; border: 1px solid oklch(100% 0 0 / 0.16); pointer-events: none; }
 .eta__kicker { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-xs); color: oklch(100% 0 0 / 0.8); }
@@ -113,7 +113,7 @@ body { background: var(--color-paper-2); }
 .scene-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
 .scene { position: relative; padding: var(--space-md); border-radius: var(--radius-card); overflow: hidden; text-decoration: none; color: var(--color-ink-inverse); box-shadow: var(--shadow-card); transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
 .scene::after { content: ""; position: absolute; inset: auto calc(-1 * 30px) calc(-1 * 50px) auto; width: 130px; height: 130px; border-radius: 50%; border: 1px solid oklch(100% 0 0 / 0.18); pointer-events: none; }
-.scene--red { background: linear-gradient(135deg, oklch(56% 0.18 26), oklch(67% 0.185 31)); }
+.scene--green { background: linear-gradient(135deg, #16A96B, #27C475); }
 .scene--amber { background: linear-gradient(135deg, oklch(74% 0.16 52), oklch(81% 0.15 70)); }
 .scene__flag { font-size: var(--text-2xs); font-weight: 600; color: oklch(100% 0 0 / 0.85); }
 .scene h3 { margin-top: var(--space-2xs); font-size: var(--text-lg); font-weight: 700; color: var(--color-ink-inverse); }
@@ -375,7 +375,7 @@ body { background: var(--color-paper-2); }
       <span class="sub">今天最该放松的地方</span>
     </div>
     <div class="scene-grid">
-      <a class="scene scene--red" href="#season">
+      <a class="scene scene--green" href="#season">
         <span class="scene__flag">霜降 · 护腰季</span>
         <h3>腰椎调理 45 min</h3>
         <p>腰背怕凉，先做热敷再推拿</p>
