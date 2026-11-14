@@ -16,7 +16,7 @@ import com.xinfei.xfdj.modules.therapist.dto.TherapistProfileUpdateReq;
 import com.xinfei.xfdj.modules.therapist.dto.TherapistServiceResp;
 import com.xinfei.xfdj.modules.therapist.service.TherapistProfileService;
 import com.xinfei.xfdj.modules.therapist.service.TherapistServiceBindService;
-import com.xinfei.xfdj.modules.therapist.util.TherapistContext;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 
 import jakarta.validation.Valid;
 

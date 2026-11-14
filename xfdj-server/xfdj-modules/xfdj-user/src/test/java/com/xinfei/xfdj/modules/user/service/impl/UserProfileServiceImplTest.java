@@ -14,7 +14,7 @@ import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.modules.user.api.UserApi;
 import com.xinfei.xfdj.modules.user.dto.ProfileUpdateReq;
 import com.xinfei.xfdj.modules.user.dto.UserProfileResp;
-import com.xinfei.xfdj.modules.user.entity.User;
+import com.xinfei.xfdj.modules.user.api.dto.UserDTO;
 import com.xinfei.xfdj.modules.user.error.UserErrorCode;
 
 /**
@@ -38,8 +38,8 @@ class UserProfileServiceImplTest {
         service = new UserProfileServiceImpl(userApi);
     }
 
-    private User sampleUser() {
-        User user = new User();
+    private UserDTO sampleUser() {
+        UserDTO user = new UserDTO();
         user.setId(USER_A);
         user.setMobile("13800138000");
         user.setNickname("小明");
@@ -69,7 +69,7 @@ class UserProfileServiceImplTest {
 
     @Test
     void updateProfileUpdatesMutableFieldsOnly() {
-        User user = sampleUser();
+        UserDTO user = sampleUser();
         when(userApi.getById(USER_A)).thenReturn(user);
 
         service.updateProfile(USER_A, new ProfileUpdateReq("新昵称", "new-avatar.png", 2));
@@ -77,12 +77,12 @@ class UserProfileServiceImplTest {
         assertThat(user.getNickname()).isEqualTo("新昵称");
         assertThat(user.getAvatar()).isEqualTo("new-avatar.png");
         assertThat(user.getGender()).isEqualTo(2);
-        verify(userApi).updateById(any(User.class));
+        verify(userApi).updateById(any(UserDTO.class));
     }
 
     @Test
     void updateProfileSkipsNullFields() {
-        User user = sampleUser();
+        UserDTO user = sampleUser();
         user.setNickname("原昵称");
         user.setGender(1);
         when(userApi.getById(USER_A)).thenReturn(user);
@@ -92,6 +92,6 @@ class UserProfileServiceImplTest {
         // null 字段不覆盖
         assertThat(user.getNickname()).isEqualTo("原昵称");
         assertThat(user.getGender()).isEqualTo(1);
-        verify(userApi).updateById(any(User.class));
+        verify(userApi).updateById(any(UserDTO.class));
     }
 }

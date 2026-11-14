@@ -12,7 +12,7 @@ import com.xinfei.xfdj.modules.therapist.dto.ScheduleBatchUpdateReq;
 import com.xinfei.xfdj.modules.therapist.dto.ScheduleDayResp;
 import com.xinfei.xfdj.modules.therapist.dto.ScheduleRestReq;
 import com.xinfei.xfdj.modules.therapist.service.TherapistScheduleService;
-import com.xinfei.xfdj.modules.therapist.util.TherapistContext;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

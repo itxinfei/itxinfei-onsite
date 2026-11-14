@@ -3,6 +3,8 @@ package com.xinfei.xfdj.common.web;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import cn.dev33.satoken.exception.NotLoginException;
+import com.xinfei.xfdj.common.error.AuthErrorCode;
 import com.xinfei.xfdj.common.error.BaseException;
 import com.xinfei.xfdj.common.error.SystemErrorCode;
 import com.xinfei.xfdj.common.log.MdcConstants;
@@ -41,6 +43,18 @@ public class GlobalExceptionHandler {
                 request.getRequestURI());
         return ResponseEntity.status(ex.getErrorCode().httpStatus())
                 .body(R.fail(ex.getErrorCode().getCode(), ex.getMessage()));
+    }
+
+    /**
+     * Sa-Token 未登录/令牌失效（24 §3：20001，HTTP 401）。
+     *
+     * <p>未单独映射时该异常会落到 {@link Throwable} 兜底返回 10019/500，前端无法据此清登录态。
+     */
+    @ExceptionHandler(NotLoginException.class)
+    public ResponseEntity<R<Void>> handleNotLogin(NotLoginException ex, HttpServletRequest request) {
+        log.warn("[AUTH] 未登录或 token 失效 uri={}", request.getRequestURI());
+        return ResponseEntity.status(AuthErrorCode.NOT_LOGIN.httpStatus())
+                .body(R.fail(AuthErrorCode.NOT_LOGIN.getCode(), AuthErrorCode.NOT_LOGIN.getMessage()));
     }
 
     /**

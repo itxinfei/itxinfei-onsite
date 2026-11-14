@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
 
 /**
- * 排班休息设置请求（08 §3.6 POST /api/v1/therapist/schedules/rest）。
+ * 排班休息设置请求（08 §3.6 POST /api/v1/therapist/schedule/rest）。
  *
  * <p>批量清空指定日期的排班（休假）。dates 中已过期的日期直接忽略，
  * 不抛 30023（休息对历史日无意义，幂等跳过）。

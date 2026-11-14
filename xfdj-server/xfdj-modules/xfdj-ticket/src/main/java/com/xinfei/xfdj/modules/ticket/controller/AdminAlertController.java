@@ -17,8 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>M1 查询型看板（不持久化，07 无告警表）；PagerDuty 对接 M2。
  *
- * <p><b>⚠️ 契约状态</b>：{@code GET /api/v1/admin/alerts} 未被 08 收录（08 §5.29 仅有 WS {@code cs_sla_alert}
- * 推送「报警工作台」），已按 AGENTS §3.1 登记 45 §8 O-82 待裁（补 08 契约或下线），勿据此扩接口。
+ * <p><b>契约状态</b>：已补录 08 v1.25 §5.4「运营预警中心」（原未收录，45 §8 O-82 已关闭）。
  *
  * @author xfdj
  * @since 1.0.0

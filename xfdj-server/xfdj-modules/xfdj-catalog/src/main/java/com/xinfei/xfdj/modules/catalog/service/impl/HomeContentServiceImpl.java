@@ -12,8 +12,8 @@ import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.xinfei.xfdj.modules.catalog.dto.BannerResp;
 import com.xinfei.xfdj.modules.catalog.dto.CityResp;
 import com.xinfei.xfdj.modules.catalog.entity.CityOpen;

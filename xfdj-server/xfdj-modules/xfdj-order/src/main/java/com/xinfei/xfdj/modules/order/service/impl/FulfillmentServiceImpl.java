@@ -27,7 +27,9 @@ import com.xinfei.xfdj.modules.order.mapper.OrderTrackMapper;
 import com.xinfei.xfdj.modules.order.service.FulfillmentService;
 import com.xinfei.xfdj.modules.order.statemachine.OrderStateMachine;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
-import com.xinfei.xfdj.modules.therapist.entity.Therapist;
+import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
+import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -58,24 +60,28 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     private final OrderTrackMapper trackMapper;
     private final OrderStateMachine stateMachine;
     private final TherapistApi therapistApi;
+    private final TherapistContext therapistContext;
 
     public FulfillmentServiceImpl(OrderMapper orderMapper,
                                   OrderItemMapper orderItemMapper,
                                   OrderTrackMapper trackMapper,
                                   OrderStateMachine stateMachine,
-                                  TherapistApi therapistApi) {
+                                  TherapistApi therapistApi,
+                                  TherapistContext therapistContext) {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.trackMapper = trackMapper;
         this.stateMachine = stateMachine;
         this.therapistApi = therapistApi;
+        this.therapistContext = therapistContext;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void depart(Long therapistId, String orderNo) {
         Order order = requireTherapistOrder(therapistId, orderNo);
-        stateMachine.fire(orderNo, OrderEvent.DEPART, OperatorType.THERAPIST, therapistId, "技师出发");
+        Operator operator = resolveOperator(therapistId);
+        stateMachine.fire(orderNo, OrderEvent.DEPART, operator.type(), operator.id(), "技师出发");
         writeTrack(order.getId(), 1, null, null, null);
     }
 
@@ -83,7 +89,8 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     @Transactional(rollbackFor = Exception.class)
     public void arrive(Long therapistId, String orderNo, ArriveReq req) {
         Order order = requireTherapistOrder(therapistId, orderNo);
-        stateMachine.fire(orderNo, OrderEvent.ARRIVE, OperatorType.THERAPIST, therapistId, "技师到达");
+        Operator operator = resolveOperator(therapistId);
+        stateMachine.fire(orderNo, OrderEvent.ARRIVE, operator.type(), operator.id(), "技师到达");
         // M1 仅记录坐标+凭证；GPS≤300m 距离校验 M2 接腾讯地图后补（01 §4.3）
         writeTrack(order.getId(), 2, req.longitude(), req.latitude(), req.image());
     }
@@ -92,7 +99,8 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     @Transactional(rollbackFor = Exception.class)
     public void start(Long therapistId, String orderNo, String image) {
         Order order = requireTherapistOrder(therapistId, orderNo);
-        stateMachine.fire(orderNo, OrderEvent.START, OperatorType.THERAPIST, therapistId, "服务开始");
+        Operator operator = resolveOperator(therapistId);
+        stateMachine.fire(orderNo, OrderEvent.START, operator.type(), operator.id(), "服务开始");
         writeTrack(order.getId(), 3, null, null, image);
     }
 
@@ -101,7 +109,8 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     public void complete(Long therapistId, String orderNo) {
         Order order = requireTherapistOrder(therapistId, orderNo);
         validateServiceDuration(order);
-        stateMachine.fire(orderNo, OrderEvent.COMPLETE, OperatorType.THERAPIST, therapistId, "服务完成");
+        Operator operator = resolveOperator(therapistId);
+        stateMachine.fire(orderNo, OrderEvent.COMPLETE, operator.type(), operator.id(), "服务完成");
         // 回写服务结束时间
         Order update = new Order();
         update.setId(order.getId());
@@ -173,7 +182,7 @@ public class FulfillmentServiceImpl implements FulfillmentService {
         // 3. 技师摘要（未派单为 null；PIPL：mobile 库内已脱敏存储，直接出参）
         OrderTrackResp.TherapistBrief therapist = null;
         if (order.getTherapistId() != null) {
-            Therapist t = therapistApi.getById(order.getTherapistId());
+            TherapistDTO t = therapistApi.getById(order.getTherapistId());
             if (t != null) {
                 therapist = new OrderTrackResp.TherapistBrief(
                         String.valueOf(t.getId()), t.getName(), t.getAvatar(), t.getMobile());
@@ -202,6 +211,21 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     }
 
     // ==================== 内部方法 ====================
+
+    /**
+     * 解析实际操作主体（08 §3 M1 双主体）：商户代操作记 {@link OperatorType#MERCHANT_DELEGATE}
+     * ＋商户 ID；技师本人记 {@link OperatorType#THERAPIST}＋技师 ID（order_status_log.operator_type）。
+     */
+    private Operator resolveOperator(Long therapistId) {
+        if (therapistContext.isMerchantDelegate()) {
+            return new Operator(OperatorType.MERCHANT_DELEGATE, StpMerchantUtil.getMerchantId());
+        }
+        return new Operator(OperatorType.THERAPIST, therapistId);
+    }
+
+    /** 状态机操作主体（类型 + ID）。 */
+    private record Operator(OperatorType type, Long id) {
+    }
 
     /** 查单并校验技师归属（越权防护）。 */
     private Order requireTherapistOrder(Long therapistId, String orderNo) {

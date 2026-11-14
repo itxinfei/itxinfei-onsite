@@ -13,9 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.SystemErrorCode;
 import com.xinfei.xfdj.infrastructure.config.ConfigService;
@@ -37,7 +37,9 @@ import com.xinfei.xfdj.modules.order.service.DispatchService;
 import com.xinfei.xfdj.modules.order.statemachine.OrderStateMachine;
 import com.xinfei.xfdj.modules.therapist.api.NearbyTherapistDTO;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
-import com.xinfei.xfdj.modules.therapist.entity.Therapist;
+import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
+import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -80,6 +82,7 @@ public class DispatchServiceImpl implements DispatchService {
     private final ConfigService configService;
     private final ObjectMapper objectMapper;
     private final RedissonClient redissonClient;
+    private final TherapistContext therapistContext;
 
     public DispatchServiceImpl(OrderMapper orderMapper,
                                OrderItemMapper orderItemMapper,
@@ -87,7 +90,8 @@ public class DispatchServiceImpl implements DispatchService {
                                TherapistApi therapistApi,
                                ConfigService configService,
                                ObjectMapper objectMapper,
-                               RedissonClient redissonClient) {
+                               RedissonClient redissonClient,
+                               TherapistContext therapistContext) {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.stateMachine = stateMachine;
@@ -95,6 +99,7 @@ public class DispatchServiceImpl implements DispatchService {
         this.configService = configService;
         this.objectMapper = objectMapper;
         this.redissonClient = redissonClient;
+        this.therapistContext = therapistContext;
     }
 
     // ==================== 商户端 ====================
@@ -167,7 +172,8 @@ public class DispatchServiceImpl implements DispatchService {
     public void acceptByTherapist(Long therapistId, String orderNo) {
         requireTherapistOrder(therapistId, orderNo);
         // 2→2 自环，仅写日志留痕
-        stateMachine.fire(orderNo, OrderEvent.THERAPIST_ACCEPT, OperatorType.THERAPIST, therapistId, "技师接单确认");
+        Operator operator = resolveOperator(therapistId);
+        stateMachine.fire(orderNo, OrderEvent.THERAPIST_ACCEPT, operator.type(), operator.id(), "技师接单确认");
     }
 
     @Override
@@ -175,7 +181,8 @@ public class DispatchServiceImpl implements DispatchService {
     public void grab(Long therapistId, String orderNo) {
         validateTherapistForAssign(therapistId, null);
         // CAS 竞争：多技师并发抢单，状态机 WHERE status=1 保证唯一胜出
-        Order updated = stateMachine.fire(orderNo, OrderEvent.GRAB, OperatorType.THERAPIST, therapistId, "抢单");
+        Operator operator = resolveOperator(therapistId);
+        Order updated = stateMachine.fire(orderNo, OrderEvent.GRAB, operator.type(), operator.id(), "抢单");
         updateTherapistId(updated.getId(), therapistId);
     }
 
@@ -183,7 +190,8 @@ public class DispatchServiceImpl implements DispatchService {
     @Transactional(rollbackFor = Exception.class)
     public void rejectByTherapist(Long therapistId, String orderNo, RejectReq req) {
         requireTherapistOrder(therapistId, orderNo);
-        stateMachine.fire(orderNo, OrderEvent.THERAPIST_REJECT, OperatorType.THERAPIST, therapistId, req.reason());
+        Operator operator = resolveOperator(therapistId);
+        stateMachine.fire(orderNo, OrderEvent.THERAPIST_REJECT, operator.type(), operator.id(), req.reason());
         // 2→1 回池：清空 therapistId
         updateTherapistId(orderMapper.findByNo(orderNo).getId(), null);
     }
@@ -298,6 +306,21 @@ public class DispatchServiceImpl implements DispatchService {
 
     // ==================== 内部方法 ====================
 
+    /**
+     * 解析实际操作主体（08 §3 M1 双主体）：商户代操作记 {@link OperatorType#MERCHANT_DELEGATE}
+     * ＋商户 ID；技师本人记 {@link OperatorType#THERAPIST}＋技师 ID（order_status_log.operator_type）。
+     */
+    private Operator resolveOperator(Long therapistId) {
+        if (therapistContext.isMerchantDelegate()) {
+            return new Operator(OperatorType.MERCHANT_DELEGATE, StpMerchantUtil.getMerchantId());
+        }
+        return new Operator(OperatorType.THERAPIST, therapistId);
+    }
+
+    /** 状态机操作主体（类型 + ID）。 */
+    private record Operator(OperatorType type, Long id) {
+    }
+
     /** 查单并校验商户归属（越权防护：商户 A 不操作商户 B 订单）。 */
     private Order requireMerchantOrder(Long merchantId, String orderNo) {
         Order order = orderMapper.findByNo(orderNo);
@@ -331,7 +354,7 @@ public class DispatchServiceImpl implements DispatchService {
      * @param merchantId  商户 ID（商户指派/改派时校验本店归属；抢单/运营强制传 null 跳过）
      */
     private void validateTherapistForAssign(Long therapistId, Long merchantId) {
-        Therapist therapist = therapistApi.getById(therapistId);
+        TherapistDTO therapist = therapistApi.getById(therapistId);
         if (therapist == null) {
             throw new BusinessException(DispatchErrorCode.THERAPIST_NOT_FOUND);
         }

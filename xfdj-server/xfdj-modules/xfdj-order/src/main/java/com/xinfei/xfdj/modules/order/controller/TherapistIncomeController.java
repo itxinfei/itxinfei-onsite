@@ -10,7 +10,7 @@ import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.modules.order.dto.IncomeEntryResp;
 import com.xinfei.xfdj.modules.order.dto.IncomeSummaryResp;
 import com.xinfei.xfdj.modules.order.service.TherapistIncomeService;
-import com.xinfei.xfdj.modules.therapist.util.TherapistContext;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 
 /**
  * 技师收入接口（08 §3.7）。

@@ -255,8 +255,8 @@ INSERT INTO `category` (`id`, `parent_id`, `name`, `icon`, `sort_order`, `is_act
 -- 生成命令：BCrypt.hashpw("admin123", BCrypt.gensalt(10))
 
 INSERT INTO `sys_user` (`id`, `username`, `password_hash`, `real_name`, `mobile`, `email`, `status`) VALUES
-(1, 'admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '超级管理员', '13800000000', 'admin@xfdj.com', 1),
-(2, 'operation', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '运营主管', '13800000001', 'ops@xfdj.com', 1);
+(1, 'admin', '$2a$10$b8we4XOq.7aKpTZISstzquEGSeowBca0NgeMcIDgJJHFS21ds6zVq', '超级管理员', '13800000000', 'admin@xfdj.com', 1),
+(2, 'operation', '$2a$10$b8we4XOq.7aKpTZISstzquEGSeowBca0NgeMcIDgJJHFS21ds6zVq', '运营主管', '13800000001', 'ops@xfdj.com', 1);
 
 -- ────────────────────────────────────────────────────────────
 -- 6. sys_role 基础角色（role_code 无前缀，对齐 07 §2.10 注释示例 SUPER_ADMIN/FINANCE/CS）

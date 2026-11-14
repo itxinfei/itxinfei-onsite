@@ -103,8 +103,7 @@ public class MerchantDispatchController {
     /**
      * 附近技师搜索（Redis GEO，派单辅助）。
      *
-     * <p><b>⚠️ 契约状态</b>：该路径未被 08 收录（08 §4.4 的 GEO 检索仅 C 端 {@code /customer/browse/services}），
-     * 已按 AGENTS §3.1 登记 45 §8 O-83 待裁（补 08 契约或下线），勿据此扩接口。
+     * <p><b>契约状态</b>：已补录 08 v1.25 §4.4「接单派单」（原未收录，45 §8 O-83 已关闭）。
      */
     @GetMapping("/nearby-therapists")
     @SaCheckLogin(type = "merchant")

@@ -1,6 +1,7 @@
 # 心飞到家 · 接口设计（API）
 
-> 版本 **v1.24**　日期 2026-11-14（**v1.24 第 70 批 O-78 收口：§3.1 认证入驻补字段契约（sms-send / login / mini-login / face-verify 四接口，字段全部复用 §2.1 C 端口径、不新增发明字段）；§3 章头 M1 双主体拍板补「商户代操作目标技师 = `X-Therapist-Id` 参数、归属校验失败 30006」实现口径；接口计数 350 HTTP/363 端点/WS 13 全不变；以下 v1.23 为历史快照）
+> 版本 **v1.25**　日期 2026-11-14（**v1.25 第 72 批 O-82/O-83/O-84 收口：§4.4 补录 merchant `GET /api/v1/merchant/order/nearby-therapists`（O-83）＋ §5.4 补录 admin `GET /api/v1/admin/alerts` 运营预警中心（O-82）；§3 章头双主体留痕口径落地（O-84② 代码侧 `MERCHANT_DELEGATE=6`，07/25 注释同步）；接口计数 350→352 HTTP·363→365 端点/WS 13 不变；以下 v1.24 为历史快照）
+> 版本 **v1.24**　日期 2026-11-14（**v1.24 第 71 批 O-78 收口（第 70 批登记）：§3.1 认证入驻补字段契约（sms-send / login / mini-login / face-verify 四接口，字段全部复用 §2.1 C 端口径、不新增发明字段）；§3 章头 M1 双主体拍板补「商户代操作目标技师 = `X-Therapist-Id` 参数、归属校验失败 30006」实现口径；接口计数 350 HTTP/363 端点/WS 13 全不变；以下 v1.23 为历史快照）
 > 版本 **v1.23**　日期 2026-11-14（**v1.23 第 69 批 O-72 收口：运营端接口鉴权实现收口说明（7 Controller 29 处 `@SaCheckLogin` 收口 `type="admin"`、`StpAdminUtil` 下沉 xfdj-starter、`SaTokenConfig` 增 `/api/v1/admin/**` 全局兜底、新增结构门禁 `AdminApiAuthStructureTests`），§1.2「运营后台 = Bearer Token（运营账号）」口径本就正确、正文零改动、接口计数 350 HTTP/363 端点/WS13 全不变；以下 v1.22 为历史快照）
 > 版本 **v1.22**　日期 2026-11-14（**v1.22 第 68 批 O-64 关闭：§5.28 加施工时序注（M1 分批，safety_event 归 xfdj-safety）；v1.21 第 67 批 P0-4：保险保费/保额改分制（`insurance_premium` 200 分、保额 service_amount*系数 分）；v1.20 P0-11 字段名/承载纠错；v1.19 第 46 批 O-38① 关闭（接口计数 350 HTTP/363 端点/WS 13 全不变，纯示例值与口径文字、零接口增删）：§2.1 mini-login 示例 `expiresIn` 7200→604800（token 绝对有效期裁准 7 天，走 application.yml 的 sa-token.timeout 框架级配置、不进 35 sys_config，实际取 StpLogic.getTokenTimeout() 动态回填，O-38① 用户拍板；01/30/32/26/27 同源「悬置 O-38」口径同步转已裁决）**；v1.18 第 44 批 O-43 关闭（接口计数 350 HTTP/363 端点/WS 13 全不变，纯副作用文字与 Redis key 合规化）：§2.7 urge 催单副作用删发明表 `order_event`（07 全库无此表），认定催单非状态事件→无库表写入，留痕＝Redis 频控 key（TTL 300s）＋订阅消息通知、不绑 MQ Topic（23 §2 无 urge 注册项）；两处频控 key 按 10 §5/AGENTS §3.9 补 `xfdj:` 前缀（C 端 `xfdj:order:urge:{orderNo}`、商户 `xfdj:order:urge:m:{orderNo}`）**；v1.17 第 36 批 O-22 闭环配套：§2.5 行512 confirm-end 留痕表名 `order_event`（07 不存在该表）纠为 `order_status_log`（event=confirm_end），与 07 v1.17 order 表补 G9 三列、25 v1.8 留痕表名纠错对齐；接口路径/入参/出参/字段与计数 **350 唯一 HTTP · 363 端点 · WS 13 全不变**，纯留痕载体文字纠错、不增不减接口**；v1.6 M2 接口补位 §5.13-§5.22 59路径·合计227HTTP含WS 236；v1.7 CS 客服系统 §5.23-§5.27 59路径+§7.2追加4WS Topic·合计286HTTP含WS 299；v1.8 技师安全中心+退款试算 6接口·合计292HTTP含WS 305；v1.9 个人中心7接口追加·合计299HTTP含WS 312；v1.10 §5.29 11接口·合计313HTTP含WS 326；v1.11 C端投诉3接口·合计316HTTP含WS 329；v1.12 B11合同快照5接口+B12资质预警2接口·合计323HTTP含WS 336；v1.13 PIPL隐私权利6接口+C端理赔1接口·合计330HTTP含WS 343；**v1.14 §9 逐项清点纠偏：唯一 HTTP 330→339 · 端点 343→352（WS 事件 13 不变）+ 技师端前缀统一 /api/v1/technician/→/api/v1/therapist/ 9 处；v1.6/v1.7/v1.8 头部级差 234/293/301 已按变更记录明细勘正为 236/299/305、6接口**；**v1.15 第 7 批裁决转正 +3 接口（§2.5 C端 urge / §4.4 商户端 urge / §2.2 home review-feed）· 唯一 HTTP 339→342 · 端点 352→355 · WS 13 不变（05 §7 ⑭⑮ 关闭）**；**v1.16 第 8 批缺口闭环 +8 接口（§5.28 C 端 user/safety/* 同构：emergency-contacts CRUD+set-default 5 + sos-alert + share-trip + current-trip）· 唯一 HTTP 342→350 · 端点 355→363 · WS 13 不变（关闭 45 §8.2 O-6，联动 05 §7 第 8 批裁决行 · 09 §6.2.6 回写）**；见文末变更记录）
 > 规范：**RESTful** 优先；不适用的场景标注并说明
@@ -709,6 +710,7 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | POST | `/api/v1/merchant/order/{orderNo}/reassign` | 改派 |
 | POST | `/api/v1/merchant/order/{orderNo}/reject` | 拒单 |
 | POST | `/api/v1/merchant/order/{orderNo}/urge` | 催技师（**第 7 批 ⑭ 转正**；规则同 §2.7 C端催单：status∈[2,3]、1次/5min、零状态迁移）|
+| GET | `/api/v1/merchant/order/nearby-therapists` | **附近可派技师**（Redis GEO 检索 · 入参 `longitude`/`latitude`/`radiusKm`（默认 5）· 出参 therapistId/name/distance/onlineStatus/level · 派单辅助、不产生状态迁移）|
 
 #### `POST /api/v1/merchant/order/{orderNo}/assign`
 
@@ -807,6 +809,12 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | POST | `/api/v1/admin/qualification/exempt` | **临时豁免技师资质到期下线**（B12：运营强制恢复上线技师 · 最长7天 · 一次性 · audit_log 留痕 · 豁免到期重新进入过期处置）| 运营后台资质管理页 |
 
 > **B12 健康证到期预警规则**：①XXL-Job 每日 06:00 扫 `therapist_qualification` 表（qual_type=1 健康证 + audit_status=1）· 计算 `valid_until - NOW()` 剩余天数；②触发阈值 30/15/7/3/0 天 → 生成 notification type=4(工单) 推运营后台 + 技师站内消息提醒续证；③过期（valid_until < NOW()）自动下线技师（therapist.status=0）+ P2 运营工单；④技师端一键跳转「我的资质」上传新证 → 重新审核 → 审核通过后自动恢复上线；⑤运营可手动豁免（audit_log 留痕 · 最长 7 天）；⑥01 §4.1 规则引擎新增 qual_expiry_compliance 合规模块记录。
+
+#### 运营预警中心（B12 三类告警实时看板 · AlertService · M1 查询型）
+
+| 方法 | 路径 | 说明 | 调用方 |
+|---|---|---|---|
+| GET | `/api/v1/admin/alerts` | **运营预警看板**（11 Week4 任务 5：3 类告警规则实时计算 · `alertType` = `THERAPIST_OFFLINE` 技师离线 / `CITY_BAD_REVIEW` 城市差评率 / `MERCHANT_REFUND_RATE` 商户月退款率 · 出参 `alertType`/`priority`/`targetId`/`targetName`/`metricValue`/`threshold`/`triggeredAt` · 权限 `cs:dashboard` · 不持久化告警记录（07 无告警表）· PagerDuty 对接 M2）| 运营后台预警中心页 |
 
 ---
 
@@ -1368,20 +1376,20 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 
 | 端 | C 端 | 技师端 | 商户端 | 运营后台 | 公共 | 合计 |
 |---|---|---|---|---|---|---|
-| HTTP 接口数 | **78**（user 70 + customer 8；**v1.16 +8 C端 safety 同构**） | **41**（therapist，v1.14 前缀统一后） | **30**（merchant） | **191**（admin） | **10**（common） | **350** |
+| HTTP 接口数 | **78**（user 70 + customer 8；**v1.16 +8 C端 safety 同构**） | **41**（therapist，v1.14 前缀统一后） | **31**（merchant；**v1.25 +nearby-therapists**） | **192**（admin；**v1.25 +alerts**） | **10**（common） | **352** |
 
-> **当前生效计数（v1.16）= 350 个唯一 HTTP 接口 + 13 个 WebSocket 事件 = 363 个服务端点入口**（v1.16 第 8 批 O-6 关闭 +8：§5.28 C 端 user/safety/* 同构接口；v1.15 第 7 批裁决转正 +3：C端 urge + 商户端 urge + home/review-feed；v1.14 逐项清点基线 339/352——旧 §9 明细累计格长期少记 9 行，实测正文 METHOD 行去重 339，原 330 作废；端别交叉 78+41+30+191+10 = 350 ✓）
+> **当前生效计数（v1.25）= 352 个唯一 HTTP 接口 + 13 个 WebSocket 事件 = 365 个服务端点入口**（v1.25 第 72 批 O-82/O-83 关闭 +2：admin `GET /api/v1/admin/alerts` ＋ merchant `GET /api/v1/merchant/order/nearby-therapists`；v1.16 第 8 批 O-6 关闭 +8：§5.28 C 端 user/safety/* 同构接口；v1.15 第 7 批裁决转正 +3：C端 urge + 商户端 urge + home/review-feed；v1.14 逐项清点基线 339/352——旧 §9 明细累计格长期少记 9 行，实测正文 METHOD 行去重 339，原 330 作废；端别交叉 78+41+31+192+10 = 352 ✓）
 >
 > 计数轨迹：v1.4 实测存活 162；v1.5 新增 6 → 168；v1.6 M2 补位 59 → 227（含 WS 236）；v1.7 M2 CS 第二批补位 59 → 286（含 WS 299）；v1.8 技师安全中心+退款试算 6接口+§2.5升级 → 292（含 WS 305）；v1.9 个人中心+7（地址设默认1+足迹3+通知3）→ 299（含 WS 312）；v1.10 §5.29 保险/夜间/GPS/商户赋能 11接口 + §3.5 user-confirm-end + §2.5 confirm-start/end + §2.5 user/insurance/policy = +14 → 313（含 WS 326）；v1.11 B3 闭环 +3 C端投诉工单接口（POST创建/GET详情/POST附件）→ 316（含 WS 329）；**v1.13 PIPL 隐私权利 6 + C端理赔 1 · 323→330 · 联动 14 v1.4 新增5字典 + 19 §7 PIPL**；**v1.14 全文正文 METHOD 行 grep/awk 逐项重清点（含去重 `therapist/location/report` §3.5↔§7.1）→ 唯一 339 · 含 WS 端点 352 · 纠偏 330→339**（历史级差 227/286/292/299/313/316/323 各 HTTP 值经逐节复核，差额集中于旧 §9.2 分节行的累计式少记，本次起 §9.2 改为逐节实测值，累计格作废）；**v1.15 第 7 批裁决转正 +3（§2.5 C端 urge + §4.4 商户端 urge + §2.2 home/review-feed）→ 唯一 342 · 含 WS 端点 355**。
 
-### 9.2 节明细（正文方法行实测矩阵，加合 = 唯一 350；v1.14 起改逐节实测，历史累计格作废）
+### 9.2 节明细（正文方法行实测矩阵，加合 = 唯一 352；v1.14 起改逐节实测，历史累计格作废）
 
 | 章节 | 说明 | 接口行数（唯一） |
 |---|---|---|
 | §2 用户端（C） | 2.1 登录+实名 6 + 2.2 首页 6（**v1.15 +review-feed**）+ 2.3 找技师 5（**G11 详情追加**）+ 2.4 服务项目 2（**G12 sku_list**）+ 2.5 下单 12（**G6 scene_type/duration_minutes** + G9 **confirm-start/confirm-end**；**v1.15 +urge**；§2.7 跟踪行载于 §2.5 表内）+ 2.6 支付 2 + 2.8 评价 3 + 2.9 个人中心 23（G5 设默认 1 + G4 足迹 3 + G14 通知 3 + address/coupon 等 + v1.13 PIPL 六权利 6） | **59** |
 | §3 技师端 | 3.1 认证入驻 4 + 3.2 入驻申请 3 + 3.3 工作台 3 + 3.4 接单 5 + 3.5 履约 9（含 G9 用户端 confirm-start/confirm-end 2 行——user 前缀计入 C 端；location/report 与 §7.1 同一接口，按唯一路径归本节计 1）+ 3.6 排班 3 + 3.7 收入 2 + 3.8 资料管理 5 | **34** |
-| §4 商户端 | 4.1-4.7（**v1.15 §4.4 +urge**） | **29** |
-| §5.1-§5.11 运营后台（M1 基线） | 5.1 登录 3 + 5.2 入驻审核 4 + 5.3 用户管理 4 + 5.4 技师与商户管理 8（含 **§5.4 补充 B12 资质预警 expiring/exempt 2**）+ 5.5 派单调度 4 + 5.6 订单监控 5 + 5.7 财务管理 5 + 5.8 营销管理 9（**含 §5.8 活动扩展 online/offline/roi 3**）+ 5.9 内容审核 4 + 5.10 风控 5 + 5.11 系统管理 8 | **59** |
+| §4 商户端 | 4.1-4.7（**v1.15 §4.4 +urge**；**v1.25 §4.4 +nearby-therapists**） | **30** |
+| §5.1-§5.11 运营后台（M1 基线） | 5.1 登录 3 + 5.2 入驻审核 4 + 5.3 用户管理 4 + 5.4 技师与商户管理 9（含 **§5.4 补充 B12 资质预警 expiring/exempt 2** ＋ **v1.25 运营预警中心 alerts 1**）+ 5.5 派单调度 4 + 5.6 订单监控 5 + 5.7 财务管理 5 + 5.8 营销管理 9（**含 §5.8 活动扩展 online/offline/roi 3**）+ 5.9 内容审核 4 + 5.10 风控 5 + 5.11 系统管理 8 | **60** |
 | §5.12 分账触发（内部 T+1） | trigger-split + split-status | **2** |
 | §5.13-§5.22 运营后台（M2 扩展-第一批） | 4+4+5+7+12+4+7+6+5+2 全 10 模块 | **56** |
 | §5.23 运营后台-CS 呼叫中心 | call/records+search+queues+agents+transfer+3way+hold+download | **16** |
@@ -1394,9 +1402,9 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | §5.30 商户合同管理（B11 关闭） | contract 详情/草稿/电子签署/PDF/版本历史 | **5** |
 | §6 公共接口 | 6.1 支付回调 3 + 6.2 文件上传 2 + 6.3 字典 2 + 6.4 地图/位置 2 | **9** |
 | §7.1 技师 GPS 位置上报 | 与 §3.5 location/report 同一接口，去重后计 0 | **0（去重）** |
-| **合计** | 59+34+29+59+2+56+16+8+8+12+25+16+12+5+9+0 = | **350** |
+| **合计** | 59+34+30+60+2+56+16+8+8+12+25+16+12+5+9+0 = | **352** |
 
-> 校验：59+34+29+59+2+56+16+8+8+12+25+16+12+5+9 = **350 唯一 HTTP 接口** ✓（v1.14 基线 grep/awk 逐行实测 339，v1.15 第 7 批 +3，v1.16 第 8 批 +8；`therapist/location/report` §3.5↔§7.1 同一接口去重计 1；划线「一期不做」2 行不计入；与 §9.1 端别交叉 78+41+30+191+10 = 350 ✓）。历史累计式（51+7+3+1…=323/330 诸式）因分节归属错位与少记 9 行作废，纠偏见文末 v1.14 变更记录。
+> 校验：59+34+30+60+2+56+16+8+8+12+25+16+12+5+9 = **352 唯一 HTTP 接口** ✓（v1.14 基线 grep/awk 逐行实测 339，v1.15 第 7 批 +3，v1.16 第 8 批 +8，v1.25 第 72 批 +2；`therapist/location/report` §3.5↔§7.1 同一接口去重计 1；划线「一期不做」2 行不计入；与 §9.1 端别交叉 78+41+31+192+10 = 352 ✓）。历史累计式（51+7+3+1…=323/330 诸式）因分节归属错位与少记 9 行作废，纠偏见文末 v1.14 变更记录。
 
 > 其它文档同步清单（v1.12：313→323）：00-README / 12-文件管理 / 07 v1.12 / 33 / 40 已联动同步
 
@@ -1449,5 +1457,7 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | **v1.22** | **2026-11-14** | **第 68 批 O-64 关闭（用户拍板甲案，无接口增删/计数不变）**：§5.28 一键报警流程后加「施工时序」注——M1 分批（sos-alert 族 3 接口待 order/ticket api 就绪后施工）、`safety_event` 表归 **xfdj-safety** 模块（独立安全域，不属 xfdj-ticket）、联系人 5 接口已施工不阻塞。接口计数 350 HTTP/363 端点/WS13 全不变。联动 05 §7、45 §8.2 O-64 转 ✅ |
 | **v1.21** | **2026-11-14** | **第 67 批 P0-4 保险金额分制收口**：§2.2 创建订单出参 `insurance_premium` 保费 ¥2→200（分）；§5.29 投保触发「保额=service_amount*系数 · 保费¥2」→「保额=service_amount*系数（分）· 保费 200（分）」（对齐 07 v1.26 insurance_policy BIGINT 分）。接口计数 350 HTTP/363 端点/WS13 全不变。联动 45 §8 O-70、05 §7 |
 | **v1.23** | **2026-11-14** | **第 69 批 O-72 收口（运营端接口鉴权实现收口说明，无接口增删/计数不变）**：§1.2 鉴权口径「运营后台 = Bearer Token（运营账号，`/api/v1/admin/**`）」本就正确，本次架构审查发现的是实现层缺陷——order/catalog/ticket 三模块 7 个运营 Controller 共 29 处 `@SaCheckLogin` 误用默认 C 端登录态（`StpUtil`），致任意 C 端用户可越权访问运营接口。代码侧修法：`StpAdminUtil` 下沉 xfdj-starter、29 处收口 `@SaCheckLogin(type="admin")`、`SaTokenConfig` 增 `/api/v1/admin/**` 全局兜底拦截、新增结构门禁 `AdminApiAuthStructureTests`。**本文件正文零改动**，接口计数 350 HTTP/363 端点/WS13 全不变。联动 05 v3.46、45 v1.53 |
+| **v1.24** | **2026-11-14** | **第 71 批 O-77~O-81 架构审查第二批收口（O-78 配套：§3.1 认证入驻补契约＋§3 双主体实现口径；O-79 路径对齐说明；无接口增删/计数不变）**：①§3.1 认证入驻补 4 接口契约（`sms-send`/`login`/`mini-login`/`face-verify`，字段全部复用 §2.1 C 端口径、不新增发明字段）；②§3 章头 M1 双主体拍板补「商户代操作目标技师 = `X-Therapist-Id` 参数、归属校验失败 30006」实现口径（对齐 05 §7 第 71 批 O-78）；③O-79 代码路径与本文档对齐 6 处（`/schedules`·`/dispatch-list`·`/new-pool`·`/quality/{qualType}`·`/{orderNo}/detail`·`/customer/cs/tickets`），admin `GET /api/v1/admin/alerts` 与 merchant `GET /api/v1/merchant/order/nearby-therapists` 2 处代码路径未被本文档收录、按 AGENTS §3.1 登记 45 §8.2 O-82/O-83 待裁（本文件不擅自增录）；④接口计数 350 HTTP/363 端点/WS13 全不变。联动 45 v1.55、05 v3.48 |
+| **v1.25** | **2026-11-14** | **第 72 批 O-82/O-83/O-84 收口（用户全选甲案：补契约 + 扩枚举 + 补 GEH；+2 唯一 HTTP：350→352 · 端点 363→365 · WS 13 不变）**：①**O-82**：§5.4 新增「运营预警中心」子块补录 `GET /api/v1/admin/alerts`（11 Week4 任务 5 三类告警实时看板 · `alertType`=THERAPIST_OFFLINE/CITY_BAD_REVIEW/MERCHANT_REFUND_RATE · 出参 7 字段 · 权限 `cs:dashboard` · 不持久化告警记录（07 无告警表）· PagerDuty 对接 M2）；②**O-83**：§4.4 补录 `GET /api/v1/merchant/order/nearby-therapists`（Redis GEO 检索 · 入参 `longitude`/`latitude`/`radiusKm`（默认 5）· 出参 `therapistId`/`name`/`distance`/`onlineStatus`/`level` · 派单辅助、零状态迁移）；③**O-84②**：§3 章头「M1 双主体」留痕口径落地——`order_status_log.operator_type` 扩枚举 **`6=MERCHANT_DELEGATE`**（07 v1.28 行602/行2001、25 v1.12 附录A 同步注释；代码 `OperatorType` + `FulfillmentServiceImpl`/`DispatchServiceImpl` 技师侧 7 处 `fire` 按 `TherapistContext.isMerchantDelegate()` 传值：代操作记 `MERCHANT_DELEGATE`+商户 ID，技师本人仍记 `THERAPIST`+技师 ID）；④**O-84①**：GEH 补 `NotLoginException`→20001/401（`AuthErrorCode`，common pom provided 引 `sa-token-core`）——**本文件正文零改动**（08 §1.2/24 §3 口径本就正确，属实现层缺陷）；⑤§9.1 端别商户 30→**31**、运营 191→**192**、合计 350→**352**、生效行 363→**365**；§9.2 §4 行 29→**30**、§5.1-§5.11 行 59→**60**、校验式 352 ✓。联动 45 v1.56、05 v3.49、00/12 v6.45、07 v1.28、25 v1.12 |
 
 ---

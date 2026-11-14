@@ -8,9 +8,9 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
 import com.xinfei.xfdj.modules.user.dto.ConsentRevokeReq;
@@ -199,7 +199,7 @@ public class UserPrivacyServiceImpl implements UserPrivacyService {
             // 合并默认键，防止历史数据缺键
             defaults.putAll(parsed);
             return defaults;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return defaults;
         }
     }
@@ -208,7 +208,7 @@ public class UserPrivacyServiceImpl implements UserPrivacyService {
     private String toJson(Object obj) {
         try {
             return objectMapper.writeValueAsString(obj);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("JSON 序列化失败", e);
         }
     }

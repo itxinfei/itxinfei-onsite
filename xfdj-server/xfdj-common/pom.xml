@@ -41,6 +41,13 @@
             <artifactId>spring-modulith-api</artifactId>
             <scope>provided</scope>
         </dependency>
+        <!-- Sa-Token 异常类型（NotLoginException）：GEH 未登录映射编译期需要，运行期由 starter 的 sa-token starter 提供（O-84①） -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-core</artifactId>
+            <version>${sa-token.version}</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 
 </project>

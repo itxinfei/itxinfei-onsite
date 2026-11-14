@@ -9,7 +9,7 @@ import com.xinfei.xfdj.common.web.R;
 import com.xinfei.xfdj.modules.order.dto.WorkbenchResp;
 import com.xinfei.xfdj.modules.order.service.TherapistWorkbenchService;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
-import com.xinfei.xfdj.modules.therapist.util.TherapistContext;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 
 /**
  * 技师工作台接口（08 §3.3）。

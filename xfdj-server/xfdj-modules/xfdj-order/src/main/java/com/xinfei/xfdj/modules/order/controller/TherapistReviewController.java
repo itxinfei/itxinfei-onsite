@@ -9,7 +9,7 @@ import com.xinfei.xfdj.common.web.R;
 import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.modules.order.dto.TherapistReviewResp;
 import com.xinfei.xfdj.modules.order.service.ReviewService;
-import com.xinfei.xfdj.modules.therapist.util.TherapistContext;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 
 /**
  * 技师端我的评价接口（08 §3.8 GET /api/v1/therapist/reviews）。

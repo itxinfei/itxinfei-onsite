@@ -16,7 +16,7 @@ import com.xinfei.xfdj.modules.therapist.dto.ScheduleRestReq;
 public interface TherapistScheduleService {
 
     /**
-     * 查询某日排班（08 §3.6 GET /schedules?date=）。
+     * 查询某日排班（08 §3.6 GET /schedule?date=）。
      *
      * @param therapistId 技师 ID
      * @param date        日期 yyyy-MM-dd
@@ -25,7 +25,7 @@ public interface TherapistScheduleService {
     ScheduleDayResp getSchedules(Long therapistId, String date);
 
     /**
-     * 批量设置排班（08 §3.6 POST /schedules/batch-update，按日覆盖）。
+     * 批量设置排班（08 §3.6 POST /schedule/batch-update，按日覆盖）。
      *
      * @param therapistId 技师 ID
      * @param req         日期 + 时段列表
@@ -33,7 +33,7 @@ public interface TherapistScheduleService {
     void batchUpdate(Long therapistId, ScheduleBatchUpdateReq req);
 
     /**
-     * 设置休息（08 §3.6 POST /schedules/rest，批量清空指定日期排班）。
+     * 设置休息（08 §3.6 POST /schedule/rest，批量清空指定日期排班）。
      *
      * @param therapistId 技师 ID
      * @param req         休息日期列表

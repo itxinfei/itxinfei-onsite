@@ -551,7 +551,7 @@ CREATE TABLE `order_status_log` (
     `from_status`      TINYINT          DEFAULT NULL,
     `to_status`        TINYINT          NOT NULL,
     `event`            VARCHAR(64)      NOT NULL COMMENT '转换事件名(pay/assign/grab/depart/arrive/start/complete/confirm_start/confirm_end/confirm_timeout/review/settle/refund/rollback等,对齐25 §2.1;G9验收双确认6→6a→7留痕统一归本表)',
-    `operator_type`    TINYINT          NOT NULL COMMENT '1用户/2商户/3技师/4运营/5系统(与25附录A统一;v1.2拆分运营与系统)',
+    `operator_type`    TINYINT          NOT NULL COMMENT '1用户/2商户/3技师/4运营/5系统/6商户代操作(与25附录A统一;v1.2拆分运营与系统;v1.28补6=MERCHANT_DELEGATE双主体留痕)',
     `operator_id`      BIGINT UNSIGNED  DEFAULT NULL,
     `reason`           VARCHAR(256)     DEFAULT NULL,
     `created_at`       DATETIME(6)     NOT NULL DEFAULT CURRENT_TIMESTAMP(6),

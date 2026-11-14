@@ -1,0 +1,13 @@
+/**
+ * Therapist 模块对外契约 DTO 子包（13 §16.1：api = 接口 + DTO）。
+ *
+ * <p>与 {@code com.xinfei.xfdj.modules.therapist.api} 同属命名接口 {@code "TherapistApi"}，
+ * 使 DTO 类型对 order / ticket 等模块可见（Modulith 默认仅暴露命名接口包及其下被声明子包，O-77）。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+@NamedInterface("TherapistApi")
+package com.xinfei.xfdj.modules.therapist.api.dto;
+
+import org.springframework.modulith.NamedInterface;
