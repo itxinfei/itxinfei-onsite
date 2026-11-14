@@ -243,7 +243,7 @@ body { background: var(--color-paper-2); }
 .tech-empty a { color: var(--color-accent-ink); font-size: 13px; font-weight: 600; text-decoration: none; }
 
 /* 排序菜单（贴在 sec-head 下方，轻量浮层） */
-.sortmenu { position: absolute; z-index: 40; display: none; min-width: 132px; padding: 6px; border-radius: 12px; background: var(--color-paper); box-shadow: 0 8px 24px -8px oklch(30% 0.03 160 / 0.42); }
+.sortmenu { position: absolute; z-index: var(--z-dropdown); display: none; min-width: 132px; padding: 6px; border-radius: 12px; background: var(--color-paper); box-shadow: 0 8px 24px -8px oklch(30% 0.03 160 / 0.42); }
 .sortmenu.is-open { display: block; animation: sortIn 180ms cubic-bezier(0.16, 1, 0.3, 1); }
 .sortmenu button { display: flex; width: 100%; align-items: center; gap: 6px; padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--color-ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .sortmenu button[aria-checked="true"] { color: var(--color-accent-ink); font-weight: 700; background: var(--color-accent-soft); }
@@ -253,10 +253,10 @@ body { background: var(--color-paper-2); }
 @keyframes sortIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
 /* 底部弹层：预约确认 */
-.sheet-scrim { position: fixed; inset: 0; z-index: 200; display: none; background: oklch(18% 0.02 160 / 0.42); backdrop-filter: blur(2px); }
+.sheet-scrim { position: fixed; inset: 0; z-index: var(--z-modal); display: none; background: oklch(18% 0.02 160 / 0.42); backdrop-filter: blur(2px); }
 .sheet-scrim.is-open { display: block; animation: scrimIn 240ms ease-out; }
 @keyframes scrimIn { from { opacity: 0; } to { opacity: 1; } }
-.sheet { position: fixed; left: 50%; bottom: 0; z-index: 201; display: none; flex-direction: column; width: 100%; max-width: var(--mobile); max-height: 86dvh; transform: translateX(-50%); border-radius: 22px 22px 0 0; background: var(--color-paper); box-shadow: 0 -12px 40px -18px oklch(30% 0.04 160 / 0.5); }
+.sheet { position: fixed; left: 50%; bottom: 0; z-index: calc(var(--z-modal) + 1); display: none; flex-direction: column; width: 100%; max-width: var(--mobile); max-height: 86dvh; transform: translateX(-50%); border-radius: 22px 22px 0 0; background: var(--color-paper); box-shadow: 0 -12px 40px -18px oklch(30% 0.04 160 / 0.5); }
 .sheet.is-open { display: flex; animation: sheetIn 320ms cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes sheetIn { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
 .sheet__grab { flex: none; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 999px; background: var(--color-rule-strong); }
@@ -296,7 +296,7 @@ body { background: var(--color-paper-2); }
 @keyframes tickPop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
 
 /* 轻提示 */
-.toast { position: fixed; left: 50%; bottom: 108px; z-index: 210; transform: translate(-50%, 8px); padding: 10px 16px; border-radius: 999px; background: oklch(24% 0.02 160 / 0.92); color: oklch(99% 0 0); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, 8px); padding: 10px 16px; border-radius: 999px; background: oklch(24% 0.02 160 / 0.92); color: oklch(99% 0 0); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
 /* 键盘可达：只在键盘导航时出现焦点环 */
@@ -847,7 +847,7 @@ body { background: var(--color-paper-2); }
   function money() {
     var base = state.price;
     var extra = state.dur === 60 ? 0 : (state.dur === 90 ? 60 : 118);
-    return base + extra;
+    return Math.round(base + extra);
   }
   function render() {
     sheet.querySelector('.sheet__who p').textContent = state.name + ' · ' + state.item;
@@ -856,7 +856,10 @@ body { background: var(--color-paper-2); }
     sheet.querySelector('.sheet__sum b i').textContent = money();
   }
   function openSheet(data, trigger) {
-    Object.keys(data).forEach(function (k) { if (data[k]) state[k] = data[k]; });
+    Object.keys(data).forEach(function (k) {
+      if (!data[k]) return;
+      state[k] = (k === 'price' || k === 'dur') ? parseInt(data[k], 10) : data[k];
+    });
     state.dur = 60; state.time = '19:40';
     if (data && data.dur) {
       var want = parseInt(data.dur, 10);
