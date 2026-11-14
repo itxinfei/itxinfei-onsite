@@ -117,8 +117,8 @@ body { background: var(--color-paper-2); }
 /* ============ 双栏推荐：左套餐轮播 + 右头像阵列 ============ */
 .section { margin-top: 22px; padding-inline: 11px; }
 .sec-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; padding-left: 9px; }
-.sec-head h2 { position: relative; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: #192422; }
-.sec-head h2::after { content: ""; position: absolute; right: -10px; top: 7px; width: 24px; height: 17px; border-radius: 999px; background: oklch(96.4% 0.028 26); z-index: -1; }
+.sec-head h2 { position: relative; isolation: isolate; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: #192422; }
+.sec-head h2::after { content: ""; position: absolute; right: -18px; top: 4px; width: 34px; height: 18px; border-radius: 999px; background: oklch(94.4% 0.042 26); transform: rotate(-9deg); z-index: -1; }
 .sec-head h2.is-green::after { background: oklch(97.2% 0.032 162); }
 .sec-head .sub { font-size: var(--text-xs); color: var(--color-muted); }
 .sec-head .sub--btn { display: inline-flex; align-items: center; gap: 1px; padding: 3px 6px 3px 7px; margin-left: -4px; border: 0; border-radius: 999px; background: transparent; color: var(--color-muted); font: inherit; font-size: var(--text-xs); line-height: 1; cursor: pointer; }
@@ -167,10 +167,10 @@ body { background: var(--color-paper-2); }
 .people__group:nth-child(1) { background: #F3FFFC; border-radius: var(--radius-card) var(--radius-card) 0 0; padding-top: 10px; }
 .people__group:nth-child(2) { background: oklch(97.6% 0.02 35); border-radius: 0 0 var(--radius-card) var(--radius-card); }
 .people__label { position: relative; display: flex; align-items: center; gap: 4px; padding: 0 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: #192422; }
-.people__label .hl { position: relative; }
+.people__label .hl { position: relative; isolation: isolate; }
 .people__label .hl::after { content: ""; position: absolute; right: -7px; top: 2px; width: 21px; height: 17px; border-radius: 999px; z-index: -1; }
-.people__group:nth-child(1) .people__label .hl::after { background: oklch(96.5% 0.028 168); }
-.people__group:nth-child(2) .people__label .hl::after { background: oklch(97.4% 0.016 28); }
+.people__group:nth-child(1) .people__label .hl::after { background: oklch(94.4% 0.05 168); }
+.people__group:nth-child(2) .people__label .hl::after { background: oklch(94.6% 0.04 26); }
 .people__label a { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--color-muted); text-decoration: none; }
 .people__row { display: flex; justify-content: space-around; padding: 0 var(--space-2xs); }
 .person { display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; font: inherit; cursor: pointer; }
