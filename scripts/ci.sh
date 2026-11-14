@@ -188,8 +188,12 @@ fi
 # ---------- 6 部署 ----------
 if [ "${WITH_DEPLOY:-0}" = "1" ]; then
   stage "6. 部署（后台 Java + 四个前端容器）"
-  run "compose up backend" bash -c "cd '$SRC/deploy' && docker compose -f docker-compose.single.yml -f docker-compose.vm.yml up -d --no-deps app"
-  run "compose up web" bash -c "cd '$SRC/deploy' && docker compose -f docker-compose.single.yml -f docker-compose.vm.yml --profile web up -d --no-deps web-user web-therapist web-merchant web-admin"
+  # 密钥文件放仓库外（clone 里没有 .env），compose 用 --env-file 指过去
+  STACK_ENV="${CI_STACK_ENV:-$CI_ROOT/stack.env}"
+  ENVARG=""
+  [ -f "$STACK_ENV" ] && ENVARG="--env-file $STACK_ENV"
+  run "compose up backend" bash -c "cd '$SRC/deploy' && docker compose $ENVARG -f docker-compose.single.yml -f docker-compose.vm.yml up -d --no-deps app"
+  run "compose up web" bash -c "cd '$SRC/deploy' && docker compose $ENVARG -f docker-compose.single.yml -f docker-compose.vm.yml --profile web up -d --no-deps web-user web-therapist web-merchant web-admin"
   run "health backend" bash -c 'for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/actuator/health | grep -q "\"status\":\"UP\"" && echo UP && break; sleep 2; done; curl -fsS http://127.0.0.1:8080/actuator/health >/dev/null'
   run "health web" bash -c '
     fail=0
