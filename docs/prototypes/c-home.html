@@ -6,7 +6,7 @@
 <meta name="description" content="心飞到家 C 端小程序首页视觉稿：到达时段优先的到家服务入口，含服务分类、就近技师、套餐与真实评价。">
 <title>心飞到家 · C 端首页 · 视觉稿</title>
 <style>
-/* 心飞到家 · C 端首页 · 东郊到家设计语言 v2.1
+/* 心飞到家 · C 端首页 · 东郊到家设计语言 v2.3
  * nav: 顶部城市/搜索 + 四入口底栏 · signature: 深墨绿渐变首屏 + 到达时段轨
  * 动效：首屏入场一次，卡片悬停抬升，时段轨切换过渡，禁用 reduced-motion */
 @import url("./app.css");
@@ -44,9 +44,9 @@ body { background: var(--color-paper-2); }
 .slot:hover { background: oklch(100% 0 0 / 0.12); }
 .slot .num { font-size: var(--text-md); font-weight: 600; }
 .slot small { font-size: var(--text-2xs); color: oklch(100% 0 0 / 0.62); }
-.slot[aria-pressed="true"] { background: oklch(100% 0 0); color: var(--color-accent-ink); box-shadow: 0 2px 8px oklch(40% 0.1 30 / 0.2); }
+.slot[aria-pressed="true"] { background: oklch(100% 0 0); color: var(--color-accent-ink); box-shadow: 0 2px 8px oklch(40% 0.1 160 / 0.2); }
 .slot[aria-pressed="true"] small { color: var(--color-accent-deep); }
-.eta__cta.btn--primary { display: flex; width: 100%; min-height: 44px; margin-top: var(--space-sm); font-size: var(--text-base); background: oklch(100% 0 0); color: var(--color-accent-ink); border-color: oklch(100% 0 0); box-shadow: 0 4px 12px -6px oklch(40% 0.1 30 / 0.35); }
+.eta__cta.btn--primary { display: flex; width: 100%; min-height: 44px; margin-top: var(--space-sm); font-size: var(--text-base); background: oklch(100% 0 0); color: var(--color-accent-ink); border-color: oklch(100% 0 0); box-shadow: 0 4px 12px -6px oklch(40% 0.1 160 / 0.35); }
 .eta__cta.btn--primary:hover { background: oklch(98% 0.01 70); }
 .eta__note { margin-top: var(--space-xs); font-size: var(--text-xs); color: oklch(100% 0 0 / 0.8); display: flex; align-items: center; gap: var(--space-xs); }
 .eta__note svg { flex: none; }
@@ -63,7 +63,7 @@ body { background: var(--color-paper-2); }
 .kk { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); padding: var(--space-sm); border-radius: var(--radius-card); background: var(--color-paper); box-shadow: var(--shadow-card); text-decoration: none; color: var(--color-ink); transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
 .kk:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .kk__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; }
-.kk--red .kk__icon { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.kk--green .kk__icon { background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .kk--amber .kk__icon { background: var(--color-warn-soft); color: var(--color-warn-text); }
 .kk--gold .kk__icon { background: oklch(96% 0.045 85); color: oklch(58% 0.13 75); }
 .kk--rose .kk__icon { background: oklch(96% 0.035 15); color: oklch(55% 0.14 15); }
@@ -206,7 +206,7 @@ body { background: var(--color-paper-2); }
       <span class="sub">6 类服务 · 全部可预约</span>
     </div>
     <div class="kk-grid">
-      <a class="kk kk__flag kk--red" href="#shoulder">
+      <a class="kk kk__flag kk--green" href="#shoulder">
         <span class="kk__icon">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M4 19c0-4 3.6-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M9 14.5c1-1.2 2-1.8 3-1.8s2 .6 3 1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </span>
