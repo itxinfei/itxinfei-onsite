@@ -23,7 +23,7 @@
 
 根目录：`docs/logo/`。共 14 份位图：**只有 favicon 三档是真正的 PNG，其余 11 份扩展名为 `.png` 但实测为 JPEG 编码**；全部为 RGB 24bpp，无 Alpha 通道。编码与留白缺陷实测见 §七，透明版见第六节待办。
 
-> **v1.2 目录口径**：`master/`、`icon/`、`favicon/`、`merchandise/` 是本轮之前的"原始交付档案"（含上述缺陷，只作溯源，不再进界面）；新增可落位资产在 `symbol/`、`app/`、`web/`、`wechat/`、`pc/`、`tabbar/`、`content/`、`svg/`、`lockup/`、`preview/`，共 165 件（含金三件套），见 §十四。
+> **v1.2 目录口径**：`master/`、`icon/`、`favicon/`、`merchandise/` 是本轮之前的"原始交付档案"（含上述缺陷，只作溯源，不再进界面）；新增可落位资产在 `symbol/`、`app/`、`web/`、`wechat/`、`pc/`、`tabbar/`、`content/`、`svg/`、`lockup/`、`preview/`，共 166 件（含金三件套与 README 横幅），见 §十四。
 
 ### `master/` 母版与标准组合
 
@@ -386,10 +386,11 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | **v1.1** | **2026-11-14** | **实测核验与缺口清单入册**：① §二 头部与状态列按实测回写（14 份位图中 11 份为 JPEG 编码、全部无 Alpha）；② 新增 §七 实测核验（编码 / 留白 / 16px 可辨性 / 与原自述差异）；③ 新增 §八 缺口清单（Web 8 项、小程序 7 项、App 9 项、PC 3 项、内容 8 项、矢量 6 项、配置 5 项，含优先级）；④ 新增 §九 前端现状对照（四工程 favicon / 17 张 App 图标 / tabbar / logo.svg 均为 unibest 模板，路径可直接替换）；⑤ 新增 §十 规格与导出规范（命名、格式矩阵、安全区、导出命令、8 条质检）；⑥ 新增 §十一 三批施工顺序与 §十二 三项待拍板。作者：AI 实测 |
 | **v1.2** | **2026-11-14** | **全触点资产落地（149 件）**：① 按母版重建图形标，产出 5 套透明底变体 + 2 个 2048 主图 + 圆角图标 3 档；② 出齐 iOS 13 档 / Android 5 密度 + 自适应 2 层 / 商店 5 档 / 鸿蒙 216 / 通知栏 5 档 / 启动图 4 档；③ Web 出 `favicon.ico`（16·24·32·48·64 五帧）+ PNG 8 档 + apple-touch + PWA 3 档 + og 2 张；④ 小程序头像 4 张 + 分享图 1 张；⑤ PC 字标 6 档 + 图形标 6 档；⑥ TabBar 五套 ×2 态；⑦ 内容位：默认头像 3 档、空态 6 张、等级徽标 4 枚、地图 marker 4 张；⑧ 矢量源 29 份（`svg/`）；⑨ §十二 三项拍板结论入表、§十五 变体选型、§十六 官网 M1、§十七 脚本与复现、§十八 遗留项。 |
 | **v1.3** | **2026-11-14** | **前端接线与高级感配色**：① 四工程图标位全部替换为品牌图（favicon 4 份、App 图标 17×2、TabBar 各 10、logo/logo-mark、默认头像、apple-touch、后台 brand 目录 16 份）；② TabBar 选中色定为 `#0C6B50`、未选中 `#8A8A8A`，`tabbar/config.ts` 由 unocss 图标切到 image 图标；③ 标题与 `manifest.json` 名称改「心飞到家」；④ 新增等级徽标阶梯版与全金版（12 枚 PNG + 12 份 SVG），金色渐变只用于 UI 内容层；⑤ `uni build` H5 通过，产物与观感核验完成；⑥ 新增 §十九 接线记录。资产总数 149 → 165。 |
+| **v1.4** | **2026-11-14** | **仓库头图与全量入库**：① 新增 `web/logo-banner-1200x400.png`（深墨绿 `#084B39` 底 + 白组合标居中，`build_readme_hero.py` 生成），替换根 `README.md` 头部旧图 `docs/logo/lockup/lockup-horizontal.png`（该图为 JPEG 伪 png、带白底、内容仅占画布 80%×29%）；② 根 README 的品牌资产区从"旧 14 份原始档案"改为新资产展示（主视觉/母版、组合标、5 套透明变体、App 与 favicon、物料示意），并把透明叠放规则写进使用规则；③ 全量入库：`docs/logo/` 166 件 + `frontend/` 四工程 126 件，提交 `f3fb5e8`，文档订正提交 `ef01ef8`。 |
 
 ---
 
-## 十四、v1.2 交付清单（165 件，全部可落位）
+## 十四、v1.2 交付清单（166 件，全部可落位）
 
 > §八那本"缺什么"的台账，到这里已经从"待补"变成"已有"。本节按分组给出文件、用途与 Alpha 口径；逐文件的像素、色彩模式、是否带 Alpha、体积，见 `preview/manifest.txt`（由 `manifest.py` 自动生成，随时可重跑）。
 
@@ -399,7 +400,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 |---|---|---|---|
 | `symbol/` | 13 | 5 个 2048 主图（盘薄荷/盘白/负形薄荷/负形白/满版方）+ 5 套透明变体（1024）+ 圆角图标 3 档 | 除满版方外全部透明 |
 | `app/` | 34 | iOS 13 档、Android 5 密度、自适应 2 层、商店 5 档、启动图 4 档、通知栏 5 档 | iOS/商店/启动图**无** Alpha；Android/通知**有** |
-| `web/` | 21 | `favicon.ico`（5 帧）、favicon PNG 8 档、apple-touch、PWA 3 档、og 2 张、字标 6 档 | favicon 有；touch/og/PWA 无 |
+| `web/` | 22 | `favicon.ico`（5 帧）、favicon PNG 8 档、apple-touch、PWA 3 档、og 2 张、字标 6 档、README 横幅 1 张 | favicon 有；touch/og/PWA/横幅无 |
 | `wechat/` | 5 | 头像 4 张（透明/不透明各 2 档）、分享图 1 张 | 头像两种都给，分享图不透明 |
 | `pc/` | 12 | 字标深/浅各 3 档、图形标薄荷/白各 3 档 | 全部透明 |
 | `tabbar/` | 10 | 首页/订单/消息/我的/关于 ×2 态，81×81 | 透明 |
@@ -446,6 +447,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | `og-1200x630.png` | 1200×630 | 微信/微博/LinkedIn 分享卡 |
 | `og-square-1080.png` | 1080×1080 | 朋友圈方图、小红书 |
 | `logo-horizontal-{color,white}-{560,280,140}.png` | 560 / 280 / 140 宽 | 官网导航（白底用 color、深色区用 white） |
+| `logo-banner-1200x400.png` | 1200×400 | 深墨绿底 + 白组合标：仓库 `README.md` 头图、官网 hero、对外介绍页页眉；饱和度与三色体系一致，浅/深主题下都不糊 |
 
 16 / 24 / 32 三档走"光学小尺寸"通道：在目标分辨率直接算覆盖率，并把负形对比度提一档，避免细线糊成一团（对比图 `preview/qa-small.png`）。
 
@@ -624,6 +626,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | `build_assets.py` | 母版重建：几何圆盘 + 负形重采样 → 5 个 2048 主图 → 各端图标 | `symbol/`、`app/ios`、`app/android`、`app/adaptive`、`app/store`、`web/favicon*`、`web/pwa*` |
 | `build_extras.py` | 白底/黑底母版去底，拆出整条字标与纯字标 | `lockup/`、`pc/`、`web/logo-horizontal-*`、`wechat/avatar-*` |
 | `build_compose.py` | 版式合成：OG、方图、小程序分享、启动图 | `web/og-*`、`wechat/share-*`、`app/splash/*` |
+| `build_readme_hero.py` | 仓库头图：深墨绿底 + 白组合标 1200×400（另出 b/c 候选供比对） | `web/logo-banner-1200x400.png`、`preview/readme-hero-{a,b,c}.png` |
 | `build_ui.py` | 界面图标位绘制（线宽 6@162 统一） | `tabbar/`、`content/` |
 | `build_notify.py` | 通知栏单色图标 | `app/notification/*` |
 | `trace_svg.py` | 轮廓追踪 + RDP 简化内核，出图形标与字标 SVG | `svg/icon-symbol*`、`svg/wordmark*` |
