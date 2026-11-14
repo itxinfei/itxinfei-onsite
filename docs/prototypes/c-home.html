@@ -117,8 +117,9 @@ body { background: var(--color-paper-2); }
 /* ============ 双栏推荐：左套餐轮播 + 右头像阵列 ============ */
 .section { margin-top: 22px; padding-inline: 11px; }
 .sec-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; padding-left: 9px; }
-.sec-head h2 { position: relative; font-size: 15px; font-weight: 800; }
-.sec-head h2::after { content: ""; position: absolute; right: -9px; top: 3px; width: 15px; height: 15px; border-radius: 50%; background: var(--color-alert-soft); opacity: 0.75; z-index: -1; }
+.sec-head h2 { position: relative; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: #192422; }
+.sec-head h2::after { content: ""; position: absolute; right: -10px; top: 7px; width: 24px; height: 17px; border-radius: 999px; background: oklch(96.4% 0.028 26); z-index: -1; }
+.sec-head h2.is-green::after { background: oklch(97.2% 0.032 162); }
 .sec-head .sub { font-size: var(--text-xs); color: var(--color-muted); }
 .sec-head .sub--btn { display: inline-flex; align-items: center; gap: 1px; padding: 3px 6px 3px 7px; margin-left: -4px; border: 0; border-radius: 999px; background: transparent; color: var(--color-muted); font: inherit; font-size: var(--text-xs); line-height: 1; cursor: pointer; }
 .sec-head .sub--btn b { font-weight: 600; }
@@ -131,8 +132,8 @@ body { background: var(--color-paper-2); }
 .reco__col { display: flex; flex-direction: column; min-width: 0; }
 
 /* 左：套餐轮播卡 */
-.deal { background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; }
-.deal__cover { position: relative; display: grid; place-items: center; height: 90px; background: linear-gradient(135deg, var(--color-accent-mid), var(--color-accent-soft)); overflow: hidden; }
+.deal { width: 112px; margin-inline: auto; background: var(--color-paper); border-radius: 12px; box-shadow: var(--shadow-card); }
+.deal__cover { position: relative; display: grid; place-items: center; height: 104px; border: 2px solid #FF7440; border-radius: 12px; background: linear-gradient(135deg, var(--color-accent-mid), var(--color-accent-soft)); overflow: hidden; }
 .deal__cover > img.cover-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* 封面左下角渐变压底，保证时长/卖点白字可读 */
 .deal__cover::after { content: ""; position: absolute; inset: auto 0 0 0; height: 56px; background: linear-gradient(180deg, transparent, oklch(20% 0.02 160 / 0.55)); pointer-events: none; }
@@ -144,18 +145,18 @@ body { background: var(--color-paper-2); }
 .deal__drop { position: absolute; top: 4px; right: 4px; display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; padding: 2px 4px; font-size: 13px; border-radius: var(--radius-xs); background: var(--color-alert); color: oklch(100% 0 0); font-weight: 700; }
 .deal__drop small { font-size: 9px; font-weight: 500; opacity: 0.92; }
 /* 封面右下大红价角标（对齐东郊：现价红底白字 + 划线原价） */
-.deal__price-tag { position: absolute; right: var(--space-2xs); bottom: var(--space-2xs); z-index: 1; display: inline-flex; align-items: baseline; gap: var(--space-2xs); padding: 3px var(--space-2xs); border-radius: var(--radius-xs) 0 0 var(--radius-xs); background: var(--color-alert); color: oklch(100% 0 0); }
-.deal__price-tag b { font-family: var(--font-num); font-size: var(--text-md); font-weight: 700; }
-.deal__price-tag s { font-size: 10px; color: oklch(100% 0 0 / 0.85); }
-.deal__body { padding: 8px 10px 10px; }
-.deal__name { font-size: 17px; font-weight: 800; line-height: 1.15; }
-.deal__tagline { margin-top: 4px; display: table; padding: 2px 5px; border-radius: 4px; background: var(--color-alert-soft); font-size: 11px; color: var(--color-alert-text); }
+.deal__price-tag { position: absolute; inset: auto 0 0 0; z-index: 1; display: flex; align-items: stretch; height: 20px; }
+.deal__price-tag b { display: inline-flex; align-items: center; padding: 0 7px; border-radius: 0 0 10px 0; background: var(--color-alert); color: oklch(100% 0 0); font-family: var(--font-num); font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.deal__price-tag s { flex: 1; min-width: 0; display: inline-flex; align-items: center; padding: 0 6px; border-radius: 0 0 0 10px; background: oklch(97% 0.004 90 / 0.95); color: var(--color-muted); font-size: 9px; white-space: nowrap; text-decoration: none; }
+.deal__body { padding: 7px 8px 20px; }
+.deal__name { font-size: 18px; font-weight: 800; line-height: 1.15; color: #192422; }
+.deal__tagline { margin-top: 2px; font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; white-space: nowrap; color: #F3A597; }
 .deal__price { display: flex; align-items: baseline; gap: 5px; margin-top: 4px; }
 .deal__price b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-2xl); font-weight: 700; color: var(--color-alert); letter-spacing: -0.02em; }
 .deal__price s { font-size: var(--text-2xs); color: var(--color-muted); }
-.deal__priceline { display: flex; align-items: baseline; gap: 5px; margin-top: 5px; }
-.deal__priceline b { font-family: var(--font-num); font-size: 20px; line-height: 1; font-weight: 700; color: var(--color-alert); }
-.deal__priceline span { font-size: 11px; color: var(--color-muted); }
+.deal__priceline { display: flex; align-items: center; gap: 5px; margin-top: 4px; line-height: 1; }
+.deal__priceline b { font-family: var(--font-num); font-size: 20px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; color: var(--color-alert); }
+.deal__priceline span { font-size: 11px; line-height: 1; color: var(--color-muted); }
 .deal__dots { display: flex; gap: 4px; margin-top: var(--space-xs); }
 .deal__dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--color-rule-strong); }
 .deal__dots i.on { width: 14px; border-radius: var(--radius-pill); background: var(--color-accent); }
@@ -163,16 +164,18 @@ body { background: var(--color-paper-2); }
 /* 右：头像阵列分组（浅薄荷底，对齐东郊） */
 .people { display: flex; flex-direction: column; gap: 0; padding: 8px 0 0; background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .people__group { display: flex; flex-direction: column; gap: 4px; padding: 0 0 8px; }
+.people__group:nth-child(1) { background: #F3FFFC; border-radius: var(--radius-card) var(--radius-card) 0 0; padding-top: 10px; }
 .people__group:nth-child(2) { background: oklch(97.6% 0.02 35); border-radius: 0 0 var(--radius-card) var(--radius-card); }
-.people__label { position: relative; display: flex; align-items: center; gap: 4px; padding: 0 10px; font-size: 16px; font-weight: 800; }
-.people__label::before { content: ""; width: 14px; height: 14px; border-radius: 50%; opacity: 0.45; }
-.people__group:nth-child(1) .people__label::before { background: var(--color-accent); }
-.people__group:nth-child(2) .people__label::before { background: var(--color-alert); }
+.people__label { position: relative; display: flex; align-items: center; gap: 4px; padding: 0 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: #192422; }
+.people__label .hl { position: relative; }
+.people__label .hl::after { content: ""; position: absolute; right: -7px; top: 2px; width: 21px; height: 17px; border-radius: 999px; z-index: -1; }
+.people__group:nth-child(1) .people__label .hl::after { background: oklch(96.5% 0.028 168); }
+.people__group:nth-child(2) .people__label .hl::after { background: oklch(97.4% 0.016 28); }
 .people__label a { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--color-muted); text-decoration: none; }
 .people__row { display: flex; justify-content: space-around; padding: 0 var(--space-2xs); }
 .person { display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; font: inherit; cursor: pointer; }
 .person .avatar { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; }
-.person__name { font-size: 13px; color: var(--color-ink); }
+.person__name { font-size: 15px; font-weight: 500; color: #192422; }
 
 /* 推荐商户行 */
 .merch { position: relative; display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm); background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -459,20 +462,19 @@ body { background: var(--color-paper-2); }
           <span class="deal__drop"><small>直降</small>¥40</span>
           <span class="deal__dur">80 分钟</span>
           <span class="deal__points"><span>✓ 祛湿通络</span><span>✓ 激活能量</span></span>
-          <span class="deal__price-tag"><s>¥198</s><b>¥158</b></span>
+          <span class="deal__price-tag"><s>原价 ¥198</s><b>¥158</b></span>
         </div>
         <div class="deal__body">
           <p class="deal__name">肩颈疏通</p>
           <p class="deal__tagline">释放压力 舒缓疲劳</p>
           <div class="deal__priceline"><b>¥158</b><span>已售 2.3k</span></div>
-          <div class="deal__dots"><i class="on"></i><i></i><i></i></div>
         </div>
       </article>
       </div>
 
       <div class="people">
         <div class="people__group">
-          <p class="people__label">新人上线 <a href="#new">更多 ›</a></p>
+          <p class="people__label"><span class="hl">新人上线</span> <a href="#new">更多 ›</a></p>
           <div class="people__row">
             <button class="person" type="button"><span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-senior.jpg" alt=""></span><span class="person__name">孙佳琪</span></button>
             <button class="person" type="button"><span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-expert.jpg" alt=""></span><span class="person__name">庄晓笑</span></button>
@@ -480,7 +482,7 @@ body { background: var(--color-paper-2); }
           </div>
         </div>
         <div class="people__group">
-          <p class="people__label">极速达 <a href="#fast">更多 ›</a></p>
+          <p class="people__label"><span class="hl">极速达</span> <a href="#fast">更多 ›</a></p>
           <div class="people__row">
             <button class="person" type="button"><span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-care.jpg" alt=""></span><span class="person__name">钱佳惠</span></button>
             <button class="person" type="button"><span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-senior.jpg" alt=""></span><span class="person__name">卜雪</span></button>
