@@ -22,8 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 技师端接单与履约接口（08 §3.4 / §3.5）。
  *
- * <p>M1 过渡：技师端暂无 Sa-Token 鉴权，以请求头 X-Therapist-Id 标识身份
- * （{@link TherapistContext}），M2 接入 StpLogic("therapist") 后替换为会话取值。
+ * <p>鉴权：全局拦截器对 {@code /api/v1/therapist/**} 做双主体登录态兜底（08 §3），
+ * 身份经 {@link TherapistContext} 从会话取（不再信任请求头裸值，O-78）。
  *
  * @author xfdj
  * @since 1.0.0
@@ -35,41 +35,44 @@ public class TherapistOrderController {
 
     private final DispatchService dispatchService;
     private final FulfillmentService fulfillmentService;
+    private final TherapistContext therapistContext;
 
-    public TherapistOrderController(DispatchService dispatchService, FulfillmentService fulfillmentService) {
+    public TherapistOrderController(DispatchService dispatchService, FulfillmentService fulfillmentService,
+                                    TherapistContext therapistContext) {
         this.dispatchService = dispatchService;
         this.fulfillmentService = fulfillmentService;
+        this.therapistContext = therapistContext;
     }
 
     /** 接单确认（2→2 自环，08 §3.4）。 */
     @PostMapping("/{orderNo}/accept")
     public R<String> accept(@PathVariable String orderNo) {
-        dispatchService.acceptByTherapist(TherapistContext.requireTherapistId(), orderNo);
+        dispatchService.acceptByTherapist(therapistContext.requireTherapistId(), orderNo);
         return R.ok("接单确认成功");
     }
 
     /** 抢单（1→2，CAS 竞争，08 §3.4）。 */
     @PostMapping("/{orderNo}/grab")
     public R<String> grab(@PathVariable String orderNo) {
-        dispatchService.grab(TherapistContext.requireTherapistId(), orderNo);
+        dispatchService.grab(therapistContext.requireTherapistId(), orderNo);
         return R.ok("抢单成功");
     }
 
     /** 拒单回池（2→1，08 §3.4）。 */
     @PostMapping("/{orderNo}/reject")
     public R<String> reject(@PathVariable String orderNo, @Valid @RequestBody RejectReq req) {
-        dispatchService.rejectByTherapist(TherapistContext.requireTherapistId(), orderNo, req);
+        dispatchService.rejectByTherapist(therapistContext.requireTherapistId(), orderNo, req);
         return R.ok("拒单成功");
     }
 
-    /** 我的已派单列表（status=2，08 §3.4）。 */
-    @GetMapping("/dispatched")
+    /** 我的已派单列表（status=2，08 §3.4 GET /order/dispatch-list）。 */
+    @GetMapping("/dispatch-list")
     public R<List<DispatchOrderResp>> dispatched() {
-        return R.ok(dispatchService.listDispatchedByTherapist(TherapistContext.requireTherapistId()));
+        return R.ok(dispatchService.listDispatchedByTherapist(therapistContext.requireTherapistId()));
     }
 
-    /** 抢单池（status=1，08 §3.4）。 */
-    @GetMapping("/grab-pool")
+    /** 新单抢单池（status=1，08 §3.4 GET /order/new-pool）。 */
+    @GetMapping("/new-pool")
     public R<List<DispatchOrderResp>> grabPool() {
         return R.ok(dispatchService.listGrabPool());
     }
@@ -77,28 +80,28 @@ public class TherapistOrderController {
     /** 出发（2→3，08 §3.4）。 */
     @PostMapping("/{orderNo}/depart")
     public R<String> depart(@PathVariable String orderNo) {
-        fulfillmentService.depart(TherapistContext.requireTherapistId(), orderNo);
+        fulfillmentService.depart(therapistContext.requireTherapistId(), orderNo);
         return R.ok("出发成功");
     }
 
     /** 到达（3→4，GPS+拍照，08 §3.5）。 */
     @PostMapping("/{orderNo}/arrive")
     public R<String> arrive(@PathVariable String orderNo, @Valid @RequestBody ArriveReq req) {
-        fulfillmentService.arrive(TherapistContext.requireTherapistId(), orderNo, req);
+        fulfillmentService.arrive(therapistContext.requireTherapistId(), orderNo, req);
         return R.ok("到达确认成功");
     }
 
     /** 开始服务（4→5，拍照确认，08 §3.4）。 */
     @PostMapping("/{orderNo}/start")
     public R<String> start(@PathVariable String orderNo, @RequestParam(required = false) String image) {
-        fulfillmentService.start(TherapistContext.requireTherapistId(), orderNo, image);
+        fulfillmentService.start(therapistContext.requireTherapistId(), orderNo, image);
         return R.ok("服务开始");
     }
 
     /** 完成服务（5→6，时长校验，08 §3.4）。 */
     @PostMapping("/{orderNo}/complete")
     public R<String> complete(@PathVariable String orderNo) {
-        fulfillmentService.complete(TherapistContext.requireTherapistId(), orderNo);
+        fulfillmentService.complete(therapistContext.requireTherapistId(), orderNo);
         return R.ok("服务完成");
     }
 }

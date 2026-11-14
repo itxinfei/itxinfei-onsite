@@ -3,7 +3,7 @@ package com.xinfei.xfdj.modules.therapist.api;
 import java.math.BigDecimal;
 import java.util.List;
 
-import com.xinfei.xfdj.modules.therapist.entity.Therapist;
+import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
 
 /**
  * 技师域对外 API（Spring Modulith 跨模块契约，13 §16.1）。
@@ -20,9 +20,9 @@ public interface TherapistApi {
      * 按 ID 查询技师（派单前校验：状态/在线态/归属商户/服务半径）。
      *
      * @param id 技师 ID
-     * @return 实体，不存在返回 null
+     * @return 契约 DTO，不存在返回 null
      */
-    Therapist getById(Long id);
+    TherapistDTO getById(Long id);
 
     /**
      * 统计当前在线技师数（online_status IN 1/2/3，即非离线）。
@@ -76,9 +76,9 @@ public interface TherapistApi {
      *
      * @param cityId 城市 ID（null=不限城市）
      * @param limit  条数上限
-     * @return 技师实体列表，空返回空列表
+     * @return 技师 DTO 列表，空返回空列表
      */
-    List<Therapist> listTopRatedByCity(Integer cityId, int limit);
+    List<TherapistDTO> listTopRatedByCity(Integer cityId, int limit);
 
     /**
      * 技师 GPS 位置上报——GEOADD 写入实时坐标池（08 §7.1 / §3.5，45 矩阵 T7）。

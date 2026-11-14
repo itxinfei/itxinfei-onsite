@@ -14,6 +14,12 @@
     <description>工单与预警模块（ticket 六态机 90-95 · 预警中心 3 类告警规则）</description>
 
     <dependencies>
+        <!-- Spring Modulith @ApplicationModule：业务模块边界显式标注（O-77；provided 不向下游传递） -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>com.xinfei</groupId>
             <artifactId>xfdj-starter</artifactId>

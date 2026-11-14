@@ -48,6 +48,9 @@ public enum OrderEvent {
     /** 改派/回池自环（1→1 回池 / 2→2 改派）。 */
     REASSIGN("reassign"),
 
+    /** 运营强制取消（0/1/2→12，08 §5.5；25 §2.1 行 107/438-440，24 码 40013）。 */
+    ADMIN_CANCEL("admin_cancel"),
+
     /* ---- 履约域（2→3→4→5→6） ---- */
 
     /** 技师接单确认自环（2→2，08 §3.4）。 */
@@ -88,10 +91,16 @@ public enum OrderEvent {
     /** 验收超时 24h 默认通过（6→7，confirm_status→3）。 */
     CONFIRM_TIMEOUT("confirm_timeout"),
 
+    /** 用户确认服务完成自环（6→6，不迁移状态，25 §2.1 行 126）。 */
+    CONFIRM_COMPLETE("confirm_complete"),
+
     /* ---- 评价/分账域（7→8→13） ---- */
 
     /** 评价附属自环（7→7，不迁移状态）。 */
     REVIEW("review"),
+
+    /** 入 7 后 48h 未评自动好评（7→7，status 不迁移，25 §2.1 行 128）。 */
+    AUTO_REVIEW_TIMEOUT("auto_review_timeout"),
 
     /** T+1 分账触发（7→8）。 */
     TRIGGER_SETTLE("settle"),

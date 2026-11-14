@@ -28,7 +28,7 @@ import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.modules.admin.dto.AuditLogResp;
 import com.xinfei.xfdj.modules.admin.entity.AuditLog;
 import com.xinfei.xfdj.modules.admin.mapper.AuditLogMapper;
-import com.xinfei.xfdj.modules.admin.satoken.StpAdminUtil;
+import com.xinfei.xfdj.starter.satoken.StpAdminUtil;
 
 /**
  * 操作审计服务单测（O-39① 异步写：请求线程定格登录态/操作时间，线程池落库＋失败重试）。

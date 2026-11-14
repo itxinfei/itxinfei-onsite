@@ -16,7 +16,7 @@ import com.xinfei.xfdj.modules.catalog.dto.MerchantServiceCreateReq;
 import com.xinfei.xfdj.modules.catalog.dto.MerchantServiceResp;
 import com.xinfei.xfdj.modules.catalog.dto.MerchantServiceUpdateReq;
 import com.xinfei.xfdj.modules.catalog.service.ServiceItemService;
-import com.xinfei.xfdj.modules.merchant.satoken.StpMerchantUtil;
+import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import io.swagger.v3.oas.annotations.tags.Tag;

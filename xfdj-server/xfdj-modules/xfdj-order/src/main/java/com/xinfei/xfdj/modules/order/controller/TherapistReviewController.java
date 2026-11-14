@@ -24,9 +24,11 @@ import com.xinfei.xfdj.modules.therapist.util.TherapistContext;
 public class TherapistReviewController {
 
     private final ReviewService reviewService;
+    private final TherapistContext therapistContext;
 
-    public TherapistReviewController(ReviewService reviewService) {
+    public TherapistReviewController(ReviewService reviewService, TherapistContext therapistContext) {
         this.reviewService = reviewService;
+        this.therapistContext = therapistContext;
     }
 
     /** 我的评价列表（分页，08 §3.8）。 */
@@ -34,7 +36,7 @@ public class TherapistReviewController {
     public R<PageResult<TherapistReviewResp>> reviews(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
-        long therapistId = TherapistContext.requireTherapistId();
+        long therapistId = therapistContext.requireTherapistId();
         return R.ok(reviewService.listByTherapist(therapistId, page, pageSize));
     }
 }

@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 工单详情响应（08 §5.27 `GET /api/v1/admin/cs/tickets/{id}` / `GET /api/v1/customer/cs/tickets/{id}`）。
  *
@@ -47,6 +50,7 @@ public record TicketDetailResp(
 
         String description,
 
+        @JsonSerialize(using = ToStringSerializer.class)
         Long assignedAgentId,
 
         Integer resolutionType,

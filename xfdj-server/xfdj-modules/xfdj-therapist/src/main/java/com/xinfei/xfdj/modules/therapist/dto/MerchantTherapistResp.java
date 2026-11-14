@@ -2,6 +2,9 @@ package com.xinfei.xfdj.modules.therapist.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 商户名下技师列表项（08 §4.2 GET /api/v1/merchant/therapist/list）。
  *
@@ -12,6 +15,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(description = "商户名下技师列表项")
 public record MerchantTherapistResp(
+        @JsonSerialize(using = ToStringSerializer.class)
         @Schema(description = "技师 ID")
         Long id,
 

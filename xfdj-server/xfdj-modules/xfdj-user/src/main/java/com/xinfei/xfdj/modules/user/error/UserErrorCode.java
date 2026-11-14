@@ -23,10 +23,9 @@ public enum UserErrorCode implements ErrorCode {
     ADDRESS_LIMIT_EXCEEDED(20023, "地址簿已达上限（{max} 条）", HttpStatus.BAD_REQUEST),
 
     /**
-     * 地址不存在或不属于当前用户（暂用 20033「订单不存在」404 兜底）。
-     * 24 暂无 C 端「地址不存在」专用码，待补码后切换（45 §8 O-60 待裁，AGENTS §3.4 禁发明码）。
+     * 地址不存在或不属于当前用户（20034，24；O-60 已关闭，05 v3.45 / 24 v1.6）。
      */
-    ADDRESS_NOT_FOUND(20033, "地址不存在", HttpStatus.NOT_FOUND);
+    ADDRESS_NOT_FOUND(20034, "地址不存在", HttpStatus.NOT_FOUND);
 
     private final int code;
     private final String message;

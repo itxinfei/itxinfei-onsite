@@ -2,6 +2,9 @@ package com.xinfei.xfdj.modules.therapist.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 技师已绑定服务项目响应（08 §3.8 GET /api/v1/therapist/services）。
  *
@@ -13,6 +16,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(description = "技师已绑定服务项目")
 public record TherapistServiceResp(
+        @JsonSerialize(using = ToStringSerializer.class)
         @Schema(description = "服务项目 ID")
         Long serviceId,
 

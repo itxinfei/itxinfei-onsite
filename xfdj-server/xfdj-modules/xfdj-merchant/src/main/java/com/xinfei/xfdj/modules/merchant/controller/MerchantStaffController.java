@@ -6,7 +6,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 import com.xinfei.xfdj.common.web.R;
 import com.xinfei.xfdj.modules.merchant.dto.StaffResp;
 import com.xinfei.xfdj.modules.merchant.dto.StaffSaveReq;
-import com.xinfei.xfdj.modules.merchant.satoken.StpMerchantUtil;
+import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
 import com.xinfei.xfdj.modules.merchant.service.MerchantStaffService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

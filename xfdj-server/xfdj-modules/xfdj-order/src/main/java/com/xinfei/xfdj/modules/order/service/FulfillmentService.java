@@ -95,4 +95,15 @@ public interface FulfillmentService {
      * @return 轨迹聚合视图
      */
     OrderTrackResp trackForUser(Long userId, String orderNo);
+
+    /**
+     * 商户端履约轨迹查询（08 §4.5 `GET /api/v1/merchant/order/{orderNo}/track`）。
+     *
+     * <p>商户归属校验（越权防护：仅本商户订单可查轨迹，含 GPS 坐标与拍照凭证）。
+     *
+     * @param merchantId 当前商户 ID（从 Session 获取）
+     * @param orderNo    订单编号
+     * @return 轨迹点列表（按时间升序）
+     */
+    List<TrackPointResp> trackForMerchant(Long merchantId, String orderNo);
 }

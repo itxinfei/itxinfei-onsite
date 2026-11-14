@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.SystemErrorCode;
 import com.xinfei.xfdj.infrastructure.config.ConfigService;
@@ -288,7 +289,7 @@ public class DispatchServiceImpl implements DispatchService {
                 order.getAppointTime(),
                 order.getTherapistId() == null ? null : String.valueOf(order.getTherapistId()),
                 order.getMerchantId() == null ? null : String.valueOf(order.getMerchantId()),
-                order.getAddressSnapshot(),
+                maskAddressSnapshot(order.getAddressSnapshot()),
                 order.getRemark(),
                 order.getCancelReason(),
                 order.getPayTime(),
@@ -381,6 +382,29 @@ public class DispatchServiceImpl implements DispatchService {
             return node.has("address") ? node.get("address").asText() : null;
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    /**
+     * 地址快照脱敏：mask mobile 字段（19 §数据分级，商户端不可见完整手机号；M2 接虚拟号隐私通话）。
+     *
+     * <p>仅脱敏 mobile；address/经纬度为派单必需信息保留原文。JSON 解析异常返回原文（不阻断业务）。
+     */
+    private String maskAddressSnapshot(String json) {
+        if (json == null || json.isBlank()) {
+            return json;
+        }
+        try {
+            ObjectNode node = (ObjectNode) objectMapper.readTree(json);
+            if (node.has("mobile")) {
+                String mobile = node.get("mobile").asText();
+                if (mobile.length() >= 7) {
+                    node.put("mobile", mobile.substring(0, 3) + "****" + mobile.substring(mobile.length() - 4));
+                }
+            }
+            return node.toString();
+        } catch (Exception e) {
+            return json;
         }
     }
 }

@@ -2,6 +2,9 @@ package com.xinfei.xfdj.modules.order.dto;
 
 import java.math.BigDecimal;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 附近技师响应（Redis GEO 召回，08 §4.4 派单辅助 · 11 Week5 任务 3）。
  *
@@ -15,6 +18,7 @@ import java.math.BigDecimal;
  */
 public record NearbyTherapistResp(
 
+        @JsonSerialize(using = ToStringSerializer.class)
         Long therapistId,
 
         String name,

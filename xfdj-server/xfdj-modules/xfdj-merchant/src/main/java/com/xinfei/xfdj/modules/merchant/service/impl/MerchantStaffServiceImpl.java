@@ -9,7 +9,7 @@ import com.xinfei.xfdj.modules.merchant.dto.StaffResp;
 import com.xinfei.xfdj.modules.merchant.dto.StaffSaveReq;
 import com.xinfei.xfdj.modules.merchant.entity.MerchantStaff;
 import com.xinfei.xfdj.modules.merchant.mapper.MerchantStaffMapper;
-import com.xinfei.xfdj.modules.merchant.satoken.StpMerchantUtil;
+import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
 import com.xinfei.xfdj.modules.merchant.service.MerchantStaffService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -25,6 +25,12 @@ public enum TherapistErrorCode implements ErrorCode {
     /** 该商户无权操作此技师（30006）。 */
     MERCHANT_PERMISSION_DENIED(30006, "该商户无权操作此技师", HttpStatus.FORBIDDEN),
 
+    /** 短信验证码错误（20002，24；{arg}=剩余次数；技师端认证复用 C 端口径）。 */
+    SMS_CODE_ERROR(20002, "验证码错误，剩余 {arg} 次", HttpStatus.BAD_REQUEST),
+
+    /** 短信验证码发送过频繁（20003，24；技师端认证复用 C 端口径）。 */
+    SMS_SEND_TOO_FREQUENT(20003, "短信验证码发送过频繁", HttpStatus.TOO_MANY_REQUESTS),
+
     /** 技师排班时间不能早于当前（30023）。 */
     SCHEDULE_DATE_EXPIRED(30023, "技师排班时间不能早于当前", HttpStatus.BAD_REQUEST);
 

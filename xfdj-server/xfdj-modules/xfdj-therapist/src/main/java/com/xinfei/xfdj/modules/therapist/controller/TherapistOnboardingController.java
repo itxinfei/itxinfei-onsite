@@ -22,9 +22,9 @@ import lombok.RequiredArgsConstructor;
 /**
  * 技师入驻接口（08 §3.2）。
  *
- * <p>M1 过渡：技师端暂无 Sa-Token 鉴权，以请求头 X-Therapist-Id 标识身份。
- * 首次上传资质自动建草稿并在响应中返回 therapistId，前端保存后携带。
- * M2 接入 StpLogic("therapist") 后替换为会话取值。
+ * <p>鉴权：入驻首步上传资质时技师记录尚不存在，该接口在全局拦截器中免登录态
+ * （允许匿名建草稿，残余风险见 45 §8 O-78 登记）；submit / status 须登录，
+ * 经 {@link TherapistContext} 取身份（技师本人或商户代操作，08 §3 双主体）。
  *
  * @author xfdj
  * @since 1.0.0
@@ -35,24 +35,25 @@ import lombok.RequiredArgsConstructor;
 public class TherapistOnboardingController {
 
     private final TherapistOnboardingService onboardingService;
+    private final TherapistContext therapistContext;
 
-    /** 上传资质证件。 */
-    @PostMapping("/qualification/{qualType}")
+    /** 上传资质证件（08 §3.2 POST /onboarding/quality/{qualType}）。 */
+    @PostMapping("/quality/{qualType}")
     public R<QualificationUploadResp> uploadQualification(
             @PathVariable Integer qualType,
             @Valid @RequestBody QualificationUploadReq req) {
-        return R.ok(onboardingService.uploadQualification(TherapistContext.getTherapistIdOrNull(), qualType, req));
+        return R.ok(onboardingService.uploadQualification(therapistContext.getTherapistIdOrNull(), qualType, req));
     }
 
     /** 提交入驻申请。 */
     @PostMapping("/submit")
     public R<OnboardingSubmitResp> submit(@Valid @RequestBody OnboardingSubmitReq req) {
-        return R.ok(onboardingService.submit(TherapistContext.requireTherapistId(), req));
+        return R.ok(onboardingService.submit(therapistContext.requireTherapistId(), req));
     }
 
     /** 查询入驻进度。 */
     @GetMapping("/status")
     public R<OnboardingStatusResp> status() {
-        return R.ok(onboardingService.getStatus(TherapistContext.requireTherapistId()));
+        return R.ok(onboardingService.getStatus(therapistContext.requireTherapistId()));
     }
 }

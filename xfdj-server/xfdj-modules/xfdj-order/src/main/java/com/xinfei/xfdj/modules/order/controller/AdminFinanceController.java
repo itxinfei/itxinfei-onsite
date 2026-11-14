@@ -38,14 +38,14 @@ public class AdminFinanceController {
 
     /** 经营看板（40 §124 KPI 的本域可统计项，08 §5.7）。 */
     @GetMapping("/dashboard")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<AdminFinanceDashboardResp> dashboard() {
         return R.ok(adminFinanceService.dashboard());
     }
 
     /** 支付流水（08 §5.7）。 */
     @GetMapping("/payments")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<PageResult<AdminPaymentResp>> payments(@RequestParam(required = false) Integer payStatus,
                                                    @RequestParam(defaultValue = "1") int page,
                                                    @RequestParam(defaultValue = "20") int pageSize) {
@@ -54,7 +54,7 @@ public class AdminFinanceController {
 
     /** 分账记录（08 §5.7）。 */
     @GetMapping("/splits")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<PageResult<AdminSplitResp>> splits(@RequestParam(required = false) Integer isSplitDone,
                                                @RequestParam(defaultValue = "1") int page,
                                                @RequestParam(defaultValue = "20") int pageSize) {
@@ -63,7 +63,7 @@ public class AdminFinanceController {
 
     /** 结算单（08 §5.7；29 §5 分账成功视图）。 */
     @GetMapping("/settlements")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<PageResult<AdminSplitResp>> settlements(@RequestParam(defaultValue = "1") int page,
                                                     @RequestParam(defaultValue = "20") int pageSize) {
         return R.ok(adminFinanceService.settlements(page, pageSize));
@@ -71,7 +71,7 @@ public class AdminFinanceController {
 
     /** 平台收入报表（按日聚合，08 §5.7）。 */
     @GetMapping("/platform-income")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<List<AdminPlatformIncomeResp>> platformIncome() {
         return R.ok(adminFinanceService.platformIncome());
     }

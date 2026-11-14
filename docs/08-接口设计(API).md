@@ -1,6 +1,8 @@
 # 心飞到家 · 接口设计（API）
 
-> 版本 **v1.19**　日期 2026-11-11（**v1.19 第 46 批 O-38① 关闭（接口计数 350 HTTP/363 端点/WS 13 全不变，纯示例值与口径文字、零接口增删）：§2.1 mini-login 示例 `expiresIn` 7200→604800（token 绝对有效期裁准 7 天，走 application.yml 的 sa-token.timeout 框架级配置、不进 35 sys_config，实际取 StpLogic.getTokenTimeout() 动态回填，O-38① 用户拍板；01/30/32/26/27 同源「悬置 O-38」口径同步转已裁决）**；v1.18 第 44 批 O-43 关闭（接口计数 350 HTTP/363 端点/WS 13 全不变，纯副作用文字与 Redis key 合规化）：§2.7 urge 催单副作用删发明表 `order_event`（07 全库无此表），认定催单非状态事件→无库表写入，留痕＝Redis 频控 key（TTL 300s）＋订阅消息通知、不绑 MQ Topic（23 §2 无 urge 注册项）；两处频控 key 按 10 §5/AGENTS §3.9 补 `xfdj:` 前缀（C 端 `xfdj:order:urge:{orderNo}`、商户 `xfdj:order:urge:m:{orderNo}`）**；v1.17 第 36 批 O-22 闭环配套：§2.5 行512 confirm-end 留痕表名 `order_event`（07 不存在该表）纠为 `order_status_log`（event=confirm_end），与 07 v1.17 order 表补 G9 三列、25 v1.8 留痕表名纠错对齐；接口路径/入参/出参/字段与计数 **350 唯一 HTTP · 363 端点 · WS 13 全不变**，纯留痕载体文字纠错、不增不减接口**；v1.6 M2 接口补位 §5.13-§5.22 59路径·合计227HTTP含WS 236；v1.7 CS 客服系统 §5.23-§5.27 59路径+§7.2追加4WS Topic·合计286HTTP含WS 299；v1.8 技师安全中心+退款试算 6接口·合计292HTTP含WS 305；v1.9 个人中心7接口追加·合计299HTTP含WS 312；v1.10 §5.29 11接口·合计313HTTP含WS 326；v1.11 C端投诉3接口·合计316HTTP含WS 329；v1.12 B11合同快照5接口+B12资质预警2接口·合计323HTTP含WS 336；v1.13 PIPL隐私权利6接口+C端理赔1接口·合计330HTTP含WS 343；**v1.14 §9 逐项清点纠偏：唯一 HTTP 330→339 · 端点 343→352（WS 事件 13 不变）+ 技师端前缀统一 /api/v1/technician/→/api/v1/therapist/ 9 处；v1.6/v1.7/v1.8 头部级差 234/293/301 已按变更记录明细勘正为 236/299/305、6接口**；**v1.15 第 7 批裁决转正 +3 接口（§2.5 C端 urge / §4.4 商户端 urge / §2.2 home review-feed）· 唯一 HTTP 339→342 · 端点 352→355 · WS 13 不变（05 §7 ⑭⑮ 关闭）**；**v1.16 第 8 批缺口闭环 +8 接口（§5.28 C 端 user/safety/* 同构：emergency-contacts CRUD+set-default 5 + sos-alert + share-trip + current-trip）· 唯一 HTTP 342→350 · 端点 355→363 · WS 13 不变（关闭 45 §8.2 O-6，联动 05 §7 第 8 批裁决行 · 09 §6.2.6 回写）**；见文末变更记录）
+> 版本 **v1.24**　日期 2026-11-14（**v1.24 第 70 批 O-78 收口：§3.1 认证入驻补字段契约（sms-send / login / mini-login / face-verify 四接口，字段全部复用 §2.1 C 端口径、不新增发明字段）；§3 章头 M1 双主体拍板补「商户代操作目标技师 = `X-Therapist-Id` 参数、归属校验失败 30006」实现口径；接口计数 350 HTTP/363 端点/WS 13 全不变；以下 v1.23 为历史快照）
+> 版本 **v1.23**　日期 2026-11-14（**v1.23 第 69 批 O-72 收口：运营端接口鉴权实现收口说明（7 Controller 29 处 `@SaCheckLogin` 收口 `type="admin"`、`StpAdminUtil` 下沉 xfdj-starter、`SaTokenConfig` 增 `/api/v1/admin/**` 全局兜底、新增结构门禁 `AdminApiAuthStructureTests`），§1.2「运营后台 = Bearer Token（运营账号）」口径本就正确、正文零改动、接口计数 350 HTTP/363 端点/WS13 全不变；以下 v1.22 为历史快照）
+> 版本 **v1.22**　日期 2026-11-14（**v1.22 第 68 批 O-64 关闭：§5.28 加施工时序注（M1 分批，safety_event 归 xfdj-safety）；v1.21 第 67 批 P0-4：保险保费/保额改分制（`insurance_premium` 200 分、保额 service_amount*系数 分）；v1.20 P0-11 字段名/承载纠错；v1.19 第 46 批 O-38① 关闭（接口计数 350 HTTP/363 端点/WS 13 全不变，纯示例值与口径文字、零接口增删）：§2.1 mini-login 示例 `expiresIn` 7200→604800（token 绝对有效期裁准 7 天，走 application.yml 的 sa-token.timeout 框架级配置、不进 35 sys_config，实际取 StpLogic.getTokenTimeout() 动态回填，O-38① 用户拍板；01/30/32/26/27 同源「悬置 O-38」口径同步转已裁决）**；v1.18 第 44 批 O-43 关闭（接口计数 350 HTTP/363 端点/WS 13 全不变，纯副作用文字与 Redis key 合规化）：§2.7 urge 催单副作用删发明表 `order_event`（07 全库无此表），认定催单非状态事件→无库表写入，留痕＝Redis 频控 key（TTL 300s）＋订阅消息通知、不绑 MQ Topic（23 §2 无 urge 注册项）；两处频控 key 按 10 §5/AGENTS §3.9 补 `xfdj:` 前缀（C 端 `xfdj:order:urge:{orderNo}`、商户 `xfdj:order:urge:m:{orderNo}`）**；v1.17 第 36 批 O-22 闭环配套：§2.5 行512 confirm-end 留痕表名 `order_event`（07 不存在该表）纠为 `order_status_log`（event=confirm_end），与 07 v1.17 order 表补 G9 三列、25 v1.8 留痕表名纠错对齐；接口路径/入参/出参/字段与计数 **350 唯一 HTTP · 363 端点 · WS 13 全不变**，纯留痕载体文字纠错、不增不减接口**；v1.6 M2 接口补位 §5.13-§5.22 59路径·合计227HTTP含WS 236；v1.7 CS 客服系统 §5.23-§5.27 59路径+§7.2追加4WS Topic·合计286HTTP含WS 299；v1.8 技师安全中心+退款试算 6接口·合计292HTTP含WS 305；v1.9 个人中心7接口追加·合计299HTTP含WS 312；v1.10 §5.29 11接口·合计313HTTP含WS 326；v1.11 C端投诉3接口·合计316HTTP含WS 329；v1.12 B11合同快照5接口+B12资质预警2接口·合计323HTTP含WS 336；v1.13 PIPL隐私权利6接口+C端理赔1接口·合计330HTTP含WS 343；**v1.14 §9 逐项清点纠偏：唯一 HTTP 330→339 · 端点 343→352（WS 事件 13 不变）+ 技师端前缀统一 /api/v1/technician/→/api/v1/therapist/ 9 处；v1.6/v1.7/v1.8 头部级差 234/293/301 已按变更记录明细勘正为 236/299/305、6接口**；**v1.15 第 7 批裁决转正 +3 接口（§2.5 C端 urge / §4.4 商户端 urge / §2.2 home review-feed）· 唯一 HTTP 339→342 · 端点 352→355 · WS 13 不变（05 §7 ⑭⑮ 关闭）**；**v1.16 第 8 批缺口闭环 +8 接口（§5.28 C 端 user/safety/* 同构：emergency-contacts CRUD+set-default 5 + sos-alert + share-trip + current-trip）· 唯一 HTTP 342→350 · 端点 355→363 · WS 13 不变（关闭 45 §8.2 O-6，联动 05 §7 第 8 批裁决行 · 09 §6.2.6 回写）**；见文末变更记录）
 > 规范：**RESTful** 优先；不适用的场景标注并说明
 > 决策依据：[05-项目决策文档](05-项目决策文档.md)
 > 表结构：[07-数据库表结构设计](07-数据库表结构设计.md)
@@ -243,13 +245,13 @@ GET 请求使用 **pageNum + pageSize**，响应：
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | POST | `/api/v1/user/order/calc` | 费用试算（不下单 · 入参含 `duration_minutes` + `scene_type` 影响出行费加价）|
-| POST | `/api/v1/user/order/create` | 创建订单（入参含 `duration_minutes` 时长 + `scene_type` 服务场景：1家庭/2酒店/3写字楼/4医院/5其他（**第 7 批冲突①裁决：以 14.sql 种子 code 1-5 · id80-84 为唯一带号**）；酒店场景 `hotel_name`/`room_no` 必填 · 07 §2.15 service.durations JSON 载入 + 字典 service_scene=14 id80-84；出参含 `orderNo`+`payAmount`+`insurance_premium`保费 ¥2）|
+| POST | `/api/v1/user/order/create` | 创建订单（入参含 `duration_minutes` 时长 + `scene_type` 服务场景：1家庭/2酒店/3写字楼/4医院/5其他（**第 7 批冲突①裁决：以 14.sql 种子 code 1-5 · id80-84 为唯一带号**）；酒店场景 `hotel_name`/`room_no` 必填 · 07 §2.15 service.durations JSON 载入 + 字典 service_scene=14 id80-84；出参含 `orderNo`+`payAmount`+`insurance_premium`保费 200（分））|
 | GET | `/api/v1/user/order/{orderNo}` | 订单详情 |
 | GET | `/api/v1/user/order/list` | 我的订单列表（按状态筛选）|
 | POST | `/api/v1/user/order/{orderNo}/cancel` | 取消订单（返回 `refundAmount` 试算，按 [07 `refund_rule`](07-数据库表结构设计.md) 档位 + [01 §4.1](01-需求规格说明书.md) 四档退款阈值）|
 | POST | `/api/v1/user/order/{orderNo}/pay` | 发起支付 |
 | POST | `/api/v1/user/order/{orderNo}/extend-confirm` | 确认加时/加项补差价（配合技师端 extend，走补差价支付单）|
-| POST | `/api/v1/user/order/{orderNo}/confirm-complete` | 确认服务完成 |
+| POST | `/api/v1/user/order/{orderNo}/confirm-complete` | 确认服务完成（6→6 确认自环·**仅留痕**，见 25 §2.1 行126；与 confirm-start/confirm-end 语义区分：本接口不迁移状态）|
 | POST | `/api/v1/user/order/{orderNo}/refund-apply` | 退款申请（返回 `refundAmount` 试算，按 [07 `refund_rule`](07-数据库表结构设计.md) 档位 + [01 §4.1](01-需求规格说明书.md) 四档退款阈值）|
 | POST | `/api/v1/user/order/{orderNo}/privacy-call` | 虚拟号拨打（隐私号 AXB，写 `privacy_number_bind`；返回临时中转号，24 码 90013）|
 | GET | `/api/v1/user/order/{orderNo}/track` | 履约轨迹（含 GPS）|
@@ -408,7 +410,7 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | POST | `/api/v1/user/favorite/toggle` | 收藏/取消收藏技师 |
 | GET | `/api/v1/user/favorite/list` | 我的收藏技师 |
 | GET | `/api/v1/user/message/unread-count` | 消息未读数（消息 Tab 红点）|
-| POST | `/api/v1/user/privacy/data-export` | **PIPL 数据可携权**（19 §7 GDPR/PIPL：异步导出用户全量数据包（订单+地址+浏览+IM快照）→ ZIP 加密链接推送至用户消息中心 · 24h 内有效 · 限 7天/次 · 写 request_id + status 0处理中/1可下载/2过期）| C端个人中心 |
+| POST | `/api/v1/user/privacy/data-export` | **PIPL 数据可携权**（19 §7 GDPR/PIPL：异步导出用户全量数据包（订单+地址+浏览+IM快照）→ ZIP 加密链接推送至用户消息中心 · 24h 内有效 · 限 7天/次 · 写 `audit_queue`（request_type=data_export，07 v1.24 PIPL 三表之一））| C端个人中心 |
 | POST | `/api/v1/user/privacy/account-deactivate` | **PIPL 账户注销权**（19 §7：状态校验（无进行中的订单/无售后/无余额）→ 进入冷静期 14天 → 期满自动清除实名+PII → 依据《个保法》第47条不可逆删除；冷静期内登录即恢复）| C端个人中心 |
 | GET | `/api/v1/user/privacy/data-summary` | **PIPL 个人信息查阅权**（19 §7：返回用户持有的全部个人信息摘要（实名+手机+地址数+订单数+浏览记录数+IM会话数） · 可查阅副本 · 非批量导出）| C端个人中心 |
 | PUT | `/api/v1/user/privacy/consent-revoke` | **PIPL 撤回同意权**（19 §7：撤回营销推送/画像分析/位置采集等授权 → 即时生效 → 推送服务停止个性化推送 → 写 consent_log 审计 · 不影响基础服务）| C端个人中心 |
@@ -429,6 +431,64 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | POST | `/api/v1/therapist/auth/login` | 手机号登录 |
 | POST | `/api/v1/therapist/auth/face-verify` | 调起人脸核身 |
 | POST | `/api/v1/therapist/auth/mini-login` | 小程序登录 |
+
+> **M1 双主体实现口径**（08 §3 章头拍板落地）：技师端登录态 = `StpLogic("therapist")`，loginId = `therapist.id`；商户代操作不走本节登录，而以商户 token + `X-Therapist-Id` 指定**目标技师**（归属校验失败 30006）。认证接口免登录态（`SaTokenConfig` 全局拦截器排除 `/api/v1/therapist/auth/**`）。
+
+#### `POST /api/v1/therapist/auth/sms-send`
+
+```json
+// Request（复用 §2.1 sms-send 口径）
+{ "mobile": "138****0000" }
+
+// Response 200
+{ "code": 0, "data": null }
+```
+
+> M1 Mock：验证码写 Redis（`xfdj:sms:code:therapist:{mobile}`，与 C 端 key 隔离），不下发真实短信（11 Week2）。
+
+#### `POST /api/v1/therapist/auth/login`
+
+```json
+// Request（复用 §2.1 mobile-login 口径）
+{ "mobile": "138****0000", "code": "123456" }
+
+// Response 200
+{
+  "code": 0,
+  "data": {
+    "token": "eyJ...",
+    "expiresIn": 604800,
+    "isNew": false,
+    "therapistId": "12345"
+  }
+}
+```
+
+> 账号载体 = `therapist` 表；按 `mobile` 查询（07 §2 该列无唯一约束，M1 取首条），无记录则创建 `status=0` 待审核草稿（`city_id=0`/`gender=0`/`name` 占位）并返回 `isNew=true`，入驻信息经 §3.2 补全。`therapistId` 出参序列化为 String（10-§2）；`expiresIn` 取 `StpLogic.getTokenTimeout()` 动态回填。
+
+#### `POST /api/v1/therapist/auth/mini-login`
+
+```json
+// Request（复用 §2.1 mini-login 口径）
+{ "code": "wx_js_code", "nickname": "", "avatar": "" }
+
+// Response 200
+{ "code": 0, "data": { "token": "eyJ...", "expiresIn": 604800, "isNew": true, "therapistId": "12345" } }
+```
+
+> M1 Mock：code 直接派生 openid，不调真实微信 API；未绑手机号时 mobile 用 `t`+雪花 ID 临时占位（同 §2.1 口径）。
+
+#### `POST /api/v1/therapist/auth/face-verify`
+
+```json
+// Request（复用 §2.1 real-name 二要素字段）
+{ "realName": "张三", "idCardNo": "4201..." }
+
+// Response 200
+{ "code": 0, "data": { "isVerified": true, "verifyType": 2 } }
+```
+
+> M1 Mock：不调真实人脸通道，二要素通过即回写 `therapist.auth_face=1`；真实核身通道 M2 接入。
 
 ---
 
@@ -1065,7 +1125,7 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | GET | `/api/v1/customer/cs/tickets` | C端我的工单 |
 | POST | `/api/v1/customer/cs/tickets` | **C端创建工单（G3/B3 闭环）**（投诉/退款/咨询/建议 · 投诉自动关联当前订单号 · IM 会话自动创建 \| 类型/优先级字典见 14 `ticket_type`/`ticket_priority`）|
 | GET | `/api/v1/customer/cs/tickets/{id}` | **C端工单详情（G3/B3 闭环）**（IM 会话消息 + 操作时间线 + 证据附件列表 · 权限：工单 owner / 平台运营）|
-| POST | `/api/v1/customer/cs/tickets/{id}/attachment` | **C端上传证据附件（G3/B3 闭环）**（JPG/PNG 单文件≤10MB · MSS CDN · 写 ticket_attachment 关联表 \| 07 v1.9 DDL 已含 `ticket_attachment`）|
+| POST | `/api/v1/customer/cs/tickets/{id}/attachment` | **C端上传证据附件（G3/B3 闭环）**（JPG/PNG 单文件≤10MB · MSS CDN · 写 `ticket.attachments` JSON，07 ticket 表已有该列）|
 | POST | `/api/v1/therapist/cs/session` | 技师端创建会话 |
 | POST | `/api/v1/merchant/cs/session` | 商户端创建会话 |
 
@@ -1087,6 +1147,8 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 > **权限映射**：紧急联系人 CRUD → `safety:contact`；一键报警 → `safety:sos`；行程分享 → `safety:share`（权限点见 14 v1.2 §7）。
 >
 > **一键报警流程**：①校验 status∈[2,5]（服务中订单）②写 `order_track`（eventType=9 报警态）③创建 `ticket`（type=EMERGENCY/P0 级 SLA=5min）④SMS 通知默认联系人（含技师姓名+实时坐标+最近地标）⑤回写 `cs_call_event` 进 WebSocket 推运营大屏。
+>
+> **施工时序（O-64 关闭）**：M1 分批——sos-alert 族 3 接口（sos-alert/share-trip/current-trip）待 order/ticket 两模块 api 契约就绪后施工；`safety_event` 表归 **xfdj-safety** 模块（独立安全域，不属 xfdj-ticket）；联系人 5 接口已施工不阻塞。
 
 **C 端同构接口（v1.16 第 8 批补录 · 关闭 45 §8.2 O-6）**：C 端安全中心为 M1 已定页面（01 §安全 P1 · 44 §8.2-§8.3 · 09 §6.2.6 施工级线框），而 §1.2 鉴权为「按端前缀校验 token」——用户 token 无法调用 therapist 前缀路径，故补 `user` 前缀同构 8 接口。逻辑与上方技师端一致；`emergency_contact.user_id`→`user.id`（07 §2.14.4）在本族指登录用户本人，上限 3 条、默认 1 条（uk_user_default）。
 
@@ -1109,7 +1171,7 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 
 | 方法 | 路径 | 说明 | 调用方 |
 |---|---|---|---|
-| POST | `/api/v1/admin/insurance/trigger` | **保险投保触发**（G1：订单支付成功后 MQ 消费本接口 · 保额=service_amount*系数 · 保费¥2落 `insurance_policy` 表 · 保单初始状态 UNDERWRITING=0 · 保险平台回调更新状态至 EFFECTIVE=1）| MQ consumer |
+| POST | `/api/v1/admin/insurance/trigger` | **保险投保触发**（G1：订单支付成功后 MQ 消费本接口 · 保额=service_amount*系数（分）· 保费 200（分）落 `insurance_policy` 表 · 保单初始状态 UNDERWRITING=0 · 保险平台回调更新状态至 EFFECTIVE=1）| MQ consumer |
 | GET | `/api/v1/admin/insurance/policy/{orderNo}` | **保单查询**（G1：按订单号查保单号/险种/保额/保费/状态 · 含理赔单号+金额+结论；C端用户等价 GET `/api/v1/user/insurance/policy/{orderNo}`）| 运营后台保险台账页 |
 | POST | `/api/v1/admin/insurance/claim/apply` | **理赔申请**（G1：工单 type=COMPENSATION 提交后 · 生成 claim_no · 同步 insurance_policy 状态 CLAIMING=3 · 上传票据图片3张 · 保险平台回调 SETTLED=4/REJECTED=5）| 运营后台工单中心 |
 | GET | `/api/v1/admin/insurance/dashboard` | **保险数据看板**（G1：今日投保/生效/理赔中/已赔付/拒赔 5口径 + 保额/保费 + 险种分布）| 运营后台保险台账页 |
@@ -1136,9 +1198,9 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 
 | 方法 | 路径 | 说明 | 调用方 |
 |---|---|---|---|
-| GET | `/api/v1/admin/merchant/{id}/contract` | **商户合同详情**（合同编号/甲方-心飞平台/乙方-商户全称 · 签约日期+生效日期+到期日期 · 抽佣比例快照(taking_rate)+出行费承担方(travel_fee_bearer)+券补贴分摊(coupon_subsidy_share)+平台补贴(platform_subsidy) · 签署状态 status 0=草稿/1=生效/2=待续签/3=到期/4=终止 · 合同快照不可变 · 每次续签生成新版本+新合同号）| 运营后台商户详情 |
+| GET | `/api/v1/admin/merchant/{id}/contract` | **商户合同详情**（合同编号/甲方-心飞平台/乙方-商户全称 · 签约日期+生效日期+到期日期 · 抽佣比例快照(platform_rate_snapshot)+出行费承担方(travel_fee_bearer)+券补贴承担方(coupon_subsidy_bearer)+平台补贴承担方(platform_subsidy_bearer) · 签署状态 status 0=草稿/1=生效/2=待续签/3=到期/4=终止 · 合同快照不可变 · 每次续签生成新版本+新合同号）| 运营后台商户详情 |
 | POST | `/api/v1/admin/merchant/{id}/contract/draft` | **生成签约草稿**（合同编号 contract_no 自动生成 XF-CT-YYYYMMDD-NNN · PII字段加密写入 · audit_log 留痕 · status=0）| 运营后台商户入驻审批通过后 |
-| POST | `/api/v1/admin/merchant/{id}/contract/sign` | **发起电子签署**（对接第三方电子签平台 · 双方签署完成后 status 1 · 合同快照PDF落MSS · 快照JSON写入 contract_snapshot_json）| 运营后台商户入驻审批通过后 |
+| POST | `/api/v1/admin/merchant/{id}/contract/sign` | **发起电子签署**（对接第三方电子签平台 · 双方签署完成后 status 1 · 合同快照PDF落MSS(signature_url) · 快照各列经 merchant_contract 行承载）| 运营后台商户入驻审批通过后 |
 | GET | `/api/v1/admin/merchant/{id}/contract/pdf` | **合同 PDF 下载**（MSS CDN URL · 有效期30min · 权限：商户管理员+运营）| 商户后台 + 运营后台 |
 | GET | `/api/v1/admin/merchant/{id}/contract/versions` | **合同版本历史**（合同变更全量快照 · 每版本不可变 · 含版本号+签署时间）| 运营后台商户详情 |
 
@@ -1215,6 +1277,8 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | POST | `/api/v1/common/callback/wechat-pay` | 微信支付异步回调 |
 | POST | `/api/v1/common/callback/wechat-refund` | 微信退款异步回调 |
 | POST | `/api/v1/common/callback/wechat-split` | 微信分账异步回调 |
+
+> 注：21 §4.1/§5.1 另定义 TIM `/callback/tim/{eventType}`、CMS `/callback/cms/{type}` 回调，属 M2/M3 IM/客服系统外部回调，**不计入 08 接口计数**（M1 无 IM/CS 真通道，35 #23 IM STUB）。
 
 ```json
 // POST /api/v1/common/callback/wechat-pay (标准微信支付回调格式)
@@ -1371,7 +1435,7 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | v1.6 | 2026-10-26 | **M2 接口补位（对齐 40-§19-§20 M2 短板修复）**：①§5.8 活动扩展 3 接口（online/offline/roi）；②新增 §5.13-§5.22 共 10 模块 56 接口（城市配置扩展 4/AI 反作弊 4/发票 5/自定义报表 7/客服机器人 12/派单 2.0 4/AB Test 7/处罚复训 6/工作台布局 5/多主体分账 2）；③§9.1 运营后台 56→115、合计 168→**227** 唯一 HTTP；④§9.2 节明细加 §5.8 活动扩展(+3)+§5.13-§5.22 M2(+56) 两行，校验公式全改 227；⑤§7.2 WebSocket 推扩展为「IM + 运营实时推送」，新增运营后台独立通道 ws/admin + M1 派单大屏事件 dispatch_screen + M2 5 事件（grab_pool_update/activity_roi_realtime/cheat_detection_alert/city_config_change/experiment_rollback_alert）+ 断线重连指数退避策略；⑥WS 事件计数 3→9；⑦40-§20 补录差异标注 $comment（08 已存在的活动/评价/投诉/风控敏感词/城市开通路径不再重复计数） |
 | v1.7 | 2026-10-26 | **M2 CS 客服系统接口补位（对齐 41-客服系统能力升级 + 07 v1.9 11 新表 + G3/G17/G18/B4 关闭）**：①新增 §5.23 呼叫中心 16 接口（call/records+search+queues+agents+transfer+3way+hold+download+cs/call/dashboard）；②新增 §5.24 IVR 配置 8 接口（ivr/flows CRUD+publish/archive/versions+simulate+nodes）；③新增 §5.25 外呼任务 8 接口（outbound/tasks CRUD+start/pause/stop+details+stats·G17 关闭）；④新增 §5.26 培训考试 12 接口（training/courses+questions+exams+agents+dashboard·G18 关闭）；⑤新增 §5.27 工单中心 15 接口（tickets 7态6操作+merge+timeline+satisfaction+queue+stats·G3 关闭）+ 三端 IM 入口 7 接口（C端4+技师1+商户1+工单中心1·B4 关闭）；⑥§9.1 运营后台 115→**169**/合计 227→**286** 唯一 HTTP / WS 事件 9→**13**（合计 299 端点）；⑦§7.2 追加 4 CS WS Topic（cs_queue_update/cs_agent_status/cs_sla_alert/cs_call_event）；⑧§9.2 节明细追加 §5.23-§5.27 五行 + 三端IM 三行，校验公式 286 |
 | v1.8 | 2026-10-27 | **G2 技师安全中心 + G8 退款规则产品化（+6 新接口路径，+8 行计数 · 286→292 · 联动 07 v1.10 + 40 §25 + 25 v1.5 §2）**：①新增 §5.28 技师端安全中心 8 接口（safety/emergency-contacts CRUD+set-default + 一键报警 sos-alert + 行程分享 share-trip + 当前订单 current-trip · G2 关闭）；②§2.5 cancel/refund-apply 升级出参 `refundAmount` 试算（按 07 v1.10 `refund_rule` 规则表档位 + 01 §4.1 四档阈值 · G8 关闭）；③§9.1 技师端 31→40（+8 安全中心 +1 IM）/ 合计 286→**292** / WS 13→**13**（合计 305 端点）；④§9.2 节明细追加 §5.28 行（+8），校验公式 292；⑤§10 状态机补 eventType=9 报警态（对齐 25 v1.5 §2） |
-| **v1.9** | **2026-10-27** | **G4 足迹 + G5 地址设默认 + G14 消息中心 C端（+7接口 · 292→299 · 联动 30个人中心入口 + 14 notification_type字典种子 + 09/36 UI映射）**：①§2.9 个人中心新增 7 接口——address/{id}/set-default 设默认地址（G5）+ footprint/list+POST 上报+DELETE 删除 足迹3接口（G4 · 30天TTL · 幂等key=userId+type+targetId+date · memory不落库 + 项目/技师浏览记录）+ notification/list+read-all+unread-count 通知3接口（G14 · 5类 [售后/系统/活动/工单/退款] · 角标红点分组计数）；②§9.1 用户端 44→**51**（+7个人中心）/ 合计 292→**299** / WS 13 不变（合计 312 端点）；③§9.2 §2 行数 44→51，校验公式 299；④对齐 14 v1.2 §3 `notification_type` 字典种子（6类：after_sale/system/activity/ticket/refund/announce）；⑤联动 30 个人中心入口 + 09/36 通知中心页 UI 映射 |
+| **v1.9** | **2026-10-27** | **G4 足迹 + G5 地址设默认 + G14 消息中心 C端（+7接口 · 292→299 · 联动 30个人中心入口 + 14 notification_type字典种子 + 09/36 UI映射）**：①§2.9 个人中心新增 7 接口——address/{id}/set-default 设默认地址（G5）+ footprint/list+POST 上报+DELETE 删除 足迹3接口（G4 · 30天TTL · 幂等key=userId+type+targetId+date · memory不落库 + 项目/技师浏览记录）+ notification/list+read-all+unread-count 通知3接口（G14 · 5类 [售后/系统/活动/工单/退款] · 角标红点分组计数）；②§9.1 用户端 44→**51**（+7个人中心）/ 合计 292→**299** / WS 13 不变（合计 312 端点）；③§9.2 §2 行数 44→51，校验公式 299；④对齐 14 v1.2 §3 `notification_type` 字典种子（6类：after_sale/system/activity/ticket/refund/announce；**现行 5 类，announce 已移除，见 08 §2.9 notification/list/ 07 notification 行956**）；⑤联动 30 个人中心入口 + 09/36 通知中心页 UI 映射 |
 | **v1.10** | **2026-10-27** | **G1 保险 + G6 场景 + G7 夜间 + G9 验收双确认 + G11 技师丰富 + G12 多时长 SKU + G21 行程安全 + G19 商户赋能（+14接口 · 299→313 · 联动 07 v1.11 + 40 §25.4-§25.7 + 25 v1.6 + 01 v1.7 + 31 v1.3 + 36 §5）**：①新增 §5.29 保险/夜间校验/行程安全/商户赋能 11 接口……|
 | **v1.11** | **2026-10-27** | **B3 闭环：补 C 端投诉工单 3 接口（+3 · 313→316）**：①§5.27 工单中心追加——`POST /customer/cs/tickets`（C端创建 · 投诉/退款/咨询/建议 · 投诉自动关联当前订单号 · IM 会话自动创建）+ `GET /customer/cs/tickets/{id}`（工单详情 · IM+时间线+附件 · owner/运营鉴权）+ `POST /customer/cs/tickets/{id}/attachment`（证据附件 · JPG/PNG≤10MB · MSS CDN）；②§9.1 用户端 55→**58**/合计 313→**316**（WS 329 端点）；③§9.2 CS行 +7，校验 316 |
 | **v1.13** | **2026-10-29** | **PIPL 隐私权利 6 接口 + C端理赔 1 接口（+7接口 · 323→330 · 联动 19 §7 PIPL + G1 保险闭环 + 14 新增 safety_event_type/priority/insurance_type/status/refund_audit_level 字典）**：①新增 §2.9 C端 `POST /api/v1/user/privacy/data-export` 数据可携权 + `POST account-deactivate` 账户注销权 + `GET data-summary` 查阅权 + `PUT consent-revoke` 撤回同意权 + `DELETE delete-data` 删除权 + `POST profile-edit-request` 更正权（PIPL/GDPR 六项权利一次到位）；②新增 §5.29 `POST /api/v1/user/insurance/{policyNo}/claim` C端用户发起理赔（G1 用户侧报案）；③§9.1 计数 323→**330**（端点 336→343 · WS 事件 13 不变；后经查 v1.14 逐项清点纠偏为 339/352）；④§9.2 追加 §2.9(+6)+§5.29(+1)，校验 330 |
@@ -1381,5 +1445,9 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | **v1.17** | **2026-11-10** | **O-22 闭环配套（仅留痕表名文字纠错 · 接口计数 350 HTTP/363 端点/WS 13 全不变 · 第 36 批）**：§2.5 行512 `POST /user/order/{orderNo}/confirm-end` 副作用原写「写 `order_event`」，但 07 全库无 order_event 表（发明表名），纠为 **写 `order_status_log`（event=confirm_end，07 §2）**——G9 验收双确认 6→6a→7 的留痕统一归 order_status_log（07 v1.17 已补 event 枚举 confirm_start/confirm_end/confirm_timeout 与 order 表三列 confirm_status/confirm_start_time/confirm_end_time）；confirm_status 字段契约（0未确认/1用户确认中/2用户已确认/3超时默认通过、幂等兜底 0→1→2）与路径、入参、出参一律不变。**遗留另登记 O-43**：行351 urge 催单副作用同样引用 `order_event`（type=urge），因 urge 零状态迁移、是否入 order_status_log 自环留痕属 G9 域外独立设计判断，本批不动、待裁。联动 07 v1.17、25 v1.8、45 v1.22、05 v3.15 |
 | **v1.18** | **2026-11-11** | **O-43 关闭（45 §8.2 台账 · 第 44 批 · 接口计数 350 HTTP/363 端点/WS 13 全不变 · 零接口增删）**：用户拍板方案②——认定 urge 催单非状态事件、不入状态日志。①§2.7 副作用删发明表 `order_event`（type=urge；07 全库无此表，25 §2 零状态迁移无对应转换边、order_status_log 的 event 枚举无 urge 值），改为**无库表写入**：催单留痕＝Redis 频控 key（TTL 300s 自然过期）＋订阅消息通知（受理商户；已派单状态 2/3 同步通知技师；M1 订阅消息 Mock 口径、M2 IM 接入后并行），23 §2 注册的 19 个 Topic 无 urge 项故不绑 MQ Topic、不发明事件枚举；②两处频控 key 合规化补 `xfdj:` 前缀（AGENTS §3.9、10 §5 强制前缀＋TTL）：C 端 `order:urge:{orderNo}`→`xfdj:order:urge:{orderNo}`、商户 `order:urge:m:{orderNo}`→`xfdj:order:urge:m:{orderNo}`（保留 `m` 主体区分设计，TTL 300s 即 1 次/5min 频控不变）；③路径/入参/出参/状态域 [1,3] 与 [2,3]/错误码（20007、10004）/urgeCount·nextUrgeAfterSec 响应一律不变。v1.17 行自登记的「遗留另登记 O-43……待裁」本批关闭。联动 45 v1.30、05 v3.23、00/12 v6.20 |
 | **v1.19** | **2026-11-11** | **O-38① 关闭（45 §8.2 台账 · 第 46 批 · 接口计数 350 HTTP/363 端点/WS 13 全不变 · 零接口增删）**：用户拍板 token 绝对有效期＝7 天（604800 秒）、走 `application.yml` 的 `sa-token.timeout` 框架级配置（不进 35 `sys_config`）。①§2.1 mini-login 响应示例 `expiresIn` 7200→604800 并补注「实际取 `StpLogic.getTokenTimeout()` 动态回填、禁硬编码」；②字段名/类型/路径/出入参一律不变，仅示例数值与说明文字。历史「7 天（01/30）vs 2 小时（32、本示例旧值 7200）」两歧收口为 7 天。联动 01 v1.24、26/27 v2.2、30 v1.9、32 v1.6、45 v1.32、05 v3.25、00/12 v6.22 |
+| **v1.20** | **2026-11-14** | **第 67 批审查修复（P0-11 字段名/承载纠错，无接口增删/计数不变）**：①§5.27 工单附件「写 ticket_attachment 关联表（07 v1.9 DDL 已含）」→「写 `ticket.attachments` JSON，07 ticket 表已有该列」（07 全库无 ticket_attachment 表）；②§2.9 data-export「写 request_id + status」→「写 `audit_queue`（request_type=data_export，07 v1.24 PIPL 三表之一）」；③§5.30 合同快照字段名对齐 07 merchant_contract——`taking_rate/coupon_subsidy_share/platform_subsidy/contract_snapshot_json`→`platform_rate_snapshot/coupon_subsidy_bearer/platform_subsidy_bearer`（PDF 落 `signature_url`）。接口计数 350 HTTP/363 端点/WS13 全不变。联动 45 §8 O-70、05 §7 |
+| **v1.22** | **2026-11-14** | **第 68 批 O-64 关闭（用户拍板甲案，无接口增删/计数不变）**：§5.28 一键报警流程后加「施工时序」注——M1 分批（sos-alert 族 3 接口待 order/ticket api 就绪后施工）、`safety_event` 表归 **xfdj-safety** 模块（独立安全域，不属 xfdj-ticket）、联系人 5 接口已施工不阻塞。接口计数 350 HTTP/363 端点/WS13 全不变。联动 05 §7、45 §8.2 O-64 转 ✅ |
+| **v1.21** | **2026-11-14** | **第 67 批 P0-4 保险金额分制收口**：§2.2 创建订单出参 `insurance_premium` 保费 ¥2→200（分）；§5.29 投保触发「保额=service_amount*系数 · 保费¥2」→「保额=service_amount*系数（分）· 保费 200（分）」（对齐 07 v1.26 insurance_policy BIGINT 分）。接口计数 350 HTTP/363 端点/WS13 全不变。联动 45 §8 O-70、05 §7 |
+| **v1.23** | **2026-11-14** | **第 69 批 O-72 收口（运营端接口鉴权实现收口说明，无接口增删/计数不变）**：§1.2 鉴权口径「运营后台 = Bearer Token（运营账号，`/api/v1/admin/**`）」本就正确，本次架构审查发现的是实现层缺陷——order/catalog/ticket 三模块 7 个运营 Controller 共 29 处 `@SaCheckLogin` 误用默认 C 端登录态（`StpUtil`），致任意 C 端用户可越权访问运营接口。代码侧修法：`StpAdminUtil` 下沉 xfdj-starter、29 处收口 `@SaCheckLogin(type="admin")`、`SaTokenConfig` 增 `/api/v1/admin/**` 全局兜底拦截、新增结构门禁 `AdminApiAuthStructureTests`。**本文件正文零改动**，接口计数 350 HTTP/363 端点/WS13 全不变。联动 05 v3.46、45 v1.53 |
 
 ---

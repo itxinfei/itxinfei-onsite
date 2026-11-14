@@ -1,13 +1,15 @@
 package com.xinfei.xfdj.modules.catalog.api.impl;
 
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import com.xinfei.xfdj.modules.catalog.api.CatalogApi;
+import com.xinfei.xfdj.modules.catalog.api.dto.ServiceItemDTO;
 import com.xinfei.xfdj.modules.catalog.entity.ServiceItem;
 import com.xinfei.xfdj.modules.catalog.service.ServiceItemService;
 
 /**
- * {@link CatalogApi} 实现：委托 ServiceItemService。
+ * {@link CatalogApi} 实现：委托 ServiceItemService，实体 → 契约 DTO（O-77）。
  *
  * @author xfdj
  * @since 1.0.0
@@ -22,12 +24,22 @@ public class CatalogApiImpl implements CatalogApi {
     }
 
     @Override
-    public ServiceItem getById(Long id) {
-        return serviceItemService.getById(id);
+    public ServiceItemDTO getById(Long id) {
+        return toDto(serviceItemService.getById(id));
     }
 
     @Override
-    public ServiceItem getOnSaleById(Long id) {
-        return serviceItemService.getOnSaleById(id);
+    public ServiceItemDTO getOnSaleById(Long id) {
+        return toDto(serviceItemService.getOnSaleById(id));
+    }
+
+    /** 实体 → DTO，null 安全。 */
+    private ServiceItemDTO toDto(ServiceItem item) {
+        if (item == null) {
+            return null;
+        }
+        ServiceItemDTO dto = new ServiceItemDTO();
+        BeanUtils.copyProperties(item, dto);
+        return dto;
     }
 }

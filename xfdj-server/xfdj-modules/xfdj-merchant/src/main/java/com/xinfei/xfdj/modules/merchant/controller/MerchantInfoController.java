@@ -4,7 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 import com.xinfei.xfdj.common.web.R;
 import com.xinfei.xfdj.modules.merchant.dto.MerchantInfoResp;
 import com.xinfei.xfdj.modules.merchant.dto.MerchantInfoUpdateReq;
-import com.xinfei.xfdj.modules.merchant.satoken.StpMerchantUtil;
+import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
 import com.xinfei.xfdj.modules.merchant.service.MerchantInfoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

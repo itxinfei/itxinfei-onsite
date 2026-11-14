@@ -12,6 +12,7 @@ import java.util.List;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.modules.order.dto.AdminFullTrackResp;
 import com.xinfei.xfdj.modules.order.dto.RefundAuditReq;
@@ -73,7 +74,7 @@ class AdminOrderMonitorServiceImplTest {
         orderRefundMapper = mock(OrderRefundMapper.class);
         orderStateMachine = mock(OrderStateMachine.class);
         service = new AdminOrderMonitorServiceImpl(orderMapper, orderItemMapper, orderTrackMapper,
-                orderStatusLogMapper, orderRefundMapper, orderStateMachine);
+                orderStatusLogMapper, orderRefundMapper, orderStateMachine, new ObjectMapper());
     }
 
     /** 正常：审核通过触发 APPROVE_REFUND（9→10），退款单 status→1、审核人落库。 */

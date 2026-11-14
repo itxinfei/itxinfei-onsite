@@ -26,24 +26,27 @@ public class TherapistWorkbenchController {
 
     private final TherapistWorkbenchService workbenchService;
     private final TherapistApi therapistApi;
+    private final TherapistContext therapistContext;
 
     public TherapistWorkbenchController(TherapistWorkbenchService workbenchService,
-                                        TherapistApi therapistApi) {
+                                        TherapistApi therapistApi,
+                                        TherapistContext therapistContext) {
         this.workbenchService = workbenchService;
         this.therapistApi = therapistApi;
+        this.therapistContext = therapistContext;
     }
 
     /** 工作台数据（今日单量、收入、待办，08 §3.3）。 */
     @GetMapping("/workbench")
     public R<WorkbenchResp> workbench() {
-        long therapistId = TherapistContext.requireTherapistId();
+        long therapistId = therapistContext.requireTherapistId();
         return R.ok(workbenchService.getWorkbench(therapistId));
     }
 
     /** 上线接单（online_status 0→1，08 §3.3）。 */
     @PostMapping("/online")
     public R<Void> online() {
-        long therapistId = TherapistContext.requireTherapistId();
+        long therapistId = therapistContext.requireTherapistId();
         therapistApi.updateOnlineStatus(therapistId, 1);
         return R.ok();
     }
@@ -51,7 +54,7 @@ public class TherapistWorkbenchController {
     /** 下线停止接单（online_status →0，08 §3.3）。 */
     @PostMapping("/offline")
     public R<Void> offline() {
-        long therapistId = TherapistContext.requireTherapistId();
+        long therapistId = therapistContext.requireTherapistId();
         therapistApi.updateOnlineStatus(therapistId, 0);
         return R.ok();
     }

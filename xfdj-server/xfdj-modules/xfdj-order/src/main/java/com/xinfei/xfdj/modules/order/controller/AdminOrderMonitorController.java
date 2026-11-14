@@ -18,7 +18,7 @@ import com.xinfei.xfdj.modules.order.dto.RefundAuditReq;
 import com.xinfei.xfdj.modules.order.service.AdminOrderMonitorService;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
-import cn.dev33.satoken.stp.StpUtil;
+import com.xinfei.xfdj.starter.satoken.StpAdminUtil;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,8 +27,9 @@ import lombok.RequiredArgsConstructor;
  * 运营端订单监控接口（08 §5.6，5 端点；A5 追踪矩阵行）。
  *
  * <p>类级前缀 /api/v1/admin，方法级区分 order / refund 资源；
- * 登录态沿用既有运营侧范式 {@code @SaCheckLogin}（同 AdminDispatchController /
- * AdminTicketController），按钮级 @SaCheckPermission 随 M2 RBAC 统一补齐。
+ * 登录态 {@code @SaCheckLogin(type = "admin")}（同 AdminDispatchController /
+ * AdminTicketController），操作人取 {@link com.xinfei.xfdj.starter.satoken.StpAdminUtil}；
+ * 按钮级 @SaCheckPermission 随 M2 RBAC 统一补齐。
  *
  * @author xfdj
  * @since 1.0.0
@@ -43,7 +44,7 @@ public class AdminOrderMonitorController {
 
     /** 全量订单分页列表（08 §5.6，status 精确 + keyword 模糊订单号/收件人）。 */
     @GetMapping("/order/list")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<PageResult<AdminOrderListResp>> orderList(@RequestParam(required = false) Integer status,
                                                       @RequestParam(required = false) String keyword,
                                                       @RequestParam(defaultValue = "1") int page,
@@ -53,21 +54,21 @@ public class AdminOrderMonitorController {
 
     /** 订单详情（运营视角，不校验 C 端归属）。 */
     @GetMapping("/order/{orderNo}/detail")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<OrderDetailResp> detail(@PathVariable String orderNo) {
         return R.ok(adminOrderMonitorService.detail(orderNo));
     }
 
     /** 完整履约轨迹（轨迹点 + 状态变更留痕，08 §5.6）。 */
     @GetMapping("/order/{orderNo}/full-track")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<AdminFullTrackResp> fullTrack(@PathVariable String orderNo) {
         return R.ok(adminOrderMonitorService.fullTrack(orderNo));
     }
 
     /** 退款工单分页列表（08 §5.6）。 */
     @GetMapping("/refund/list")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<PageResult<AdminRefundResp>> refundList(@RequestParam(required = false) Integer status,
                                                     @RequestParam(defaultValue = "1") int page,
                                                     @RequestParam(defaultValue = "20") int pageSize) {
@@ -76,9 +77,9 @@ public class AdminOrderMonitorController {
 
     /** 退款审核（通过 9→10 / 驳回 9→7，25 §2.1；幂等 40004、非法状态 20007）。 */
     @PostMapping("/refund/{id}/audit")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<Void> auditRefund(@PathVariable Long id, @Valid @RequestBody RefundAuditReq req) {
-        adminOrderMonitorService.auditRefund(id, req, StpUtil.getLoginIdAsLong());
+        adminOrderMonitorService.auditRefund(id, req, StpAdminUtil.getLoginIdAsLong());
         return R.ok();
     }
 }

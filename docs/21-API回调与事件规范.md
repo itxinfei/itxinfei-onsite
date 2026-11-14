@@ -1,6 +1,6 @@
 # 心飞到家 · API 回调与事件规范
 
-> 版本 v1.2　日期 2026-10-26
+> 版本 v1.3　日期 2026-10-26
 > 定位：第三方回调、WebSocket IM 事件、推送事件的接入规范——签名校验、入参出参格式、安全策略、测试方法。
 > 依赖：[08-接口设计(API)](08–接口设计(API).md) · [15-第三方对接手册](15-第三方对接手册.md) · [10-工程规范与开发约定](10-工程规范与开发约定.md)
 > 冲突裁决：本文档扩展 15-§2 微信支付对接中回调细节、§6 IM 对接中 WebSocket 事件格式；与 15/08 不冲突，仅在颗粒度上补充。若本文档入参与官方文档不一致，以微信支付/腾讯云 IM 官方文档为准，并触发本文档更新。
@@ -119,7 +119,7 @@ sequenceDiagram
     end
 
     C->>A: handlePaymentSuccess(tx)
-    A->>R: SETNX idempotent:{outTradeNo} EX 86400
+    A->>R: SETNX xfdj:pay:idem:{outTradeNo} EX 86400
     alt key 已存在（重复推送）
         R-->>A: 0（已处理）
         A-->>C: {code: SUCCESS, message: OK（幂等跳过）}
@@ -250,9 +250,9 @@ POST https://api.xfdj.com/api/v1/common/callback/wechat-split
 
 | 场景 | status | 处理逻辑 |
 |---|---|---|
-| **资金到账** | SUCCESS | 更新 `split_record.status=SETTLED`，写入 `settled_at`，推送结算通知给商户 App |
-| **分账失败** | FAIL | 更新 `split_record.status=FAILED`，将失败信息写入 `retry_queue`，由补偿任务重试（最多 3 次）；仍失败则转人工处理 |
-| **分账回滚** | CANCEL | 触发资金回滚：接收方账户扣减对应金额 → 退回分账发起方；记录 `rollback_record`；同步更新订单结算状态为 `ROLLBACK` |
+| **资金到账** | SUCCESS | 更新 `split_record.is_split_done=2`（SUCCESS），写入 `settle_time`，推送结算通知给商户 App |
+| **分账失败** | FAIL | 更新 `split_record.is_split_done=3`（FAILED），由补偿任务重试（最多 3 次，29 §5.1）；仍失败则转人工处理 |
+| **分账回滚** | CANCEL | 触发资金回滚：接收方账户扣减对应金额 → 退回分账发起方；更新 `split_record.is_split_done=6`（ROLLBACK）；同步更新订单结算状态 |
 
 补偿任务伪码：
 
@@ -894,3 +894,4 @@ class WechatPayCallbackVerifierTest {
 | v1.0 | 2026-10-26 | 初版：覆盖微信支付回调、核身回调、分账回调、IM 回调、内容安全回调、WebSocket IM 事件、推送事件、回调安全、回调测试 |
 | v1.1 | 2026-10-26 | 回调路径对齐 08 §6.1 权威口径（去掉 `/wechat-pay/notify` 后缀，统一为 `/api/v1/common/callback/wechat-pay`）|
 | v1.2 | 2026-10-26 | **P0 验签算法纠正**：① §1.2 验签伪码重写——步骤 3 由「APIv3 Key + HMAC-SHA256」改为「平台证书/公钥 + SHA256withRSA」，APIv3 Key 移至步骤 5 仅做 AES-256-GCM 解密 resource.ciphertext；② §1.3 mermaid 验签节点改 SHA256withRSA；③ §8.1 签名白名单表区分算法（微信支付=SHA256withRSA，其他厂商=HMAC-SHA256），补口径说明注；④ §9.2 Postman 模拟同步纠正算法与路径 |
+| v1.3 | 2026-11-14 | **第 67 批审查修复（P1-8/P1-13，无新业务口径）**：①§3.2-3.3 分账回调字段 `split_record.status=SETTLED/settled_at`→`is_split_done=2/settle_time`、`status=FAILED`+`retry_queue`→`is_split_done=3`（重试归 29 §5.1）、`rollback_record`→`is_split_done=6`（对齐 07 split_record 真实字段）；②§1.3 幂等 key `idempotent:{outTradeNo}`→`xfdj:pay:idem:{outTradeNo}`（AGENTS §3.9 前缀）。表数 78/接口 350/363/WS13/错误码 122/Topic 19/sys_config 53 全不变。联动 45 §8 O-70、05 §7 |

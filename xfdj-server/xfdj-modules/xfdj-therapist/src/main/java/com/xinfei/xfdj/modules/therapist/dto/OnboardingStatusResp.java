@@ -4,6 +4,9 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 技师入驻进度查询响应（08 §3.2 GET /api/v1/therapist/onboarding/status）。
  *
@@ -26,6 +29,7 @@ public record OnboardingStatusResp(
         @Schema(description = "服务城市 ID")
         Integer cityId,
 
+        @JsonSerialize(using = ToStringSerializer.class)
         @Schema(description = "所属商户 ID；个体为 null")
         Long merchantId,
 

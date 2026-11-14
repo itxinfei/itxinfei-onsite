@@ -4,7 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
-import cn.dev33.satoken.stp.StpUtil;
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.xinfei.xfdj.starter.satoken.StpAdminUtil;
 import com.xinfei.xfdj.common.web.R;
 import com.xinfei.xfdj.modules.ticket.dto.TicketDetailResp;
 import com.xinfei.xfdj.modules.ticket.dto.TicketExecuteReq;
@@ -27,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>六态状态机全流程：受理(90→91) → 举证(91→92) → 裁决(91/92→93) →
  * 执行(93→94) → 关闭(93/94→95)。
  *
- * <p>M1 简化：处理人 agentId 取登录态（运营角色校验 M2 补 SaCheckRole）；
+ * <p>M1 简化：处理人 agentId 取登录态；写操作需 cs:ticket 权限（资金端点纵深防御）；
  * escalate/transfer/merge/timeline/satisfaction 等 08 扩展端点 M2 补。
  *
  * @author xfdj
@@ -46,7 +47,7 @@ public class AdminTicketController {
 
     /** 工单列表（多维筛选：状态/类型）。 */
     @GetMapping
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<List<TicketListResp>> list(@RequestParam(required = false) Integer status,
                                         @RequestParam(required = false) Integer ticketType) {
         return R.ok(ticketService.adminList(status, ticketType));
@@ -54,59 +55,64 @@ public class AdminTicketController {
 
     /** 工单详情。 */
     @GetMapping("/{ticketNo}")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<TicketDetailResp> detail(@PathVariable String ticketNo) {
         return R.ok(ticketService.adminDetail(ticketNo));
     }
 
-    /** 受理（90→91，客服认领）。 */
+    /** 受理（90→91，客服认领；需 cs:ticket 权限）。 */
     @PutMapping("/{ticketNo}/accept")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
+    @SaCheckPermission("cs:ticket")
     public R<Void> accept(@PathVariable String ticketNo) {
-        long agentId = StpUtil.getLoginIdAsLong();
+        long agentId = StpAdminUtil.getLoginIdAsLong();
         ticketService.accept(ticketNo, agentId);
         return R.ok();
     }
 
-    /** 发起举证（91→92，48h 举证期）。 */
+    /** 发起举证（91→92，48h 举证期；需 cs:ticket 权限）。 */
     @PutMapping("/{ticketNo}/evidence")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
+    @SaCheckPermission("cs:ticket")
     public R<Void> evidence(@PathVariable String ticketNo) {
-        long agentId = StpUtil.getLoginIdAsLong();
+        long agentId = StpAdminUtil.getLoginIdAsLong();
         ticketService.evidence(ticketNo, agentId);
         return R.ok();
     }
 
-    /** 裁决（91/92→93）。 */
+    /** 裁决（91/92→93；需 cs:ticket 权限）。 */
     @PutMapping("/{ticketNo}/judge")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
+    @SaCheckPermission("cs:ticket")
     public R<Void> judge(@PathVariable String ticketNo, @Valid @RequestBody TicketJudgeReq req) {
-        long agentId = StpUtil.getLoginIdAsLong();
+        long agentId = StpAdminUtil.getLoginIdAsLong();
         ticketService.judge(ticketNo, agentId, req);
         return R.ok();
     }
 
-    /** 执行裁决（93→94，退款/赔付等）。 */
+    /** 执行裁决（93→94，退款/赔付等；资金端点，需 cs:ticket 权限）。 */
     @PutMapping("/{ticketNo}/execute")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
+    @SaCheckPermission("cs:ticket")
     public R<Void> execute(@PathVariable String ticketNo, @Valid @RequestBody TicketExecuteReq req) {
-        long agentId = StpUtil.getLoginIdAsLong();
+        long agentId = StpAdminUtil.getLoginIdAsLong();
         ticketService.execute(ticketNo, agentId, req);
         return R.ok();
     }
 
-    /** 关闭工单（93/94→95，归档）。 */
+    /** 关闭工单（93/94→95，归档；需 cs:ticket 权限）。 */
     @PutMapping("/{ticketNo}/close")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
+    @SaCheckPermission("cs:ticket")
     public R<Void> close(@PathVariable String ticketNo) {
-        long agentId = StpUtil.getLoginIdAsLong();
+        long agentId = StpAdminUtil.getLoginIdAsLong();
         ticketService.close(ticketNo, agentId);
         return R.ok();
     }
 
     /** 工单统计看板（按状态分组计数）。 */
     @GetMapping("/stats")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<Map<Integer, Long>> stats() {
         return R.ok(ticketService.stats());
     }
