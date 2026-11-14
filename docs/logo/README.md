@@ -388,6 +388,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | **v1.3** | **2026-11-14** | **前端接线与高级感配色**：① 四工程图标位全部替换为品牌图（favicon 4 份、App 图标 17×2、TabBar 各 10、logo/logo-mark、默认头像、apple-touch、后台 brand 目录 16 份）；② TabBar 选中色定为 `#0C6B50`、未选中 `#8A8A8A`，`tabbar/config.ts` 由 unocss 图标切到 image 图标；③ 标题与 `manifest.json` 名称改「心飞到家」；④ 新增等级徽标阶梯版与全金版（12 枚 PNG + 12 份 SVG），金色渐变只用于 UI 内容层；⑤ `uni build` H5 通过，产物与观感核验完成；⑥ 新增 §十九 接线记录。资产总数 149 → 165。 |
 | **v1.4** | **2026-11-14** | **仓库头图与全量入库**：① 新增 `网页/logo-banner-1200x400.png`（深墨绿 `#084B39` 底 + 白组合标居中，`build_readme_hero.py` 生成），替换根 `README.md` 头部旧图 `docs/logo/组合标/lockup-horizontal.png`（该图为 JPEG 伪 png、带白底、内容仅占画布 80%×29%）；② 根 README 的品牌资产区从"旧 14 份原始档案"改为新资产展示（主视觉/母版、组合标、5 套透明变体、App 与 favicon、物料示意），并把透明叠放规则写进使用规则；③ 全量入库：`docs/logo/` 166 件 + `frontend/` 四工程 126 件，提交 `f3fb5e8`，文档订正提交 `ef01ef8`、`f981eb3`。 |
 | **v1.5** | **2026-11-14** | **目录中文化 + README 配图独立成目录**：① 14 个资产子目录全部改中文名（`symbol→图形标`、`app→应用图标`、`web→网页`、`wechat→小程序`、`pc→电脑端`、`tabbar→标签栏`、`content→内容位`、`svg→矢量源`、`lockup→组合标`、`master→原始母版`、`icon→旧版图标`、`favicon→旧版小图标`、`merchandise→实物物料`、`preview→预览质检`；二级 `ios/android/adaptive/store/splash/notification→苹果/安卓/自适应/商店/启动图/通知栏`）；② `git mv` 改名保留历史，18 个脚本与两份 README 的路径引用同步改完，`manifest.py` 与预览脚本冒烟通过；③ 新增 `README配图/`（20 张展示副本，按展示宽度 2× 输出，由 `build_readme_images.py` 从各目录取源生成），根 README 全部图片改指此处；④ 详见 §二十。 |
+| **v1.6** | **2026-11-14** | **根 README 版面重做**：① 品牌资产区 6 个展示组改用 HTML 表格（`<td align="center">` + `<sub>` 图注），图片居中、文件名与用途分两行写；② 新增三张色卡 PNG 替代 `bgcolor` 色块（渲染端对 `bgcolor`/`style` 不一致），新增四张「（深底）」预览解决白色系资产在白底页面不可见的问题；③ 正文口语化重写，压掉套话与破折号堆砌，`README配图/` 由 20 张增至 27 张；④ §二十.2 同步口径。 |
 
 ---
 
@@ -628,7 +629,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | `build_extras.py` | 白底/黑底母版去底，拆出整条字标与纯字标 | `组合标/`、`电脑端/`、`网页/logo-horizontal-*`、`小程序/avatar-*` |
 | `build_compose.py` | 版式合成：OG、方图、小程序分享、启动图 | `网页/og-*`、`小程序/share-*`、`应用图标/启动图/*` |
 | `build_readme_hero.py` | 仓库头图：深墨绿底 + 白组合标 1200×400（另出 b/c 候选供比对） | `网页/logo-banner-1200x400.png`、`预览质检/readme-hero-{a,b,c}.png` |
-| `build_readme_images.py` | 根 README 展示图：从各资产目录取源，按展示宽度 2× 输出到配图目录 | `README配图/*.png`（20 张） |
+| `build_readme_images.py` | 根 README 展示图：从各资产目录取源，按展示宽度 2× 输出到配图目录；另出三张色卡、四张白色系资产的深底预览 | `README配图/*.png`（27 张） |
 | `build_ui.py` | 界面图标位绘制（线宽 6@162 统一） | `标签栏/`、`内容位/` |
 | `build_notify.py` | 通知栏单色图标 | `应用图标/通知栏/*` |
 | `trace_svg.py` | 轮廓追踪 + RDP 简化内核，出图形标与字标 SVG | `矢量源/icon-symbol*`、`矢量源/wordmark*` |
@@ -747,12 +748,14 @@ python manifest.py > preview\manifest.txt
 
 ### 20.2 README配图
 
-根 README.md 展示的所有图片都放在 docs/logo/README配图/，共 20 张。**它们是从各目录取源生成的展示副本，不是新资产**：
+根 README.md 展示的所有图片都放在 docs/logo/README配图/，共 27 张。**它们是从各目录取源生成的展示副本，不是新资产**：
 
 - 按展示宽度 2× 输出（横幅 1200、组合标 400、图形标 120、favicon 保持原尺寸），避免 README 加载 2048 母本；
 - 文件名与正文顺序一致（品牌横幅.png、母版-*、组合标-*、图形标-*、图标-*、徽标-阶梯金牌、小图标-16/32/48、物料-*）；
+- 另有三张色卡（色卡-品牌主色/字标深墨绿/负形白，480×240，粗体字），用来代替 HTML `bgcolor` 展示品牌色——README 渲染端对 `bgcolor`/`style` 的处理不一致，图比色块稳；
+- 另有四张深底预览（母版-白盘、组合标-横版反白、图形标-白盘薄荷负形、图形标-白负形，文件名带「（深底）」）：白色系资产铺在白底页面上看不见，合成到深墨绿 `#084B39` 上再展示；
 - 改母本后执行 python build_readme_images.py 即可全部重出，不用手工导图；
-- 这 20 张**不计入 166 件资产**（manifest.py 只扫资产目录），避免两个口径打架。
+- 这 27 张**不计入 166 件资产**（manifest.py 只扫资产目录），避免两个口径打架。
 
 引用约定：正文/文档里提到资产用中文目录路径（如 图形标/master-disc_mint-2048.png）；只有 README 的 <img src> 指向 README配图/。
 
