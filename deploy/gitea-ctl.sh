@@ -13,6 +13,8 @@ ROOT_URL="${GITEA_ROOT_URL:-http://192.168.20.131:3000/}"
 DEFAULT_TAG="${GITEA_TAG:-gitea/gitea:28.3.0}"
 RETENTION_DAYS="${GITEA_BACKUP_RETENTION:-14}"
 WAIT_SECONDS="${GITEA_WAIT:-90}"
+RUNNER_SERVICE="${GITEA_RUNNER_SERVICE:-act_runner}"
+RUNNER_DIR="${GITEA_RUNNER_DIR:-/opt/xfdj/act-runner}"
 
 log() { printf '%s %s\n' "[$(date '+%H:%M:%S')]" "$*"; }
 die() { printf '错误: %s\n' "$*" >&2; exit 1; }
@@ -193,6 +195,33 @@ cmd_user() {
   esac
 }
 
+cmd_runner() {
+  local sub="${1:-status}"
+  shift || true
+  local svc="$RUNNER_SERVICE" dir="$RUNNER_DIR"
+  case "$sub" in
+    status)
+      printf '服务: %s  状态: %s  开机自启: %s\n' "$svc" \
+        "$(systemctl is-active "$svc" 2>/dev/null || echo unknown)" \
+        "$(systemctl is-enabled "$svc" 2>/dev/null || echo unknown)"
+      if [ -f "$dir/.runner" ]; then
+        python3 - "$dir/.runner" <<'PY' 2>/dev/null || grep -E '"id"|"name"|"labels"|"address"' "$dir/.runner"
+import json,sys
+d=json.load(open(sys.argv[1]))
+print('runner: id=%s name=%s address=%s labels=%s' % (d.get('id'), d.get('name'), d.get('address'), ','.join(d.get('labels') or [])))
+PY
+      fi
+      log "最近任务（本机 CI 日志）："
+      ls -1t /opt/xfdj/ci/logs/ci-*.log 2>/dev/null | head -3 | sed 's/^/  /' || echo "  （无）"
+      ;;
+    start) sudo systemctl start "$svc" && log "已启动 $svc" ;;
+    stop) sudo systemctl stop "$svc" && log "已停止 $svc" ;;
+    restart) sudo systemctl restart "$svc" && log "已重启 $svc" ;;
+    logs) sudo journalctl -u "$svc" -n "${1:-60}" --no-pager ;;
+    *) die "用法: gitea-ctl runner [status|start|stop|restart|logs]" ;;
+  esac
+}
+
 usage() {
   cat <<'EOF'
 用法: gitea-ctl <命令> [参数]
@@ -209,8 +238,13 @@ usage() {
   user add <用户> <口令> [邮箱]     建管理员
   user passwd <用户> <新口令>       改口令
 
+  runner status         Actions runner 状态：systemd、注册信息、最近 CI 日志
+  runner start|stop|restart   启停 runner（Actions 的执行端）
+  runner logs [行数]    runner 日志（默认 60 行）
+
 环境变量覆盖: GITEA_CONTAINER / GITEA_DATA_DIR / GITEA_BACKUP_DIR /
-             GITEA_HTTP_PORT / GITEA_SSH_PORT / GITEA_ROOT_URL / GITEA_TAG
+             GITEA_HTTP_PORT / GITEA_SSH_PORT / GITEA_ROOT_URL / GITEA_TAG /
+             GITEA_RUNNER_SERVICE / GITEA_RUNNER_DIR
 EOF
 }
 
@@ -227,6 +261,7 @@ main() {
     backup) cmd_backup ;;
     version) cmd_version ;;
     user) cmd_user "$@" ;;
+    runner) cmd_runner "$@" ;;
     ""|-h|--help|help) usage ;;
     *) usage; die "未知命令: $cmd" ;;
   esac
