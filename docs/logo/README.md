@@ -13,11 +13,11 @@
 
 | 角色 | 色值 | 说明 |
 |---|---|---|
-| 品牌主色（图形圆底） | `#2BD79B` | 以项目 UI 规范为准；位图受抗锯齿影响略浅，设计落地取规范值 |
+| 品牌主色（图形圆底） | `#27C475` | 以项目 UI 规范为准（09 v1.15 真机主绿）；位图受抗锯齿影响略浅，设计落地取规范值 |
 | 字标深墨绿 | `#084B39` | 母版实测字标色，用于「心飞到家」四字 |
 | 负形白 | `#FFFFFF` | 圆内心形 / 屋顶 / 承接弧线与反白状态底色 |
 
-> 功能色（`#FF5722` 警示 / 价格、`#FF9800` 折扣、`#4CAF50` 成功）只用于界面状态，**不进入 Logo 本体**。
+> 功能色（`#FF7358` 警示 / 价格、`#FF6525` 折扣、`#27C475` 成功并入主绿同族）只用于界面状态，**不进入 Logo 本体**。
 
 ## 二、目录结构与文件清单
 
@@ -215,7 +215,7 @@
 | A2 | iOS iPhone 图标 8 档 | 120×120、180×180、40×40、60×60、58×58、87×87、80×80、120×120 | `manifest.json` 已列 8 键，缺真实图 | 目录里是 unibest 图 | P0 |
 | A3 | iOS iPad 图标 8 档 | 76×76、152×152、167×167、20×20、40×40、29×29、58×58、40×40、80×80 | 同上 | 同上 | P1（iPad 不主推） |
 | A4 | Android 密度图标 5 档 | **48×48（mdpi）**、72×72、96×96、144×144、192×192 | `manifest.json` 的 `icons.android` **只配了 4 档，缺 mdpi 48**，低密度机型会用默认图 | 目录 17 张均为 unibest | P0 |
-| A5 | Android 自适应图标（可选但推荐） | 前景层 432×432（108dp 画板，内容落 66dp 安全区）+ 背景层纯 `#2BD79B` | Android 8+ 会裁成各种形状，现单层图被裁会切到心形 | 无 | P1 |
+| A5 | Android 自适应图标（可选但推荐） | 前景层 432×432（108dp 画板，内容落 66dp 安全区）+ 背景层纯 `#27C475` | Android 8+ 会裁成各种形状，现单层图被裁会切到心形 | 无 | P1 |
 | A6 | Android 通知栏小图标 | 24dp（72×72 / 96×96）**纯白单色、透明底** | 5.0+ 强制单色，彩色图会变成白方块 | 无 | P1 |
 | A7 | 应用商店主图 | Google Play 512×512；国内商店 216×216 或 512×512（华为/小米/OPPO/vivo/应用宝） | 与 A1 可共用源，但需另存不透明 PNG | 无 | P1 |
 | A8 | 启动图 Splash | iOS 1125×2436 / 1242×2688 等；Android 12+ 用 `windowSplashScreen`（图标 + 背景色）；`manifest.json` 的 `splashscreen` 已开启但**没有任何图** | 冷启动会是系统白屏 | 无 | P0 |
@@ -229,7 +229,7 @@
 
 | # | 资产 | 规格 | 现状 |
 |---|---|---|---|
-| P1 | 浏览器 `theme-color` | `#2BD79B` | 未配（移动端 Safari 地址栏仍为默认色） |
+| P1 | 浏览器 `theme-color` | `#27C475` | 未配（移动端 Safari 地址栏仍为默认色） |
 | P2 | 表格/列表空态插画 | 200×160，SVG 优先 | 无，`el-table` 空态用默认文案 |
 | P3 | 数据看板 KPI 卡图标 | 20×20 线性、`currentColor` | 无（40 §工作台 6 KPI 带） |
 
@@ -264,7 +264,7 @@
 | # | 问题 | 位置 | 影响 |
 |---|---|---|---|
 | G1 | `manifest.json` 的 `name` 仍是 `unibest` | `frontend/xfdj-user/src/manifest.json`、`xfdj-therapist` 同 | App 名/小程序名/关于页标题都可能是模板名 |
-| G2 | `pages.json` 的 `navigationBarTitleText: "unibest"`、`tabBar.selectedColor: "#018d71"` | `frontend/xfdj-*/src/pages.json` | 未选中/选中色与品牌 `#2BD79B` 不一致，TabBar 图标配色会按错色出 |
+| G2 | `pages.json` 的 `navigationBarTitleText: "unibest"`、`tabBar.selectedColor: "#018d71"` | `frontend/xfdj-*/src/pages.json` | 未选中/选中色与品牌 `#27C475` 不一致，TabBar 图标配色会按错色出 |
 | G3 | `index.html` 标题 `%VITE_APP_TITLE%` 未注入 / `Vite App` | 四工程 `index.html` | 浏览器标签文字不是品牌名 |
 | G4 | Tab 数量口径不一致：09 §1.2 写「4 Tab：首页、订单、消息、我的」，`pages.json` 是 3 个（首页/关于/我的），`tabbar/config.ts` 只有 2 个 | 见左 | **不知道要出几套图标**，需先定稿再出图 |
 | G5 | 官网 `frontend/xfdj-website` 未建工程，但本 README §三 仍列官网触点 | 12 v6.27 | 官网那套 旧版小图标/og 图暂时无处安放 |
@@ -319,7 +319,7 @@
 
 ### 10.4 颜色
 
-只用三色：`#2BD79B`（图形圆底）、`#084B39`（字标/深色外壳）、`#FFFFFF`（负形/反白底）。功能色 `#FF5722` / `#FF9800` / `#4CAF50` 不进 Logo，也不出现在图标里（§一）。
+只用三色：`#27C475`（图形圆底）、`#084B39`（字标/深色外壳）、`#FFFFFF`（负形/反白底）。功能色 `#FF7358` / `#FF6525` / `#27C475`（成功并入主绿同族）不进 Logo，也不出现在图标里（§一）。
 
 ### 10.5 导出命令（可直接复制）
 
@@ -336,7 +336,7 @@ magick icon-symbol-color.fix.png -trim +repage symbol-trim.png
 magick symbol-trim.png -alpha set -fuzz 6% -fill none -draw "matte 0,0 floodfill" symbol-alpha.png
 
 # 4) 生成 App 满版 1024（薄荷绿底 + 居中负形，无 Alpha、无圆角）
-magick symbol-alpha.png -resize 819x819 -background "#2BD79B" -gravity center -extent 1024x1024 -alpha off app-icon-1024.png
+magick symbol-alpha.png -resize 819x819 -background "#27C475" -gravity center -extent 1024x1024 -alpha off app-icon-1024.png
 
 # 5) 生成多尺寸 ICO（16/32/48 三帧）
 magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
@@ -389,6 +389,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | **v1.4** | **2026-11-14** | **仓库头图与全量入库**：① 新增 `网页/logo-banner-1200x400.png`（深墨绿 `#084B39` 底 + 白组合标居中，`build_readme_hero.py` 生成），替换根 `README.md` 头部旧图 `docs/logo/组合标/lockup-horizontal.png`（该图为 JPEG 伪 png、带白底、内容仅占画布 80%×29%）；② 根 README 的品牌资产区从"旧 14 份原始档案"改为新资产展示（主视觉/母版、组合标、5 套透明变体、App 与 favicon、物料示意），并把透明叠放规则写进使用规则；③ 全量入库：`docs/logo/` 166 件 + `frontend/` 四工程 126 件，提交 `f3fb5e8`，文档订正提交 `ef01ef8`、`f981eb3`。 |
 | **v1.5** | **2026-11-14** | **目录中文化 + README 配图独立成目录**：① 14 个资产子目录全部改中文名（`symbol→图形标`、`app→应用图标`、`web→网页`、`wechat→小程序`、`pc→电脑端`、`tabbar→标签栏`、`content→内容位`、`svg→矢量源`、`lockup→组合标`、`master→原始母版`、`icon→旧版图标`、`favicon→旧版小图标`、`merchandise→实物物料`、`preview→预览质检`；二级 `ios/android/adaptive/store/splash/notification→苹果/安卓/自适应/商店/启动图/通知栏`）；② `git mv` 改名保留历史，18 个脚本与两份 README 的路径引用同步改完，`manifest.py` 与预览脚本冒烟通过；③ 新增 `README配图/`（20 张展示副本，按展示宽度 2× 输出，由 `build_readme_images.py` 从各目录取源生成），根 README 全部图片改指此处；④ 详见 §二十。 |
 | **v1.6** | **2026-11-14** | **根 README 版面重做**：① 品牌资产区 6 个展示组改用 HTML 表格（`<td align="center">` + `<sub>` 图注），图片居中、文件名与用途分两行写；② 新增三张色卡 PNG 替代 `bgcolor` 色块（渲染端对 `bgcolor`/`style` 不一致），新增四张「（深底）」预览解决白色系资产在白底页面不可见的问题；③ 正文口语化重写，压掉套话与破折号堆砌，`README配图/` 由 20 张增至 27 张；④ §二十.2 同步口径。 |
+| **v1.7** | **2026-11-14** | **品牌盘底绿对齐东郊真机主绿（09 v1.15 · 05 v3.51）**：① 图形圆底 MINT `#2BD79B`→`#27C475`（RGB 39,196,117，真机首屏实测），生成脚本常量（build_assets/build_ui/build_extras/build_compose/build_notify/build_readme_hero/build_readme_images/svg_ui/trace_all/trace_svg/preview_qa/preview_qa2）与 13 份矢量源 SVG 同步；② 全量重跑构建链重出 160 件交付位图，抽验主绿像素全部为新值、旧绿清零；③ 顺带修复 v1.5 目录中文化遗留：脚本二级目录 `ios/android/adaptive/store/splash/notification` 未改中文导致重跑写盘失败，已对齐 `苹果/安卓/自适应/商店/启动图/通知栏`；④ 补齐脚本漏出的图形标 1024 五变体与 rounded 三档派生；⑤ 字标深墨绿 `#084B39`、TabBar 选中态 `#0C6B50` 按 09 保留不变；功能色口径同步 09 v1.15（价格 `#FF7358` / 折扣 `#FF6525` / 成功并入主绿同族）。 |
 
 ---
 
@@ -433,7 +434,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 |---|---|---|
 | `ios/` | `app-icon-{1024,180,167,152,120,87,80,76,60,58,40,29,20}.png` | iPhone + iPad 全套；**满版直角、无 Alpha**，系统自己切圆角 |
 | `android/` | `app-icon-{192,144,96,72,48}.png` | 传统密度图标（**48 已补上**），圆角方 + 透明四角 |
-| `adaptive/` | `app-icon-foreground-432.png` + `app-icon-background-432.png` | Android 8+ 自适应：前景白盘（占 62%）+ 背景纯 `#2BD79B` |
+| `adaptive/` | `app-icon-foreground-432.png` + `app-icon-background-432.png` | Android 8+ 自适应：前景白盘（占 62%）+ 背景纯 `#27C475` |
 | `store/` | `app-icon-store-{1024,512,216,180,144}.png` | Google Play 512、国内商店 216、鸿蒙 216 |
 | `splash/` | `splash-{1080x1920,750x1334,1242x2688,1536x2048}.png` | 薄荷底 + 白盘 + 深墨绿字标，冷启动不再白屏 |
 | `notification/` | `notification-{mdpi-24,hdpi-36,xhdpi-48,xxhdpi-72,xxxhdpi-96}.png` | 纯白单色 + 透明底，图形占 84% 留系统裁切余量 |
@@ -471,7 +472,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 
 ### 14.7 TabBar `标签栏/`
 
-`tab-{home,order,message,profile,about}{,-active}.png`，81×81。未选中 `#8A8A8A`、选中 `#0C6B50`（已按 2026-11-14 拍板落地，前端 `tabbar/config.ts` 的 `color`/`selectedColor` 同步为此值）。选 `#0C6B50` 而非 `#1CAC7C` 的原因：`#1CAC7C` 压在 `#2BD79B` 上只有 2.1:1，细线图标会糊；`#0C6B50` 在品牌绿上 3.0:1、在白底上 6.8:1，且与字标 `#084B39` 同一色系。
+`tab-{home,order,message,profile,about}{,-active}.png`，81×81。未选中 `#8A8A8A`、选中 `#0C6B50`（已按 2026-11-14 拍板落地，前端 `tabbar/config.ts` 的 `color`/`selectedColor` 同步为此值）。选 `#0C6B50` 而非 `#1CAC7C` 的原因：`#1CAC7C` 压在 `#27C475` 上只有 2.1:1，细线图标会糊；`#0C6B50` 在品牌绿上 3.0:1、在白底上 6.8:1，且与字标 `#084B39` 同一色系。
 
 ### 14.8 内容与运营位 `内容位/`
 
@@ -480,7 +481,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | `default-avatar-{200,120,80}.png` | 200 / 120 / 80 | C1 用户默认头像（30 §9 灰色剪影）；120/80 覆盖 09 §1.3 的 80dp / 120dp |
 | `empty-{order,address,message,search,network,generic}.png` | 600×400 | C4 空态插画（09 §9） |
 | `level-badge-{1,2,3,4}.png` | 96×96 | C5 等级徽标标准版：薄荷单色，星数=等级，48×48 直接降采样 |
-| `level-badge-tier-{1,2,3,4}.png` | 96×96 | 阶梯版：灰 `#9AA0A6` → 薄荷 `#2BD79B` → 深墨绿 `#084B39` → 金（`#F2D27A`→`#B8860B` 竖向渐变）。越高级越沉，颜色本身承担"等级"信息 |
+| `level-badge-tier-{1,2,3,4}.png` | 96×96 | 阶梯版：灰 `#9AA0A6` → 薄荷 `#27C475` → 深墨绿 `#084B39` → 金（`#F2D27A`→`#B8860B` 竖向渐变）。越高级越沉，颜色本身承担"等级"信息 |
 | `level-badge-gold-{1,2,3,4}.png` | 96×96 | 全金版：统一土豪金渐变，用于金牌技师、年度荣誉、付费会员等"要贵气"的场合 |
 | `marker-{default,active}-{64,32}.png` | 64×80 / 32×40 | C6 地图 marker（技师 / 选中） |
 
@@ -527,7 +528,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | A7 商店主图 512 / 216 | ✅ | `应用图标/商店/app-icon-store-{512,216}.png`（另出 1024/180/144） |
 | A8 启动图 | ✅ | `应用图标/启动图/` 4 档 |
 | A9 鸿蒙 216 | ✅ | `应用图标/商店/app-icon-store-216.png` |
-| P1 `theme-color` | ⛔ 非图 | 前端 `<meta name="theme-color" content="#2BD79B">`，见 §十六 片段 |
+| P1 `theme-color` | ⛔ 非图 | 前端 `<meta name="theme-color" content="#27C475">`，见 §十六 片段 |
 | P2 表格空态插画 200×160 | ⚠ 部分 | 复用 `内容位/empty-generic`，未出 PC 专用比例 |
 | P3 KPI 卡图标 20×20 | ⛔ 未出 | 属功能图标集（40 工作台 6 卡），不在品牌包内，建议并入 wot-ui 图标库统一出 |
 | C1 用户默认头像 | ✅ | `内容位/default-avatar-200.png`（+120/80） |
@@ -545,7 +546,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | V5 TabBar SVG 集 | ✅ | `矢量源/tab-*.svg` 10 份 |
 | V6 空态插画 SVG | ✅ | `矢量源/empty-*.svg` 6 份 |
 | G1 `manifest.json` 名仍是 unibest | ⛔ 前端改配置 | 不属图像资产 |
-| G2 `selectedColor #018d71` | ⛔ 前端改配置 | 建议改 `#2BD79B` 或加深色，见 §十四.7 提醒 |
+| G2 `selectedColor #018d71` | ⛔ 前端改配置 | 建议改 `#27C475` 或加深色，见 §十四.7 提醒 |
 | G3 `index.html` 标题未注入 | ⛔ 前端改配置 | 品牌名 `心飞到家` |
 | G4 Tab 数量口径 | ✅ 已解 | 按最大集合出 5 套，取用哪几套由前端定，见 §十二 |
 | G5 官网工程未建 | ✅ 已解 | 官网纳入 M1，资产已备（§十六），工程仍待创建 |
@@ -558,7 +559,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 
 | # | 变体 | 文件（1024） | 构成 | 适合 | 不要用 |
 |---|---|---|---|---|---|
-| 1 | 薄荷盘 · 白负形 | `图形标/symbol-alpha-disc-mint-1024.png` | 薄荷实心圆 + 白心/白屋顶 | 浅色底、深色底、薄荷底以外的任意底；浏览器标签栏、App 内页、小程序头像透明版 | 品牌绿 `#2BD79B` 底（盘与底同色，只剩白色负形） |
+| 1 | 薄荷盘 · 白负形 | `图形标/symbol-alpha-disc-mint-1024.png` | 薄荷实心圆 + 白心/白屋顶 | 浅色底、深色底、薄荷底以外的任意底；浏览器标签栏、App 内页、小程序头像透明版 | 品牌绿 `#27C475` 底（盘与底同色，只剩白色负形） |
 | 2 | 白盘 · 薄荷负形 | `图形标/symbol-alpha-disc-white-1024.png` | 白实心圆 + 薄荷心/薄荷屋顶 | 深墨绿侧栏、品牌绿底、深灰底、照片上 | 纯白底（盘消失，只剩薄荷图形） |
 | 3 | 纯薄荷负形 | `图形标/symbol-alpha-glyph-mint-1024.png` | 无盘，只有古今形本体 | 白 / 米 / 浅灰底的页眉、水印、印刷单色 | 薄荷 / 绿 / 深色底 |
 | 4 | 纯白负形 | `图形标/symbol-alpha-glyph-white-1024.png` | 无盘，白色本体 | 深墨绿、黑、深蓝、深色照片上的浮标 | 浅色底 |
@@ -571,7 +572,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | 浏览器标签（浅色标签栏） | 1 + 16/24/32 光学稿 | 有盘才有边界，浅底上不飘 |
 | 浏览器标签（深色标签栏） | 2 | 白盘在深底上做"灯"，图形仍是薄荷 |
 | iOS / 商店 / 鸿蒙 | 5 | 必须满版、不透明、直角 |
-| Android 8+ 自适应 | 前景 2 + 背景纯 `#2BD79B` | 系统按形状裁切，前景只留盘 |
+| Android 8+ 自适应 | 前景 2 + 背景纯 `#27C475` | 系统按形状裁切，前景只留盘 |
 | Android 传统图标 | `app-icon-rounded-*`（由 2 派生） | 圆角方自带"App 壳" |
 | 小程序头像 | 5（或 1，平台圆裁） | 微信会圆裁，满版更稳 |
 | PC 深墨绿侧栏 | 2 / 深色字标版 | 白盘可读性最好 |
@@ -581,7 +582,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | 印刷单色 / 烫金 | 3 或 4（按底色互换） | 单色版只保留本体 |
 | 深色通知栏 | `应用图标/通知栏/*` | 系统强制单色，只能用纯白 |
 
-三底对照图：`预览质检/qa-3bg.png`（白 / `#084B39` / `#2BD79B`）。逐套看：盘边无白描边、无灰边、无心形内部杂色，才算过。
+三底对照图：`预览质检/qa-3bg.png`（白 / `#084B39` / `#27C475`）。逐套看：盘边无白描边、无灰边、无心形内部杂色，才算过。
 
 ---
 
@@ -608,7 +609,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 <link rel="旧版图标" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="旧版图标" type="image/png" sizes="16x16" href="/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#2BD79B">
+<meta name="theme-color" content="#27C475">
 <meta property="og:image" content="https://<正式域名>/og-1200x630.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -695,7 +696,7 @@ python manifest.py > preview\manifest.txt
 | 同上 | `src/tabbar/config.ts` | `color` `#8A8A8A`、`selectedColor` `#0C6B50`；三个 tab 的 `iconType` 由 `unocss` 改为 `image`，指向 `home/personal/about` 的 PNG 对 |
 | 同上 | `src/pages.config.ts`、`src/pages.json`、`src/manifest.json` | `navigationBarTitleText`、`tabBar` 配色、`name` 全部改为「心飞到家」 |
 | 同上 | `env/.env` | `VITE_APP_TITLE` 由 `unibest` 改为 `心飞到家` |
-| 同上 | `index.html` | 补 favicon 多尺寸、apple-touch、`theme-color #2BD79B` |
+| 同上 | `index.html` | 补 favicon 多尺寸、apple-touch、`theme-color #27C475` |
 | `xfdj-admin` / `xfdj-merchant` | `public/favicon.ico` | 换成品牌 ICO |
 | 同上 | `public/favicon-16/32/48.png`、`public/apple-touch-icon.png` | 新增 |
 | 同上 | `index.html` | 标题改为「心飞到家 · 运营后台 / 商户后台」，补图标声明与 `theme-color` |

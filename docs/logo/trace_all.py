@@ -10,7 +10,7 @@ from PIL import Image
 import trace_svg as T
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-MINT_HEX = "#2BD79B"
+MINT_HEX = "#27C475"
 DEEP_HEX = "#084B39"
 WHITE_HEX = "#FFFFFF"
 LINE_HEX = "#B0BAB6"
@@ -112,7 +112,7 @@ def compose_lockup():
 
 def compose_ui():
     for name in ("home", "order", "message", "profile", "about"):
-        for state, color in (("", "#8A8A8A"), ("-active", "#1CAC7C")):
+        for state, color in (("", "#8A8A8A"), ("-active", "#0C6B50")):
             png = os.path.join(ROOT, "标签栏", "tab-{0}{1}.png".format(name, state))
             body, w, h = trace_solid(png, color, k=4, eps=1.4)
             T.write("tab-{0}{1}.svg".format(name, state), T.svg_doc(w, h, body))

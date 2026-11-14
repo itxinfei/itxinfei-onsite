@@ -3,53 +3,53 @@
 
 | 文件 | 尺寸 | 模式 | Alpha | 体积 |
 |---|---|---|---|---|
-| `图形标/app-icon-rounded-1024.png` | 1024×1024 | RGBA | 是 | 27.9 KB |
-| `图形标/app-icon-rounded-216.png` | 216×216 | RGBA | 是 | 1.8 KB |
-| `图形标/app-icon-rounded-512.png` | 512×512 | RGBA | 是 | 12.6 KB |
-| `图形标/master-disc_mint-2048.png` | 2048×2048 | RGBA | 是 | 78.5 KB |
-| `图形标/master-disc_white-2048.png` | 2048×2048 | RGBA | 是 | 77.7 KB |
-| `图形标/master-flat-2048.png` | 2048×2048 | RGBA | 是 | 83.9 KB |
-| `图形标/master-glyph_mint-2048.png` | 2048×2048 | RGBA | 是 | 52.5 KB |
+| `图形标/app-icon-rounded-1024.png` | 1024×1024 | RGBA | 是 | 42.4 KB |
+| `图形标/app-icon-rounded-216.png` | 216×216 | RGBA | 是 | 6.7 KB |
+| `图形标/app-icon-rounded-512.png` | 512×512 | RGBA | 是 | 17.8 KB |
+| `图形标/master-disc_mint-2048.png` | 2048×2048 | RGBA | 是 | 80.4 KB |
+| `图形标/master-disc_white-2048.png` | 2048×2048 | RGBA | 是 | 79.5 KB |
+| `图形标/master-flat-2048.png` | 2048×2048 | RGBA | 是 | 86.1 KB |
+| `图形标/master-glyph_mint-2048.png` | 2048×2048 | RGBA | 是 | 52.6 KB |
 | `图形标/master-glyph_white-2048.png` | 2048×2048 | RGBA | 是 | 51.1 KB |
-| `图形标/symbol-alpha-disc-mint-1024.png` | 1024×1024 | RGBA | 是 | 49.8 KB |
-| `图形标/symbol-alpha-disc-white-1024.png` | 1024×1024 | RGBA | 是 | 49.3 KB |
-| `图形标/symbol-alpha-glyph-mint-1024.png` | 1024×1024 | RGBA | 是 | 16.8 KB |
-| `图形标/symbol-alpha-glyph-white-1024.png` | 1024×1024 | RGBA | 是 | 16.8 KB |
-| `图形标/symbol-flat-square-mint-1024.png` | 1024×1024 | RGBA | 是 | 41.5 KB |
+| `图形标/symbol-alpha-disc-mint-1024.png` | 1024×1024 | RGBA | 是 | 50.0 KB |
+| `图形标/symbol-alpha-disc-white-1024.png` | 1024×1024 | RGBA | 是 | 41.0 KB |
+| `图形标/symbol-alpha-glyph-mint-1024.png` | 1024×1024 | RGBA | 是 | 31.2 KB |
+| `图形标/symbol-alpha-glyph-white-1024.png` | 1024×1024 | RGBA | 是 | 20.0 KB |
+| `图形标/symbol-flat-square-mint-1024.png` | 1024×1024 | RGB | 否 | 40.6 KB |
 
 ### 应用图标（34 个）
 
 | 文件 | 尺寸 | 模式 | Alpha | 体积 |
 |---|---|---|---|---|
-| `应用图标/启动图/splash-1080x1920.png` | 1080×1920 | RGB | 否 | 65.5 KB |
-| `应用图标/启动图/splash-1242x2688.png` | 1242×2688 | RGB | 否 | 80.1 KB |
-| `应用图标/启动图/splash-1536x2048.png` | 1536×2048 | RGB | 否 | 96.2 KB |
-| `应用图标/启动图/splash-750x1334.png` | 750×1334 | RGB | 否 | 41.2 KB |
-| `应用图标/商店/app-icon-store-1024.png` | 1024×1024 | RGB | 否 | 39.2 KB |
-| `应用图标/商店/app-icon-store-144.png` | 144×144 | RGB | 否 | 3.9 KB |
-| `应用图标/商店/app-icon-store-180.png` | 180×180 | RGB | 否 | 5.2 KB |
-| `应用图标/商店/app-icon-store-216.png` | 216×216 | RGB | 否 | 6.5 KB |
-| `应用图标/商店/app-icon-store-512.png` | 512×512 | RGB | 否 | 16.7 KB |
-| `应用图标/安卓/app-icon-144.png` | 144×144 | RGBA | 是 | 4.0 KB |
-| `应用图标/安卓/app-icon-192.png` | 192×192 | RGBA | 是 | 5.7 KB |
-| `应用图标/安卓/app-icon-48.png` | 48×48 | RGBA | 是 | 1.0 KB |
+| `应用图标/启动图/splash-1080x1920.png` | 1080×1920 | RGB | 否 | 64.6 KB |
+| `应用图标/启动图/splash-1242x2688.png` | 1242×2688 | RGB | 否 | 79.3 KB |
+| `应用图标/启动图/splash-1536x2048.png` | 1536×2048 | RGB | 否 | 94.6 KB |
+| `应用图标/启动图/splash-750x1334.png` | 750×1334 | RGB | 否 | 41.3 KB |
+| `应用图标/商店/app-icon-store-1024.png` | 1024×1024 | RGB | 否 | 40.6 KB |
+| `应用图标/商店/app-icon-store-144.png` | 144×144 | RGB | 否 | 4.0 KB |
+| `应用图标/商店/app-icon-store-180.png` | 180×180 | RGB | 否 | 5.3 KB |
+| `应用图标/商店/app-icon-store-216.png` | 216×216 | RGB | 否 | 6.6 KB |
+| `应用图标/商店/app-icon-store-512.png` | 512×512 | RGB | 否 | 17.0 KB |
+| `应用图标/安卓/app-icon-144.png` | 144×144 | RGBA | 是 | 4.1 KB |
+| `应用图标/安卓/app-icon-192.png` | 192×192 | RGBA | 是 | 5.8 KB |
+| `应用图标/安卓/app-icon-48.png` | 48×48 | RGBA | 是 | 1.1 KB |
 | `应用图标/安卓/app-icon-72.png` | 72×72 | RGBA | 是 | 1.8 KB |
 | `应用图标/安卓/app-icon-96.png` | 96×96 | RGBA | 是 | 2.6 KB |
 | `应用图标/自适应/app-icon-background-432.png` | 432×432 | RGB | 否 | 1.3 KB |
-| `应用图标/自适应/app-icon-foreground-432.png` | 432×432 | RGBA | 是 | 10.0 KB |
-| `应用图标/苹果/app-icon-1024.png` | 1024×1024 | RGB | 否 | 39.2 KB |
-| `应用图标/苹果/app-icon-120.png` | 120×120 | RGB | 否 | 3.1 KB |
-| `应用图标/苹果/app-icon-152.png` | 152×152 | RGB | 否 | 4.2 KB |
-| `应用图标/苹果/app-icon-167.png` | 167×167 | RGB | 否 | 4.5 KB |
-| `应用图标/苹果/app-icon-180.png` | 180×180 | RGB | 否 | 5.2 KB |
-| `应用图标/苹果/app-icon-20.png` | 20×20 | RGB | 否 | 416 B |
-| `应用图标/苹果/app-icon-29.png` | 29×29 | RGB | 否 | 593 B |
-| `应用图标/苹果/app-icon-40.png` | 40×40 | RGB | 否 | 835 B |
+| `应用图标/自适应/app-icon-foreground-432.png` | 432×432 | RGBA | 是 | 10.1 KB |
+| `应用图标/苹果/app-icon-1024.png` | 1024×1024 | RGB | 否 | 40.6 KB |
+| `应用图标/苹果/app-icon-120.png` | 120×120 | RGB | 否 | 3.2 KB |
+| `应用图标/苹果/app-icon-152.png` | 152×152 | RGB | 否 | 4.3 KB |
+| `应用图标/苹果/app-icon-167.png` | 167×167 | RGB | 否 | 4.7 KB |
+| `应用图标/苹果/app-icon-180.png` | 180×180 | RGB | 否 | 5.3 KB |
+| `应用图标/苹果/app-icon-20.png` | 20×20 | RGB | 否 | 444 B |
+| `应用图标/苹果/app-icon-29.png` | 29×29 | RGB | 否 | 614 B |
+| `应用图标/苹果/app-icon-40.png` | 40×40 | RGB | 否 | 881 B |
 | `应用图标/苹果/app-icon-58.png` | 58×58 | RGB | 否 | 1.3 KB |
 | `应用图标/苹果/app-icon-60.png` | 60×60 | RGB | 否 | 1.4 KB |
-| `应用图标/苹果/app-icon-76.png` | 76×76 | RGB | 否 | 1.8 KB |
-| `应用图标/苹果/app-icon-80.png` | 80×80 | RGB | 否 | 1.9 KB |
-| `应用图标/苹果/app-icon-87.png` | 87×87 | RGB | 否 | 2.1 KB |
+| `应用图标/苹果/app-icon-76.png` | 76×76 | RGB | 否 | 1.9 KB |
+| `应用图标/苹果/app-icon-80.png` | 80×80 | RGB | 否 | 2.0 KB |
+| `应用图标/苹果/app-icon-87.png` | 87×87 | RGB | 否 | 2.2 KB |
 | `应用图标/通知栏/notification-hdpi-36.png` | 36×36 | RGBA | 是 | 408 B |
 | `应用图标/通知栏/notification-mdpi-24.png` | 24×24 | RGBA | 是 | 261 B |
 | `应用图标/通知栏/notification-xhdpi-48.png` | 48×48 | RGBA | 是 | 498 B |
@@ -60,16 +60,16 @@
 
 | 文件 | 尺寸 | 模式 | Alpha | 体积 |
 |---|---|---|---|---|
-| `网页/apple-touch-icon-180.png` | 180×180 | RGB | 否 | 5.3 KB |
-| `网页/favicon-128.png` | 128×128 | RGBA | 是 | 4.6 KB |
+| `网页/apple-touch-icon-180.png` | 180×180 | RGB | 否 | 5.4 KB |
+| `网页/favicon-128.png` | 128×128 | RGBA | 是 | 4.7 KB |
 | `网页/favicon-16.png` | 16×16 | RGBA | 是 | 195 B |
-| `网页/favicon-24.png` | 24×24 | RGBA | 是 | 265 B |
+| `网页/favicon-24.png` | 24×24 | RGBA | 是 | 266 B |
 | `网页/favicon-256.png` | 256×256 | RGBA | 是 | 11.0 KB |
-| `网页/favicon-32.png` | 32×32 | RGBA | 是 | 377 B |
+| `网页/favicon-32.png` | 32×32 | RGBA | 是 | 376 B |
 | `网页/favicon-48.png` | 48×48 | RGBA | 是 | 1.5 KB |
-| `网页/favicon-64.png` | 64×64 | RGBA | 是 | 2.0 KB |
+| `网页/favicon-64.png` | 64×64 | RGBA | 是 | 2.1 KB |
 | `网页/favicon-96.png` | 96×96 | RGBA | 是 | 3.3 KB |
-| `网页/favicon.ico` | 64×64 | RGBA | 是 | 5.6 KB |
+| `网页/favicon.ico` | 64×64 | RGBA | 是 | 5.7 KB |
 | `网页/logo-banner-1200x400.png` | 1200×400 | RGB | 否 | 50.9 KB |
 | `网页/logo-horizontal-color-140.png` | 140×38 | RGBA | 是 | 8.9 KB |
 | `网页/logo-horizontal-color-280.png` | 280×76 | RGBA | 是 | 25.3 KB |
@@ -79,17 +79,17 @@
 | `网页/logo-horizontal-white-560.png` | 560×152 | RGBA | 是 | 25.6 KB |
 | `网页/og-1200x630.png` | 1200×630 | RGB | 否 | 89.0 KB |
 | `网页/og-square-1080.png` | 1080×1080 | RGB | 否 | 79.1 KB |
-| `网页/pwa-192.png` | 192×192 | RGB | 否 | 5.6 KB |
-| `网页/pwa-512.png` | 512×512 | RGB | 否 | 16.7 KB |
-| `网页/pwa-maskable-512.png` | 512×512 | RGB | 否 | 13.2 KB |
+| `网页/pwa-192.png` | 192×192 | RGB | 否 | 5.8 KB |
+| `网页/pwa-512.png` | 512×512 | RGB | 否 | 17.0 KB |
+| `网页/pwa-maskable-512.png` | 512×512 | RGB | 否 | 13.5 KB |
 
 ### 小程序（5 个）
 
 | 文件 | 尺寸 | 模式 | Alpha | 体积 |
 |---|---|---|---|---|
-| `小程序/avatar-144-opaque.png` | 144×144 | RGB | 否 | 3.9 KB |
+| `小程序/avatar-144-opaque.png` | 144×144 | RGB | 否 | 4.0 KB |
 | `小程序/avatar-144.png` | 144×144 | RGBA | 是 | 5.4 KB |
-| `小程序/avatar-256-opaque.png` | 256×256 | RGB | 否 | 7.9 KB |
+| `小程序/avatar-256-opaque.png` | 256×256 | RGB | 否 | 8.1 KB |
 | `小程序/avatar-256.png` | 256×256 | RGBA | 是 | 11.0 KB |
 | `小程序/share-800x640.png` | 800×640 | RGB | 否 | 56.8 KB |
 
@@ -103,11 +103,11 @@
 | `电脑端/logo-horizontal-light-120.png` | 120×33 | RGBA | 是 | 7.1 KB |
 | `电脑端/logo-horizontal-light-240.png` | 240×65 | RGBA | 是 | 20.0 KB |
 | `电脑端/logo-horizontal-light-480.png` | 480×130 | RGBA | 是 | 56.6 KB |
-| `电脑端/logo-mark-mint-32.png` | 32×32 | RGBA | 是 | 876 B |
+| `电脑端/logo-mark-mint-32.png` | 32×32 | RGBA | 是 | 920 B |
 | `电脑端/logo-mark-mint-40.png` | 40×40 | RGBA | 是 | 1.2 KB |
-| `电脑端/logo-mark-mint-64.png` | 64×64 | RGBA | 是 | 2.0 KB |
-| `电脑端/logo-mark-white-32.png` | 32×32 | RGBA | 是 | 731 B |
-| `电脑端/logo-mark-white-40.png` | 40×40 | RGBA | 是 | 949 B |
+| `电脑端/logo-mark-mint-64.png` | 64×64 | RGBA | 是 | 2.1 KB |
+| `电脑端/logo-mark-white-32.png` | 32×32 | RGBA | 是 | 748 B |
+| `电脑端/logo-mark-white-40.png` | 40×40 | RGBA | 是 | 977 B |
 | `电脑端/logo-mark-white-64.png` | 64×64 | RGBA | 是 | 1.7 KB |
 
 ### 标签栏（10 个）
@@ -138,22 +138,22 @@
 | `内容位/empty-network.png` | 600×400 | RGBA | 是 | 2.6 KB |
 | `内容位/empty-order.png` | 600×400 | RGBA | 是 | 2.1 KB |
 | `内容位/empty-search.png` | 600×400 | RGBA | 是 | 2.2 KB |
-| `内容位/level-badge-1.png` | 96×96 | RGBA | 是 | 874 B |
-| `内容位/level-badge-2.png` | 96×96 | RGBA | 是 | 886 B |
-| `内容位/level-badge-3.png` | 96×96 | RGBA | 是 | 907 B |
-| `内容位/level-badge-4.png` | 96×96 | RGBA | 是 | 926 B |
+| `内容位/level-badge-1.png` | 96×96 | RGBA | 是 | 875 B |
+| `内容位/level-badge-2.png` | 96×96 | RGBA | 是 | 888 B |
+| `内容位/level-badge-3.png` | 96×96 | RGBA | 是 | 908 B |
+| `内容位/level-badge-4.png` | 96×96 | RGBA | 是 | 928 B |
 | `内容位/level-badge-gold-1.png` | 96×96 | RGBA | 是 | 1.8 KB |
 | `内容位/level-badge-gold-2.png` | 96×96 | RGBA | 是 | 1.8 KB |
 | `内容位/level-badge-gold-3.png` | 96×96 | RGBA | 是 | 1.9 KB |
 | `内容位/level-badge-gold-4.png` | 96×96 | RGBA | 是 | 1.9 KB |
 | `内容位/level-badge-tier-1.png` | 96×96 | RGBA | 是 | 874 B |
-| `内容位/level-badge-tier-2.png` | 96×96 | RGBA | 是 | 893 B |
+| `内容位/level-badge-tier-2.png` | 96×96 | RGBA | 是 | 895 B |
 | `内容位/level-badge-tier-3.png` | 96×96 | RGBA | 是 | 911 B |
 | `内容位/level-badge-tier-4.png` | 96×96 | RGBA | 是 | 1.9 KB |
 | `内容位/marker-active-32.png` | 32×40 | RGBA | 是 | 2.1 KB |
 | `内容位/marker-active-64.png` | 64×80 | RGBA | 是 | 612 B |
 | `内容位/marker-default-32.png` | 32×40 | RGBA | 是 | 2.2 KB |
-| `内容位/marker-default-64.png` | 64×80 | RGBA | 是 | 611 B |
+| `内容位/marker-default-64.png` | 64×80 | RGBA | 是 | 613 B |
 
 ### 矢量源（37 个）
 

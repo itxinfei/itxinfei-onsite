@@ -10,11 +10,11 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
-MINT = (43, 215, 155)
+MINT = (39, 196, 117)   # #27C475 真机主绿（09 v1.15）
 DEEP = (8, 75, 57)
 WHITE = (255, 255, 255)
 GREY_OFF = (138, 138, 138)
-GREY_ON = (12, 107, 80)      # #0C6B50：压在 #2BD79B 上仍有 3.0:1，白底 6.8:1
+GREY_ON = (12, 107, 80)      # #0C6B50：压在 #27C475 上仍有 3.0:1，白底 6.8:1
 GREY_ASH = (154, 160, 166)   # #9AA0A6 徽标一档（新人）
 GOLD_TOP = (242, 210, 122)   # #F2D27A
 GOLD_BOTTOM = (184, 134, 11) # #B8860B
