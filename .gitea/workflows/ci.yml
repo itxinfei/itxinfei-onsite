@@ -1,0 +1,32 @@
+# xfdj CI：push 到 main 或手动触发，在 131 宿主机上跑 scripts/ci.sh
+# runner = vm-host（act_runner v0.6.1，标签 host，直接在 VM 上执行，不是容器里）
+name: xfdj-ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vm-ci:
+    name: VM 编译+单测+数据守卫
+    runs-on: host
+    timeout-minutes: 60
+    steps:
+      - name: 环境预检
+        run: |
+          echo "触发 commit: ${{ github.sha }}"
+          echo "分支: ${{ github.ref_name }}"
+          git --version
+          java -version 2>&1 | head -1 || true
+          docker version --format 'docker {{.Server.Version}}' || true
+          test -r /opt/xfdj/ci/ci.env && echo "ci.env 可读" || echo "缺 /opt/xfdj/ci/ci.env"
+
+      - name: 执行 VM CI
+        run: bash scripts/ci-actions.sh
+        env:
+          CI_COMMIT_SHA: ${{ github.sha }}
