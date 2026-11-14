@@ -47,8 +47,6 @@ body { background: var(--color-paper-2); }
 .hero__title h1 { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink-inverse); }
 .hero__title .slogan { font-size: var(--text-sm); color: oklch(100% 0 0 / 0.85); }
 .hero__proof { padding-right: 96px; }
-/* 城市剪影背景占位（最底层装饰，不压背书文字） */
-.hero__skyline { position: absolute; left: -4px; bottom: 6px; width: 110px; height: 48px; opacity: 0.1; pointer-events: none; z-index: 0; }
 /* 右侧代言人立绘（真机为半身人物露出绿头右缘） */
 .hero__spokes { position: absolute; right: 0; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--space-2xs); }
 .hero__spokes .avatar { width: 78px; height: 92px; border-radius: var(--radius-md, 16px) var(--radius-md, 16px) 0 0; background: oklch(100% 0 0 / 0.16); color: oklch(100% 0 0 / 0.9); overflow: hidden; }
@@ -264,9 +262,6 @@ body { background: var(--color-paper-2); }
     </a>
 
     <div class="hero__intro">
-      <svg class="hero__skyline" viewBox="0 0 150 96" fill="oklch(100% 0 0)" aria-hidden="true">
-        <rect x="6" y="40" width="18" height="56"/><rect x="28" y="24" width="14" height="72"/><rect x="46" y="50" width="20" height="46"/><rect x="70" y="14" width="12" height="82"/><rect x="86" y="34" width="18" height="62"/><rect x="108" y="46" width="16" height="50"/><rect x="128" y="28" width="14" height="68"/>
-      </svg>
       <div class="hero__spokes">
         <span class="avatar" aria-hidden="true"><img src="assets/avatars/spokesperson.jpg" alt="品牌代言人"></span>
         <span class="spokes-text">心飞姑娘 · 为自己代言</span>
