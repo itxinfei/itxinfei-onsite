@@ -68,7 +68,8 @@ body { background: var(--color-paper-2); }
 /* ============ 分类头像行 ============ */
 .cats { display: flex; gap: var(--space-sm); padding: var(--space-md) var(--space-md) var(--space-xs); background: var(--color-paper); }
 .cat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; color: var(--color-ink); font: inherit; cursor: pointer; }
-.cat__avatar { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent-ink); font-size: var(--text-md); font-weight: 600; border: 1px solid var(--color-accent-mid); }
+.cat__avatar { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent-ink); font-size: var(--text-md); font-weight: 600; border: 1px solid var(--color-accent-mid); overflow: hidden; }
+.cat__avatar img, .person .avatar img, .merch .avatar img, .tech__head .avatar img, .review__head .avatar img { width: 100%; height: 100%; object-fit: cover; }
 /* 全部：三小头像 + 更多气泡组合（东郊真机样式，无素材以占位圆表示） */
 .cat__avatar--all { position: relative; background: var(--color-paper-2); border-color: var(--color-rule); }
 .cat__avatar--all i { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--color-accent-mid); border: 2px solid oklch(100% 0 0); font-style: normal; font-size: 10px; color: var(--color-accent-ink); display: grid; place-items: center; }
@@ -195,12 +196,12 @@ body { background: var(--color-paper-2); }
 .review__meta span { display: inline-flex; align-items: center; gap: var(--space-2xs); }
 
 /* 底部 TabBar — 对齐东郊：左品牌圆标 + 发现 / 中置凸起预约钮 / 消息 / 我的 */
-.tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-top: var(--space-xs); }
 .tab--brand { color: var(--color-accent-ink); }
-.tab--brand .tab__wrap { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-accent); color: var(--color-ink-inverse); font-weight: 700; font-size: var(--text-sm); }
+.tab--brand .tab__wrap { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--color-accent); color: var(--color-ink-inverse); font-weight: 700; font-size: var(--text-sm); box-shadow: 0 2px 8px -3px oklch(55% 0.16 155 / 0.55); }
 .tab--brand svg { color: var(--color-ink-inverse); }
-.tab__cta { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; background: transparent; font: inherit; cursor: pointer; }
-.tab__cta .cta-disc { display: grid; place-items: center; width: 58px; height: 58px; margin-top: calc(-1 * var(--space-lg)); border-radius: 50%; background: oklch(100% 0 0); color: var(--color-ink-2); border: 1px solid var(--color-rule); box-shadow: var(--shadow-lift); font-size: var(--text-sm); font-weight: 700; }
+.tab__cta { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; border: 0; background: transparent; font: inherit; cursor: pointer; }
+.tab__cta .cta-disc { display: grid; place-items: center; width: 56px; height: 56px; margin-top: calc(-1 * var(--space-lg)); border-radius: 50%; background: var(--color-accent); color: var(--color-ink-inverse); border: 3px solid oklch(100% 0 0); box-shadow: var(--shadow-lift); font-size: var(--text-md); font-weight: 700; }
 .tab__cta .cta-label { margin-top: var(--space-3xs); font-size: var(--text-2xs); color: var(--color-muted); }
 
 </style>
@@ -299,15 +300,15 @@ body { background: var(--color-paper-2); }
   <!-- 分类头像行：资质分级入口 -->
   <section class="cats" aria-label="按资质分类">
     <button class="cat" type="button">
-      <span class="cat__avatar" aria-hidden="true">资</span>
+      <span class="cat__avatar" aria-hidden="true"><img src="assets/avatars/tech-senior.jpg" alt=""></span>
       <span class="cat__name">资深</span>
     </button>
     <button class="cat" type="button">
-      <span class="cat__avatar" aria-hidden="true">专</span>
+      <span class="cat__avatar" aria-hidden="true"><img src="assets/avatars/tech-expert.jpg" alt=""></span>
       <span class="cat__name">专家</span>
     </button>
     <button class="cat" type="button">
-      <span class="cat__avatar" aria-hidden="true">保</span>
+      <span class="cat__avatar" aria-hidden="true"><img src="assets/avatars/tech-care.jpg" alt=""></span>
       <span class="cat__name">保健</span>
     </button>
     <button class="cat is-on" type="button">
@@ -365,17 +366,17 @@ body { background: var(--color-paper-2); }
         <div class="people__group">
           <p class="people__label">新人上线 <a href="#new">更多 ›</a></p>
           <div class="people__row">
-            <button class="person" type="button"><span class="avatar" aria-hidden="true">孙</span><span class="person__name">孙佳琪</span></button>
-            <button class="person" type="button"><span class="avatar" aria-hidden="true">庄</span><span class="person__name">庄晓笑</span></button>
-            <button class="person" type="button"><span class="avatar" aria-hidden="true">花</span><span class="person__name">花汝舰</span></button>
+            <button class="person" type="button"><span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-senior.jpg" alt=""></span><span class="person__name">孙佳琪</span></button>
+            <button class="person" type="button"><span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-expert.jpg" alt=""></span><span class="person__name">庄晓笑</span></button>
+            <button class="person" type="button"><span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-care.jpg" alt=""></span><span class="person__name">花汝舰</span></button>
           </div>
         </div>
         <div class="people__group">
           <p class="people__label">极速达 <a href="#fast">更多 ›</a></p>
           <div class="people__row">
-            <button class="person" type="button"><span class="avatar" aria-hidden="true">钱</span><span class="person__name">钱佳惠</span></button>
-            <button class="person" type="button"><span class="avatar" aria-hidden="true">卜</span><span class="person__name">卜雪</span></button>
-            <button class="person" type="button"><span class="avatar" aria-hidden="true">尹</span><span class="person__name">尹欣怡</span></button>
+            <button class="person" type="button"><span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-care.jpg" alt=""></span><span class="person__name">钱佳惠</span></button>
+            <button class="person" type="button"><span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-senior.jpg" alt=""></span><span class="person__name">卜雪</span></button>
+            <button class="person" type="button"><span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-expert.jpg" alt=""></span><span class="person__name">尹欣怡</span></button>
           </div>
         </div>
       </div>
@@ -392,7 +393,7 @@ body { background: var(--color-paper-2); }
     </div>
     <article class="merch">
       <span class="merch__rank" aria-hidden="true">优</span>
-      <span class="avatar" aria-hidden="true">张</span>
+      <span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-expert.jpg" alt=""></span>
       <div class="merch__id">
         <div class="merch__top">
           <span class="merch__name">张昕蕊</span>
@@ -423,7 +424,7 @@ body { background: var(--color-paper-2); }
       <article class="tech" role="listitem">
         <div class="tech__slot"><span class="tech__time num">19:40</span><span class="muted xs">可上门</span><span class="tag tag--brand">最近</span></div>
         <div class="tech__head">
-          <span class="avatar" aria-hidden="true">张</span>
+          <span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-senior.jpg" alt=""></span>
           <div class="tech__id">
             <p class="tech__name">张小芳</p>
             <p class="tech__meta">800 m · 8 年经验</p>
@@ -442,7 +443,7 @@ body { background: var(--color-paper-2); }
       <article class="tech" role="listitem">
         <div class="tech__slot"><span class="tech__time num">20:10</span><span class="muted xs">可上门</span></div>
         <div class="tech__head">
-          <span class="avatar" aria-hidden="true">李</span>
+          <span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-care.jpg" alt=""></span>
           <div class="tech__id">
             <p class="tech__name">李大勇</p>
             <p class="tech__meta">1.2 km · 5 年经验</p>
@@ -459,7 +460,7 @@ body { background: var(--color-paper-2); }
       <article class="tech" role="listitem">
         <div class="tech__slot"><span class="tech__time num">21:30</span><span class="muted xs">可上门</span></div>
         <div class="tech__head">
-          <span class="avatar" aria-hidden="true">王</span>
+          <span class="avatar" aria-hidden="true"><img src="assets/avatars/tech-expert.jpg" alt=""></span>
           <div class="tech__id">
             <p class="tech__name">王婷</p>
             <p class="tech__meta">1.5 km · 10 年经验</p>
@@ -573,6 +574,7 @@ body { background: var(--color-paper-2); }
   </button>
   <button class="tab__cta" type="button" aria-label="预约">
     <span class="cta-disc">预约</span>
+    <span class="cta-label">预约</span>
   </button>
   <button class="tab" type="button">
     <span class="tab__wrap">
