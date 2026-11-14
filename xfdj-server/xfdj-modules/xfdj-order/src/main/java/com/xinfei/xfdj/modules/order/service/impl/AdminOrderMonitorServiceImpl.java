@@ -89,6 +89,7 @@ public class AdminOrderMonitorServiceImpl implements AdminOrderMonitorService {
         OrderItem item = orderItemMapper.selectOne(new LambdaQueryWrapper<OrderItem>()
                 .eq(OrderItem::getOrderId, order.getId()).last("LIMIT 1"));
         return new OrderDetailResp(
+                String.valueOf(order.getId()),
                 order.getOrderNo(),
                 order.getStatus(),
                 OrderStatus.of(order.getStatus()).getLabel(),

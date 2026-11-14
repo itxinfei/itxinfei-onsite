@@ -206,6 +206,7 @@ public class OrderServiceImpl implements OrderService {
                 new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderId, order.getId()).last("LIMIT 1"));
         OrderStatus status = OrderStatus.of(order.getStatus());
         return new OrderDetailResp(
+                String.valueOf(order.getId()),
                 order.getOrderNo(),
                 order.getStatus(),
                 status.getLabel(),

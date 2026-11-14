@@ -12,7 +12,7 @@ beforeEach(() => {
 async function invoke(url: string, userInfo?: { roles?: string[] }) {
   if (userInfo) {
     const { useUserStore } = await import('@/stores/user')
-    useUserStore().setUserInfo({ userId: 1, username: 'u', nickname: 'U', ...userInfo })
+    useUserStore().setUserInfo({ id: '1', mobile: '138****8000', nickname: 'U', ...userInfo })
   }
   const { navigateToInterceptor } = await import('./interceptor')
   return navigateToInterceptor.invoke({ url })
