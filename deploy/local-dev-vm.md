@@ -231,13 +231,50 @@ $git = "D:\Program Files\Git\cmd\git.exe"
 | 远端 | 地址 | 用途 |
 |---|---|---|
 | `origin` | `https://gitee.com/itxinfei/xfdj.git` | 开源发布渠道，**只走 AGENTS §8.3 快照** |
-| `gitea` | `http://192.168.20.130:3000/xinfei/xfdj.git` | 内网私服，可直接推 `main`（沿用 `health_parent` / `pinda-tms` 的写法，口令内嵌在 remote URL 里） |
+| `gitea` | `http://192.168.20.131:3000/xinfei/xfdj.git` | **xfdj 开发虚拟机 131 上自建的 Gitea**，私有仓库，可直接推 `main` |
 
-开关机状态说明：`192.168.20.130`（Gitea 主机，也是 `xfwl`/`pdwl` 的 SSH 目标）目前不在网，本机、`xfdj-dev`、云主机三处实测都不通；恢复后一条命令即可推送：
+**Gitea 部署在 131 上（不是 .130/.133）**。`.130`（`health_parent`/`pinda-tms` 用）与 `.133`（`xfjy` 用）两台当时都不在网，本机/131/云主机三处实测均不可达；131 上原本也没有 Gitea，2026-11-14 新建：
+
+| 项 | 值 |
+|---|---|
+| 镜像 | `gitea/gitea:28.3.0`（最新稳定版，内含 go1.27.3） |
+| 容器 | `xfdj-gitea`，`--restart unless-stopped`，`-p 3000:3000 -p 2222:22` |
+| 数据 | `/opt/gitea/data`（sqlite `gitea.db` + `git/repositories`），容器内 `/data` |
+| 账号 | 管理员 `xinfei / xinfei123`（email `xinfei@xfdj.local`），注册已关闭 |
+| 仓库 | `xinfei/xfdj`（private，default branch `main`） |
+| 访问 | http://192.168.20.131:3000/ ，SSH 方式端口 2222 |
+
+推送（已配好 `-u`，以后直接 `git push`）：
 
 ```powershell
 $git push -u gitea main
 ```
+
+**升级 Gitea（保数据）**：换镜像后用**同一个 `/opt/gitea/data` 卷**重启，Gitea 启动时自动跑 schema 迁移（本次 1.24.7 → 28.3.0 实测跑完 357 个迁移、账号与仓库完好）：
+
+```bash
+docker pull gitea/gitea:<新tag> && \
+docker rm -f xfdj-gitea && docker run -d --name xfdj-gitea --restart unless-stopped \
+  -p 3000:3000 -p 2222:22 -e USER_UID=1000 -e USER_GID=1000 \
+  -e GITEA__server__ROOT_URL=http://192.168.20.131:3000/ \
+  -e GITEA__server__SSH_PORT=2222 \
+  -e GITEA__database__DB_TYPE=sqlite3 -e GITEA__database__PATH=/data/gitea/gitea.db \
+  -e GITEA__security__INSTALL_LOCK=true -e GITEA__service__DISABLE_REGISTRATION=true \
+  -v /opt/gitea/data:/data gitea/gitea:<新tag>
+```
+
+### 8.1 131 的下载加速配置（2026-11-14 调优）
+
+慢的从来不是 apt（本来就指着阿里云），而是 Docker Hub 直连不通、只能走加速站：
+
+| 通道 | 配置 | 实测 |
+|---|---|---|
+| apt | `/etc/apt/sources.list.d/ubuntu.sources` → `mirrors.aliyun.com`；新增 `/etc/apt/apt.conf.d/99xfdj-fast`（`Acquire::Languages "none"` + `Pipeline-Depth 10`，省掉语言索引） | 1MB 包 2.0MB/s（华为云 1.2MB/s、清华 403 拒绝、USTC 0.17MB/s） |
+| Docker | `/etc/docker/daemon.json` 五个加速站（`docker.1ms.run` 最快，manifest 0.44s）＋ `max-concurrent-downloads`/`uploads` 提到 10、`max-download-attempts 5`，`live-restore: true`（重启 daemon 不会带走容器） | `gitea/gitea:28.3.0`（259MB）约 90 秒拉完 |
+| Maven | `~/.m2/settings.xml` 统一单条 `aliyunmaven`（`mirrorOf *` → `maven.aliyun.com/repository/public`），去掉重复镜 | 元数据 200 / 1.75s |
+| pip | `/etc/pip.conf` → `mirrors.aliyun.com/pypi/simple` | 已生效 |
+
+注意：Docker Hub 直连（`registry-1.docker.io`）在这台机器上是 000 不通的，`docker pull` 一律靠加速站；新版本 tag 如果加速站还没缓存，会表现为"拉到一半卡住/镜像 inspect 不到"，隔几分钟重试或换 `:latest` 即可。
 
 提交纪律（沿用仓库既有规矩）：逐路径 `git add`，commit message 中文 `type: 简述`，走 `scripts/hooks/pre-commit` 自检（已在 `core.hooksPath` 生效）。多 Agent 并行时**只暂存自己的文件**，别 `git add -A`——工作区里常年躺着别的会话的在改文件。
 
