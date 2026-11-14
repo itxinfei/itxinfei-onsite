@@ -8,8 +8,8 @@ import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-MASTER = os.path.join(ROOT, "symbol", "master-glyph_white-2048.png")
-OUT = os.path.join(ROOT, "app", "notification")
+MASTER = os.path.join(ROOT, "图形标", "master-glyph_white-2048.png")
+OUT = os.path.join(ROOT, "应用图标", "notification")
 os.makedirs(OUT, exist_ok=True)
 
 src = Image.open(MASTER).convert("RGBA")

@@ -90,37 +90,37 @@ def scale_w(im, width):
 
 
 def build():
-    color_master = Image.open(os.path.join(ROOT, "master", "logo-master-color.png"))
-    white_master = Image.open(os.path.join(ROOT, "master", "logo-master-reverse-white.png"))
+    color_master = Image.open(os.path.join(ROOT, "原始母版", "logo-master-color.png"))
+    white_master = Image.open(os.path.join(ROOT, "原始母版", "logo-master-reverse-white.png"))
 
     print("decompose lockups ...")
     lock_color = trim(dewhite(color_master.crop(LOCK_CROP)), 2)
     lock_white = trim(deblack_to_white(white_master.crop(LOCK_CROP)), 2)
     print("  color:", lock_color.size, " white:", lock_white.size)
 
-    os.makedirs(os.path.join(ROOT, "lockup"), exist_ok=True)
-    lock_color.save(os.path.join(ROOT, "lockup", "lockup-horizontal-color-alpha.png"))
-    lock_white.save(os.path.join(ROOT, "lockup", "lockup-horizontal-white-alpha.png"))
+    os.makedirs(os.path.join(ROOT, "组合标"), exist_ok=True)
+    lock_color.save(os.path.join(ROOT, "组合标", "lockup-horizontal-color-alpha.png"))
+    lock_white.save(os.path.join(ROOT, "组合标", "lockup-horizontal-white-alpha.png"))
 
     for w in (560, 280, 140):
-        scale_w(lock_color, w).save(os.path.join(ROOT, "web", "logo-horizontal-color-{0}.png".format(w)))
-        scale_w(lock_white, w).save(os.path.join(ROOT, "web", "logo-horizontal-white-{0}.png".format(w)))
+        scale_w(lock_color, w).save(os.path.join(ROOT, "网页", "logo-horizontal-color-{0}.png".format(w)))
+        scale_w(lock_white, w).save(os.path.join(ROOT, "网页", "logo-horizontal-white-{0}.png".format(w)))
     for w in (480, 240, 120):
-        scale_w(lock_color, w).save(os.path.join(ROOT, "pc", "logo-horizontal-light-{0}.png".format(w)))
-        scale_w(lock_white, w).save(os.path.join(ROOT, "pc", "logo-horizontal-deep-{0}.png".format(w)))
+        scale_w(lock_color, w).save(os.path.join(ROOT, "电脑端", "logo-horizontal-light-{0}.png".format(w)))
+        scale_w(lock_white, w).save(os.path.join(ROOT, "电脑端", "logo-horizontal-deep-{0}.png".format(w)))
     print("lockup scales done")
 
     for size in (64, 40, 32):
-        B.disc_only(size).save(os.path.join(ROOT, "pc", "logo-mark-mint-{0}.png".format(size)))
+        B.disc_only(size).save(os.path.join(ROOT, "电脑端", "logo-mark-mint-{0}.png".format(size)))
         B.resize(B.MASTERS["disc_white"], size).save(
-            os.path.join(ROOT, "pc", "logo-mark-white-{0}.png".format(size)))
+            os.path.join(ROOT, "电脑端", "logo-mark-white-{0}.png".format(size)))
     print("pc marks done")
 
     # 小程序头像
     for s in (256, 144):
-        B.disc_only(s).save(os.path.join(ROOT, "wechat", "avatar-{0}.png".format(s)))
+        B.disc_only(s).save(os.path.join(ROOT, "小程序", "avatar-{0}.png".format(s)))
         B.flat_icon(s, disc_scale=0.84).save(
-            os.path.join(ROOT, "wechat", "avatar-{0}-opaque.png".format(s)))
+            os.path.join(ROOT, "小程序", "avatar-{0}-opaque.png".format(s)))
     print("wechat avatars done")
 
 

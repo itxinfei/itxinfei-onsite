@@ -23,46 +23,46 @@
 
 根目录：`docs/logo/`。共 14 份位图：**只有 favicon 三档是真正的 PNG，其余 11 份扩展名为 `.png` 但实测为 JPEG 编码**；全部为 RGB 24bpp，无 Alpha 通道。编码与留白缺陷实测见 §七，透明版见第六节待办。
 
-> **v1.2 目录口径**：`master/`、`icon/`、`favicon/`、`merchandise/` 是本轮之前的"原始交付档案"（含上述缺陷，只作溯源，不再进界面）；新增可落位资产在 `symbol/`、`app/`、`web/`、`wechat/`、`pc/`、`tabbar/`、`content/`、`svg/`、`lockup/`、`preview/`，共 166 件（含金三件套与 README 横幅），见 §十四。
+> **v1.2 目录口径**：`原始母版/`、`旧版图标/`、`旧版小图标/`、`实物物料/` 是本轮之前的"原始交付档案"（含上述缺陷，只作溯源，不再进界面）；新增可落位资产在 `图形标/`、`应用图标/`、`网页/`、`小程序/`、`电脑端/`、`标签栏/`、`内容位/`、`矢量源/`、`组合标/`、`预览质检/`，共 166 件（含金三件套与 README 横幅），见 §十四。
 
-### `master/` 母版与标准组合
-
-| 文件 | 变体 | 尺寸(px) | 用途 | 状态 |
-|---|---|---|---|---|
-| `master/logo-master-color.png` | 平面彩色主标（横版组合） | 2364×1773 | 品牌主视觉、官网页眉、后台浅色侧边栏、H5 导航、分享卡片标头 | ready |
-| `master/logo-master-mono-black.png` | 黑色单色版 | 2364×1773 | 单色印刷、传真 / 复印、低反白场景 | ready |
-| `master/logo-master-reverse-white.png` | 白色反白版（黑底） | 2364×1773 | 深色侧边栏、品牌绿 / 深底页眉、深色登录页 | ready |
-| `master/hero-opening.png` | VI 首屏主视觉（16:9） | 2730×1536 | 品牌封面、VI 展示板首屏 | ready |
-
-### `icon/` 图形标与图标
+### `原始母版/` 母版与标准组合
 
 | 文件 | 变体 | 尺寸(px) | 用途 | 状态 |
 |---|---|---|---|---|
-| `icon/icon-symbol-color.png` | 独立彩色图形标（无文字） | 2048×2048 | 小程序头像、分享头像、圆形头像位 | ready（JPEG 编码 / 无 Alpha / 图形占画布 43%，落位需重出，见 §七） |
-| `icon/icon-symbol-small.png` | 小尺寸简化图形标 | 2048×2048 | favicon、标签、窄条等极小尺寸场景 | ready（JPEG 编码 / 无 Alpha / 图形占画布 39%；16px 实测不可辨，见 §七） |
-| `icon/app-icon.png` | App 圆角方形图标成品（反白图形） | 2048×2048 | 用户端 / 技师端 App 桌面图标 | ready（JPEG 编码 / 预切圆角 + 50% 白边，不合 iOS·Android 规范，须重出，见 §七） |
+| `原始母版/logo-master-color.png` | 平面彩色主标（横版组合） | 2364×1773 | 品牌主视觉、官网页眉、后台浅色侧边栏、H5 导航、分享卡片标头 | ready |
+| `原始母版/logo-master-mono-black.png` | 黑色单色版 | 2364×1773 | 单色印刷、传真 / 复印、低反白场景 | ready |
+| `原始母版/logo-master-reverse-white.png` | 白色反白版（黑底） | 2364×1773 | 深色侧边栏、品牌绿 / 深底页眉、深色登录页 | ready |
+| `原始母版/hero-opening.png` | VI 首屏主视觉（16:9） | 2730×1536 | 品牌封面、VI 展示板首屏 | ready |
 
-### `lockup/` 组合标
+### `旧版图标/` 图形标与图标
 
 | 文件 | 变体 | 尺寸(px) | 用途 | 状态 |
 |---|---|---|---|---|
-| `lockup/lockup-horizontal.png` | 横版组合标（= 彩色母版副本） | 2364×1773 | 宽幅页眉、顶栏 | ready |
-| `lockup/lockup-vertical.png` | 竖版组合标（图形在上、字标在下） | 2364×1773 | 窄高空间、竖版名片 / 门贴场景 | ready |
+| `旧版图标/icon-symbol-color.png` | 独立彩色图形标（无文字） | 2048×2048 | 小程序头像、分享头像、圆形头像位 | ready（JPEG 编码 / 无 Alpha / 图形占画布 43%，落位需重出，见 §七） |
+| `旧版图标/icon-symbol-small.png` | 小尺寸简化图形标 | 2048×2048 | favicon、标签、窄条等极小尺寸场景 | ready（JPEG 编码 / 无 Alpha / 图形占画布 39%；16px 实测不可辨，见 §七） |
+| `旧版图标/app-icon.png` | App 圆角方形图标成品（反白图形） | 2048×2048 | 用户端 / 技师端 App 桌面图标 | ready（JPEG 编码 / 预切圆角 + 50% 白边，不合 iOS·Android 规范，须重出，见 §七） |
 
-### `favicon/` 浏览器标签图标
+### `组合标/` 组合标
+
+| 文件 | 变体 | 尺寸(px) | 用途 | 状态 |
+|---|---|---|---|---|
+| `组合标/lockup-horizontal.png` | 横版组合标（= 彩色母版副本） | 2364×1773 | 宽幅页眉、顶栏 | ready |
+| `组合标/lockup-vertical.png` | 竖版组合标（图形在上、字标在下） | 2364×1773 | 窄高空间、竖版名片 / 门贴场景 | ready |
+
+### `旧版小图标/` 浏览器标签图标
 
 | 文件 | 尺寸(px) | 用途 | 状态 |
 |---|---|---|---|
-| `favicon/favicon-16.png` | 16×16 | 浏览器标签最小档 | ready（无 Alpha，四角白；16px 细节糊化，见 §7.3） |
-| `favicon/favicon-32.png` | 32×32 | 浏览器标签常用档 | ready（无 Alpha，四角白） |
-| `favicon/favicon-48.png` | 48×48 | 书签 / 任务栏档 | ready（无 Alpha，四角白） |
+| `旧版小图标/favicon-16.png` | 16×16 | 浏览器标签最小档 | ready（无 Alpha，四角白；16px 细节糊化，见 §7.3） |
+| `旧版小图标/favicon-32.png` | 32×32 | 浏览器标签常用档 | ready（无 Alpha，四角白） |
+| `旧版小图标/favicon-48.png` | 48×48 | 书签 / 任务栏档 | ready（无 Alpha，四角白） |
 
-### `merchandise/` 实体物料示意（仅视觉搭配，非印刷生产规范）
+### `实物物料/` 实体物料示意（仅视觉搭配，非印刷生产规范）
 
 | 文件 | 物料 | 尺寸(px) | 用途 | 状态 |
 |---|---|---|---|---|
-| `merchandise/badge-id-card.png` | 员工工牌正面平稿 | 2364×1773 | 员工工牌 / 胸牌落位示意 | ready |
-| `merchandise/apron-service.png` | 服务围裙穿戴示意 | 1773×2364 | 技师上门穿戴胸口标识落位 | ready |
+| `实物物料/badge-id-card.png` | 员工工牌正面平稿 | 2364×1773 | 员工工牌 / 胸牌落位示意 | ready |
+| `实物物料/apron-service.png` | 服务围裙穿戴示意 | 1773×2364 | 技师上门穿戴胸口标识落位 | ready |
 
 ## 三、成套触点映射
 
@@ -70,23 +70,23 @@
 
 | 触点（工程端） | 选用文件 / 变体 | 落位与适配 | 状态 |
 |---|---|---|---|
-| 用户端 App 图标（xfdj-user） | `icon/app-icon.png` | 圆角方形底板 + 反白图形；应用名由系统桌面显示，图标内不含文字 | 部分 ready（源图为预切圆角 + 50% 白边 + JPEG，iOS/Android 全套尺寸未出，见 §8.3） |
-| 技师端 App 图标（xfdj-therapist） | `icon/app-icon.png` | 与用户端**同源同图**，不造第二套图形；仅应用名不同 | 部分 ready（同上） |
-| 微信小程序头像（xfdj-user） | `icon/icon-symbol-color.png` | 平台圆形裁切，核心负形完整落圆内 | 待重出（无 Alpha、图形仅占 43%，圆裁后偏小，见 §7.2） |
-| 分享头像 | `icon/icon-symbol-color.png` | 圆形裁切，小尺寸列表可辨 | 待重出（同上） |
-| 分享卡片标头 | `master/logo-master-color.png` | 横版组合，浅色卡片头部 | 待出（1200×630 `og:image` 缺失，见 §8.1 W4） |
-| H5 导航标识（xfdj-user） | `master/logo-master-color.png` | 浅色顶栏左侧，留出横向净空 | 待落地（工程内为 unibest `logo.svg`，见 §九） |
-| 商户后台登录页 / 侧边栏（xfdj-merchant） | 浅色：`master/logo-master-color.png`；深色：`master/logo-master-reverse-white.png` | 侧边栏顶部品牌区，深浅两态切换 | 待落地（登录页/侧栏未接品牌标识，见 §8.1 W5·W6） |
+| 用户端 App 图标（xfdj-user） | `旧版图标/app-icon.png` | 圆角方形底板 + 反白图形；应用名由系统桌面显示，图标内不含文字 | 部分 ready（源图为预切圆角 + 50% 白边 + JPEG，iOS/Android 全套尺寸未出，见 §8.3） |
+| 技师端 App 图标（xfdj-therapist） | `旧版图标/app-icon.png` | 与用户端**同源同图**，不造第二套图形；仅应用名不同 | 部分 ready（同上） |
+| 微信小程序头像（xfdj-user） | `旧版图标/icon-symbol-color.png` | 平台圆形裁切，核心负形完整落圆内 | 待重出（无 Alpha、图形仅占 43%，圆裁后偏小，见 §7.2） |
+| 分享头像 | `旧版图标/icon-symbol-color.png` | 圆形裁切，小尺寸列表可辨 | 待重出（同上） |
+| 分享卡片标头 | `原始母版/logo-master-color.png` | 横版组合，浅色卡片头部 | 待出（1200×630 `og:image` 缺失，见 §8.1 W4） |
+| H5 导航标识（xfdj-user） | `原始母版/logo-master-color.png` | 浅色顶栏左侧，留出横向净空 | 待落地（工程内为 unibest `logo.svg`，见 §九） |
+| 商户后台登录页 / 侧边栏（xfdj-merchant） | 浅色：`原始母版/logo-master-color.png`；深色：`原始母版/logo-master-reverse-white.png` | 侧边栏顶部品牌区，深浅两态切换 | 待落地（登录页/侧栏未接品牌标识，见 §8.1 W5·W6） |
 | 运营后台登录页 / 侧边栏（xfdj-admin） | 同上 | 与商户端同源 RBAC 界面，标识规则一致 | 待落地（同上） |
-| 品牌官网页眉（xfdj-website） | `master/logo-master-color.png` | 宽幅导航左侧，缩放保持横向锁定 | 预留（`frontend/xfdj-website` 工程尚未建立，见 12 v6.27 第 51 批结构图对齐） |
-| favicon | `favicon/favicon-16.png` / `32` / `48` | 由小尺寸简化标等比导出 | 部分 ready（仅 PNG 三档，无 `.ico` 打包、无 Alpha；16px 不可辨，见 §7.3 / §8.1 W1） |
+| 品牌官网页眉（xfdj-website） | `原始母版/logo-master-color.png` | 宽幅导航左侧，缩放保持横向锁定 | 预留（`frontend/xfdj-website` 工程尚未建立，见 12 v6.27 第 51 批结构图对齐） |
+| favicon | `旧版小图标/favicon-16.png` / `32` / `48` | 由小尺寸简化标等比导出 | 部分 ready（仅 PNG 三档，无 `.ico` 打包、无 Alpha；16px 不可辨，见 §7.3 / §8.1 W1） |
 
 ### 实体物料
 
 | 物料 | 选用文件 | 落位 | 状态 |
 |---|---|---|---|
-| 员工工牌 / 胸牌 | `merchandise/badge-id-card.png` | 品牌区在上部；姓名 / 岗位 / 编号 / 照片 / 二维码为占位层级 | ready（示意稿） |
-| 技师服务围裙 | `merchandise/apron-service.png` | 胸口居中图形标，系带与褶皱不遮挡标识 | ready（示意稿） |
+| 员工工牌 / 胸牌 | `实物物料/badge-id-card.png` | 品牌区在上部；姓名 / 岗位 / 编号 / 照片 / 二维码为占位层级 | ready（示意稿） |
+| 技师服务围裙 | `实物物料/apron-service.png` | 胸口居中图形标，系带与褶皱不遮挡标识 | ready（示意稿） |
 | 帆布袋（备选） | — | 待确认是否纳入实体系列 | 未生产 |
 
 ## 四、使用规则
@@ -108,14 +108,14 @@
 
 ## 六、待办与已知限制
 
-1. **透明底资产（挂起，受去底工具额度限制）**：`master/logo-master-transparent.png`、`icon/icon-symbol-color.png` 的真实 Alpha 版本待额度恢复后，经确定性去底并在浅色 / 深色 / 品牌绿底验边（外轮廓、字腔、内部孔洞、负形、白边 / 色边、误删与残底）通过后补录。在此之前，带底位图不得作为独立图片层叠放到界面框架中，禁止用 `multiply` / `screen` 或同色底块伪装透明。
+1. **透明底资产（挂起，受去底工具额度限制）**：`原始母版/logo-master-transparent.png`、`旧版图标/icon-symbol-color.png` 的真实 Alpha 版本待额度恢复后，经确定性去底并在浅色 / 深色 / 品牌绿底验边（外轮廓、字腔、内部孔洞、负形、白边 / 色边、误删与残底）通过后补录。在此之前，带底位图不得作为独立图片层叠放到界面框架中，禁止用 `multiply` / `screen` 或同色底块伪装透明。
 2. **位图非矢量**：当前交付均为 PNG 位图；正式印刷、大型招牌或需要无损缩放时，需另行基于母版轮廓制作矢量源稿。
 3. **工牌稿限制**：`badge-id-card.png` 中二维码为示意点阵、非真实可识别码；姓名 / 职业 / 编号仅为字段占位，不含虚构员工身份，落地时替换为真实系统数据。
 4. **商标状态未确认**：本包不构成商标注册证据；上线前需完成商标检索与注册。
 5. **后台 / H5 / 官网界面框架**：对应触点的标识规则与选用变体已在第三节锁定，实际页面框架由前端按项目 UI 规范复用上述文件放置，不在本素材包内单独出图。
 6. **备选物料**：帆布袋等其他周边未生产；确认纳入后从母版图形标按同一规则派生，不新增身份元素。
 
-> **v1.2 补记（2026-11-14）**：上列第 1、2 条已闭环。透明底已按确定性流程重建（几何圆盘 + 母版负形重采样），产出 5 套透明变体并在白 / 深绿 / 薄荷三底逐套验边；矢量源已出（`svg/`，29 份，含图形标、字标、组合标、TabBar、徽标、marker、空态）；位图全部为真 PNG/真 ICO。原 `icon/`、`master/`、`lockup/` 下的 JPEG 伪装文件保留为"母版档案"，不再作为界面资产使用，详见 §十四。
+> **v1.2 补记（2026-11-14）**：上列第 1、2 条已闭环。透明底已按确定性流程重建（几何圆盘 + 母版负形重采样），产出 5 套透明变体并在白 / 深绿 / 薄荷三底逐套验边；矢量源已出（`矢量源/`，29 份，含图形标、字标、组合标、TabBar、徽标、marker、空态）；位图全部为真 PNG/真 ICO。原 `旧版图标/`、`原始母版/`、`组合标/` 下的 JPEG 伪装文件保留为"母版档案"，不再作为界面资产使用，详见 §十四。
 
 ---
 
@@ -127,18 +127,18 @@
 
 | 目录 / 文件 | 扩展名 | 实测文件头 | 实测编码 | 结论 |
 |---|---|---|---|---|
-| `favicon/favicon-16/32/48.png` | .png | `89 50 4E 47` | 真 PNG，24bpp | ✅ 可用（但无 Alpha，见 7.2） |
-| `icon/app-icon.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ App 商店/平台校验会按 PNG 头解析失败 |
-| `icon/icon-symbol-color.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
-| `icon/icon-symbol-small.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
-| `lockup/lockup-horizontal.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 界面直引后无法做透明叠放 |
-| `lockup/lockup-vertical.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
-| `master/logo-master-color.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
-| `master/logo-master-mono-black.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
-| `master/logo-master-reverse-white.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
-| `master/hero-opening.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ⚠ 仅作文档配图可用 |
-| `merchandise/badge-id-card.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ⚠ 示意稿，暂可用 |
-| `merchandise/apron-service.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ⚠ 示意稿，暂可用 |
+| `旧版小图标/favicon-16/32/48.png` | .png | `89 50 4E 47` | 真 PNG，24bpp | ✅ 可用（但无 Alpha，见 7.2） |
+| `旧版图标/app-icon.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ App 商店/平台校验会按 PNG 头解析失败 |
+| `旧版图标/icon-symbol-color.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
+| `旧版图标/icon-symbol-small.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
+| `组合标/lockup-horizontal.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 界面直引后无法做透明叠放 |
+| `组合标/lockup-vertical.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
+| `原始母版/logo-master-color.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
+| `原始母版/logo-master-mono-black.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
+| `原始母版/logo-master-reverse-white.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ❌ 同上 |
+| `原始母版/hero-opening.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ⚠ 仅作文档配图可用 |
+| `实物物料/badge-id-card.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ⚠ 示意稿，暂可用 |
+| `实物物料/apron-service.png` | .png | `FF D8 FF EB` | **JPEG**，24bpp | ⚠ 示意稿，暂可用 |
 
 影响：
 
@@ -151,12 +151,12 @@
 
 | 文件 | 画布 | 实测内容包围盒 | 内容占画布宽 / 高 | 边缘像素 | 后果 |
 |---|---|---|---|---|---|
-| `icon/app-icon.png` | 2048×2048 | 100×102（按 200 缩略） | **50% / 51%** | 圆角外纯白 `#FFFFFF` 不透明 | 装到桌面只有预期一半大；iOS 会再切一次圆角 → 双层圆角 |
-| `icon/icon-symbol-color.png` | 2048×2048 | 86×87 | **43% / 43%** | 四角纯白不透明 | 小程序头像圆裁后图形偏小、深色主题露白角 |
-| `icon/icon-symbol-small.png` | 2048×2048 | 77×77 | **39% / 39%** | 四角纯白不透明 | 同上，且放得更小 |
-| `master/logo-master-color.png` | 2364×1773（4:3） | 160×44 | 80% / **29%** | 白底 | 直接放页眉会上下各空一大条，看上去"字很小" |
-| `lockup/lockup-vertical.png` | 2364×1773 | 89×68 | 45% / 45% | 白底 | 竖版位同样需二次裁切 |
-| `favicon/favicon-32.png` | 32×32 | 圆形贴边 | 100% / 100% | 四角 `#FFFFFF`（A=255） | 深色标签栏出现白方块；圆外应为透明 |
+| `旧版图标/app-icon.png` | 2048×2048 | 100×102（按 200 缩略） | **50% / 51%** | 圆角外纯白 `#FFFFFF` 不透明 | 装到桌面只有预期一半大；iOS 会再切一次圆角 → 双层圆角 |
+| `旧版图标/icon-symbol-color.png` | 2048×2048 | 86×87 | **43% / 43%** | 四角纯白不透明 | 小程序头像圆裁后图形偏小、深色主题露白角 |
+| `旧版图标/icon-symbol-small.png` | 2048×2048 | 77×77 | **39% / 39%** | 四角纯白不透明 | 同上，且放得更小 |
+| `原始母版/logo-master-color.png` | 2364×1773（4:3） | 160×44 | 80% / **29%** | 白底 | 直接放页眉会上下各空一大条，看上去"字很小" |
+| `组合标/lockup-vertical.png` | 2364×1773 | 89×68 | 45% / 45% | 白底 | 竖版位同样需二次裁切 |
+| `旧版小图标/favicon-32.png` | 32×32 | 圆形贴边 | 100% / 100% | 四角 `#FFFFFF`（A=255） | 深色标签栏出现白方块；圆外应为透明 |
 
 结论：**这批图是"放在白纸上的展示稿"，不是"可直接落位的界面资产"**。所有位图都要先做两步处理才能进代码：① 按内容包围盒裁掉留白；② 去白底补 Alpha（去底须用确定性工具，禁用 `multiply`/`screen` 伪装，见 §6.1）。除非改用"深色底专用反白版 + 纯色底块"这种明确接受的方案。
 
@@ -170,7 +170,7 @@
 
 | 原描述 | 实测 | 处理 |
 |---|---|---|
-| `icon/app-icon.png` = "App 圆角方形图标成品，ready" | 预切圆角 + 50% 白边 + JPEG 无 Alpha，不满足 iOS 满版直角无透明要求 | 状态改为"须重出" |
+| `旧版图标/app-icon.png` = "App 圆角方形图标成品，ready" | 预切圆角 + 50% 白边 + JPEG 无 Alpha，不满足 iOS 满版直角无透明要求 | 状态改为"须重出" |
 | `favicon` = "由小尺寸简化标等比导出，ready" | 无 Alpha 白角；16px 细节糊化 | 状态加限定，另立 7.3 |
 
 ---
@@ -211,7 +211,7 @@
 
 | # | 资产 | 规格 | 说明 | 现状 | 优先级 |
 |---|---|---|---|---|---|
-| A1 | iOS `appstore` | 1024×1024 PNG，**满版、直角、无 Alpha** | 当前 `icon/app-icon.png` 有 50% 白边且预切圆角，须重出 | 仅 1 张不符合规格的源 | P0 |
+| A1 | iOS `appstore` | 1024×1024 PNG，**满版、直角、无 Alpha** | 当前 `旧版图标/app-icon.png` 有 50% 白边且预切圆角，须重出 | 仅 1 张不符合规格的源 | P0 |
 | A2 | iOS iPhone 图标 8 档 | 120×120、180×180、40×40、60×60、58×58、87×87、80×80、120×120 | `manifest.json` 已列 8 键，缺真实图 | 目录里是 unibest 图 | P0 |
 | A3 | iOS iPad 图标 8 档 | 76×76、152×152、167×167、20×20、40×40、29×29、58×58、40×40、80×80 | 同上 | 同上 | P1（iPad 不主推） |
 | A4 | Android 密度图标 5 档 | **48×48（mdpi）**、72×72、96×96、144×144、192×192 | `manifest.json` 的 `icons.android` **只配了 4 档，缺 mdpi 48**，低密度机型会用默认图 | 目录 17 张均为 unibest | P0 |
@@ -267,7 +267,7 @@
 | G2 | `pages.json` 的 `navigationBarTitleText: "unibest"`、`tabBar.selectedColor: "#018d71"` | `frontend/xfdj-*/src/pages.json` | 未选中/选中色与品牌 `#2BD79B` 不一致，TabBar 图标配色会按错色出 |
 | G3 | `index.html` 标题 `%VITE_APP_TITLE%` 未注入 / `Vite App` | 四工程 `index.html` | 浏览器标签文字不是品牌名 |
 | G4 | Tab 数量口径不一致：09 §1.2 写「4 Tab：首页、订单、消息、我的」，`pages.json` 是 3 个（首页/关于/我的），`tabbar/config.ts` 只有 2 个 | 见左 | **不知道要出几套图标**，需先定稿再出图 |
-| G5 | 官网 `frontend/xfdj-website` 未建工程，但本 README §三 仍列官网触点 | 12 v6.27 | 官网那套 favicon/og 图暂时无处安放 |
+| G5 | 官网 `frontend/xfdj-website` 未建工程，但本 README §三 仍列官网触点 | 12 v6.27 | 官网那套 旧版小图标/og 图暂时无处安放 |
 
 ---
 
@@ -294,7 +294,7 @@
 
 - 位图：`<触点>-<宽>x<高>[-<状态>].<扩展名>`，例 `app-icon-1024.png`、`tabbar-home-active-81.png`、`share-800x640.png`。
 - 一律小写、短横线分隔，不出现中文、空格、版本号后缀（版本靠 git 管）。
-- 目录按端分：`favicon/`、`app/ios/`、`app/android/`、`wechat/`、`pc/`、`content/`、`symbol/`（矢量）。
+- 目录按端分：`旧版小图标/`、`应用图标/苹果/`、`应用图标/安卓/`、`小程序/`、`电脑端/`、`内容位/`、`图形标/`（矢量）。
 
 ### 10.2 格式矩阵
 
@@ -373,7 +373,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | 问题 | 拍板结论 | 落地情况 |
 |---|---|---|
 | 1. Tab 到底几个 | 「尽量都设计，用不上也预留」→ 按**最大集合**出 | 首页 / 订单 / 消息 / 我的 / 关于 五套 ×2 态，共 10 张（81×81 PNG + 162 视图 SVG）。09 §1.2 的 4 Tab 直接取前四套；`pages.json` 现用的 3 Tab 取「首页 / 关于 / 我的」 |
-| 2. 透明底怎么解决 | 「透明底可以多设计几套，让用户自己选」→ 一次给 5 套 | §十五 有 5 套变体与选型速查表；三色底对照图 `preview/qa-3bg.png` |
+| 2. 透明底怎么解决 | 「透明底可以多设计几套，让用户自己选」→ 一次给 5 套 | §十五 有 5 套变体与选型速查表；三色底对照图 `预览质检/qa-3bg.png` |
 | 3. 官网是否纳入 M1 | **纳入 M1** | 官网所需 favicon / apple-touch / og / PWA / 字标全部按 M1 交付，见 §十六；`frontend/xfdj-website` 工程仍未创建（只出资产，不建工程） |
 
 ---
@@ -384,31 +384,32 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 |---|---|---|
 | v1.0 | 2026-11-13 | 初版：母版、变体、触点映射、使用规则、禁止项、待办 |
 | **v1.1** | **2026-11-14** | **实测核验与缺口清单入册**：① §二 头部与状态列按实测回写（14 份位图中 11 份为 JPEG 编码、全部无 Alpha）；② 新增 §七 实测核验（编码 / 留白 / 16px 可辨性 / 与原自述差异）；③ 新增 §八 缺口清单（Web 8 项、小程序 7 项、App 9 项、PC 3 项、内容 8 项、矢量 6 项、配置 5 项，含优先级）；④ 新增 §九 前端现状对照（四工程 favicon / 17 张 App 图标 / tabbar / logo.svg 均为 unibest 模板，路径可直接替换）；⑤ 新增 §十 规格与导出规范（命名、格式矩阵、安全区、导出命令、8 条质检）；⑥ 新增 §十一 三批施工顺序与 §十二 三项待拍板。作者：AI 实测 |
-| **v1.2** | **2026-11-14** | **全触点资产落地（149 件）**：① 按母版重建图形标，产出 5 套透明底变体 + 2 个 2048 主图 + 圆角图标 3 档；② 出齐 iOS 13 档 / Android 5 密度 + 自适应 2 层 / 商店 5 档 / 鸿蒙 216 / 通知栏 5 档 / 启动图 4 档；③ Web 出 `favicon.ico`（16·24·32·48·64 五帧）+ PNG 8 档 + apple-touch + PWA 3 档 + og 2 张；④ 小程序头像 4 张 + 分享图 1 张；⑤ PC 字标 6 档 + 图形标 6 档；⑥ TabBar 五套 ×2 态；⑦ 内容位：默认头像 3 档、空态 6 张、等级徽标 4 枚、地图 marker 4 张；⑧ 矢量源 29 份（`svg/`）；⑨ §十二 三项拍板结论入表、§十五 变体选型、§十六 官网 M1、§十七 脚本与复现、§十八 遗留项。 |
+| **v1.2** | **2026-11-14** | **全触点资产落地（149 件）**：① 按母版重建图形标，产出 5 套透明底变体 + 2 个 2048 主图 + 圆角图标 3 档；② 出齐 iOS 13 档 / Android 5 密度 + 自适应 2 层 / 商店 5 档 / 鸿蒙 216 / 通知栏 5 档 / 启动图 4 档；③ Web 出 `favicon.ico`（16·24·32·48·64 五帧）+ PNG 8 档 + apple-touch + PWA 3 档 + og 2 张；④ 小程序头像 4 张 + 分享图 1 张；⑤ PC 字标 6 档 + 图形标 6 档；⑥ TabBar 五套 ×2 态；⑦ 内容位：默认头像 3 档、空态 6 张、等级徽标 4 枚、地图 marker 4 张；⑧ 矢量源 29 份（`矢量源/`）；⑨ §十二 三项拍板结论入表、§十五 变体选型、§十六 官网 M1、§十七 脚本与复现、§十八 遗留项。 |
 | **v1.3** | **2026-11-14** | **前端接线与高级感配色**：① 四工程图标位全部替换为品牌图（favicon 4 份、App 图标 17×2、TabBar 各 10、logo/logo-mark、默认头像、apple-touch、后台 brand 目录 16 份）；② TabBar 选中色定为 `#0C6B50`、未选中 `#8A8A8A`，`tabbar/config.ts` 由 unocss 图标切到 image 图标；③ 标题与 `manifest.json` 名称改「心飞到家」；④ 新增等级徽标阶梯版与全金版（12 枚 PNG + 12 份 SVG），金色渐变只用于 UI 内容层；⑤ `uni build` H5 通过，产物与观感核验完成；⑥ 新增 §十九 接线记录。资产总数 149 → 165。 |
-| **v1.4** | **2026-11-14** | **仓库头图与全量入库**：① 新增 `web/logo-banner-1200x400.png`（深墨绿 `#084B39` 底 + 白组合标居中，`build_readme_hero.py` 生成），替换根 `README.md` 头部旧图 `docs/logo/lockup/lockup-horizontal.png`（该图为 JPEG 伪 png、带白底、内容仅占画布 80%×29%）；② 根 README 的品牌资产区从"旧 14 份原始档案"改为新资产展示（主视觉/母版、组合标、5 套透明变体、App 与 favicon、物料示意），并把透明叠放规则写进使用规则；③ 全量入库：`docs/logo/` 166 件 + `frontend/` 四工程 126 件，提交 `f3fb5e8`，文档订正提交 `ef01ef8`。 |
+| **v1.4** | **2026-11-14** | **仓库头图与全量入库**：① 新增 `网页/logo-banner-1200x400.png`（深墨绿 `#084B39` 底 + 白组合标居中，`build_readme_hero.py` 生成），替换根 `README.md` 头部旧图 `docs/logo/组合标/lockup-horizontal.png`（该图为 JPEG 伪 png、带白底、内容仅占画布 80%×29%）；② 根 README 的品牌资产区从"旧 14 份原始档案"改为新资产展示（主视觉/母版、组合标、5 套透明变体、App 与 favicon、物料示意），并把透明叠放规则写进使用规则；③ 全量入库：`docs/logo/` 166 件 + `frontend/` 四工程 126 件，提交 `f3fb5e8`，文档订正提交 `ef01ef8`、`f981eb3`。 |
+| **v1.5** | **2026-11-14** | **目录中文化 + README 配图独立成目录**：① 14 个资产子目录全部改中文名（`symbol→图形标`、`app→应用图标`、`web→网页`、`wechat→小程序`、`pc→电脑端`、`tabbar→标签栏`、`content→内容位`、`svg→矢量源`、`lockup→组合标`、`master→原始母版`、`icon→旧版图标`、`favicon→旧版小图标`、`merchandise→实物物料`、`preview→预览质检`；二级 `ios/android/adaptive/store/splash/notification→苹果/安卓/自适应/商店/启动图/通知栏`）；② `git mv` 改名保留历史，18 个脚本与两份 README 的路径引用同步改完，`manifest.py` 与预览脚本冒烟通过；③ 新增 `README配图/`（20 张展示副本，按展示宽度 2× 输出，由 `build_readme_images.py` 从各目录取源生成），根 README 全部图片改指此处；④ 详见 §二十。 |
 
 ---
 
 ## 十四、v1.2 交付清单（166 件，全部可落位）
 
-> §八那本"缺什么"的台账，到这里已经从"待补"变成"已有"。本节按分组给出文件、用途与 Alpha 口径；逐文件的像素、色彩模式、是否带 Alpha、体积，见 `preview/manifest.txt`（由 `manifest.py` 自动生成，随时可重跑）。
+> §八那本"缺什么"的台账，到这里已经从"待补"变成"已有"。本节按分组给出文件、用途与 Alpha 口径；逐文件的像素、色彩模式、是否带 Alpha、体积，见 `预览质检/manifest.txt`（由 `manifest.py` 自动生成，随时可重跑）。
 
 ### 14.1 分组总览
 
 | 分组 | 件数 | 内容 | Alpha 口径 |
 |---|---|---|---|
-| `symbol/` | 13 | 5 个 2048 主图（盘薄荷/盘白/负形薄荷/负形白/满版方）+ 5 套透明变体（1024）+ 圆角图标 3 档 | 除满版方外全部透明 |
-| `app/` | 34 | iOS 13 档、Android 5 密度、自适应 2 层、商店 5 档、启动图 4 档、通知栏 5 档 | iOS/商店/启动图**无** Alpha；Android/通知**有** |
-| `web/` | 22 | `favicon.ico`（5 帧）、favicon PNG 8 档、apple-touch、PWA 3 档、og 2 张、字标 6 档、README 横幅 1 张 | favicon 有；touch/og/PWA/横幅无 |
-| `wechat/` | 5 | 头像 4 张（透明/不透明各 2 档）、分享图 1 张 | 头像两种都给，分享图不透明 |
-| `pc/` | 12 | 字标深/浅各 3 档、图形标薄荷/白各 3 档 | 全部透明 |
-| `tabbar/` | 10 | 首页/订单/消息/我的/关于 ×2 态，81×81 | 透明 |
-| `content/` | 25 | 默认头像 3 档、空态 6 张、等级徽标 12 枚（标准 4 + 阶梯 4 + 全金 4）、地图 marker 4 张 | 透明 |
-| `svg/` | 37 | 图形标 3、字标 2、组合标 2、TabBar 10、徽标 12、marker 2、空态 6 | 矢量（fill 自带） |
-| `lockup/` | 8 | 整条字标 3 色型 + 纯字标 3 色型 + 2 份历史位图 | 前 6 份透明 |
+| `图形标/` | 13 | 5 个 2048 主图（盘薄荷/盘白/负形薄荷/负形白/满版方）+ 5 套透明变体（1024）+ 圆角图标 3 档 | 除满版方外全部透明 |
+| `应用图标/` | 34 | iOS 13 档、Android 5 密度、自适应 2 层、商店 5 档、启动图 4 档、通知栏 5 档 | iOS/商店/启动图**无** Alpha；Android/通知**有** |
+| `网页/` | 22 | `favicon.ico`（5 帧）、favicon PNG 8 档、apple-touch、PWA 3 档、og 2 张、字标 6 档、README 横幅 1 张 | favicon 有；touch/og/PWA/横幅无 |
+| `小程序/` | 5 | 头像 4 张（透明/不透明各 2 档）、分享图 1 张 | 头像两种都给，分享图不透明 |
+| `电脑端/` | 12 | 字标深/浅各 3 档、图形标薄荷/白各 3 档 | 全部透明 |
+| `标签栏/` | 10 | 首页/订单/消息/我的/关于 ×2 态，81×81 | 透明 |
+| `内容位/` | 25 | 默认头像 3 档、空态 6 张、等级徽标 12 枚（标准 4 + 阶梯 4 + 全金 4）、地图 marker 4 张 | 透明 |
+| `矢量源/` | 37 | 图形标 3、字标 2、组合标 2、TabBar 10、徽标 12、marker 2、空态 6 | 矢量（fill 自带） |
+| `组合标/` | 8 | 整条字标 3 色型 + 纯字标 3 色型 + 2 份历史位图 | 前 6 份透明 |
 
-### 14.2 图形标 `symbol/`
+### 14.2 图形标 `图形标/`
 
 | 文件 | 尺寸 | 说明 |
 |---|---|---|
@@ -425,7 +426,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 
 重建口径：圆盘用几何圆弧按覆盖率抗锯齿（**不吃**母版那圈 JPEG 模糊边），负形按"离白距离 / (离白 + 离薄荷)"求覆盖率、盘边 6px 内不计负形。负形最大半径 408.8px、盘半径 433px，安全余量 24.2px——所以无论裁成圆、圆角方还是方形，心形与屋顶弧都不会被切。
 
-### 14.3 App 安装包 `app/`
+### 14.3 App 安装包 `应用图标/`
 
 | 子目录 | 文件 | 用途 |
 |---|---|---|
@@ -436,12 +437,12 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | `splash/` | `splash-{1080x1920,750x1334,1242x2688,1536x2048}.png` | 薄荷底 + 白盘 + 深墨绿字标，冷启动不再白屏 |
 | `notification/` | `notification-{mdpi-24,hdpi-36,xhdpi-48,xxhdpi-72,xxxhdpi-96}.png` | 纯白单色 + 透明底，图形占 84% 留系统裁切余量 |
 
-### 14.4 Web 与官网 `web/`
+### 14.4 Web 与官网 `网页/`
 
 | 文件 | 尺寸 | 落位 |
 |---|---|---|
 | `favicon.ico` | 16/24/32/48/64 五帧 | 四工程根目录 / `public/` |
-| `favicon-{256,128,96,64,48,32,24,16}.png` | 对应 | `<link rel="icon">` 备用、manifest |
+| `favicon-{256,128,96,64,48,32,24,16}.png` | 对应 | `<link rel="旧版图标">` 备用、manifest |
 | `apple-touch-icon-180.png` | 180 | 不透明、不预切圆角 |
 | `pwa-192.png` / `pwa-512.png` / `pwa-maskable-512.png` | 192 / 512 | `any` 用满版；`maskable` 图形缩到 62% 落安全圆 |
 | `og-1200x630.png` | 1200×630 | 微信/微博/LinkedIn 分享卡 |
@@ -449,9 +450,9 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | `logo-horizontal-{color,white}-{560,280,140}.png` | 560 / 280 / 140 宽 | 官网导航（白底用 color、深色区用 white） |
 | `logo-banner-1200x400.png` | 1200×400 | 深墨绿底 + 白组合标：仓库 `README.md` 头图、官网 hero、对外介绍页页眉；饱和度与三色体系一致，浅/深主题下都不糊 |
 
-16 / 24 / 32 三档走"光学小尺寸"通道：在目标分辨率直接算覆盖率，并把负形对比度提一档，避免细线糊成一团（对比图 `preview/qa-small.png`）。
+16 / 24 / 32 三档走"光学小尺寸"通道：在目标分辨率直接算覆盖率，并把负形对比度提一档，避免细线糊成一团（对比图 `预览质检/qa-small.png`）。
 
-### 14.5 小程序 `wechat/`
+### 14.5 小程序 `小程序/`
 
 | 文件 | 尺寸 | 用途 |
 |---|---|---|
@@ -459,7 +460,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | `avatar-256-opaque.png` / `avatar-144-opaque.png` | 256 / 144 | 同上，平台要求不透明时用 |
 | `share-800x640.png` | 800×640 | `onShareAppMessage.imageUrl`（5:4） |
 
-### 14.6 PC 后台 `pc/`
+### 14.6 PC 后台 `电脑端/`
 
 | 文件 | 尺寸 | 落位 |
 |---|---|---|
@@ -467,11 +468,11 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | `logo-horizontal-deep-{480,240,120}.png` | 同上 | 深墨绿侧栏（反白字标） |
 | `logo-mark-{mint,white}-{64,40,32}.png` | 64 / 40 / 32 | 侧栏折叠态、浏览器内标签 |
 
-### 14.7 TabBar `tabbar/`
+### 14.7 TabBar `标签栏/`
 
 `tab-{home,order,message,profile,about}{,-active}.png`，81×81。未选中 `#8A8A8A`、选中 `#0C6B50`（已按 2026-11-14 拍板落地，前端 `tabbar/config.ts` 的 `color`/`selectedColor` 同步为此值）。选 `#0C6B50` 而非 `#1CAC7C` 的原因：`#1CAC7C` 压在 `#2BD79B` 上只有 2.1:1，细线图标会糊；`#0C6B50` 在品牌绿上 3.0:1、在白底上 6.8:1，且与字标 `#084B39` 同一色系。
 
-### 14.8 内容与运营位 `content/`
+### 14.8 内容与运营位 `内容位/`
 
 | 文件 | 尺寸 | 对应 |
 |---|---|---|
@@ -484,7 +485,7 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 
 > 金三件套的口径：金只作**内容层的高级感**，不进 Logo、不进 TabBar、不做正文强调（§一 三色制仍成立）。渐变只用于徽标这类 UI 内容，属 §五"禁止给 Logo 叠加渐变"的例外，已在 §十八-4 记录原因。
 
-### 14.9 矢量源 `svg/`
+### 14.9 矢量源 `矢量源/`
 
 | 文件 | 用途 |
 |---|---|
@@ -501,47 +502,47 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 
 | 缺口 | 状态 | 对应文件 / 说明 |
 |---|---|---|
-| W1 `favicon.ico` ×4 工程 | ✅ | `web/favicon.ico`（5 帧），四工程同名文件直接覆盖 |
-| W2 `favicon-16/32.png` | ✅ | `web/favicon-16.png`、`-32.png`（另有 24/48/64/96/128/256） |
-| W3 `apple-touch-icon` | ✅ | `web/apple-touch-icon-180.png` |
-| W4 `og:image` | ✅ | `web/og-1200x630.png`、`web/og-square-1080.png` |
-| W5 登录页 Logo | ✅ | `pc/logo-horizontal-light-{240,480}.png` |
-| W6 侧栏品牌区 | ✅ | 展开 `pc/logo-horizontal-*-{120,240}.png`；折叠 `pc/logo-mark-*-{32,40}.png` |
-| W7 PWA 192/512/maskable | ✅ | `web/pwa-192.png`、`web/pwa-512.png`、`web/pwa-maskable-512.png` |
-| W8 后台空态 / 403 / 404 插画 | ⚠ 部分 | 复用 `content/empty-*.png`（600×400）与同名 SVG；PC 专用的 240×320 竖版未单独出，需裁切或后续补 |
-| M1 小程序头像 | ✅ | `wechat/avatar-{256,144}{,-opaque}.png` |
-| M2 转发分享图 5:4 | ✅ | `wechat/share-800x640.png` |
-| M3 TabBar 原生方案 | ✅ | `tabbar/tab-*.png`（81×81，含选中态） |
-| M4 TabBar 自定义方案 | ✅ | 同图 + `svg/tab-*.svg`，48×48 由前端按 `customTabbarList` 缩放 |
-| M5 启动/加载页品牌图 | ✅ | `app/splash/splash-{750x1334,1080x1920,…}.png`（750×1624 可由 750×1334 居中裁） |
-| M6 客服会话头像 | ✅ | 复用 `wechat/avatar-256-opaque.png` |
+| W1 `favicon.ico` ×4 工程 | ✅ | `网页/favicon.ico`（5 帧），四工程同名文件直接覆盖 |
+| W2 `favicon-16/32.png` | ✅ | `网页/favicon-16.png`、`-32.png`（另有 24/48/64/96/128/256） |
+| W3 `apple-touch-icon` | ✅ | `网页/apple-touch-icon-180.png` |
+| W4 `og:image` | ✅ | `网页/og-1200x630.png`、`网页/og-square-1080.png` |
+| W5 登录页 Logo | ✅ | `电脑端/logo-horizontal-light-{240,480}.png` |
+| W6 侧栏品牌区 | ✅ | 展开 `电脑端/logo-horizontal-*-{120,240}.png`；折叠 `电脑端/logo-mark-*-{32,40}.png` |
+| W7 PWA 192/512/maskable | ✅ | `网页/pwa-192.png`、`网页/pwa-512.png`、`网页/pwa-maskable-512.png` |
+| W8 后台空态 / 403 / 404 插画 | ⚠ 部分 | 复用 `内容位/empty-*.png`（600×400）与同名 SVG；PC 专用的 240×320 竖版未单独出，需裁切或后续补 |
+| M1 小程序头像 | ✅ | `小程序/avatar-{256,144}{,-opaque}.png` |
+| M2 转发分享图 5:4 | ✅ | `小程序/share-800x640.png` |
+| M3 TabBar 原生方案 | ✅ | `标签栏/tab-*.png`（81×81，含选中态） |
+| M4 TabBar 自定义方案 | ✅ | 同图 + `矢量源/tab-*.svg`，48×48 由前端按 `customTabbarList` 缩放 |
+| M5 启动/加载页品牌图 | ✅ | `应用图标/启动图/splash-{750x1334,1080x1920,…}.png`（750×1624 可由 750×1334 居中裁） |
+| M6 客服会话头像 | ✅ | 复用 `小程序/avatar-256-opaque.png` |
 | M7 小程序码 / 海报模板 | ⛔ 不出 | 由服务端按用户维度生成，属动态产物，不进本包 |
-| A1 iOS appstore 1024 | ✅ | `app/ios/app-icon-1024.png` |
-| A2 iOS iPhone 8 档 | ✅ | `app/ios/` 13 档覆盖全部 16 键 |
+| A1 iOS appstore 1024 | ✅ | `应用图标/苹果/app-icon-1024.png` |
+| A2 iOS iPhone 8 档 | ✅ | `应用图标/苹果/` 13 档覆盖全部 16 键 |
 | A3 iOS iPad 档 | ✅ | 同上（76/152/167/20/29/40/58/80 全含） |
-| A4 Android 5 密度（含 mdpi 48） | ✅ | `app/android/app-icon-{48,72,96,144,192}.png` |
-| A5 Android 自适应 | ✅ | `app/adaptive/` 前景 + 背景 |
-| A6 通知栏小图标 | ✅ | `app/notification/*-{24,36,48,72,96}.png` |
-| A7 商店主图 512 / 216 | ✅ | `app/store/app-icon-store-{512,216}.png`（另出 1024/180/144） |
-| A8 启动图 | ✅ | `app/splash/` 4 档 |
-| A9 鸿蒙 216 | ✅ | `app/store/app-icon-store-216.png` |
+| A4 Android 5 密度（含 mdpi 48） | ✅ | `应用图标/安卓/app-icon-{48,72,96,144,192}.png` |
+| A5 Android 自适应 | ✅ | `应用图标/自适应/` 前景 + 背景 |
+| A6 通知栏小图标 | ✅ | `应用图标/通知栏/*-{24,36,48,72,96}.png` |
+| A7 商店主图 512 / 216 | ✅ | `应用图标/商店/app-icon-store-{512,216}.png`（另出 1024/180/144） |
+| A8 启动图 | ✅ | `应用图标/启动图/` 4 档 |
+| A9 鸿蒙 216 | ✅ | `应用图标/商店/app-icon-store-216.png` |
 | P1 `theme-color` | ⛔ 非图 | 前端 `<meta name="theme-color" content="#2BD79B">`，见 §十六 片段 |
-| P2 表格空态插画 200×160 | ⚠ 部分 | 复用 `content/empty-generic`，未出 PC 专用比例 |
+| P2 表格空态插画 200×160 | ⚠ 部分 | 复用 `内容位/empty-generic`，未出 PC 专用比例 |
 | P3 KPI 卡图标 20×20 | ⛔ 未出 | 属功能图标集（40 工作台 6 卡），不在品牌包内，建议并入 wot-ui 图标库统一出 |
-| C1 用户默认头像 | ✅ | `content/default-avatar-200.png`（+120/80） |
+| C1 用户默认头像 | ✅ | `内容位/default-avatar-200.png`（+120/80） |
 | C2 技师默认头像 | ✅ | 同 C1，前端按 80dp / 120dp 取两档 |
 | C3 服务项目默认图 800×600 | ⛔ 未出 | 4:3 服务卡占位需运营选图或设计出图，本包不臆造业务图 |
-| C4 空态插画 5 张 | ✅ | `content/empty-*` 出了 6 张（多一张 `empty-search`） |
-| C5 等级徽标 4 枚 | ✅ | `content/level-badge-{1..4}.png` 96×96 标准版；另补 `level-badge-tier-{1..4}`（灰→薄荷→深绿→金）与 `level-badge-gold-{1..4}`（全金）两套高级感变体，见 §十四.8 |
-| C6 地图 marker 2 枚 | ✅ | `content/marker-{default,active}-{64,32}.png` |
+| C4 空态插画 5 张 | ✅ | `内容位/empty-*` 出了 6 张（多一张 `empty-search`） |
+| C5 等级徽标 4 枚 | ✅ | `内容位/level-badge-{1..4}.png` 96×96 标准版；另补 `level-badge-tier-{1..4}`（灰→薄荷→深绿→金）与 `level-badge-gold-{1..4}`（全金）两套高级感变体，见 §十四.8 |
+| C6 地图 marker 2 枚 | ✅ | `内容位/marker-{default,active}-{64,32}.png` |
 | C7 分享海报模板 750×1334 | ⛔ 未出 | 海报含动态二维码/价格，属服务端合成模板，需另立设计任务 |
 | C8 首页 Banner 占位 750×320 | ⛔ 未出 | 运营位图由内容侧出，品牌包只提供 Logo 层 |
-| V1 `logo-master.svg` | ✅ | `svg/lockup-horizontal.svg`（组合标）+ `svg/icon-symbol.svg` + `svg/wordmark.svg`，三者拼起来即母版矢量 |
-| V2 `icon-symbol.svg` | ✅ | `svg/icon-symbol.svg` |
+| V1 `logo-master.svg` | ✅ | `矢量源/lockup-horizontal.svg`（组合标）+ `矢量源/icon-symbol.svg` + `矢量源/wordmark.svg`，三者拼起来即母版矢量 |
+| V2 `icon-symbol.svg` | ✅ | `矢量源/icon-symbol.svg` |
 | V3 `lockup-h.svg` / `lockup-v.svg` | ⚠ 部分 | 横版已出；竖版（图形在上、字标在下）需按 `lockup-vertical.png` 重排，本轮未出 |
-| V4 `app-icon.svg` | ✅ 等效 | 由 `svg/icon-symbol.svg` + 满版方底色构成，导出脚本见 §十七 |
-| V5 TabBar SVG 集 | ✅ | `svg/tab-*.svg` 10 份 |
-| V6 空态插画 SVG | ✅ | `svg/empty-*.svg` 6 份 |
+| V4 `app-icon.svg` | ✅ 等效 | 由 `矢量源/icon-symbol.svg` + 满版方底色构成，导出脚本见 §十七 |
+| V5 TabBar SVG 集 | ✅ | `矢量源/tab-*.svg` 10 份 |
+| V6 空态插画 SVG | ✅ | `矢量源/empty-*.svg` 6 份 |
 | G1 `manifest.json` 名仍是 unibest | ⛔ 前端改配置 | 不属图像资产 |
 | G2 `selectedColor #018d71` | ⛔ 前端改配置 | 建议改 `#2BD79B` 或加深色，见 §十四.7 提醒 |
 | G3 `index.html` 标题未注入 | ⛔ 前端改配置 | 品牌名 `心飞到家` |
@@ -556,11 +557,11 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 
 | # | 变体 | 文件（1024） | 构成 | 适合 | 不要用 |
 |---|---|---|---|---|---|
-| 1 | 薄荷盘 · 白负形 | `symbol/symbol-alpha-disc-mint-1024.png` | 薄荷实心圆 + 白心/白屋顶 | 浅色底、深色底、薄荷底以外的任意底；浏览器标签栏、App 内页、小程序头像透明版 | 品牌绿 `#2BD79B` 底（盘与底同色，只剩白色负形） |
-| 2 | 白盘 · 薄荷负形 | `symbol/symbol-alpha-disc-white-1024.png` | 白实心圆 + 薄荷心/薄荷屋顶 | 深墨绿侧栏、品牌绿底、深灰底、照片上 | 纯白底（盘消失，只剩薄荷图形） |
-| 3 | 纯薄荷负形 | `symbol/symbol-alpha-glyph-mint-1024.png` | 无盘，只有古今形本体 | 白 / 米 / 浅灰底的页眉、水印、印刷单色 | 薄荷 / 绿 / 深色底 |
-| 4 | 纯白负形 | `symbol/symbol-alpha-glyph-white-1024.png` | 无盘，白色本体 | 深墨绿、黑、深蓝、深色照片上的浮标 | 浅色底 |
-| 5 | 满版方 | `symbol/symbol-flat-square-mint-1024.png` | 薄荷满版 + 白盘 + 薄荷负形 | iOS、应用商店、旧版 Android、微信头像不透明位 | 需要透明叠放的位置 |
+| 1 | 薄荷盘 · 白负形 | `图形标/symbol-alpha-disc-mint-1024.png` | 薄荷实心圆 + 白心/白屋顶 | 浅色底、深色底、薄荷底以外的任意底；浏览器标签栏、App 内页、小程序头像透明版 | 品牌绿 `#2BD79B` 底（盘与底同色，只剩白色负形） |
+| 2 | 白盘 · 薄荷负形 | `图形标/symbol-alpha-disc-white-1024.png` | 白实心圆 + 薄荷心/薄荷屋顶 | 深墨绿侧栏、品牌绿底、深灰底、照片上 | 纯白底（盘消失，只剩薄荷图形） |
+| 3 | 纯薄荷负形 | `图形标/symbol-alpha-glyph-mint-1024.png` | 无盘，只有古今形本体 | 白 / 米 / 浅灰底的页眉、水印、印刷单色 | 薄荷 / 绿 / 深色底 |
+| 4 | 纯白负形 | `图形标/symbol-alpha-glyph-white-1024.png` | 无盘，白色本体 | 深墨绿、黑、深蓝、深色照片上的浮标 | 浅色底 |
+| 5 | 满版方 | `图形标/symbol-flat-square-mint-1024.png` | 薄荷满版 + 白盘 + 薄荷负形 | iOS、应用商店、旧版 Android、微信头像不透明位 | 需要透明叠放的位置 |
 
 **选型速查**
 
@@ -577,9 +578,9 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 | 官网深色首屏 | 2 + `logo-horizontal-white` | 深底反白 |
 | 官网白底导航 | 1 + `logo-horizontal-color` | 常规主用法 |
 | 印刷单色 / 烫金 | 3 或 4（按底色互换） | 单色版只保留本体 |
-| 深色通知栏 | `app/notification/*` | 系统强制单色，只能用纯白 |
+| 深色通知栏 | `应用图标/通知栏/*` | 系统强制单色，只能用纯白 |
 
-三底对照图：`preview/qa-3bg.png`（白 / `#084B39` / `#2BD79B`）。逐套看：盘边无白描边、无灰边、无心形内部杂色，才算过。
+三底对照图：`预览质检/qa-3bg.png`（白 / `#084B39` / `#2BD79B`）。逐套看：盘边无白描边、无灰边、无心形内部杂色，才算过。
 
 ---
 
@@ -589,22 +590,22 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 
 | 资产 | 目标路径 | 引用方式 |
 |---|---|---|
-| `web/favicon.ico` | `public/favicon.ico` | 默认 `<link rel="icon" href="/favicon.ico">` |
-| `web/favicon-32.png`、`-16.png` | `public/` | `<link rel="icon" sizes="32x32" type="image/png">` |
-| `web/apple-touch-icon-180.png` | `public/apple-touch-icon.png` | `<link rel="apple-touch-icon" href="/apple-touch-icon.png">` |
-| `web/og-1200x630.png` | `public/og-1200x630.png` | `og:image`（建议绝对地址） |
-| `web/og-square-1080.png` | `public/og-square-1080.png` | 朋友圈/小红书投放 |
-| `web/pwa-{192,512}.png`、`pwa-maskable-512.png` | `public/` | `manifest.webmanifest` |
-| `web/logo-horizontal-color-{560,280,140}.png` | `src/assets/brand/` | 白底导航 |
-| `web/logo-horizontal-white-{560,280,140}.png` | `src/assets/brand/` | 深色首屏 |
-| `svg/lockup-horizontal.svg`、`svg/wordmark.svg`、`svg/icon-symbol.svg` | `src/assets/brand/` | 需要无损缩放时优先用 SVG |
+| `网页/favicon.ico` | `public/favicon.ico` | 默认 `<link rel="旧版图标" href="/favicon.ico">` |
+| `网页/favicon-32.png`、`-16.png` | `public/` | `<link rel="旧版图标" sizes="32x32" type="image/png">` |
+| `网页/apple-touch-icon-180.png` | `public/apple-touch-icon.png` | `<link rel="apple-touch-icon" href="/apple-touch-icon.png">` |
+| `网页/og-1200x630.png` | `public/og-1200x630.png` | `og:image`（建议绝对地址） |
+| `网页/og-square-1080.png` | `public/og-square-1080.png` | 朋友圈/小红书投放 |
+| `网页/pwa-{192,512}.png`、`pwa-maskable-512.png` | `public/` | `manifest.webmanifest` |
+| `网页/logo-horizontal-color-{560,280,140}.png` | `src/assets/brand/` | 白底导航 |
+| `网页/logo-horizontal-white-{560,280,140}.png` | `src/assets/brand/` | 深色首屏 |
+| `矢量源/lockup-horizontal.svg`、`矢量源/wordmark.svg`、`矢量源/icon-symbol.svg` | `src/assets/brand/` | 需要无损缩放时优先用 SVG |
 
 `index.html` 头部建议（可直接粘）：
 
 ```html
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="旧版图标" href="/favicon.ico" sizes="any">
+<link rel="旧版图标" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="旧版图标" type="image/png" sizes="16x16" href="/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#2BD79B">
 <meta property="og:image" content="https://<正式域名>/og-1200x630.png">
@@ -623,18 +624,19 @@ magick favicon-48.png -define icon:auto-resize=48,32,16 favicon.ico
 
 | 脚本 | 作用 | 产物 |
 |---|---|---|
-| `build_assets.py` | 母版重建：几何圆盘 + 负形重采样 → 5 个 2048 主图 → 各端图标 | `symbol/`、`app/ios`、`app/android`、`app/adaptive`、`app/store`、`web/favicon*`、`web/pwa*` |
-| `build_extras.py` | 白底/黑底母版去底，拆出整条字标与纯字标 | `lockup/`、`pc/`、`web/logo-horizontal-*`、`wechat/avatar-*` |
-| `build_compose.py` | 版式合成：OG、方图、小程序分享、启动图 | `web/og-*`、`wechat/share-*`、`app/splash/*` |
-| `build_readme_hero.py` | 仓库头图：深墨绿底 + 白组合标 1200×400（另出 b/c 候选供比对） | `web/logo-banner-1200x400.png`、`preview/readme-hero-{a,b,c}.png` |
-| `build_ui.py` | 界面图标位绘制（线宽 6@162 统一） | `tabbar/`、`content/` |
-| `build_notify.py` | 通知栏单色图标 | `app/notification/*` |
-| `trace_svg.py` | 轮廓追踪 + RDP 简化内核，出图形标与字标 SVG | `svg/icon-symbol*`、`svg/wordmark*` |
-| `trace_all.py` | 组合标 SVG（负形用 mask 挖空）+ 空态 SVG | `svg/lockup-*`、`svg/empty-*` |
-| `svg_ui.py` | 按绘制坐标直接写几何 SVG（比描位图干净） | `svg/tab-*`、`svg/level-badge-*`、`svg/marker-*` |
-| `preview_qa.py` / `preview_qa2.py` | 三色底对照、极小尺寸放大、物料拼图 | `preview/qa-*.png` |
-| `preview_badges.py` / `preview_tabbar_states.py` | 徽标三套（标准/阶梯/全金）与 TabBar 两态配色对照 | `preview/qa-badges.png`、`qa-tabbar-states.png` |
-| `manifest.py` | 盘点全量文件（尺寸/模式/Alpha/体积） | `preview/manifest.txt` |
+| `build_assets.py` | 母版重建：几何圆盘 + 负形重采样 → 5 个 2048 主图 → 各端图标 | `图形标/`、`应用图标/ios`、`应用图标/android`、`应用图标/adaptive`、`应用图标/store`、`网页/favicon*`、`网页/pwa*` |
+| `build_extras.py` | 白底/黑底母版去底，拆出整条字标与纯字标 | `组合标/`、`电脑端/`、`网页/logo-horizontal-*`、`小程序/avatar-*` |
+| `build_compose.py` | 版式合成：OG、方图、小程序分享、启动图 | `网页/og-*`、`小程序/share-*`、`应用图标/启动图/*` |
+| `build_readme_hero.py` | 仓库头图：深墨绿底 + 白组合标 1200×400（另出 b/c 候选供比对） | `网页/logo-banner-1200x400.png`、`预览质检/readme-hero-{a,b,c}.png` |
+| `build_readme_images.py` | 根 README 展示图：从各资产目录取源，按展示宽度 2× 输出到配图目录 | `README配图/*.png`（20 张） |
+| `build_ui.py` | 界面图标位绘制（线宽 6@162 统一） | `标签栏/`、`内容位/` |
+| `build_notify.py` | 通知栏单色图标 | `应用图标/通知栏/*` |
+| `trace_svg.py` | 轮廓追踪 + RDP 简化内核，出图形标与字标 SVG | `矢量源/icon-symbol*`、`矢量源/wordmark*` |
+| `trace_all.py` | 组合标 SVG（负形用 mask 挖空）+ 空态 SVG | `矢量源/lockup-*`、`矢量源/empty-*` |
+| `svg_ui.py` | 按绘制坐标直接写几何 SVG（比描位图干净） | `矢量源/tab-*`、`矢量源/level-badge-*`、`矢量源/marker-*` |
+| `preview_qa.py` / `preview_qa2.py` | 三色底对照、极小尺寸放大、物料拼图 | `预览质检/qa-*.png` |
+| `preview_badges.py` / `preview_tabbar_states.py` | 徽标三套（标准/阶梯/全金）与 TabBar 两态配色对照 | `预览质检/qa-badges.png`、`qa-tabbar-states.png` |
+| `manifest.py` | 盘点全量文件（尺寸/模式/Alpha/体积） | `预览质检/manifest.txt` |
 | `measure.py` | 母版几何测量（包围盒、中线色段） | 控制台输出 |
 
 执行顺序（有依赖，别跳）：
@@ -662,11 +664,11 @@ python manifest.py > preview\manifest.txt
 | # | 事项 | 状态 |
 |---|---|---|
 | 1 | 前端替换 | ✅ 已执行 2026-11-14，四工程图标位全部换成品牌图，明细与验证见 §十九 |
-| 2 | 竖版组合标（V3 的后半） | ⛔ 未出：需要一个"图形在上、字标在下"的排版稿；现有 `lockup/lockup-vertical.png` 仍是 JPEG 位图，不直接可用 |
+| 2 | 竖版组合标（V3 的后半） | ⛔ 未出：需要一个"图形在上、字标在下"的排版稿；现有 `组合标/lockup-vertical.png` 仍是 JPEG 位图，不直接可用 |
 | 3 | TabBar 选中色 | ✅ 已定 `#0C6B50`（未选中 `#8A8A8A`），图标与 `selectedColor` 已同步 |
 | 4 | 等级徽标配色 | ✅ 已定：标准版（薄荷单色）+ 阶梯版（灰→薄荷→深绿→金）+ 全金版，共 12 枚 + 12 份 SVG。金色只作内容层高级感，不进 Logo |
 | 5 | PC 专用空态、KPI 图标、服务项目占位图、首页 Banner、分享海报模板 | ⛔ 仍缺（见 §十四.10 标 ⛔ 与 ⚠ 的几项）：属运营图 / 功能图标范畴，需内容侧或图标库配合，本包不臆造 |
-| 6 | 字标矢量的人工复核 | ⚠ 建议：`svg/wordmark.svg` 已简化到 474 点，常规尺寸（≤560px 宽）无差异；上户外大牌或印刷前，建议在设计工具里按母版重描笔画收口 |
+| 6 | 字标矢量的人工复核 | ⚠ 建议：`矢量源/wordmark.svg` 已简化到 474 点，常规尺寸（≤560px 宽）无差异；上户外大牌或印刷前，建议在设计工具里按母版重描笔画收口 |
 | 7 | 商标 | ⛔ 素材齐≠商标可用，上线前仍需检索与注册（§六.4 维持不变） |
 | 8 | 官网工程 | ⛔ `frontend/xfdj-website` 仍未创建；资产与 meta 片段已备（§十六），建工程时一次性拷入 |
 
@@ -679,7 +681,7 @@ python manifest.py > preview\manifest.txt
 | 工程 | 文件 | 动作 |
 |---|---|---|
 | `xfdj-user` / `xfdj-therapist` | `favicon.ico` | 换成品牌 ICO（16·24·32·48·64 五帧） |
-| 同上 | 根目录新增 `favicon-16.png` / `favicon-32.png` / `favicon-48.png` | 供 `<link rel="icon">` 多尺寸声明 |
+| 同上 | 根目录新增 `favicon-16.png` / `favicon-32.png` / `favicon-48.png` | 供 `<link rel="旧版图标">` 多尺寸声明 |
 | 同上 | `src/static/app/icons/{20,29,40,58,60,76,80,87,120,152,167,180,1024}x*.png` | iOS 档（RGB 无 Alpha，满版直角） |
 | 同上 | `src/static/app/icons/{48 未配置,72,96,144,192}.png` 中的 72/96/144/192 | Android 密度档（RGBA 圆角方、四角透明） |
 | 同上 | `src/static/tabbar/{home,homeHL,personal,personalHL}.png` + 新增 `order/-HL`、`message/-HL`、`about/-HL` | 5 套图标就位（`order`/`message` 为 09 四 Tab 方案预留） |
@@ -714,3 +716,42 @@ python manifest.py > preview\manifest.txt
 3. **未跑 App 端打包**：`manifest.json` 的 iOS/Android 图标路径已指向新图，但真机打包与商店提审不在本轮范围；启动图仍需在打包配置里显式接入。
 4. **后台页面尚未引用品牌图**：`src/assets/brand/` 只是把文件就位，侧栏、登录页的 `<img>` 接入属 UI 施工，未在本次改动。`theme-color` 与标题已生效。
 5. **模板遗留图未删**：`src/static/tabbar/example.png`、`exampleHL.png`、`scan.png` 三张是 unibest 示例（100×100 / 120×120），当前没有任何配置引用，留着不影响构建；确认不用可随 `pages-demo` 一并清掉。
+
+---
+
+## 二十、目录命名与 README 配图（v1.5）
+
+### 20.1 中文目录对照
+
+资产目录全部用中文名，旧名只保留在 v1.2–v1.4 的历史记录里，不再出现在任何脚本或文档中。
+
+| 现名 | 旧名 | 装什么 |
+|---|---|---|
+| 图形标/ | symbol/ | 5 个 2048 母本 + 5 套 1024 透明变体 + 圆角图标 3 档 |
+| 应用图标/ | pp/ | iOS／安卓／自适应／商店／启动图／通知栏六个子目录 |
+| 网页/ | web/ | favicon 全套、apple-touch、PWA、og、官网字标、README 横幅 |
+| 小程序/ | wechat/ | 小程序头像 4 张 + 分享图 |
+| 电脑端/ | pc/ | 后台字标 6 档 + 图形标 6 档 |
+| 标签栏/ | 	abbar/ | 首页/订单/消息/我的/关于 ×2 态 |
+| 内容位/ | content/ | 默认头像、空态、等级徽标、地图 marker |
+| 矢量源/ | svg/ | 37 份 SVG（图形标、字标、TabBar、徽标、marker、空态） |
+| 组合标/ | lockup/ | 整条字标 3 色型 + 纯字标 3 色型 |
+| 原始母版/ | master/ | v1.2 之前的原始交付档（有缺陷，只作溯源） |
+| 旧版图标/、旧版小图标/ | icon/、avicon/ | 同上，旧档案 |
+| 实物物料/ | merchandise/ | 工牌、围裙等实体落位示意 |
+| 预览质检/ | preview/ | 质检拼图与 manifest.txt |
+
+二级目录：应用图标/{苹果,安卓,自适应,商店,启动图,通知栏}。
+
+改名用 git mv 完成，历史可追溯；18 个脚本内的路径常量、manifest.py 的分组名、两份 README 的表格与正文全部同步。
+
+### 20.2 README配图
+
+根 README.md 展示的所有图片都放在 docs/logo/README配图/，共 20 张。**它们是从各目录取源生成的展示副本，不是新资产**：
+
+- 按展示宽度 2× 输出（横幅 1200、组合标 400、图形标 120、favicon 保持原尺寸），避免 README 加载 2048 母本；
+- 文件名与正文顺序一致（品牌横幅.png、母版-*、组合标-*、图形标-*、图标-*、徽标-阶梯金牌、小图标-16/32/48、物料-*）；
+- 改母本后执行 python build_readme_images.py 即可全部重出，不用手工导图；
+- 这 20 张**不计入 166 件资产**（manifest.py 只扫资产目录），避免两个口径打架。
+
+引用约定：正文/文档里提到资产用中文目录路径（如 图形标/master-disc_mint-2048.png）；只有 README 的 <img src> 指向 README配图/。

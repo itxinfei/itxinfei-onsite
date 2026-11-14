@@ -67,16 +67,16 @@ def draw_about(d, col):
 TABS = [("home", draw_home), ("order", draw_order), ("message", draw_message),
         ("profile", draw_profile), ("about", draw_about)]
 
-os.makedirs(os.path.join(ROOT, "tabbar"), exist_ok=True)
+os.makedirs(os.path.join(ROOT, "标签栏"), exist_ok=True)
 for name, fn in TABS:
     for state, col in (("", GREY_OFF), ("-active", GREY_ON)):
         im = new((TB, TB))
         fn(ImageDraw.Draw(im), col + (255,))
         im.resize((81, 81), Image.LANCZOS).save(
-            os.path.join(ROOT, "tabbar", "tab-{0}{1}.png".format(name, state)))
+            os.path.join(ROOT, "标签栏", "tab-{0}{1}.png".format(name, state)))
 print("tabbar:", len(TABS) * 2)
 
-os.makedirs(os.path.join(ROOT, "content"), exist_ok=True)
+os.makedirs(os.path.join(ROOT, "内容位"), exist_ok=True)
 
 
 def star(d, cx, cy, r, fill):
@@ -104,10 +104,10 @@ d.ellipse([52, 96, 148, 220], fill=(169, 176, 173, 255))
 mask = new((200, 200))
 ImageDraw.Draw(mask).ellipse([0, 0, 199, 199], fill=(255, 255, 255, 255))
 av.putalpha(mask.getchannel("A"))
-av.save(os.path.join(ROOT, "content", "default-avatar-200.png"))
+av.save(os.path.join(ROOT, "内容位", "default-avatar-200.png"))
 for s in (120, 80):
     av.resize((s, s), Image.LANCZOS).save(
-        os.path.join(ROOT, "content", "default-avatar-{0}.png".format(s)))
+        os.path.join(ROOT, "内容位", "default-avatar-{0}.png".format(s)))
 print("default avatar done")
 
 W, H = 600, 400
@@ -125,7 +125,7 @@ d.rounded_rectangle([258, 88, 342, 132], radius=8, outline=LINE + (255,), width=
 for i, y in enumerate((168, 210, 252)):
     d.line([250, y, 350 - i * 28, y], fill=(206, 214, 210, 255), width=4)
 d.ellipse([336, 300, 372, 336], fill=MINT + (255,))
-im.save(os.path.join(ROOT, "content", "empty-order.png"))
+im.save(os.path.join(ROOT, "内容位", "empty-order.png"))
 
 # 2 地址空态
 im, d = empty_canvas()
@@ -136,7 +136,7 @@ d.line([332, 190, 300, 236], fill=LINE + (255,), width=5)
 d.ellipse([286, 134, 314, 162], fill=MINT + (255,))
 for x in range(180, 430, 34):
     d.line([x, 300, x + 16, 300], fill=(206, 214, 210, 255), width=4)
-im.save(os.path.join(ROOT, "content", "empty-address.png"))
+im.save(os.path.join(ROOT, "内容位", "empty-address.png"))
 
 # 3 消息空态
 im, d = empty_canvas()
@@ -147,7 +147,7 @@ d.line([214, 330, 262, 286], fill=LINE + (255,), width=5)
 for x in (252, 300, 348):
     d.ellipse([x - 9, 189, x + 9, 207], fill=(206, 214, 210, 255))
 heart(d, 372, 330, 22, MINT + (255,))
-im.save(os.path.join(ROOT, "content", "empty-message.png"))
+im.save(os.path.join(ROOT, "内容位", "empty-message.png"))
 
 # 4 搜索空态
 im, d = empty_canvas()
@@ -155,14 +155,14 @@ d.ellipse([214, 96, 342, 224], outline=LINE + (255,), width=5)
 d.line([330, 212, 392, 274], fill=LINE + (255,), width=6)
 d.line([238, 300, 300, 300], fill=(206, 214, 210, 255), width=4)
 d.line([318, 300, 380, 300], fill=(206, 214, 210, 255), width=4)
-im.save(os.path.join(ROOT, "content", "empty-search.png"))
+im.save(os.path.join(ROOT, "内容位", "empty-search.png"))
 
 # 5 网络异常
 im, d = empty_canvas()
 d.arc([196, 150, 404, 300], start=200, end=340, fill=LINE + (255,), width=5)
 d.arc([232, 186, 368, 292], start=205, end=335, fill=(206, 214, 210, 255), width=5)
 d.line([210, 120, 396, 306], fill=(255, 112, 67, 255), width=6)
-im.save(os.path.join(ROOT, "content", "empty-network.png"))
+im.save(os.path.join(ROOT, "内容位", "empty-network.png"))
 
 # 6 通用空态
 im, d = empty_canvas()
@@ -171,7 +171,7 @@ d.line([196, 168, 404, 168], fill=(206, 214, 210, 255), width=4)
 for y in (208, 240, 272):
     d.line([236, y, 330, y], fill=(206, 214, 210, 255), width=4)
 star(d, 360, 250, 18, MINT + (255,))
-im.save(os.path.join(ROOT, "content", "empty-generic.png"))
+im.save(os.path.join(ROOT, "内容位", "empty-generic.png"))
 print("empty states done")
 
 # 等级徽标 1-4：薄荷环 + 白心 + 星数（星数=等级，避免用数字字体）
@@ -194,7 +194,7 @@ for level in (1, 2, 3, 4):
         for cy in (36, 60):
             for cx in (36, 60):
                 star(d, cx, cy, r, MINT + (255,))
-    badge.save(os.path.join(ROOT, "content", "level-badge-{0}.png".format(level)))
+    badge.save(os.path.join(ROOT, "内容位", "level-badge-{0}.png".format(level)))
 print("badges done")
 
 
@@ -255,10 +255,10 @@ for level in (1, 2, 3, 4):
     ring_src = new((96, 96), step + (255,)) if step else GOLD
     star_src = ring_src
     compose_badge(level, ring_src, star_src).save(
-        os.path.join(ROOT, "content", "level-badge-tier-{0}.png".format(level)))
+        os.path.join(ROOT, "内容位", "level-badge-tier-{0}.png".format(level)))
     # 全金版：统一土豪金，用于金牌技师/年度荣誉等需要"贵气"的场合
     compose_badge(level, GOLD, GOLD).save(
-        os.path.join(ROOT, "content", "level-badge-gold-{0}.png".format(level)))
+        os.path.join(ROOT, "内容位", "level-badge-gold-{0}.png".format(level)))
 print("premium badges done")
 
 # 地图 marker：常规 + 选中
@@ -269,7 +269,7 @@ for name, fill in (("default", MINT), ("active", DEEP)):
     d.polygon([(18, 50), (32, 78), (46, 50)], fill=fill + (255,))
     d.ellipse([17, 17, 47, 47], fill=WHITE + (255,))
     heart(d, 32, 29, 7, fill + (255,))
-    mk.save(os.path.join(ROOT, "content", "marker-{0}-64.png".format(name)))
+    mk.save(os.path.join(ROOT, "内容位", "marker-{0}-64.png".format(name)))
     mk.resize((32, 40), Image.LANCZOS).save(
-        os.path.join(ROOT, "content", "marker-{0}-32.png".format(name)))
+        os.path.join(ROOT, "内容位", "marker-{0}-32.png".format(name)))
 print("markers done")

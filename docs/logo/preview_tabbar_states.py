@@ -4,7 +4,7 @@ import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ROOT, "preview", "qa-tabbar-states.png")
+OUT = os.path.join(ROOT, "预览质检", "qa-tabbar-states.png")
 SCALE = 2
 PAD = 18
 NAMES = ["home", "order", "message", "profile", "about"]
@@ -14,7 +14,7 @@ H = PAD + 2 * (cell + PAD)
 sheet = Image.new("RGB", (W, H), (255, 255, 255))
 for r, suffix in enumerate(("", "-active")):
     for c, n in enumerate(NAMES):
-        im = Image.open(os.path.join(ROOT, "tabbar", "tab-{0}{1}.png".format(n, suffix)))
+        im = Image.open(os.path.join(ROOT, "标签栏", "tab-{0}{1}.png".format(n, suffix)))
         im = im.resize((cell, cell), Image.LANCZOS)
         sheet.paste(im, (PAD + c * (cell + PAD), PAD + r * (cell + PAD)), im)
 sheet.save(OUT)

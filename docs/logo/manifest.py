@@ -5,8 +5,8 @@ import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SKIP_DIRS = {"icon", "master", "lockup", "preview"}
-GROUPS = ["symbol", "app", "web", "wechat", "pc", "tabbar", "content", "svg", "lockup"]
+SKIP_DIRS = {"旧版图标", "原始母版", "组合标", "预览质检"}
+GROUPS = ["图形标", "应用图标", "网页", "小程序", "电脑端", "标签栏", "内容位", "矢量源", "组合标"]
 
 
 def probe(path):

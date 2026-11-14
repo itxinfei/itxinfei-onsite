@@ -11,7 +11,7 @@ import math
 import os
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(ROOT, "icon", "icon-symbol-color.png")
+SRC = os.path.join(ROOT, "旧版图标", "icon-symbol-color.png")
 
 MINT = (43, 215, 155)   # #2BD79B
 DEEP = (8, 75, 57)      # #084B39
@@ -126,9 +126,9 @@ def render_master(disc_scale=1.0):
 
 print("rendering masters ...")
 MASTERS = render_master(disc_scale=1.0)
-os.makedirs(os.path.join(ROOT, "symbol"), exist_ok=True)
+os.makedirs(os.path.join(ROOT, "图形标"), exist_ok=True)
 for k, im in MASTERS.items():
-    im.save(os.path.join(ROOT, "symbol", "master-{0}-2048.png".format(k)))
+    im.save(os.path.join(ROOT, "图形标", "master-{0}-2048.png".format(k)))
 print("masters done")
 
 
@@ -207,20 +207,20 @@ WEB_SMALL = [32, 24, 16]
 
 
 def build_all():
-    for sub in ("app/ios", "app/android", "app/adaptive", "app/store", "app/splash",
-                "web", "wechat", "pc", "content", "tabbar"):
+    for sub in ("应用图标/苹果", "应用图标/安卓", "应用图标/自适应", "应用图标/商店", "应用图标/启动图",
+                "网页", "小程序", "电脑端", "内容位", "标签栏"):
         os.makedirs(os.path.join(ROOT, sub), exist_ok=True)
 
     # iOS：满版、直角、无 Alpha（iOS 自行切圆角，不可预切）
     for s in APP_IOS:
         flat_icon(s, disc_scale=0.84).save(
-            os.path.join(ROOT, "app", "ios", "app-icon-{0}.png".format(s)))
+            os.path.join(ROOT, "应用图标", "ios", "app-icon-{0}.png".format(s)))
     print("ios icons:", len(APP_IOS))
 
     # Android 传统图标：圆角方 + 透明四角
     for s in APP_AND:
         rounded_icon(s).save(
-            os.path.join(ROOT, "app", "android", "app-icon-{0}.png".format(s)))
+            os.path.join(ROOT, "应用图标", "android", "app-icon-{0}.png".format(s)))
     print("android icons:", len(APP_AND))
 
     # Android 自适应：前景（白盘+薄荷负形，透明）+ 背景（纯薄荷）
@@ -228,43 +228,43 @@ def build_all():
     fg = Image.new("RGBA", (fg_size, fg_size), (0, 0, 0, 0))
     core = resize(MASTERS["disc_white"], int(fg_size * 0.62))
     fg.alpha_composite(core, ((fg_size - core.width) // 2, (fg_size - core.height) // 2))
-    fg.save(os.path.join(ROOT, "app", "adaptive", "app-icon-foreground-432.png"))
+    fg.save(os.path.join(ROOT, "应用图标", "adaptive", "app-icon-foreground-432.png"))
     Image.new("RGB", (fg_size, fg_size), MINT).save(
-        os.path.join(ROOT, "app", "adaptive", "app-icon-background-432.png"))
+        os.path.join(ROOT, "应用图标", "adaptive", "app-icon-background-432.png"))
     print("adaptive layers done")
 
     # 商店 / 鸿蒙
     for s in (1024, 512, 216, 180, 144):
         flat_icon(s, disc_scale=0.84).save(
-            os.path.join(ROOT, "app", "store", "app-icon-store-{0}.png".format(s)))
+            os.path.join(ROOT, "应用图标", "store", "app-icon-store-{0}.png".format(s)))
     print("store icons done")
 
     # Web：透明盘 + 多尺寸 PNG
     for s in WEB:
-        disc_only(s).save(os.path.join(ROOT, "web", "favicon-{0}.png".format(s)))
+        disc_only(s).save(os.path.join(ROOT, "网页", "favicon-{0}.png".format(s)))
     for s in WEB_SMALL:
-        small_mark(s).save(os.path.join(ROOT, "web", "favicon-{0}.png".format(s)))
+        small_mark(s).save(os.path.join(ROOT, "网页", "favicon-{0}.png".format(s)))
     print("favicon pngs:", len(WEB) + len(WEB_SMALL))
 
     # favicon.ico：多尺寸打包（16/24/32/48/64）—— ICO 内嵌 PNG 帧
-    ico = Image.open(os.path.join(ROOT, "web", "favicon-64.png")).convert("RGBA")
-    ico.save(os.path.join(ROOT, "web", "favicon.ico"),
+    ico = Image.open(os.path.join(ROOT, "网页", "favicon-64.png")).convert("RGBA")
+    ico.save(os.path.join(ROOT, "网页", "favicon.ico"),
              sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64)])
     print("favicon.ico done")
 
     # PWA：any（满版不透明）+ maskable（安全区）
     for s in (192, 512):
         flat_icon(s, disc_scale=0.84).save(
-            os.path.join(ROOT, "web", "pwa-{0}.png".format(s)))
+            os.path.join(ROOT, "网页", "pwa-{0}.png".format(s)))
     mask_src = Image.new("RGB", (512, 512), MINT)
     inner = resize(MASTERS["disc_white"], 318)
     mask_src.paste(inner, ((512 - 318) // 2, (512 - 318) // 2), inner)
-    mask_src.save(os.path.join(ROOT, "web", "pwa-maskable-512.png"))
+    mask_src.save(os.path.join(ROOT, "网页", "pwa-maskable-512.png"))
     print("pwa done")
 
     # apple-touch-icon：不透明、不预切圆角
     flat_icon(180, disc_scale=0.86).save(
-        os.path.join(ROOT, "web", "apple-touch-icon-180.png"))
+        os.path.join(ROOT, "网页", "apple-touch-icon-180.png"))
     print("apple touch icon done")
 
 
