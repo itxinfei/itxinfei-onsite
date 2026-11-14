@@ -5,8 +5,10 @@
 #   ./ci.sh                  # 默认：拉源码 + 后端编译打包（最快，约 3-6 分钟）
 #   WITH_TESTS=1 ./ci.sh     # 追加后端单测
 #   WITH_FRONTEND=1 ./ci.sh  # 追加前端 lint/type-check/build（xfdj-user/test 需要先装依赖）
-#   WITH_IMAGE=1 ./ci.sh     # 追加 docker 镜像构建（xfdj-server:dev）
-#   WITH_DEPLOY=1 ./ci.sh    # 追加 compose 起 app（会重启容器，谨慎）
+#   WITH_IMAGE=1 ./ci.sh     # 追加 docker 镜像构建（后台 + 四个前端）
+#   WITH_DEPLOY=1 ./ci.sh    # 追加 compose 起后台与四个前端容器（会重建容器，谨慎）
+#   FRONTEND_IMAGE_APPS="xfdj-merchant" ./ci.sh   # 只重建某一端的前端镜像
+#   WITH_CLEAN=1 ./ci.sh     # 追加清理 7 天前的构建缓存与悬空镜像
 #   BRANCH=main ./ci.sh      # 指定分支（默认 main）
 set -uo pipefail
 
@@ -105,8 +107,10 @@ fi
 log "commit: $(cd "$SRC" && git log -1 --format='%h %ad %s' --date=short)"
 
 # ---------- 2 后端编译打包 ----------
-stage "2. 后端编译 + 打包（mvn -DskipTests package）"
-run "backend package" bash -c "cd '$SRC/xfdj-server' && mvn -B -DskipTests clean package"
+stage "2. 后端编译 + 打包（mvn -Dmaven.test.skip=true package）"
+# 跳过测试的编译与执行：这是「能不能打包」的门禁，测试门禁在阶段 3。
+# 用 -DskipTests 仍会编译测试类，测试代码临时不一致会把打包阶段一起带红，看不出真正的编译问题。
+run "backend package" bash -c "cd '$SRC/xfdj-server' && mvn -B -Dmaven.test.skip=true clean package"
 JAR="$SRC/xfdj-server/xfdj-bootstrap/target/xfdj-bootstrap-1.0.0-SNAPSHOT.jar"
 if [ -f "$JAR" ]; then log "产物: $JAR ($(du -h "$JAR" | cut -f1))"; else log "未找到 jar：$JAR"; fi
 
@@ -173,7 +177,8 @@ if [ "${WITH_IMAGE:-0}" = "1" ]; then
     exit 1
   fi
   run "backend image" bash -c "cd '$SRC' && docker build -f deploy/Dockerfile -t xfdj-server:dev ."
-  for app in xfdj-user xfdj-therapist xfdj-merchant xfdj-admin; do
+  # 只想重建某一端时用 FRONTEND_IMAGE_APPS="xfdj-merchant" ./ci.sh 覆盖
+  for app in ${FRONTEND_IMAGE_APPS:-xfdj-user xfdj-therapist xfdj-merchant xfdj-admin}; do
     d="$SRC/frontend/$app"
     [ -f "$d/Dockerfile" ] || { log "跳过 $app 镜像（无 Dockerfile）"; continue; }
     # uni 端构建需要 env/（被 .gitignore 排除），缺失时用 VM 本地模板补齐
@@ -197,14 +202,14 @@ if [ "${WITH_DEPLOY:-0}" = "1" ]; then
   run "health backend" bash -c 'for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/actuator/health | grep -q "\"status\":\"UP\"" && echo UP && break; sleep 2; done; curl -fsS http://127.0.0.1:8080/actuator/health >/dev/null'
   run "health web" bash -c '
     fail=0
-    for pair in "8081:/h5/health" "8082:/h5/health" "8083:/health" "8084:/health"; do
-      port=${pair%%:*}; path=${pair#*:}
+    # 四个前端 nginx 都在服务根上提供 /health（不放在 /h5 下，避免回退到 index.html 造成假 200）
+    for port in 8081 8082 8083 8084; do
       ok=0
       for i in $(seq 1 15); do
-        if curl -fsS "http://127.0.0.1:${port}${path}" >/dev/null 2>&1; then ok=1; echo "  ${port}${path} -> ok"; break; fi
+        if curl -fsS "http://127.0.0.1:${port}/health" >/dev/null 2>&1; then ok=1; echo "  :${port}/health -> ok"; break; fi
         sleep 2
       done
-      [ "$ok" = "1" ] || { echo "  ${port}${path} -> 失败"; fail=1; }
+      [ "$ok" = "1" ] || { echo "  :${port}/health -> 失败"; fail=1; }
     done
     exit $fail'
 fi
@@ -213,4 +218,13 @@ fi
 if [ -f "$SNAP_START" ]; then
   stage "7. dev 库数据完整性（全流程不得掉行）"
   run "data integrity" check_data_loss "$SNAP_START" "$LOGDIR/dbcount-$RUN_ID-end.txt"
+fi
+
+# ---------- 8 清理（可选，WITH_CLEAN=1） ----------
+# 每次构建都会留构建缓存，VM 盘小，跑一段时间就得清；默认不动，避免误删还要用的层
+if [ "${WITH_CLEAN:-0}" = "1" ]; then
+  stage "8. 清理构建缓存与悬空镜像"
+  run "docker builder prune" docker builder prune -f --filter until=168h
+  run "docker image prune" docker image prune -f --filter until=168h
+  run "磁盘占用" bash -c 'docker system df'
 fi
