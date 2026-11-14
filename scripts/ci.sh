@@ -164,7 +164,7 @@ fi
 
 # ---------- 5 镜像 ----------
 if [ "${WITH_IMAGE:-0}" = "1" ]; then
-  stage "5. 构建镜像 xfdj-server:dev"
+  stage "5. 构建镜像（后台 Java + 四个前端）"
   SEED="$SRC/xfdj-server/xfdj-bootstrap/src/main/resources/db/seed-dev/R__seed_dev.sql"
   # 守卫：MySQL 不支持 `WITH RECURSIVE ... INSERT INTO`，出现这种顺序说明仓库里的 seed 还是坏的
   if [ -f "$SEED" ] && awk '/^INSERT INTO/{ins=1} /^WITH RECURSIVE/ && !ins{exit 1}' "$SEED" 2>/dev/null; then :; else
@@ -172,14 +172,37 @@ if [ "${WITH_IMAGE:-0}" = "1" ]; then
     log "  先把修好的迁移发布到 Gitee（或本地源码），再重跑本阶段"
     exit 1
   fi
-  run "docker build" bash -c "cd '$SRC' && docker build -f deploy/Dockerfile -t xfdj-server:dev ."
+  run "backend image" bash -c "cd '$SRC' && docker build -f deploy/Dockerfile -t xfdj-server:dev ."
+  for app in xfdj-user xfdj-therapist xfdj-merchant xfdj-admin; do
+    d="$SRC/frontend/$app"
+    [ -f "$d/Dockerfile" ] || { log "跳过 $app 镜像（无 Dockerfile）"; continue; }
+    # uni 端构建需要 env/（被 .gitignore 排除），缺失时用 VM 本地模板补齐
+    if [ ! -d "$d/env" ] && [ -d "$CI_ROOT/env-template/$app" ]; then
+      cp -r "$CI_ROOT/env-template/$app" "$d/env"
+      log "已注入 env 模板（$app）"
+    fi
+    run "$app image" bash -c "cd '$d' && docker build -t 'xfdj-web-${app#xfdj-}:dev' ."
+  done
 fi
 
 # ---------- 6 部署 ----------
 if [ "${WITH_DEPLOY:-0}" = "1" ]; then
-  stage "6. 部署 app（compose up -d）"
-  run "compose up" bash -c "cd '$SRC/deploy' && docker compose -f docker-compose.single.yml -f docker-compose.vm.yml up -d --no-deps app"
-  run "health check" bash -c 'for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/actuator/health | grep -q "\"status\":\"UP\"" && echo UP && exit 0; sleep 2; done; echo "health 未通过"; exit 1'
+  stage "6. 部署（后台 Java + 四个前端容器）"
+  run "compose up backend" bash -c "cd '$SRC/deploy' && docker compose -f docker-compose.single.yml -f docker-compose.vm.yml up -d --no-deps app"
+  run "compose up web" bash -c "cd '$SRC/deploy' && docker compose -f docker-compose.single.yml -f docker-compose.vm.yml --profile web up -d --no-deps web-user web-therapist web-merchant web-admin"
+  run "health backend" bash -c 'for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/actuator/health | grep -q "\"status\":\"UP\"" && echo UP && break; sleep 2; done; curl -fsS http://127.0.0.1:8080/actuator/health >/dev/null'
+  run "health web" bash -c '
+    fail=0
+    for pair in "8081:/h5/health" "8082:/h5/health" "8083:/health" "8084:/health"; do
+      port=${pair%%:*}; path=${pair#*:}
+      ok=0
+      for i in $(seq 1 15); do
+        if curl -fsS "http://127.0.0.1:${port}${path}" >/dev/null 2>&1; then ok=1; echo "  ${port}${path} -> ok"; break; fi
+        sleep 2
+      done
+      [ "$ok" = "1" ] || { echo "  ${port}${path} -> 失败"; fail=1; }
+    done
+    exit $fail'
 fi
 
 # ---------- 7 全流程数据完整性 ----------

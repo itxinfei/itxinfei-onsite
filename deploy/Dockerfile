@@ -1,0 +1,19 @@
+# dev/test 单机：编译与运行都在容器内，宿主机不需要 JDK / Maven
+# 构建上下文 = 仓库根目录（由 compose 的 context: .. 指定）
+# 使用阿里云 Maven 镜像（deploy/maven-settings.xml），避免容器内拉中央仓库超时
+FROM maven:3.9-eclipse-temurin-25 AS builder
+WORKDIR /build
+COPY deploy/maven-settings.xml /root/.m2/settings.xml
+COPY xfdj-server/ /build/
+RUN mvn -B -q -DskipTests package
+
+FROM eclipse-temurin:25-jre
+# 供 compose healthcheck 探测 /actuator/health
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=builder /build/xfdj-bootstrap/target/xfdj-bootstrap-1.0.0-SNAPSHOT.jar /app/app.jar
+ENV TZ=Asia/Shanghai
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

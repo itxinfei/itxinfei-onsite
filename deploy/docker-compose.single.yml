@@ -1,0 +1,232 @@
+# ============================================================
+# xfdj 单机全栈（192.168.20.131 开发虚拟机）
+# 组成：数据库中间件（mysql/redis + extra: rocketmq/xxl-job/minio）
+#       + 后台 Java（app）+ 四个前端静态站（web profile）
+# 用法：cp .env.example .env 改值后
+#   docker compose -f docker-compose.single.yml up -d                      # 只起 mysql+redis+app
+#   docker compose -f docker-compose.single.yml --profile extra up -d     # 再带 rocketmq/xxl-job/minio
+#   docker compose -f docker-compose.single.yml --profile web up -d       # 再带四个前端
+# ============================================================
+name: xfdj-single
+
+services:
+  # ===== 数据库中间件：代码跑通必需 =====
+  mysql:
+    image: mysql:8.0
+    container_name: xfdj-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 deploy/.env 设置 MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  redis:
+    image: redis:7-alpine
+    container_name: xfdj-redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 deploy/.env 设置 REDIS_PASSWORD}
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_PASSWORD" --maxmemory 512mb --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  # ===== 后台 Java =====
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: xfdj-server:dev
+    container_name: xfdj-app
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      # 容器内不能用 127.0.0.1：必须指向 compose 服务名
+      DB_URL: "jdbc:mysql://mysql:3306/xfdj?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useLegacyDatetimeCode=false"
+      DB_USER: xfdj_app
+      DB_PASS: ${DB_PASS:?请在 deploy/.env 设置 DB_PASS}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASS: ${REDIS_PASSWORD:?请在 deploy/.env 设置 REDIS_PASSWORD}
+      TZ: Asia/Shanghai
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  # ===== 四个前端（profile: web，静态站 + /api 转发到 app） =====
+  # C 端 H5（uni-app，产物在 dist/build/h5，站点前缀 /h5）
+  web-user:
+    profiles: ["web"]
+    build:
+      context: ../frontend/xfdj-user
+      dockerfile: Dockerfile
+    image: xfdj-web-user:dev
+    container_name: xfdj-web-user
+    ports:
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/h5/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  # 技师端 H5（M2 才进业务范围，先容器化占位）
+  web-therapist:
+    profiles: ["web"]
+    build:
+      context: ../frontend/xfdj-therapist
+      dockerfile: Dockerfile
+    image: xfdj-web-therapist:dev
+    container_name: xfdj-web-therapist
+    ports:
+      - "8082:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/h5/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  # 商户端 PC（Vue3 + Vite）
+  web-merchant:
+    profiles: ["web"]
+    build:
+      context: ../frontend/xfdj-merchant
+      dockerfile: Dockerfile
+    image: xfdj-web-merchant:dev
+    container_name: xfdj-web-merchant
+    ports:
+      - "8083:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  # 运营后台 PC（Vue3 + Vite）
+  web-admin:
+    profiles: ["web"]
+    build:
+      context: ../frontend/xfdj-admin
+      dockerfile: Dockerfile
+    image: xfdj-web-admin:dev
+    container_name: xfdj-web-admin
+    ports:
+      - "8084:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  # ===== 可选中间件：仓库已定义、当前 M1 代码未全部接入 =====
+  rocketmq-namesrv:
+    profiles: ["extra"]
+    image: apache/rocketmq:5.3.1
+    container_name: xfdj-namesrv
+    command: sh mqnamesrv
+    ports:
+      - "9876:9876"
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  rocketmq-broker:
+    profiles: ["extra"]
+    image: apache/rocketmq:5.3.1
+    container_name: xfdj-broker
+    command: sh mqbroker -n rocketmq-namesrv:9876 -c /home/rocketmq/conf/broker.conf
+    volumes:
+      - rocketmq_data:/home/rocketmq/store
+      - ./rocketmq/broker.single.conf:/home/rocketmq/conf/broker.conf:ro
+    depends_on: [rocketmq-namesrv]
+    ports:
+      - "10911:10911"
+      - "10909:10909"
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  xxl-job-admin:
+    profiles: ["extra"]
+    image: xuxueli/xxl-job-admin:2.4.1
+    container_name: xfdj-xxljob
+    environment:
+      PARAMS: >-
+        --spring.datasource.url=jdbc:mysql://mysql:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+        --spring.datasource.username=root
+        --spring.datasource.password=${MYSQL_ROOT_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8088:8080"
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  minio:
+    profiles: ["extra"]
+    image: minio/minio:${MINIO_TAG:?请在 deploy/.env 设置 MINIO_TAG}
+    container_name: xfdj-minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9100:9000"
+      - "9101:9001"
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+networks:
+  xfdj-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  redis_data:
+  rocketmq_data:
+  minio_data:

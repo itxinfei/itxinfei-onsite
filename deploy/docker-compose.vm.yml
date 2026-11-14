@@ -1,0 +1,13 @@
+# 192.168.20.131 单机运行态覆盖（不改主编排）
+# 1) 限制 RocketMQ JVM 堆，避免 8G 内存 VM 上默认大堆导致 OOM
+# 2) broker 用 broker.single.conf（brokerIP1 写死内网 IP，Linux VM 上 host.docker.internal 不可解析）
+services:
+  app:
+    build:
+      dockerfile: deploy/Dockerfile
+  rocketmq-namesrv:
+    environment:
+      JAVA_OPT_EXT: "-Xms256m -Xmx512m -Xmn256m"
+  rocketmq-broker:
+    environment:
+      JAVA_OPT_EXT: "-Xms512m -Xmx1g -Xmn512m"
