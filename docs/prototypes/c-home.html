@@ -68,7 +68,7 @@ body { background: var(--color-paper-2); }
 /* 服务金刚（深绿实心圆角卡片嵌于绿头下缘）：面板高125→58px；
    图标44×38→20px、文字4字宽92→11px；图标与文字间距约9px；
    面板顶距上一数据行36→16px */
-.hero__kk { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 7px calc(-1 * var(--space-md)) 0; padding: 13px var(--space-md) 5px; border-radius: var(--radius-card) var(--radius-card) 0 0; background: #1BC27C; }
+.hero__kk { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 7px -6px 0; padding: 10px 6px 10px; border-radius: 10px 10px 50% 50% / 10px 10px 8px 8px; background: linear-gradient(180deg, #1EC379 0%, #12C183 100%); }
 .hkk { display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--color-ink-inverse); font: inherit; cursor: pointer; text-align: center; }
 .hkk svg { width: 20px; height: 20px; }
 .hkk__name { font-size: 11px; line-height: 1; }
@@ -78,7 +78,7 @@ body { background: var(--color-paper-2); }
 /* ============ 分类头像行 ============ */
 /* 实测东郊(内屏841→390, 0.4637)：分类行高106、左右内边距20、四格均分87.5、
    头像约60×68（上圆下平肩，无描边）、文字48..56原图宽→14px、文字顶距行顶78 */
-.cats { display: flex; gap: 0; padding: 5px 20px 12px; background: var(--color-paper); }
+.cats { position: relative; z-index: 1; display: flex; gap: 0; margin-top: -8px; padding: 13px 20px 12px; background: var(--color-paper); }
 .cat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: transparent; color: var(--color-ink); font: inherit; cursor: pointer; }
 .cat__avatar { display: grid; place-items: center; width: 60px; height: 68px; border-radius: 50% 50% 16px 16px; background: transparent; color: var(--color-accent-ink); font-size: var(--text-md); font-weight: 600; overflow: hidden; }
 .cat__avatar img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
@@ -120,6 +120,11 @@ body { background: var(--color-paper-2); }
 .sec-head h2 { position: relative; font-size: 15px; font-weight: 800; }
 .sec-head h2::after { content: ""; position: absolute; right: -9px; top: 3px; width: 15px; height: 15px; border-radius: 50%; background: var(--color-alert-soft); opacity: 0.75; z-index: -1; }
 .sec-head .sub { font-size: var(--text-xs); color: var(--color-muted); }
+.sec-head .sub--btn { display: inline-flex; align-items: center; gap: 1px; padding: 3px 6px 3px 7px; margin-left: -4px; border: 0; border-radius: 999px; background: transparent; color: var(--color-muted); font: inherit; font-size: var(--text-xs); line-height: 1; cursor: pointer; }
+.sec-head .sub--btn b { font-weight: 600; }
+.sec-head .sub--btn svg { color: var(--color-muted); transition: transform 160ms ease-out; }
+.sec-head .sub--btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.sec-head .sub--btn:active { background: var(--color-paper-3); }
 .sec-head a { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); text-decoration: none; }
 
 .reco { display: grid; grid-template-columns: 139fr 228fr; gap: 1px; align-items: start; }
@@ -515,10 +520,9 @@ body { background: var(--color-paper-2); }
   <section class="section" aria-labelledby="tech-title">
     <div class="sec-head">
       <h2 id="tech-title">离你最近</h2>
-      <span class="sub">按距离排序</span>
-      <a href="#list">筛选
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </a>
+      <button class="sub sub--btn" type="button" data-sort-trigger aria-haspopup="true" aria-expanded="false"><b>3km 内</b>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <a href="#list">全部
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
@@ -712,7 +716,7 @@ body { background: var(--color-paper-2); }
   var cats = Array.prototype.slice.call(document.querySelectorAll('.cat'));
   var techs = Array.prototype.slice.call(document.querySelectorAll('.tech'));
   var sub = document.querySelector('#tech-title').parentElement.querySelector('.sub');
-  var filterLink = document.querySelector('#tech-title').parentElement.querySelector('a');
+  var filterLink = document.querySelector('#tech-title').parentElement.querySelector('[data-sort-trigger]');
 
   /* ---------- 1. 分类真实过滤 ---------- */
   var empty = document.createElement('div');
@@ -745,8 +749,8 @@ body { background: var(--color-paper-2); }
 
   /* ---------- 2. 排序 ---------- */
   var sorts = [
-    { key: 'distance', label: '按距离排序', unit: '' },
-    { key: 'score', label: '按评分排序', unit: '' },
+    { key: 'distance', label: '按距离排序', short: '3km 内' },
+    { key: 'score', label: '按评分排序', short: '按评分' },
     { key: 'price', label: '按价格排序', unit: '' }
   ];
   var currentSort = 'distance';
@@ -765,9 +769,13 @@ body { background: var(--color-paper-2); }
       b.setAttribute('aria-checked', b.dataset.sort === currentSort ? 'true' : 'false');
     });
     var item = sorts.filter(function (s) { return s.key === currentSort; })[0];
-    sub.textContent = item.label;
+    var subTxt = filterLink && filterLink.querySelector('b');
+    if (subTxt) subTxt.textContent = item.short;
   }
-  function closeMenu() { menu.classList.remove('is-open'); }
+  function closeMenu() {
+    menu.classList.remove('is-open');
+    filterLink.setAttribute('aria-expanded', 'false');
+  }
   filterLink.addEventListener('click', function (e) {
     e.preventDefault();
     if (menu.classList.contains('is-open')) { closeMenu(); return; }
@@ -776,6 +784,7 @@ body { background: var(--color-paper-2); }
     menu.style.top = (r.bottom - root.top + 6) + 'px';
     menu.style.left = Math.min(r.left - root.left, root.width - 148) + 'px';
     menu.classList.add('is-open');
+    filterLink.setAttribute('aria-expanded', 'true');
     menu.querySelector('button[aria-checked="true"]').focus();
   });
   menu.addEventListener('click', function (e) {
