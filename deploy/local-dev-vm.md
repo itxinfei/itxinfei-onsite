@@ -91,7 +91,9 @@ WITH_DEPLOY=1 ./ci.sh                     # 追加 compose up app + /actuator/he
 BRANCH=main ./ci.sh                       # 指定分支
 ```
 
-**阶段**：0 工具链预检 → 1 git fetch+reset → 2 `mvn -DskipTests package` → 3 `mvn test` → 4 前端（install → init-baseFiles → uni 端 mp-weixin 构建 → type-check（软）→ h5/常规 build）→ 5 镜像 → 6 部署+健康检查。任一硬阶段失败即停，末尾打印 PASS/FAIL/WARN 汇总。
+**阶段**：0 工具链预检 → 1 git fetch+reset → 2 `mvn -DskipTests package` → 3 `mvn test`（**DB 指向独立库 `xfdj_test`**，跑完比对 dev 库行数）→ 4 前端（install → init-baseFiles → uni 端 mp-weixin 构建 → type-check（软）→ h5/常规 build）→ 5 镜像（构建前拦旧 seed）→ 6 部署+健康检查 → 7 dev 库全流程数据完整性。任一硬阶段失败即停，末尾打印 PASS/FAIL/WARN 汇总。
+
+**数据安全**：CI 全程不允许 dev 库 `xfdj` 掉行，掉行即 FAIL 并打印哪张表少了多少行；口令一律从 VM `deploy/.env` 的 `MYSQL_ROOT_PASSWORD` 取，不落盘、不回显。
 
 **工具链**：OpenJDK 25.0.5（`/usr/lib/jvm/java-25-openjdk-amd64`）、Maven 3.8.7（`~/.m2/settings.xml` 走阿里云 public 镜像）、Node 24.22.3（nvm）、pnpm 10.10.0（`~/.npmrc` 走 `registry.npmmirror.com`）。
 
@@ -168,6 +170,37 @@ ssh xfdj-dev "docker exec -e MYSQL_PWD=\$MYSQL_ROOT_PASSWORD xfdj-mysql mysql -u
 
 正确语义应是 404 / 已注册错误码（24 号错误码表里没有「路径不存在」条目，需要先补码再改处理器）。属应用层缺陷，尚未修，也未登记到 `docs/45` §8。
 
+### 6.6 数据保护：测试/CI 不再有清库能力（已落地并负向验证）
+
+背景：dev 库曾被整库清空过一次（79 张表消失，Flyway 从空库重建）。为了杜绝「跑一次测试把数据清了」，现在加了四道闸门，全部已实测：
+
+| 闸门 | 做法 | 验证结果 |
+|---|---|---|
+| 测试库隔离 | CI 单测阶段强制 `DB_URL` 指到独立库 `xfdj_test`（`SPRING_PROFILES_ACTIVE=test` 保留） | 测试跑在 `xfdj_test` 上，dev 库 79 表行数不变 |
+| 收回 DROP 权限 | `REVOKE DROP ON xfdj.* / xxl_job.* FROM 'xfdj_app'`，应用账号失去 `DROP TABLE` / `DROP DATABASE` | 实测 `DROP TABLE` 报 `DROP command denied`，`DROP DATABASE` 报 `Access denied`，app 仍 healthy |
+| 行数快照守卫 | `scripts/lib-dbguard.sh` 逐表 `count(*)`（不用 `table_rows` 估算值），CI 起止各拍一次，任何表掉行或消失即 FAIL | 真删 2 行 → `zz_guard_probe: 5 -> 3` + 退出码 1；真删整表 → `表消失` + 退出码 1 |
+| 受控重置 + 自动备份 | `deploy/reset-dev-db.sh` 必须 `--confirm` 且先跑 `db-backup.sh`；`db-backup.sh` 每天 02:15 由 cron 备份，保留 14 天 | 不带 `--confirm` 被拒绝（exit=2）；首次备份 56K 且 `gzip -t` 通过 |
+
+`xfdj_test` 是独立库（`xfdj_app` 在该库有完整权限，含 DROP），将来加集成测试可以放心在里面建表/清表，不会波及 dev 库。
+
+**恢复数据**（万一还是被清）：
+
+```bash
+ls -lt /opt/xfdj/backups/                                   # 看有哪些备份
+zcat /opt/xfdj/backups/xfdj-YYYYmmdd-HHMMSS.sql.gz | \
+  docker exec -i -e MYSQL_PWD="$(grep ^MYSQL_ROOT_PASSWORD /opt/xfdj/deploy/.env | cut -d= -f2-)" \
+  xfdj-mysql mysql -uroot                                     # 整库恢复（会覆盖现有数据，先停 app）
+```
+
+单表恢复：`zcat 备份.sql.gz | sed -n '/^-- Table structure for table `user`/,/^-- Table structure for table /p'` 取出该段再单独导入。
+
+**若要临时恢复 DROP 权限**（极少需要，例如某次迁移要删表——按 AGENTS §5 本不该有这种迁移）：
+
+```bash
+docker exec -e MYSQL_PWD="$MYSQL_ROOT_PASSWORD" xfdj-mysql mysql -uroot \
+  -e "GRANT DROP ON \`xfdj\`.* TO 'xfdj_app'@'%';"
+```
+
 ## 7. 变更清单（本机仓库）
 
 | 文件 | 变更 | 是否进仓库 |
@@ -178,5 +211,8 @@ ssh xfdj-dev "docker exec -e MYSQL_PWD=\$MYSQL_ROOT_PASSWORD xfdj-mysql mysql -u
 | `frontend/xfdj-admin/vite.config.ts` | 同上 | 是 |
 | `xfdj-server/xfdj-bootstrap/src/main/resources/db/seed-dev/R__seed_dev.sql` | ①9 条语句改为 MySQL 合法顺序 ②清理上界 0100→0101 ③ID 前缀 `99`→`92`（Long 安全） | 是 |
 | 同上 `.sql.bak` | 原始文件备份（只留本地，别提交） | 否 |
-| `scripts/ci.sh` | 新增：VM 内 CI 执行器（与 `/opt/xfdj/ci/ci.sh` 同源），含镜像阶段 seed 守卫 | 是 |
+| `scripts/ci.sh` | 新增：VM 内 CI 执行器（与 `/opt/xfdj/ci/ci.sh` 同源），含镜像阶段 seed 守卫、测试库隔离、数据完整性检查 | 是 |
+| `scripts/lib-dbguard.sh` | 新增：dev 库行数快照与「掉行即失败」判定（被 ci.sh source） | 是 |
+| `deploy/db-backup.sh` | 新增：`xfdj` + `xxl_job` 全库备份，默认保留 14 天（VM 上已装 02:15 cron） | 是 |
+| `deploy/reset-dev-db.sh` | 新增：唯一合法清库入口，必须 `--confirm` 且先自动备份 | 是 |
 | `deploy/local-dev-vm.md` | 新增：本文档 | 是 |
