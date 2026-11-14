@@ -1,5 +1,6 @@
-/* Hallmark · shared app primitives · theme: custom (brand-inherited) · genre: modern-minimal
- * scope: app · built: Hallmark · v2.0.0 */
+/* 心飞到家 · 共享 App 原语 · 东郊到家设计语言 v2.1
+ * scope: app · 原语：按钮、标签、徽标、头像、输入、骨架、移动壳
+ * 动效：微交互层——悬停抬升、按压、首屏入场一次，禁用 reduced-motion */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -12,17 +13,17 @@ strong, b { font-weight: 600; }
 /* controls — 36px min height, 44px hit area on touch */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
-  min-height: 36px; padding: 0 var(--space-md); border-radius: var(--radius-xs);
+  min-height: 36px; padding: 0 var(--space-md); border-radius: var(--radius-sm);
   border: 1px solid var(--color-rule-strong); background: var(--color-paper); color: var(--color-ink);
   font: inherit; font-size: var(--text-md); font-weight: 500; line-height: 1; cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 .btn:hover { background: var(--color-paper-2); border-color: var(--color-muted); }
-.btn:active { background: var(--color-paper-3); }
+.btn:active { background: var(--color-paper-3); transform: scale(0.98); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
-.btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); font-weight: 600; }
-.btn--primary:hover { background: color-mix(in oklab, var(--color-accent) 86%, var(--color-ink)); border-color: transparent; }
-.btn--primary:active { background: color-mix(in oklab, var(--color-accent) 78%, var(--color-ink)); }
+.btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-ink-inverse); font-weight: 600; box-shadow: 0 4px 12px -6px oklch(55% 0.18 28 / 0.5); }
+.btn--primary:hover { background: var(--color-accent-deep); border-color: transparent; }
+.btn--primary:active { background: color-mix(in oklab, var(--color-accent-deep) 85%, var(--color-ink)); }
 .btn--dark { background: transparent; border-color: var(--color-shell-rule); color: var(--color-shell-ink); }
 .btn--dark:hover { background: color-mix(in oklab, var(--color-shell-ink) 12%, transparent); border-color: var(--color-shell-ink); }
 .btn--quiet { border-color: transparent; background: var(--color-paper-3); color: var(--color-accent-ink); }
@@ -37,6 +38,7 @@ strong, b { font-weight: 600; }
   border: 2px solid currentColor; border-right-color: transparent; border-top-color: transparent;
   color: var(--color-accent-ink); animation: spin 700ms linear infinite;
 }
+.btn--primary[aria-busy="true"]::after { color: var(--color-ink-inverse); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .btn[aria-busy="true"]::after { animation-duration: 1.6s !important; } }
 
@@ -57,7 +59,7 @@ strong, b { font-weight: 600; }
   background: var(--color-paper-2); color: var(--color-ink-2);
   font-size: var(--text-2xs); font-weight: 500; line-height: 1.5; white-space: nowrap;
 }
-.tag--mint { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.tag--brand { background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .tag--alert { background: var(--color-alert-soft); color: var(--color-alert-text); }
 .tag--warn { background: var(--color-warn-soft); color: var(--color-warn-text); }
 .tag--ok { background: var(--color-success-soft); color: var(--color-success-text); }
@@ -78,7 +80,7 @@ strong, b { font-weight: 600; }
 .avatar--sm { width: 28px; height: 28px; font-size: var(--text-xs); }
 
 .input {
-  width: 100%; min-height: 36px; padding: 0 var(--space-sm); border-radius: var(--radius-xs);
+  width: 100%; min-height: 36px; padding: 0 var(--space-sm); border-radius: var(--radius-sm);
   border: 1px solid var(--color-rule-strong); background: var(--color-paper); color: var(--color-ink);
   font: inherit; font-size: var(--text-md);
   transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
@@ -105,7 +107,7 @@ strong, b { font-weight: 600; }
 .tab svg { width: 23px; height: 23px; }
 .tab:hover { color: var(--color-ink-2); }
 .tab[aria-current="page"] { color: var(--color-accent-ink); font-weight: 600; }
-.tab[aria-current="page"] svg { color: var(--color-accent-deep); }
+.tab[aria-current="page"] svg { color: var(--color-accent); }
 .tab__wrap { position: relative; display: grid; place-items: center; }
 .tab__wrap .badge { top: calc(-1 * var(--space-2xs)); right: calc(-1 * var(--space-xs)); }
 
@@ -123,6 +125,10 @@ strong, b { font-weight: 600; }
 }
 .demo-foot { margin: var(--space-lg) var(--space-md) var(--space-xl); font-size: var(--text-2xs); color: var(--color-muted); text-align: center; }
 
+/* 动效层：首屏入场一次 + 卡片悬停抬升（不随滚动触发） */
+[data-enter] { animation: app-enter var(--dur-long) var(--ease-out) both; }
+@keyframes app-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
 .skeleton { display: block; border-radius: var(--radius-xs); background: var(--color-paper-2); position: relative; overflow: hidden; }
 .skeleton::after { content: ""; position: absolute; inset: 0; background: color-mix(in oklab, var(--color-paper-3) 70%, transparent); animation: shimmer 1.4s var(--ease-in-out) infinite; }
 @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
@@ -130,6 +136,6 @@ strong, b { font-weight: 600; }
 
 .empty { display: grid; place-items: center; gap: var(--space-sm); padding: var(--space-xl) var(--space-md); text-align: center; color: var(--color-muted); }
 .empty svg { color: var(--color-rule-strong); }
-.error-box { display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-xs); background: var(--color-alert-soft); color: var(--color-alert-text); font-size: var(--text-md); }
+.error-box { display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); background: var(--color-alert-soft); color: var(--color-alert-text); font-size: var(--text-md); }
 
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

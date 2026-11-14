@@ -1,6 +1,7 @@
-/* Hallmark · tokens · theme: custom (brand-inherited) · brand: 心飞到家 v1.0
- * paper: oklch(100% 0 0) · paper-2: oklch(97.4% 0.003 174) · accent: oklch(78.2% 0.159 163)
- * accent-ink: oklch(36.9% 0.070 169) · alert: oklch(67.9% 0.213 37) · axes: light/grotesk-sans/chromatic-green */
+/* 心飞到家 · 设计令牌 · 东郊到家设计语言 v2.1
+ * 色彩：东郊红品牌体系——品牌红承担主操作与填充，深红承担文字，金色只用于星级
+ * 纸面：白卡 + 暖中性灰底 · 圆角：卡片 16 / 大卡 20 · 阴影：暖调软阴影
+ * 字阶：固定步长，四端不另起字号 · 动效：微交互层（悬停抬升 / 按压 / 首屏入场） */
 :root {
   /* scale: fixed app steps, ratio 1.125–1.2 */
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px; --space-3xl: 64px; --space-4xl: 96px;
@@ -9,55 +10,55 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
 
-  /* brand surfaces */
+  /* brand surfaces — 暖中性纸面 */
   --color-paper: oklch(100% 0 0);
-  --color-paper-2: oklch(97.4% 0.003 174);
-  --color-paper-3: oklch(97.2% 0.022 172);
-  --color-ink: oklch(22% 0.004 170);
-  --color-ink-2: oklch(32.1% 0 90);
-  --color-muted: oklch(48% 0.01 172);
-  --color-rule: oklch(92.7% 0.006 170);
-  --color-rule-strong: oklch(86% 0.008 170);
+  --color-paper-2: oklch(97.5% 0.008 70);
+  --color-paper-3: oklch(95.5% 0.015 70);
+  --color-ink: oklch(22% 0.012 60);
+  --color-ink-2: oklch(38% 0.014 60);
+  --color-muted: oklch(52% 0.018 65);
+  --color-rule: oklch(93% 0.012 60);
+  --color-rule-strong: oklch(87% 0.014 60);
 
-  /* brand accents — mint fill, deep-green ink, dark mint for text */
-  --color-accent: oklch(78.2% 0.159 163);
-  --color-accent-ink: oklch(36.9% 0.070 169);
-  --color-accent-deep: oklch(50.5% 0.104 166);
-  --color-accent-soft: oklch(97.2% 0.022 172);
-  --color-accent-mid: oklch(93% 0.055 166);
-  --color-focus: oklch(36.9% 0.070 169);
+  /* brand red family — 东郊红：填充、主操作、价格 */
+  --color-accent: oklch(67% 0.19 28);
+  --color-accent-ink: oklch(49% 0.165 28);
+  --color-accent-deep: oklch(58% 0.18 28);
+  --color-accent-soft: oklch(96.5% 0.04 28);
+  --color-accent-mid: oklch(88% 0.095 28);
+  --color-focus: oklch(49% 0.165 28);
 
-  /* functional signals — brand values, text variants darkened for 4.5:1 */
-  --color-alert: oklch(67.9% 0.213 37);
-  --color-alert-strong: oklch(50% 0.18 33);
-  --color-alert-text: oklch(54% 0.19 33);
-  --color-alert-soft: oklch(96.5% 0.024 37);
-  --color-warn: oklch(77% 0.174 64);
-  --color-warn-text: oklch(50% 0.12 70);
-  --color-warn-soft: oklch(97% 0.03 80);
-  --color-success: oklch(67.3% 0.162 144);
-  --color-success-text: oklch(47% 0.12 148);
-  --color-success-soft: oklch(96% 0.03 148);
-  --color-star: oklch(84.4% 0.172 85);
+  /* functional signals — 价格与警示同族红，文本色加深保 4.5:1 */
+  --color-alert: oklch(65% 0.19 27);
+  --color-alert-strong: oklch(55% 0.18 26);
+  --color-alert-text: oklch(50% 0.17 27);
+  --color-alert-soft: oklch(96.5% 0.04 27);
+  --color-warn: oklch(80% 0.155 75);
+  --color-warn-text: oklch(55% 0.13 68);
+  --color-warn-soft: oklch(97% 0.035 80);
+  --color-success: oklch(67% 0.15 150);
+  --color-success-text: oklch(47% 0.12 150);
+  --color-success-soft: oklch(96% 0.03 150);
+  --color-star: oklch(85% 0.155 88);
   --color-ink-inverse: oklch(99% 0 0);
-  --color-shade: oklch(4% 0.02 168);
+  --color-shade: oklch(4% 0.02 40);
 
-  /* shell */
-  --color-shell: oklch(36.9% 0.070 169);
-  --color-shell-ink: oklch(97% 0.012 168);
-  --color-shell-ink-2: oklch(86% 0.03 168);
-  --color-shell-ink-3: oklch(80% 0.03 168);
-  --color-shell-rule: oklch(45% 0.06 168);
+  /* shell — 暖深底（评审导航与深色壳层） */
+  --color-shell: oklch(30% 0.06 30);
+  --color-shell-ink: oklch(97.5% 0.02 60);
+  --color-shell-ink-2: oklch(86% 0.03 60);
+  --color-shell-ink-3: oklch(78% 0.035 60);
+  --color-shell-rule: oklch(45% 0.06 30);
 
   --font-display: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
   --font-body: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
   --font-num: "SF Pro Text", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-body);
 
-  --radius-xs: 6px; --radius-sm: 10px; --radius-card: 14px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
-  --shadow-card: 0 1px 2px oklch(30% 0.02 170 / 0.06), 0 8px 24px -16px oklch(30% 0.05 170 / 0.28);
-  --shadow-lift: 0 2px 4px oklch(30% 0.02 170 / 0.06), 0 18px 36px -20px oklch(30% 0.05 170 / 0.32);
-  --shadow-pin: 0 -6px 24px -12px oklch(30% 0.04 170 / 0.22);
+  --radius-xs: 8px; --radius-sm: 12px; --radius-card: 16px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(40% 0.05 30 / 0.06), 0 8px 20px -14px oklch(40% 0.08 30 / 0.20);
+  --shadow-lift: 0 2px 6px oklch(40% 0.05 30 / 0.08), 0 18px 36px -20px oklch(40% 0.1 30 / 0.28);
+  --shadow-pin: 0 -6px 24px -12px oklch(40% 0.08 30 / 0.18);
 
   /* layout */
   --container: 1440px; --gutter: 32px; --gap-columns: 24px; --section-gap-s: 32px; --section-gap: 48px;

@@ -6,11 +6,9 @@
 <meta name="description" content="心飞到家 C 端小程序首页视觉稿：到达时段优先的到家服务入口，含服务分类、就近技师、套餐与真实评价。">
 <title>心飞到家 · C 端首页 · 视觉稿</title>
 <style>
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (brand-inherited) · job: book
- * paper: oklch(100% 0 0) · accent: oklch(78.2% 0.159 163) · display: PingFang SC / system sans · body: same
- * nav: sticky top bar (city, wordmark, search) + 4-entry tab bar · signature: the arrival rail (现在 / 30 分钟 / 今晚) in the hero
- * states: full, loading, empty, error (见 states.html) · axes: light/grotesk-sans/chromatic-green · posture: committed · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P_ H_ E_ S_ R_ V_ · weakest: category grid is the most template-like block, so it is set on a hairline grid and the arrival rail above carries the memory */
+/* 心飞到家 · C 端首页 · 东郊到家设计语言 v2.1
+ * nav: 顶部城市/搜索 + 四入口底栏 · signature: 东郊红渐变首屏 + 到达时段轨
+ * 动效：首屏入场一次，卡片悬停抬升，时段轨切换过渡，禁用 reduced-motion */
 @import url("./app.css");
 
 body { background: var(--color-paper-2); }
@@ -23,47 +21,54 @@ body { background: var(--color-paper-2); }
 .city { display: inline-flex; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
 .city svg { color: var(--color-muted); }
 .city:hover { background: var(--color-paper-2); }
-.wordmark { font-size: var(--text-md); font-weight: 600; letter-spacing: 0.04em; color: var(--color-accent-ink); }
+.wordmark { font-size: var(--text-md); font-weight: 700; letter-spacing: 0.04em; color: var(--color-accent-ink); }
 .top__actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-3xs); }
 .top__order { display: inline-flex; align-items: center; height: 38px; padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); cursor: pointer; }
 .top__order:hover { background: var(--color-paper-2); }
-.top__order.is-live { color: var(--color-alert-text); }
+.top__order.is-live { color: var(--color-accent-ink); background: var(--color-accent-soft); }
 
 .search { display: flex; align-items: center; gap: var(--space-xs); margin: var(--space-2xs) var(--space-md) var(--space-sm); padding: 0 var(--space-sm); min-height: 40px; border-radius: var(--radius-pill); background: var(--color-paper-2); color: var(--color-muted); text-decoration: none; font-size: var(--text-md); }
 .search:hover { background: var(--color-paper-3); }
 .search svg { flex: none; color: var(--color-muted); }
-.search__near { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-accent-ink); font-weight: 500; font-size: var(--text-xs); }
+.search__near { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-accent-ink); font-weight: 600; font-size: var(--text-xs); }
 
-/* hero — arrival rail */
-.eta { position: relative; margin: var(--space-md) var(--space-md) 0; padding: 20px; border-radius: var(--radius-lg); background: var(--color-shell); color: var(--color-shell-ink); overflow: hidden; }
-.eta::after { content: ""; position: absolute; inset: auto calc(-1 * 40px) calc(-1 * 80px) auto; width: 200px; height: 200px; border-radius: 50%; border: 1px solid var(--color-shell-rule); opacity: 0.7; pointer-events: none; }
-.eta__kicker { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-xs); color: var(--color-shell-ink-2); }
-.eta h1 { margin-top: var(--space-xs); font-size: var(--text-3xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink-inverse); }
-.eta__sub { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-shell-ink-2); }
-.eta__rail { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); margin-top: var(--space-md); padding: var(--space-2xs); border-radius: var(--radius-card); background: color-mix(in oklab, var(--color-shade) 16%, transparent); }
-.slot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); padding: var(--space-xs) var(--space-xs); border: 1px solid transparent; border-radius: var(--radius-xs); background: transparent; color: var(--color-shell-ink-2); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
-.slot:hover { background: color-mix(in oklab, var(--color-paper) 12%, transparent); }
+/* hero — 东郊红渐变横幅 */
+.eta { position: relative; margin: var(--space-md) var(--space-md) 0; padding: 22px 20px 20px; border-radius: var(--radius-lg); background: linear-gradient(135deg, oklch(48% 0.18 26) 0%, oklch(58% 0.185 29) 52%, oklch(62% 0.18 31) 100%); color: var(--color-ink-inverse); overflow: hidden; box-shadow: 0 14px 30px -18px oklch(50% 0.18 26 / 0.6); }
+.eta::before { content: ""; position: absolute; inset: auto calc(-1 * 60px) auto auto; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, oklch(100% 0 0 / 0.22), transparent 62%); pointer-events: none; }
+.eta::after { content: ""; position: absolute; inset: auto calc(-1 * 40px) calc(-1 * 90px) auto; width: 200px; height: 200px; border-radius: 50%; border: 1px solid oklch(100% 0 0 / 0.16); pointer-events: none; }
+.eta__kicker { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-xs); color: oklch(100% 0 0 / 0.8); }
+.eta h1 { margin-top: var(--space-xs); font-size: var(--text-3xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink-inverse); }
+.eta__sub { margin-top: var(--space-xs); font-size: var(--text-sm); color: oklch(100% 0 0 / 0.82); }
+.eta__rail { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); margin-top: var(--space-md); padding: var(--space-2xs); border-radius: var(--radius-card); background: oklch(100% 0 0 / 0.14); border: 1px solid oklch(100% 0 0 / 0.16); }
+.slot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); padding: var(--space-xs) var(--space-xs); border: 1px solid transparent; border-radius: var(--radius-xs); background: transparent; color: oklch(100% 0 0 / 0.78); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.slot:hover { background: oklch(100% 0 0 / 0.12); }
 .slot .num { font-size: var(--text-md); font-weight: 600; }
-.slot small { font-size: var(--text-2xs); color: var(--color-shell-ink-3); }
-.slot[aria-pressed="true"] { background: transparent; color: var(--color-ink-inverse); box-shadow: inset 0 -2px 0 var(--color-accent); }
-.slot[aria-pressed="true"] small { color: var(--color-shell-ink-2); }
-.eta__cta { display: flex; width: 100%; min-height: 44px; margin-top: var(--space-sm); font-size: var(--text-base); }
-.eta__note { margin-top: var(--space-xs); font-size: var(--text-xs); color: var(--color-shell-ink-3); display: flex; align-items: center; gap: var(--space-xs); }
+.slot small { font-size: var(--text-2xs); color: oklch(100% 0 0 / 0.62); }
+.slot[aria-pressed="true"] { background: oklch(100% 0 0); color: var(--color-accent-ink); box-shadow: 0 2px 8px oklch(40% 0.1 30 / 0.2); }
+.slot[aria-pressed="true"] small { color: var(--color-accent-deep); }
+.eta__cta.btn--primary { display: flex; width: 100%; min-height: 44px; margin-top: var(--space-sm); font-size: var(--text-base); background: oklch(100% 0 0); color: var(--color-accent-ink); border-color: oklch(100% 0 0); box-shadow: 0 4px 12px -6px oklch(40% 0.1 30 / 0.35); }
+.eta__cta.btn--primary:hover { background: oklch(98% 0.01 70); }
+.eta__note { margin-top: var(--space-xs); font-size: var(--text-xs); color: oklch(100% 0 0 / 0.8); display: flex; align-items: center; gap: var(--space-xs); }
 .eta__note svg { flex: none; }
 
-/* service grid */
+/* service grid — 白卡 + 柔色图标砖 */
 .section { margin-top: var(--space-lg); padding-inline: var(--space-md); }
 .sec-head { display: flex; align-items: baseline; gap: var(--space-xs); margin-bottom: var(--space-xs); }
-.sec-head h2 { font-size: var(--text-lg); font-weight: 600; }
+.sec-head h2 { font-size: var(--text-lg); font-weight: 700; }
 .sec-head .sub { font-size: var(--text-xs); color: var(--color-muted); }
 .sec-head a { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); text-decoration: none; }
 .sec-head a:hover { color: var(--color-accent-ink); }
 
-.kk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rule-hair); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-rule); overflow: hidden; }
-.kk { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); padding: var(--space-sm) var(--space-sm) var(--space-sm); background: var(--color-paper); text-decoration: none; color: var(--color-ink); transition: background-color var(--dur-micro) var(--ease-out); }
-.kk:hover { background: var(--color-accent-soft); }
-.kk__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--color-accent-soft); color: var(--color-accent-ink); }
-.kk:hover .kk__icon { background: var(--color-accent-mid); }
+.kk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
+.kk { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); padding: var(--space-sm); border-radius: var(--radius-card); background: var(--color-paper); box-shadow: var(--shadow-card); text-decoration: none; color: var(--color-ink); transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.kk:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+.kk__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; }
+.kk--red .kk__icon { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.kk--amber .kk__icon { background: var(--color-warn-soft); color: var(--color-warn-text); }
+.kk--gold .kk__icon { background: oklch(96% 0.045 85); color: oklch(58% 0.13 75); }
+.kk--rose .kk__icon { background: oklch(96% 0.035 15); color: oklch(55% 0.14 15); }
+.kk--teal .kk__icon { background: oklch(95% 0.028 180); color: oklch(50% 0.09 180); }
+.kk--slate .kk__icon { background: var(--color-paper-3); color: var(--color-ink-2); }
 .kk__name { font-size: var(--text-md); font-weight: 600; line-height: 1.25; }
 .kk__meta { font-size: var(--text-2xs); color: var(--color-muted); line-height: 1.3; }
 .kk__flag { position: relative; }
@@ -72,15 +77,16 @@ body { background: var(--color-paper-2); }
 /* technician cards */
 .tech-row, .deal-row { display: flex; gap: var(--space-xs); overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--space-md)); padding: var(--space-3xs) var(--space-md) var(--space-xs); scrollbar-width: none; }
 .tech-row::-webkit-scrollbar, .deal-row::-webkit-scrollbar { display: none; }
-.tech { flex: none; width: 252px; scroll-snap-align: start; padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); }
+.tech { flex: none; width: 252px; scroll-snap-align: start; padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); box-shadow: var(--shadow-card); transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.tech:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .tech__slot { display: flex; align-items: center; gap: var(--space-xs); padding-bottom: var(--space-xs); border-bottom: 1px dashed var(--color-rule); }
-.tech__time { font-size: var(--text-lg); font-weight: 600; letter-spacing: -0.01em; }
+.tech__time { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
 .tech__slot .tag { margin-left: auto; }
 .tech__head { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-xs); }
 .tech__id { min-width: 0; }
 .tech__name { font-size: var(--text-md); font-weight: 600; line-height: 1.3; }
 .tech__meta { font-size: var(--text-xs); color: var(--color-muted); }
-.tech__rating { margin-left: auto; display: flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-md); font-weight: 600; }
+.tech__rating { margin-left: auto; display: flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-md); font-weight: 700; color: var(--color-ink); }
 .tech__rating svg { color: var(--color-star); }
 .tech__tags { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-top: var(--space-xs); min-height: 22px; }
 .tech__stats { display: flex; gap: var(--space-xs); margin-top: var(--space-xs); font-size: var(--text-xs); color: var(--color-ink-2); }
@@ -92,30 +98,32 @@ body { background: var(--color-paper-2); }
 .tech__foot .btn { margin-left: auto; min-height: 32px; }
 
 /* deal cards */
-.deal { flex: none; width: 186px; scroll-snap-align: start; padding: var(--space-sm); border-radius: var(--radius-card); background: var(--color-paper-2); border: 1px solid transparent; }
-.deal:hover { border-color: var(--color-rule-strong); background: var(--color-paper); }
+.deal { flex: none; width: 186px; scroll-snap-align: start; padding: var(--space-sm); border-radius: var(--radius-card); background: var(--color-accent-soft); transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.deal:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .deal__name { font-size: var(--text-md); font-weight: 600; }
-.deal__radius { display: flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-3xs); font-size: var(--text-2xs); color: var(--color-muted); }
+.deal__radius { display: flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-3xs); font-size: var(--text-2xs); color: var(--color-ink-2); }
+.deal__radius svg { color: var(--color-accent-ink); }
 .deal__price { display: flex; align-items: baseline; gap: var(--space-xs); margin-top: var(--space-xs); }
-.deal__price b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-2xl); font-weight: 600; color: var(--color-alert); letter-spacing: -0.02em; }
+.deal__price b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-2xl); font-weight: 700; color: var(--color-alert); letter-spacing: -0.02em; }
 .deal__price s { font-size: var(--text-xs); color: var(--color-muted); }
-.deal__meta { display: flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-xs); font-size: var(--text-2xs); color: var(--color-muted); }
+.deal__meta { display: flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-xs); font-size: var(--text-2xs); color: var(--color-ink-2); }
+.deal__meta svg { color: var(--color-accent-ink); }
 
-/* scenes */
+/* scenes — 渐变场景卡 */
 .scene-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
-.scene { position: relative; padding: var(--space-md); border-radius: var(--radius-card); overflow: hidden; text-decoration: none; color: var(--color-ink); }
-.scene--mint { background: var(--color-accent-soft); }
-.scene--warm { background: var(--color-warn-soft); }
-.scene__flag { font-size: var(--text-2xs); font-weight: 600; color: var(--color-accent-ink); }
-.scene--warm .scene__flag { color: var(--color-warn-text); }
-.scene h3 { margin-top: var(--space-2xs); font-size: var(--text-lg); font-weight: 600; }
-.scene p { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-ink-2); }
-.scene__cta { display: inline-flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-sm); font-size: var(--text-sm); font-weight: 600; color: var(--color-accent-ink); }
-.scene--warm .scene__cta { color: var(--color-warn-text); }
+.scene { position: relative; padding: var(--space-md); border-radius: var(--radius-card); overflow: hidden; text-decoration: none; color: var(--color-ink-inverse); box-shadow: var(--shadow-card); transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.scene::after { content: ""; position: absolute; inset: auto calc(-1 * 30px) calc(-1 * 50px) auto; width: 130px; height: 130px; border-radius: 50%; border: 1px solid oklch(100% 0 0 / 0.18); pointer-events: none; }
+.scene--red { background: linear-gradient(135deg, oklch(56% 0.18 26), oklch(67% 0.185 31)); }
+.scene--amber { background: linear-gradient(135deg, oklch(74% 0.16 52), oklch(81% 0.15 70)); }
+.scene__flag { font-size: var(--text-2xs); font-weight: 600; color: oklch(100% 0 0 / 0.85); }
+.scene h3 { margin-top: var(--space-2xs); font-size: var(--text-lg); font-weight: 700; color: var(--color-ink-inverse); }
+.scene p { margin-top: var(--space-3xs); font-size: var(--text-xs); color: oklch(100% 0 0 / 0.82); }
+.scene__cta { display: inline-flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-sm); font-size: var(--text-sm); font-weight: 700; color: var(--color-ink-inverse); }
 
 /* reviews */
 .reviews { columns: 2; column-gap: var(--space-xs); }
-.review { break-inside: avoid; margin-bottom: var(--space-xs); padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); }
+.review { break-inside: avoid; margin-bottom: var(--space-xs); padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); box-shadow: var(--shadow-card); transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.review:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .review__head { display: flex; align-items: center; gap: var(--space-xs); }
 .review__name { font-size: var(--text-sm); font-weight: 600; }
 .review__date { margin-left: auto; font-size: var(--text-2xs); color: var(--color-muted); }
@@ -125,7 +133,6 @@ body { background: var(--color-paper-2); }
 .review__tags { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-top: var(--space-xs); }
 .review__meta { display: flex; gap: var(--space-xs); margin-top: var(--space-xs); font-size: var(--text-2xs); color: var(--color-muted); }
 .review__meta span { display: inline-flex; align-items: center; gap: var(--space-2xs); }
-
 
 </style>
 </head>
@@ -169,7 +176,7 @@ body { background: var(--color-paper-2); }
     </a>
   </header>
 
-  <section class="eta" aria-labelledby="eta-title">
+  <section class="eta" data-enter aria-labelledby="eta-title">
     <p class="eta__kicker">武汉全城 · 24 小时上门</p>
     <h1 id="eta-title">现在下单，<br>就近技师上门</h1>
     <p class="eta__sub">认证技师，轨迹全程可见，订单含保险</p>
@@ -199,7 +206,7 @@ body { background: var(--color-paper-2); }
       <span class="sub">6 类服务 · 全部可预约</span>
     </div>
     <div class="kk-grid">
-      <a class="kk kk__flag" href="#shoulder">
+      <a class="kk kk__flag kk--red" href="#shoulder">
         <span class="kk__icon">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M4 19c0-4 3.6-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M9 14.5c1-1.2 2-1.8 3-1.8s2 .6 3 1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </span>
@@ -207,35 +214,35 @@ body { background: var(--color-paper-2); }
         <span class="kk__name">肩颈推拿</span>
         <span class="kk__meta">30 分钟解乏</span>
       </a>
-      <a class="kk" href="#fullbody">
+      <a class="kk kk--amber" href="#fullbody">
         <span class="kk__icon">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="5" r="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v7m0 0-3 6m3-6 3 6M7 11l5-2 5 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
         <span class="kk__name">全身中式</span>
         <span class="kk__meta">60 分钟深透</span>
       </a>
-      <a class="kk" href="#foot">
+      <a class="kk kk--gold" href="#foot">
         <span class="kk__icon">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="15.2" rx="4" ry="5.6" stroke="currentColor" stroke-width="1.5"/><circle cx="8.6" cy="6.8" r="1.7" stroke="currentColor" stroke-width="1.3"/><circle cx="11.7" cy="5.7" r="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="14.7" cy="6.4" r="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
         </span>
         <span class="kk__name">足疗按摩</span>
         <span class="kk__meta">45 分钟足底</span>
       </a>
-      <a class="kk" href="#waist">
+      <a class="kk kk--rose" href="#waist">
         <span class="kk__icon">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.6 3.5c-1.8 2.6-2.8 5.4-2.8 8.3 0 2.8.9 5.8 1.6 8.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="13.2" cy="6.4" r="1" fill="currentColor"/><circle cx="12.4" cy="10" r="1" fill="currentColor"/><circle cx="12.6" cy="13.6" r="1" fill="currentColor"/><circle cx="13.2" cy="17.2" r="1" fill="currentColor"/></svg>
         </span>
         <span class="kk__name">腰椎调理</span>
         <span class="kk__meta">45 分钟护腰</span>
       </a>
-      <a class="kk" href="#spa">
+      <a class="kk kk--teal" href="#spa">
         <span class="kk__icon">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21c4 0 7-3.2 7-7.5C19 9 15.5 5 12 3c-3.5 2-7 6-7 10.5C5 17.8 8 21 12 21Z" stroke="currentColor" stroke-width="1.5"/><path d="M12 18c-1.8 0-3-1.2-3-3 0-1.8 1.4-3.4 3-4.5 1.6 1.1 3 2.7 3 4.5 0 1.8-1.2 3-3 3Z" stroke="currentColor" stroke-width="1.4"/></svg>
         </span>
         <span class="kk__name">精油 SPA</span>
         <span class="kk__meta">60 分钟放松</span>
       </a>
-      <a class="kk kk__flag" href="#coupon">
+      <a class="kk kk__flag kk--slate" href="#coupon">
         <span class="kk__icon">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5V10a2 2 0 0 0 0 4v1.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5V14a2 2 0 0 0 0-4V8.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M14 7v10" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 3" stroke-linecap="round"/></svg>
         </span>
@@ -259,7 +266,7 @@ body { background: var(--color-paper-2); }
     </div>
     <div class="tech-row" role="list">
       <article class="tech" role="listitem">
-        <div class="tech__slot"><span class="tech__time num">19:40</span><span class="muted xs">可上门</span><span class="tag tag--mint">最近</span></div>
+        <div class="tech__slot"><span class="tech__time num">19:40</span><span class="muted xs">可上门</span><span class="tag tag--brand">最近</span></div>
         <div class="tech__head">
           <span class="avatar" aria-hidden="true">张</span>
           <div class="tech__id">
@@ -368,7 +375,7 @@ body { background: var(--color-paper-2); }
       <span class="sub">今天最该放松的地方</span>
     </div>
     <div class="scene-grid">
-      <a class="scene scene--mint" href="#season">
+      <a class="scene scene--red" href="#season">
         <span class="scene__flag">霜降 · 护腰季</span>
         <h3>腰椎调理 45 min</h3>
         <p>腰背怕凉，先做热敷再推拿</p>
@@ -376,7 +383,7 @@ body { background: var(--color-paper-2); }
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
       </a>
-      <a class="scene scene--warm" href="#office">
+      <a class="scene scene--amber" href="#office">
         <span class="scene__flag">久坐人群</span>
         <h3>程序员肩颈速查</h3>
         <p>30 min · 先松斜方肌再复位</p>

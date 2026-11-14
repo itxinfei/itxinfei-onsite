@@ -6,11 +6,9 @@
 <meta name="description" content="心飞到家界面视觉稿总览：C 端首页、技师端、商户端、运营中台与状态页，依据 docs/36-40 绘制。">
 <title>心飞到家 · 界面视觉稿 · 总览</title>
 <style>
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (brand-inherited) · job: reference
- * paper: oklch(100% 0 0) · accent: oklch(78.2% 0.159 163) · display: PingFang SC / system sans · body: same
- * nav: review bar only · signature: the four screens listed as one indexed table of contents, not a gallery wall
- * states: n/a (index) · axes: light/grotesk-sans/chromatic-green · posture: committed · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P_ H_ E_ S_ R_ V_ · weakest: an index can look like a card grid, so the screens are numbered in one ruled list and the tokens sit beside it */
+/* 心飞到家 · 界面视觉稿总览 · 东郊到家设计语言 v2.1
+ * nav: 仅评审导航 · signature: 四端页面按编号列表陈列，令牌侧栏并排
+ * states: n/a（索引页）· 动效：链接悬停反馈，禁用 reduced-motion */
 @import url("./app.css");
 
 body { background: var(--color-paper-2); }
@@ -91,7 +89,7 @@ body { background: var(--color-paper-2); }
       <h1>心飞到家 · 界面视觉稿</h1>
       <p>四端关键页与状态规范。版式依据 docs/36 至 docs/40，颜色、字体、间距全部走一套令牌，可直接对照施工。</p>
     </div>
-    <p class="mark"><img src="../logo/icon/app-icon.png" alt="心飞到家">v1.0 · 2026-11-09</p>
+    <p class="mark"><img src="../logo/图形标/app-icon-rounded-216.png" alt="心飞到家">v2.1 · 2026-11-14</p>
   </header>
 
   <div class="cols">
@@ -154,14 +152,15 @@ body { background: var(--color-paper-2); }
     <aside class="side">
       <section class="panel block" aria-labelledby="color-title">
         <h2 id="color-title">品牌色</h2>
-        <p>薄荷绿只做填充，深墨绿承担文字与壳层。</p>
+        <p>东郊红承担主操作与填充，深红承担文字，金色只用于星级。</p>
         <div class="swatches">
-          <div class="swatch"><i style="background: var(--color-accent)"></i><b>薄荷绿</b><span>accent</span></div>
-          <div class="swatch"><i style="background: var(--color-accent-ink)"></i><b>深墨绿</b><span>accent-ink</span></div>
-          <div class="swatch"><i style="background: var(--color-accent-mid)"></i><b>浅薄荷</b><span>accent-mid</span></div>
-          <div class="swatch"><i style="background: var(--color-alert)"></i><b>警示橙</b><span>alert</span></div>
-          <div class="swatch"><i style="background: var(--color-warn)"></i><b>待办黄</b><span>warn</span></div>
+          <div class="swatch"><i style="background: var(--color-accent)"></i><b>品牌红</b><span>accent</span></div>
+          <div class="swatch"><i style="background: var(--color-accent-ink)"></i><b>深红</b><span>accent-ink</span></div>
+          <div class="swatch"><i style="background: var(--color-accent-mid)"></i><b>浅红</b><span>accent-mid</span></div>
+          <div class="swatch"><i style="background: var(--color-alert)"></i><b>价格红</b><span>alert</span></div>
+          <div class="swatch"><i style="background: var(--color-warn)"></i><b>待办琥珀</b><span>warn</span></div>
           <div class="swatch"><i style="background: var(--color-success)"></i><b>完成绿</b><span>success</span></div>
+          <div class="swatch"><i style="background: var(--color-star)"></i><b>星级金</b><span>star</span></div>
         </div>
       </section>
 

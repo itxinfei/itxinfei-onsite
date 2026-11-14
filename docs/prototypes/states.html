@@ -6,11 +6,9 @@
 <meta name="description" content="心飞到家视觉稿状态页：数据区域四态与控件八态的统一样式，供四端复用。">
 <title>心飞到家 · 状态与控件 · 视觉稿</title>
 <style>
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (brand-inherited) · job: reference
- * paper: oklch(100% 0 0) · accent: oklch(78.2% 0.159 163) · display: PingFang SC / system sans · body: same
- * nav: review bar only · signature: the four data states side by side, one card each
- * states: this page is the state reference · axes: light/grotesk-sans/chromatic-green · posture: committed · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P_ H_ E_ S_ R_ V_ · weakest: a gallery risks reading as a component sheet, so the four states share one ticket list and one column measure */
+/* 心飞到家 · 状态与控件 · 东郊到家设计语言 v2.1
+ * nav: 仅评审导航 · signature: 数据四态并排，一态一卡
+ * states: 本页即状态规范 · 动效：控件悬停与按压反馈，禁用 reduced-motion */
 @import url("./app.css");
 
 body { background: var(--color-paper-2); }
@@ -96,12 +94,12 @@ h2 { margin-top: var(--space-2xl); font-size: var(--text-lg); font-weight: 600; 
     <article class="panel card">
       <div class="card__head">
         <h3>完整</h3>
-        <span class="tag tag--mint">有数据</span>
+        <span class="tag tag--brand">有数据</span>
       </div>
       <p class="card__note">标题给出数量与排序，行内只留决策需要的信息。</p>
       <div class="mini">
         <div class="mini__row"><span class="mini__id">#7732</span><span class="mini__type">投诉（服务态度）</span><span class="tag tag--warn">待受理</span><span class="mini__time">59 分钟</span></div>
-        <div class="mini__row"><span class="mini__id">#7731</span><span class="mini__type">退款（迟到）</span><span class="tag tag--mint">举证中</span><span class="mini__time">1 小时 02 分</span></div>
+        <div class="mini__row"><span class="mini__id">#7731</span><span class="mini__type">退款（迟到）</span><span class="tag tag--brand">举证中</span><span class="mini__time">1 小时 02 分</span></div>
         <div class="mini__row"><span class="mini__id">#7721</span><span class="mini__type">技师申诉</span><span class="tag">待裁决</span><span class="mini__time">超时 12 分</span></div>
       </div>
     </article>
@@ -202,7 +200,7 @@ h2 { margin-top: var(--space-2xl); font-size: var(--text-lg); font-weight: 600; 
     <div class="panel card ctl">
       <div class="card__head"><h3>标签与徽标</h3></div>
       <div class="tagset">
-        <span class="tag tag--mint">举证中</span>
+        <span class="tag tag--brand">举证中</span>
         <span class="tag tag--warn">待受理</span>
         <span class="tag tag--alert">已超时</span>
         <span class="tag tag--ok">已完成</span>
@@ -210,7 +208,7 @@ h2 { margin-top: var(--space-2xl); font-size: var(--text-lg); font-weight: 600; 
         <span class="tag tag--alert">P0</span>
         <span class="badge">5</span>
       </div>
-      <p class="ctl__label">颜色只表达状态：绿为进行，黄为待办，红为超时与报警。</p>
+      <p class="ctl__label">颜色只表达状态：红为进行与主操作，黄为待办，绿为完成，深红为超时与报警。</p>
     </div>
   </div>
 
