@@ -11,43 +11,22 @@ definePage({
     navigationBarTitleText: '首页',
   },
 })
-
-const description = ref(
-  'unibest 是一个集成了多种工具和技术的 uniapp 开发模板，由 uniapp + Vue3 + Ts + Vite5 + UnoCss + VSCode 构建，模板具有代码提示、自动格式化、统一配置、代码片段等功能，并内置了许多常用的基本组件和基本功能，让你编写 uniapp 拥有 best 体验。',
-)
-console.log('index/index 首页打印了')
-
-onLoad(() => {
-  console.log('测试 uni API 自动引入: onLoad')
-})
 </script>
 
 <template>
   <view class="bg-white px-4 pt-safe">
     <view class="mt-10">
-      <image src="/static/logo.svg" alt="" class="mx-auto block h-28 w-28" />
+      <image src="/static/logo-mark.svg" alt="心飞到家" class="mx-auto block h-28 w-28" />
     </view>
-    <view class="mt-4 text-center text-4xl text-[#d14328]">
-      unibest
+    <view class="mt-4 text-center text-4xl text-[#084B39] font-semibold">
+      心飞到家
     </view>
-    <view class="mb-8 mt-2 text-center text-2xl">
-      最好用的 uniapp 开发模板
+    <view class="mb-8 mt-2 text-center text-[15px] tracking-wide text-[#5B6B65]">
+      上门推拿 · 康养调理 · 30 分钟到家
     </view>
 
-    <view class="m-auto mb-2 max-w-100 text-justify indent text-4">
-      {{ description }}
-    </view>
-    <view class="mt-4 text-center">
-      作者：
-      <text class="text-green-500">
-        菲鸽
-      </text>
-    </view>
-    <view class="mt-4 text-center">
-      官网地址：
-      <text class="text-green-500">
-        https://unibest.tech
-      </text>
+    <view class="mt-2 text-center text-[13px] text-[#8A8A8A]">
+      专业技师 · 全程可追溯 · 就近派单
     </view>
   </view>
 </template>
