@@ -17,6 +17,11 @@ body { background: var(--color-paper-2); }
 
 /* ============ 通栏绿头（对齐东郊真机：品牌 + 背书 + 剪影占位 + 功能金刚） ============ */
 .hero { position: relative; padding: var(--space-md) var(--space-md) 0; background: linear-gradient(150deg, #39C981 0%, #1BC27C 55%, #0EC086 100%); color: var(--color-ink-inverse); overflow: hidden; }
+
+/* 真机状态栏：时间 + 信号/WiFi/电量（原型占位，非业务控件） */
+.statusbar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-2xs) var(--space-xs) 0; font-family: var(--font-num); font-size: var(--text-sm); font-weight: 600; }
+.statusbar__icons { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.statusbar__icons svg { color: oklch(100% 0 0); }
 .hero::before { content: ""; position: absolute; inset: auto calc(-1 * 50px) calc(-1 * 120px) auto; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, oklch(100% 0 0 / 0.16), transparent 62%); pointer-events: none; }
 
 /* 顶部 3 秒区：城市 / 品牌 / 消息 / 订单 */
@@ -216,6 +221,14 @@ body { background: var(--color-paper-2); }
 
   <!-- 通栏绿头：品牌 + 背书 + 功能金刚 -->
   <header class="hero" data-enter>
+    <div class="statusbar" aria-hidden="true">
+      <span>9:00</span>
+      <span class="statusbar__icons">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.8"/><rect x="4.5" y="5" width="3" height="6" rx="0.8"/><rect x="9" y="2.5" width="3" height="8.5" rx="0.8"/><rect x="13.5" y="0" width="3" height="11" rx="0.8"/></svg>
+        <svg width="16" height="11" viewBox="0 0 16 12" fill="none"><path d="M8 10.2 5.6 7.8a3.4 3.4 0 0 1 4.8 0L8 10.2ZM3.4 5.6a6.6 6.6 0 0 1 9.2 0M1 3.2a10 10 0 0 1 14 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg width="24" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" stroke-opacity="0.5"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" fill-opacity="0.5"/></svg>
+      </span>
+    </div>
     <div class="top__bar">
       <button class="city" type="button">武汉
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
