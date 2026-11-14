@@ -43,9 +43,9 @@ body { background: var(--color-paper-2); }
 
 /* 品牌心智 + 数据背书（右侧给代言人立绘留位，文字区不越界） */
 .hero__intro { position: relative; margin-top: var(--space-md); min-height: 150px; }
-.hero__title { display: flex; align-items: baseline; gap: var(--space-xs); flex-wrap: wrap; padding-right: 104px; }
-.hero__title h1 { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink-inverse); }
-.hero__title .slogan { font-size: var(--text-sm); color: oklch(100% 0 0 / 0.85); }
+.hero__title { display: flex; align-items: baseline; gap: var(--space-sm); flex-wrap: nowrap; padding-right: 104px; }
+.hero__title h1 { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink-inverse); white-space: nowrap; }
+.hero__title .slogan { font-size: var(--text-sm); color: oklch(100% 0 0 / 0.85); white-space: nowrap; }
 .hero__proof { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2xs); padding-right: 104px; margin-top: var(--space-sm); }
 /* 右侧代言人立绘（半身贴绿头右下，竖排文案在最右） */
 .hero__spokes { position: absolute; right: 0; bottom: 0; z-index: 1; display: flex; align-items: flex-end; gap: var(--space-2xs); }
@@ -280,7 +280,7 @@ body { background: var(--color-paper-2); }
       </div>
       <div class="hero__title">
         <h1>心飞到家</h1>
-        <span class="slogan">认证品牌 · 专业推拿 · 就在心飞</span>
+        <span class="slogan">专业推拿 · 就在心飞</span>
       </div>
       <div class="hero__proof">
         <span class="proof-pill">已覆盖全城 <b>30+</b> 服务片区</span>
