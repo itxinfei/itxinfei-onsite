@@ -197,8 +197,10 @@ if [ "${WITH_DEPLOY:-0}" = "1" ]; then
   STACK_ENV="${CI_STACK_ENV:-$CI_ROOT/stack.env}"
   ENVARG=""
   [ -f "$STACK_ENV" ] && ENVARG="--env-file $STACK_ENV"
-  run "compose up backend" bash -c "cd '$SRC/deploy' && docker compose $ENVARG -f docker-compose.single.yml -f docker-compose.vm.yml up -d --no-deps app"
-  run "compose up web" bash -c "cd '$SRC/deploy' && docker compose $ENVARG -f docker-compose.single.yml -f docker-compose.vm.yml --profile web up -d --no-deps web-user web-therapist web-merchant web-admin"
+  # --force-recreate：构建会把 tag 指到新镜像 ID，容器若不复建就还停在旧 ID 上，
+  # 那个 ID 变成无 tag 的悬空镜像，`docker ps` 的 IMAGE 列会只剩一串哈希（看起来像"名字乱码"）
+  run "compose up backend" bash -c "cd '$SRC/deploy' && docker compose $ENVARG -f docker-compose.single.yml -f docker-compose.vm.yml up -d --no-deps --force-recreate app"
+  run "compose up web" bash -c "cd '$SRC/deploy' && docker compose $ENVARG -f docker-compose.single.yml -f docker-compose.vm.yml --profile web up -d --no-deps --force-recreate web-user web-therapist web-merchant web-admin"
   run "health backend" bash -c 'for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/actuator/health | grep -q "\"status\":\"UP\"" && echo UP && break; sleep 2; done; curl -fsS http://127.0.0.1:8080/actuator/health >/dev/null'
   run "health web" bash -c '
     fail=0
