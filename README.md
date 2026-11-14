@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="docs/logo/lockup/lockup-horizontal.png" width="280" alt="心飞到家" />
+<img src="docs/logo/web/logo-banner-1200x400.png" width="100%" alt="心飞到家 · 上门推拿与康养调理" />
 
 <p>上门推拿 / 康养调理 O2O 平台　·　用户、技师、商户三方连接</p>
 
@@ -247,29 +247,43 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 
 > 功能色（警示、折扣、成功）只用于界面状态，不进入 Logo 本体。
 
-**首屏主视觉与母版**
+**主视觉与母版**
 
 | 预览 | 文件 | 用途 |
 |---|---|---|
-| <img src="docs/logo/master/hero-opening.png" width="240" alt="首屏主视觉" /> | `master/hero-opening.png` | 16:9 首屏主视觉：品牌封面、对外介绍页头图 |
-| <img src="docs/logo/master/logo-master-color.png" width="150" alt="彩色主标" /> | `master/logo-master-color.png` | 平面彩色主标：官网页眉、后台浅色侧栏、H5 顶栏 |
-| <img src="docs/logo/master/logo-master-mono-black.png" width="150" alt="黑色单色版" /> | `master/logo-master-mono-black.png` | 黑色单色版：单色印刷、传真 / 复印、低反白场景 |
-| <img src="docs/logo/master/logo-master-reverse-white.png" width="150" alt="白色反白版" /> | `master/logo-master-reverse-white.png` | 白色反白版（黑底）：深色侧栏、品牌绿或深底页眉、深色登录页 |
+| <img src="docs/logo/web/logo-banner-1200x400.png" width="300" alt="品牌横幅" /> | `web/logo-banner-1200x400.png` | 深墨绿底 + 白组合标：仓库头图、官网 hero、对外介绍页 |
+| <img src="docs/logo/symbol/master-flat-2048.png" width="80" alt="满版方" /> | `symbol/master-flat-2048.png` | 满版方母本：iOS / 应用商店 / 旧版 Android 图标派生源 |
+| <img src="docs/logo/symbol/master-disc_mint-2048.png" width="80" alt="薄荷盘" /> | `symbol/master-disc_mint-2048.png` | 透明盘母本：薄荷圆 + 白色负形，所有小尺寸的母本 |
+| <img src="docs/logo/symbol/master-disc_white-2048.png" width="80" alt="白盘" /> | `symbol/master-disc_white-2048.png` | 反白盘母本：白圆 + 薄荷负形，深色底专用 |
 
-**组合标**
-
-| 预览 | 文件 | 用途 |
-|---|---|---|
-| <img src="docs/logo/lockup/lockup-horizontal.png" width="170" alt="横版组合标" /> | `lockup/lockup-horizontal.png` | 横版组合标（= 彩色母版副本）：宽幅页眉、顶栏 |
-| <img src="docs/logo/lockup/lockup-vertical.png" width="110" alt="竖版组合标" /> | `lockup/lockup-vertical.png` | 竖版组合标（图形在上、字标在下）：窄高空间、竖版名片与门贴 |
-
-**图形标与 App 图标**
+**组合标（透明底）**
 
 | 预览 | 文件 | 用途 |
 |---|---|---|
-| <img src="docs/logo/icon/icon-symbol-color.png" width="90" alt="彩色图形标" /> | `icon/icon-symbol-color.png` | 独立彩色图形标（无文字）：小程序头像、分享头像、圆形头像位 |
-| <img src="docs/logo/icon/icon-symbol-small.png" width="90" alt="小尺寸图形标" /> | `icon/icon-symbol-small.png` | 小尺寸简化图形标：favicon 导出源、标签、窄条 |
-| <img src="docs/logo/icon/app-icon.png" width="90" alt="App 图标" /> | `icon/app-icon.png` | App 圆角方形图标成品（反白图形）：用户端与技师端桌面图标，两端同源同图 |
+| <img src="docs/logo/web/logo-horizontal-color-560.png" width="200" alt="横版组合标" /> | `web/logo-horizontal-color-560.png` | 彩色横版：浅色页眉、后台浅色侧栏、官网白底导航 |
+| <img src="docs/logo/web/logo-horizontal-white-560.png" width="200" alt="反白组合标" /> | `web/logo-horizontal-white-560.png` | 反白横版：深墨绿侧栏、官网深色首屏 |
+| <img src="docs/logo/pc/logo-horizontal-light-240.png" width="160" alt="PC 浅色侧栏" /> | `pc/logo-horizontal-{light,deep}-{120,240,480}.png` | PC 后台两套底色：light 配白侧栏、deep 配深墨绿侧栏 |
+
+**图形标：5 套透明变体**
+
+| 预览 | 文件 | 适合的底色 |
+|---|---|---|
+| <img src="docs/logo/symbol/symbol-alpha-disc-mint-1024.png" width="60" alt="薄荷盘白负形" /> | `symbol/symbol-alpha-disc-mint-1024.png` | 浅色 / 深色通用（盘自带边界） |
+| <img src="docs/logo/symbol/symbol-alpha-disc-white-1024.png" width="60" alt="白盘薄荷负形" /> | `symbol/symbol-alpha-disc-white-1024.png` | 深墨绿、品牌绿、照片底 |
+| <img src="docs/logo/symbol/symbol-alpha-glyph-mint-1024.png" width="60" alt="薄荷负形" /> | `symbol/symbol-alpha-glyph-mint-1024.png` | 白 / 米 / 浅灰底的水印位 |
+| <img src="docs/logo/symbol/symbol-alpha-glyph-white-1024.png" width="60" alt="白色负形" /> | `symbol/symbol-alpha-glyph-white-1024.png` | 深色底、地图浮标 |
+| <img src="docs/logo/symbol/symbol-flat-square-mint-1024.png" width="60" alt="满版方" /> | `symbol/symbol-flat-square-mint-1024.png` | 需要不透明满版的图标位 |
+
+**App 图标、徽标与 favicon**
+
+| 预览 | 文件 | 用途 |
+|---|---|---|
+| <img src="docs/logo/app/ios/app-icon-180.png" width="60" alt="iOS 图标" /> | `app/ios/app-icon-*.png` | iOS 13 档，满版直角无 Alpha |
+| <img src="docs/logo/app/android/app-icon-192.png" width="60" alt="Android 图标" /> | `app/android/app-icon-*.png` | Android 48 / 72 / 96 / 144 / 192 五档 |
+| <img src="docs/logo/content/level-badge-tier-4.png" width="50" alt="金牌徽标" /> | `content/level-badge-{tier,gold}-*.png` | 等级徽标：标准薄荷、阶梯（灰→薄荷→深绿→金）、全金三套 |
+| <img src="docs/logo/web/favicon-16.png" width="16" alt="favicon 16" /> | `web/favicon-16.png` | 16×16 光学小尺寸档 |
+| <img src="docs/logo/web/favicon-32.png" width="32" alt="favicon 32" /> | `web/favicon-32.png` | 32×32 常用档 |
+| <img src="docs/logo/web/favicon-48.png" width="48" alt="favicon 48" /> | `web/favicon-48.png` | 48×48 书签档 |
 
 **实体物料示意**
 
@@ -278,11 +292,9 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 | <img src="docs/logo/merchandise/badge-id-card.png" width="130" alt="员工工牌" /> | `merchandise/badge-id-card.png` | 员工工牌 / 胸牌落位示意（二维码为示意点阵，字段为占位） |
 | <img src="docs/logo/merchandise/apron-service.png" width="90" alt="服务围裙" /> | `merchandise/apron-service.png` | 技师上门服务围裙穿戴示意，胸口标识居中 |
 
-**favicon 三档**
+全量 166 件资产（网页 / App / 小程序 / PC / 内容位 / 矢量源）的分类、规格与选型表见 [`docs/logo/README.md`](docs/logo/README.md)；图表等 README 配图另见 [`assets/diagrams`](assets/diagrams)。
 
-<img src="docs/logo/favicon/favicon-16.png" width="16" alt="favicon 16" />　`favicon/favicon-16.png`　16×16 最小档　·　<img src="docs/logo/favicon/favicon-32.png" width="32" alt="favicon 32" />　`favicon/favicon-32.png`　32×32 常用档　·　<img src="docs/logo/favicon/favicon-48.png" width="48" alt="favicon 48" />　`favicon/favicon-48.png`　48×48 书签档
-
-> 使用规则：安全区净空不小于图形圆半径的一半；浅色底用彩色版，深色 / 品牌绿 / 摄影底用反白版；不拉伸、不换色、不加渐变投影、不拆字改写。当前交付均为 PNG 位图（非矢量、无 Alpha），商标尚未注册，正式商用前需完成检索与注册。
+> 使用规则：安全区净空不小于图形圆半径的一半；浅色底用彩色版，深色 / 品牌绿 / 摄影底用反白版；透明叠放只许用真 Alpha 图，不许 `multiply` / `screen` 或同色底块伪装。不拉伸、不换色、不加渐变投影、不拆字改写。图标与徽标有真矢量源（`docs/logo/svg/`），位图全部为真 PNG；商标尚未注册，正式商用前需完成检索。
 
 ## 已知限制
 

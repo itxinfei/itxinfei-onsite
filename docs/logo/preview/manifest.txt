@@ -56,7 +56,7 @@
 | `app/store/app-icon-store-216.png` | 216×216 | RGB | 否 | 6.5 KB |
 | `app/store/app-icon-store-512.png` | 512×512 | RGB | 否 | 16.7 KB |
 
-### web（21 个）
+### web（22 个）
 
 | 文件 | 尺寸 | 模式 | Alpha | 体积 |
 |---|---|---|---|---|
@@ -70,6 +70,7 @@
 | `web/favicon-64.png` | 64×64 | RGBA | 是 | 2.0 KB |
 | `web/favicon-96.png` | 96×96 | RGBA | 是 | 3.3 KB |
 | `web/favicon.ico` | 64×64 | RGBA | 是 | 5.6 KB |
+| `web/logo-banner-1200x400.png` | 1200×400 | RGB | 否 | 50.9 KB |
 | `web/logo-horizontal-color-140.png` | 140×38 | RGBA | 是 | 8.9 KB |
 | `web/logo-horizontal-color-280.png` | 280×76 | RGBA | 是 | 25.3 KB |
 | `web/logo-horizontal-color-560.png` | 560×152 | RGBA | 是 | 71.8 KB |
@@ -210,4 +211,4 @@
 | `lockup/wordmark-white-alpha.png` | 1275×290 | RGBA | 是 | 81.0 KB |
 
 ---
-合计 165 个文件：symbol 13、app 34、web 21、wechat 5、pc 12、tabbar 10、content 25、svg 37、lockup 8
+合计 166 个文件：symbol 13、app 34、web 22、wechat 5、pc 12、tabbar 10、content 25、svg 37、lockup 8
