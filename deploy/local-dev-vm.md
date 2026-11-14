@@ -233,7 +233,7 @@ $git = "D:\Program Files\Git\cmd\git.exe"
 | `origin` | `https://gitee.com/itxinfei/xfdj.git` | 开源发布渠道，**只走 AGENTS §8.3 快照** |
 | `gitea` | `http://192.168.20.131:3000/xinfei/xfdj.git` | **xfdj 开发虚拟机 131 上自建的 Gitea**，私有仓库，可直接推 `main` |
 
-口令**不写在 URL 里**：全局 `credential.helper=wincred`，凭据存在 Windows 凭据管理器（DPAPI 加密），`health_parent`/`pinda-tms`/`mytanhua`/`xfdj` 四个仓库的 gitea 口令都已搬进去，remote URL 只剩 `http://host:3000/owner/repo.git`。之前全局 helper 指向 WorkBuddy 便携版里已不存在的 `git-credential-manager.exe`，每次操作都刷一段红字 warning，已修掉；改动前配置备份在 `%USERPROFILE%\gitconfig-global-backup.txt`。
+口令**不写在 URL 里**：全局 `credential.helper=wincred`，凭据存在 Windows 凭据管理器（DPAPI 加密），`health_parent`/`pinda-tms`/`mytanhua`/`xfdj` 四个仓库的 gitea 口令都已搬进去，remote URL 只剩 `http://host:3000/owner/repo.git`。之前全局 helper 指向 WorkBuddy 便携版里已不存在的 `git-credential-manager.exe`，每次操作都刷一段红字 warning，已修掉；系统级 `D:/Program Files/Git/etc/gitconfig` 里还有一条 `helper=manager`，会再拉 GCM 刷一段 TLS 警告，已用空值条目重置掉，实际生效的只有 `wincred`。改动前配置备份在 `%USERPROFILE%\gitconfig-global-backup.txt`。
 
 **Gitea 部署在 131 上（不是 .130/.133）**。`.130`（`health_parent`/`pinda-tms` 用）与 `.133`（`xfjy` 用）两台当时都不在网，本机/131/云主机三处实测均不可达；131 上原本也没有 Gitea，2026-11-14 新建：
 
