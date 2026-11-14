@@ -216,3 +216,28 @@ docker exec -e MYSQL_PWD="$MYSQL_ROOT_PASSWORD" xfdj-mysql mysql -uroot \
 | `deploy/db-backup.sh` | 新增：`xfdj` + `xxl_job` 全库备份，默认保留 14 天（VM 上已装 02:15 cron） | 是 |
 | `deploy/reset-dev-db.sh` | 新增：唯一合法清库入口，必须 `--confirm` 且先自动备份 | 是 |
 | `deploy/local-dev-vm.md` | 新增：本文档 | 是 |
+
+## 8. 提交与推送（Gitea / Gitee）
+
+本机 git 不在 PATH 里，实际位置是 `D:\Program Files\Git\cmd\git.exe`（`git 2.56.1`），直接调用全路径即可：
+
+```powershell
+$git = "D:\Program Files\Git\cmd\git.exe"
+& $git status --short
+```
+
+**远端配置（2026-11-14 加入 `gitea`）**：
+
+| 远端 | 地址 | 用途 |
+|---|---|---|
+| `origin` | `https://gitee.com/itxinfei/xfdj.git` | 开源发布渠道，**只走 AGENTS §8.3 快照** |
+| `gitea` | `http://192.168.20.130:3000/xinfei/xfdj.git` | 内网私服，可直接推 `main`（沿用 `health_parent` / `pinda-tms` 的写法，口令内嵌在 remote URL 里） |
+
+开关机状态说明：`192.168.20.130`（Gitea 主机，也是 `xfwl`/`pdwl` 的 SSH 目标）目前不在网，本机、`xfdj-dev`、云主机三处实测都不通；恢复后一条命令即可推送：
+
+```powershell
+$git push -u gitea main
+```
+
+提交纪律（沿用仓库既有规矩）：逐路径 `git add`，commit message 中文 `type: 简述`，走 `scripts/hooks/pre-commit` 自检（已在 `core.hooksPath` 生效）。多 Agent 并行时**只暂存自己的文件**，别 `git add -A`——工作区里常年躺着别的会话的在改文件。
+
