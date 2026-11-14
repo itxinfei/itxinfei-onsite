@@ -21,7 +21,7 @@ strong, b { font-weight: 600; }
 .btn:hover { background: var(--color-paper-2); border-color: var(--color-muted); }
 .btn:active { background: var(--color-paper-3); transform: scale(0.98); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
-.btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-ink-inverse); font-weight: 600; box-shadow: 0 4px 12px -6px oklch(55% 0.18 28 / 0.5); }
+.btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-ink-inverse); font-weight: 600; box-shadow: 0 4px 12px -6px oklch(55% 0.16 155 / 0.5); }
 .btn--primary:hover { background: var(--color-accent-deep); border-color: transparent; }
 .btn--primary:active { background: color-mix(in oklab, var(--color-accent-deep) 85%, var(--color-ink)); }
 .btn--dark { background: transparent; border-color: var(--color-shell-rule); color: var(--color-shell-ink); }

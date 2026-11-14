@@ -7,7 +7,7 @@
 <title>心飞到家 · 技师端工作台 · 视觉稿</title>
 <style>
 /* 心飞到家 · 技师端工作台 · 东郊到家设计语言 v2.1
- * nav: 东郊红渐变状态头 + 五入口底栏 · signature: 下一单出发倒计时
+ * nav: 深墨绿渐变状态头 + 五入口底栏 · signature: 下一单出发倒计时
  * 动效：首屏入场一次，快捷操作悬停抬升，禁用 reduced-motion */
 @import url("./app.css");
 
@@ -15,8 +15,8 @@ body { background: var(--color-paper-2); }
 .app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-paper-2); padding-bottom: var(--space-4xl); min-height: 100dvh; }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
-/* 东郊红渐变状态头 */
-.tt-header { position: relative; padding: var(--space-md) var(--space-md) var(--space-xl); background: linear-gradient(150deg, oklch(52% 0.18 26) 0%, oklch(61% 0.185 29) 100%); color: var(--color-ink-inverse); overflow: hidden; }
+/* 头部品牌渐变状态头（09 §1.4 accent-gradient，真机 #39C981→#1BC27C→#0EC086） */
+.tt-header { position: relative; padding: var(--space-md) var(--space-md) var(--space-xl); background: linear-gradient(150deg, #39C981 0%, #1BC27C 55%, #0EC086 100%); color: var(--color-ink-inverse); overflow: hidden; }
 .tt-header::before { content: ""; position: absolute; inset: auto auto auto calc(100% - 40px); width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, oklch(100% 0 0 / 0.18), transparent 62%); pointer-events: none; }
 .tt-id { display: flex; align-items: center; gap: var(--space-xs); }
 .tt-id .avatar { background: oklch(100% 0 0 / 0.22); color: var(--color-ink-inverse); box-shadow: 0 0 0 2px oklch(100% 0 0 / 0.3); }
