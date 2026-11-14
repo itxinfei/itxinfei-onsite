@@ -57,8 +57,8 @@ body { background: var(--color-paper-2); }
 .proof-pill { display: inline-flex; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-md); border-radius: var(--radius-pill); background: oklch(100% 0 0 / 0.92); color: var(--color-accent-ink); font-size: var(--text-sm); font-weight: 600; }
 .proof-pill b { font-family: var(--font-num); color: var(--color-alert-strong); }
 
-/* 功能金刚（绿头内嵌 4 位；一期未开放项置灰标注） */
-.hero__kk { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); margin: var(--space-md) calc(-1 * var(--space-md)) 0; padding: var(--space-md) var(--space-xs); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: oklch(100% 0 0 / 0.12); }
+/* 功能金刚（独立圆角浅色面板浮于绿头下缘；一期未开放项置灰标注） */
+.hero__kk { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); margin: var(--space-md) 0 0; padding: var(--space-md) var(--space-xs); border-radius: var(--radius-card); background: oklch(100% 0 0 / 0.14); }
 .hkk { display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs) 0; border: 0; background: transparent; color: var(--color-ink-inverse); font: inherit; cursor: pointer; text-align: center; }
 .hkk svg { width: 26px; height: 26px; }
 .hkk__name { font-size: var(--text-xs); }
@@ -67,10 +67,10 @@ body { background: var(--color-paper-2); }
 /* ============ 分类头像行 ============ */
 .cats { display: flex; gap: var(--space-sm); padding: var(--space-md) var(--space-md) var(--space-xs); background: var(--color-paper); }
 .cat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; color: var(--color-ink); font: inherit; cursor: pointer; }
-.cat__avatar { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent-ink); font-size: var(--text-md); font-weight: 600; border: 1px solid var(--color-accent-mid); overflow: hidden; }
+.cat__avatar { display: grid; place-items: center; width: 58px; height: 62px; border-radius: 50% 50% 18px 18px; background: var(--color-accent-soft); color: var(--color-accent-ink); font-size: var(--text-md); font-weight: 600; border: 1px solid var(--color-accent-mid); overflow: hidden; }
 .cat__avatar img, .person .avatar img, .merch .avatar img, .tech__head .avatar img, .review__head .avatar img { width: 100%; height: 100%; object-fit: cover; }
 /* 全部：三小头像 + 更多气泡组合（东郊真机样式，无素材以占位圆表示） */
-.cat__avatar--all { position: relative; background: var(--color-paper-2); border-color: var(--color-rule); }
+.cat__avatar--all { position: relative; border-radius: 50%; background: var(--color-paper-2); border-color: var(--color-rule); }
 .cat__avatar--all i { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--color-accent-mid); border: 2px solid oklch(100% 0 0); font-style: normal; font-size: 10px; color: var(--color-accent-ink); display: grid; place-items: center; }
 .cat__avatar--all i:nth-child(1) { left: 6px; top: 8px; }
 .cat__avatar--all i:nth-child(2) { right: 6px; top: 8px; }
