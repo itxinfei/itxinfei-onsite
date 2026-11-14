@@ -68,11 +68,11 @@ cmd_health() {
   for pair in $APP_PORTS; do
     port=${pair%%:*}; name=${pair#*:}
     case "$name" in
-      web-user|web-therapist) path=/health ;;
-      web-merchant|web-admin) path=/health ;;
+      web-user|web-therapist|web-merchant|web-admin) path=/health ;;
       app) path=/actuator/health ;;
       minio) path=/minio/health/live ;;
-      minio-console|xxl-job) path=/ ;;
+      xxl-job) path=/xxl-job-admin/ ;;
+      minio-console) path=/ ;;
     esac
     code=$(curl -s -o /dev/null -m 8 -w '%{http_code}' "http://127.0.0.1:$port$path")
     if [ "$code" = "200" ] || { [ "$name" = "xxl-job" ] && [ "$code" = "302" ]; }; then
