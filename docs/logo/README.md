@@ -755,3 +755,14 @@ python manifest.py > preview\manifest.txt
 - 这 20 张**不计入 166 件资产**（manifest.py 只扫资产目录），避免两个口径打架。
 
 引用约定：正文/文档里提到资产用中文目录路径（如 图形标/master-disc_mint-2048.png）；只有 README 的 <img src> 指向 README配图/。
+
+### 20.3 与旧台账的命名差异
+
+§八 的 W5/W6 两行写的是"拟用文件名"，实际落位时按 v1.3 的目录口径落地，两者不完全同名，以**实际文件为准**：
+
+| §八 拟用 | 实际落位 |
+|---|---|
+| `src/assets/brand/logo-login@2x.png` | `src/assets/brand/logo-horizontal-light-480.png`（登录页 2× 用，浅色底） |
+| `src/assets/brand/sidebar-logo.png` / `sidebar-mark.png` | `src/assets/brand/logo-horizontal-{light,deep}-{120,240,480}.png` 与 `logo-mark-{mint,white}-{32,40,64}.png` |
+
+后台 16 份实际清单：字标 6 档（light/deep × 120/240/480）、图形标 6 档（mint/white × 32/40/64）、SVG 4 份（`icon-symbol.svg`、`lockup-horizontal.svg`、`lockup-horizontal-white.svg`、`wordmark.svg`）。
