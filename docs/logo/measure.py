@@ -66,7 +66,7 @@ def scan_lines(im, cx, cy, tol=244):
     return out
 
 
-for f in ["icon/icon-symbol-color.png", "icon/icon-symbol-small.png", "icon/app-icon.png"]:
+for f in ["旧版图标/icon-symbol-color.png", "旧版图标/icon-symbol-small.png", "旧版图标/app-icon.png"]:
     p = os.path.join(ROOT, f)
     im = Image.open(p)
     print("==", f, im.size, im.mode)

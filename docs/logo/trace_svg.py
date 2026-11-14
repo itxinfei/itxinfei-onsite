@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.abspath(__file__))
 MINT_HEX = "#2BD79B"
 DEEP_HEX = "#084B39"
-SVG_DIR = os.path.join(ROOT, "svg")
+SVG_DIR = os.path.join(ROOT, "矢量源")
 
 
 def binary_mask(path, threshold=110, channel="A"):
@@ -124,16 +124,16 @@ def write(name, content):
     p = os.path.join(SVG_DIR, name)
     with open(p, "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
-    print("wrote svg/{0}  {1} bytes".format(name, len(content)))
+    print("wrote 矢量源/{0}  {1} bytes".format(name, len(content)))
 
 
 def verify(name, w, h):
-    outdir = os.path.join(ROOT, "preview", "svg-check")
+    outdir = os.path.join(ROOT, "预览质检", "svg-check")
     os.makedirs(outdir, exist_ok=True)
     html = os.path.join(outdir, "_wrap.html")
     with open(html, "w", encoding="utf-8") as f:
         f.write('<html><body style="margin:0;background:#fff">'
-                '<img src="../../svg/{0}" width="{1}" height="{2}"></body></html>'.format(name, w, h))
+                '<img src="../../矢量源/{0}" width="{1}" height="{2}"></body></html>'.format(name, w, h))
     png = os.path.join(outdir, name.replace(".svg", ".png"))
     chrome = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
     subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
@@ -144,9 +144,9 @@ def verify(name, w, h):
 
 
 def main():
-    glyph_src = os.path.join(ROOT, "preview", "_glyph1024.png")
+    glyph_src = os.path.join(ROOT, "预览质检", "_glyph1024.png")
     if not os.path.exists(glyph_src):
-        Image.open(os.path.join(ROOT, "symbol", "master-glyph_white-2048.png")).convert("RGBA")\
+        Image.open(os.path.join(ROOT, "图形标", "master-glyph_white-2048.png")).convert("RGBA")\
             .resize((1024, 1024), Image.LANCZOS).save(glyph_src)
     mask, w, h = binary_mask(glyph_src, threshold=110)
     glyph_d, nl, npnt = mask_to_path(mask, w, h, eps=0.9)
@@ -159,7 +159,7 @@ def main():
     write("icon-symbol-glyph-white.svg",
           svg_doc(w, h, '<path d="{0}" fill="#FFFFFF"/>'.format(glyph_d)))
 
-    wmask, ww, wh = binary_mask(os.path.join(ROOT, "lockup", "wordmark-color-alpha.png"), threshold=110)
+    wmask, ww, wh = binary_mask(os.path.join(ROOT, "组合标", "wordmark-color-alpha.png"), threshold=110)
     word_d, nl2, npnt2 = mask_to_path(wmask, ww, wh, eps=1.1)
     print("wordmark: {0} 条轮廓 / {1} 点".format(nl2, npnt2))
     write("wordmark.svg", svg_doc(ww, wh, '<path d="{0}" fill="{1}"/>'.format(word_d, DEEP_HEX)))

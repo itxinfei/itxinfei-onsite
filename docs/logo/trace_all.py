@@ -16,7 +16,7 @@ WHITE_HEX = "#FFFFFF"
 LINE_HEX = "#B0BAB6"
 SOFT_HEX = "#CED6D2"
 WARN_HEX = "#FF7043"
-TMP = os.path.join(ROOT, "preview", "_tmp_trace.png")
+TMP = os.path.join(ROOT, "预览质检", "_tmp_trace.png")
 
 
 def upscale(png, k):
@@ -75,7 +75,7 @@ def trace_solid(png, color, k=4, eps=1.0):
 
 
 def compose_lockup():
-    lock = Image.open(os.path.join(ROOT, "lockup", "lockup-horizontal-color-alpha.png")).convert("RGBA")
+    lock = Image.open(os.path.join(ROOT, "组合标", "lockup-horizontal-color-alpha.png")).convert("RGBA")
     w, h = lock.size
     px = lock.load()
     r = h / 2.0 - 4
@@ -91,8 +91,8 @@ def compose_lockup():
     hole_d, nl, npnt = T.mask_to_path(hole, w, h, eps=0.7)
     print("lockup hole: {0} 轮廓 / {1} 点".format(nl, npnt))
 
-    wm = Image.open(os.path.join(ROOT, "lockup", "wordmark-color-alpha.png")).convert("RGBA")
-    mask, ww, wh = T.binary_mask(os.path.join(ROOT, "lockup", "wordmark-color-alpha.png"), 110)
+    wm = Image.open(os.path.join(ROOT, "组合标", "wordmark-color-alpha.png")).convert("RGBA")
+    mask, ww, wh = T.binary_mask(os.path.join(ROOT, "组合标", "wordmark-color-alpha.png"), 110)
     word_d, _, _ = T.mask_to_path(mask, ww, wh, eps=0.9)
     bbox = wm.getbbox()
     wox, woy = 515 + bbox[0], bbox[1]
@@ -113,23 +113,23 @@ def compose_lockup():
 def compose_ui():
     for name in ("home", "order", "message", "profile", "about"):
         for state, color in (("", "#8A8A8A"), ("-active", "#1CAC7C")):
-            png = os.path.join(ROOT, "tabbar", "tab-{0}{1}.png".format(name, state))
+            png = os.path.join(ROOT, "标签栏", "tab-{0}{1}.png".format(name, state))
             body, w, h = trace_solid(png, color, k=4, eps=1.4)
             T.write("tab-{0}{1}.svg".format(name, state), T.svg_doc(w, h, body))
 
     for lv in (1, 2, 3, 4):
-        body, w, h = trace_layers(os.path.join(ROOT, "content", "level-badge-{0}.png".format(lv)),
+        body, w, h = trace_layers(os.path.join(ROOT, "内容位", "level-badge-{0}.png".format(lv)),
                                   ["mint", "white"], k=4, eps=1.2)
         T.write("level-badge-{0}.svg".format(lv), T.svg_doc(w, h, body))
 
     for name in ("default", "active"):
-        body, w, h = trace_layers(os.path.join(ROOT, "content", "marker-{0}-64.png".format(name)),
+        body, w, h = trace_layers(os.path.join(ROOT, "内容位", "marker-{0}-64.png".format(name)),
                                   ["mint", "deep", "white"], k=4, eps=1.2)
         T.write("marker-{0}.svg".format(name), T.svg_doc(w, h, body))
 
     for name in ("empty-order", "empty-address", "empty-message",
                  "empty-search", "empty-network", "empty-generic"):
-        body, w, h = trace_layers(os.path.join(ROOT, "content", name + ".png"),
+        body, w, h = trace_layers(os.path.join(ROOT, "内容位", name + ".png"),
                                   ["line", "soft", "mint", "warn"], k=1, eps=0.9)
         T.write(name + ".svg", T.svg_doc(w, h, body))
 

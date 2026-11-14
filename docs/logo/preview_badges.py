@@ -4,7 +4,7 @@ import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ROOT, "preview", "qa-badges.png")
+OUT = os.path.join(ROOT, "预览质检", "qa-badges.png")
 SCALE = 3
 PAD = 16
 SETS = [("level-badge", "标准"), ("level-badge-tier", "阶梯"), ("level-badge-gold", "全金")]
@@ -17,7 +17,7 @@ strip = Image.new("RGB", (W, H - PAD), (255, 255, 255))
 sheet.paste(strip, (0, 0))
 for r, (prefix, _) in enumerate(SETS):
     for c in range(4):
-        im = Image.open(os.path.join(ROOT, "content", "{0}-{1}.png".format(prefix, c + 1)))
+        im = Image.open(os.path.join(ROOT, "内容位", "{0}-{1}.png".format(prefix, c + 1)))
         im = im.resize((cell, cell), Image.LANCZOS)
         sheet.paste(im, (PAD + c * (cell + PAD), PAD + r * (cell + PAD)), im)
 sheet.save(OUT)

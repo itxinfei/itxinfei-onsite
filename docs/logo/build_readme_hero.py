@@ -9,10 +9,10 @@ MINT = (43, 215, 155)
 GOLD = (201, 162, 39)
 W, H = 1200, 400
 
-WHITE_LOCK = Image.open(os.path.join(ROOT, "lockup", "lockup-horizontal-white-alpha.png")).convert("RGBA")
-DEEP_WORD = Image.open(os.path.join(ROOT, "lockup", "wordmark-deep-alpha.png")).convert("RGBA")
-WHITE_WORD = Image.open(os.path.join(ROOT, "lockup", "wordmark-white-alpha.png")).convert("RGBA")
-WHITE_DISC = Image.open(os.path.join(ROOT, "symbol", "symbol-alpha-disc-white-1024.png")).convert("RGBA")
+WHITE_LOCK = Image.open(os.path.join(ROOT, "组合标", "lockup-horizontal-white-alpha.png")).convert("RGBA")
+DEEP_WORD = Image.open(os.path.join(ROOT, "组合标", "wordmark-deep-alpha.png")).convert("RGBA")
+WHITE_WORD = Image.open(os.path.join(ROOT, "组合标", "wordmark-white-alpha.png")).convert("RGBA")
+WHITE_DISC = Image.open(os.path.join(ROOT, "图形标", "symbol-alpha-disc-white-1024.png")).convert("RGBA")
 
 
 def scaled(im, height):
@@ -40,7 +40,7 @@ d.line([(W // 2 - 120, 260), (W // 2 + 120, 260)], fill=MINT + (255,), width=3)
 variants["c"] = sheet.convert("RGB")
 
 for k, im in variants.items():
-    im.save(os.path.join(ROOT, "preview", "readme-hero-{0}.png".format(k)))
+    im.save(os.path.join(ROOT, "预览质检", "readme-hero-{0}.png".format(k)))
 # 定稿：深绿底 + 白组合标，作为仓库头图与官网 banner 通用件
-variants["a"].save(os.path.join(ROOT, "web", "logo-banner-1200x400.png"))
+variants["a"].save(os.path.join(ROOT, "网页", "logo-banner-1200x400.png"))
 print("heroes ready")

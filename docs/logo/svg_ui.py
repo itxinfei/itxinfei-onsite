@@ -8,7 +8,7 @@ import math
 import os
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SVG_DIR = os.path.join(ROOT, "svg")
+SVG_DIR = os.path.join(ROOT, "矢量源")
 MINT = "#2BD79B"
 DEEP = "#084B39"
 WHITE = "#FFFFFF"
@@ -28,7 +28,7 @@ def write(name, content):
     os.makedirs(SVG_DIR, exist_ok=True)
     with open(os.path.join(SVG_DIR, name), "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
-    print("wrote svg/" + name)
+    print("wrote 矢量源/" + name)
 
 
 def stroke(color, width=6):

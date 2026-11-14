@@ -14,8 +14,8 @@ from build_extras import dewhite, deblack_to_white, recolor, trim, scale_w, font
 ROOT = os.path.dirname(os.path.abspath(__file__))
 MINT, DEEP, WHITE = B.MINT, B.DEEP, B.WHITE
 
-lock = Image.open(os.path.join(ROOT, "lockup", "lockup-horizontal-color-alpha.png")).convert("RGBA")
-lock_w = Image.open(os.path.join(ROOT, "lockup", "lockup-horizontal-white-alpha.png")).convert("RGBA")
+lock = Image.open(os.path.join(ROOT, "组合标", "lockup-horizontal-color-alpha.png")).convert("RGBA")
+lock_w = Image.open(os.path.join(ROOT, "组合标", "lockup-horizontal-white-alpha.png")).convert("RGBA")
 
 # 找图形与文字之间的空白列，切出纯字标
 alpha = lock.getchannel("A")
@@ -40,7 +40,7 @@ word_white = trim(lock_w.crop((split, 0, w, h)), 1)
 word_deep = recolor(word_color, DEEP)
 for name, im in (("wordmark-color-alpha", word_color), ("wordmark-white-alpha", word_white),
                  ("wordmark-deep-alpha", word_deep)):
-    im.save(os.path.join(ROOT, "lockup", name + ".png"))
+    im.save(os.path.join(ROOT, "组合标", name + ".png"))
     print(" ", name, im.size)
 
 
@@ -72,30 +72,30 @@ def card(size, bg, parts, out, gradient=False):
 
 # ---------- 官网 OG ----------
 og_parts = [(scale_w(lock_w, 780), (600, 240))]
-card((1200, 630), DEEP, og_parts, "web/og-1200x630.png", gradient=True)
-ogc = Image.open(os.path.join(ROOT, "web/og-1200x630.png")).convert("RGBA")
+card((1200, 630), DEEP, og_parts, "网页/og-1200x630.png", gradient=True)
+ogc = Image.open(os.path.join(ROOT, "网页/og-1200x630.png")).convert("RGBA")
 d = ImageDraw.Draw(ogc)
 text_center(d, (600, 402), "上门推拿 · 康养调理 · 30 分钟到家", font(42), (155, 231, 203))
 text_center(d, (600, 472), "专业技师 · 全程可追溯 · 就近派单", font(26), (118, 205, 180))
-ogc.convert("RGB").save(os.path.join(ROOT, "web/og-1200x630.png"))
+ogc.convert("RGB").save(os.path.join(ROOT, "网页/og-1200x630.png"))
 
 og_sq_parts = [(scale_w(lock_w, 700), (540, 430))]
-card((1080, 1080), DEEP, og_sq_parts, "web/og-square-1080.png", gradient=True)
-ogs = Image.open(os.path.join(ROOT, "web/og-square-1080.png")).convert("RGBA")
+card((1080, 1080), DEEP, og_sq_parts, "网页/og-square-1080.png", gradient=True)
+ogs = Image.open(os.path.join(ROOT, "网页/og-square-1080.png")).convert("RGBA")
 d = ImageDraw.Draw(ogs)
 text_center(d, (540, 600), "上门推拿 · 康养调理", font(36), (155, 231, 203))
 text_center(d, (540, 668), "30 分钟技师到家", font(26), (118, 205, 180))
-ogs.convert("RGB").save(os.path.join(ROOT, "web/og-square-1080.png"))
+ogs.convert("RGB").save(os.path.join(ROOT, "网页/og-square-1080.png"))
 print("og done")
 
 # ---------- 小程序分享 ----------
 share_parts = [(scale_w(lock_w, 540), (400, 240))]
-card((800, 640), DEEP, share_parts, "wechat/share-800x640.png", gradient=True)
-sh = Image.open(os.path.join(ROOT, "wechat/share-800x640.png")).convert("RGBA")
+card((800, 640), DEEP, share_parts, "小程序/share-800x640.png", gradient=True)
+sh = Image.open(os.path.join(ROOT, "小程序/share-800x640.png")).convert("RGBA")
 d = ImageDraw.Draw(sh)
 text_center(d, (400, 372), "上门推拿 · 康养调理", font(32), (155, 231, 203))
 text_center(d, (400, 434), "扫码预约，30 分钟技师到家", font(22), (118, 205, 180))
-sh.convert("RGB").save(os.path.join(ROOT, "wechat/share-800x640.png"))
+sh.convert("RGB").save(os.path.join(ROOT, "小程序/share-800x640.png"))
 print("wechat share done")
 
 # ---------- 启动图：薄荷底 + 白盘 + 深墨绿字标 ----------
@@ -112,7 +112,7 @@ for size in ((1080, 1920), (750, 1334), (1242, 2688), (1536, 2048)):
     dsp = ImageDraw.Draw(sp)
     text_center(dsp, (size[0] / 2, size[1] * 0.615), "上门推拿 · 康养调理", font(int(size[0] * 0.030)), DEEP)
     text_center(dsp, (size[0] / 2, size[1] - int(size[1] * 0.09)), "安全 · 专业 · 就近派单", font(int(size[0] * 0.024)), (6, 96, 74))
-    sp.convert("RGB").save(os.path.join(ROOT, "app", "splash",
+    sp.convert("RGB").save(os.path.join(ROOT, "应用图标", "splash",
                                         "splash-{0}x{1}.png".format(*size)))
 print("splash done")
 
