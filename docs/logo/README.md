@@ -702,7 +702,7 @@ python manifest.py > preview\manifest.txt
 - 产物核对（App 端）：`dist/build/h5/assets/favicon-BOpxFoul.ico`、`favicon-32-*.png`、`favicon-16-*.png` 均已生成并被 `index.html` 正确引用；`static/apple-touch-icon.png` 已进包（5396B）；`static/tabbar/` 13 张全部进包。
 - 真机观感：Chrome 无头 390×844 截图确认——首页图形标为薄荷盘 + 白色心屋负形，标题「心飞到家」深墨绿，TabBar 首页选中为深绿线稿、我的为灰色线稿，文字与图标同色。
 - 校验脚本：逐个打开替换后的 74 个文件核对文件头与像素格式，PNG 头全部为 `89 50 4E 47`、iOS 档无 Alpha、Android 档带 Alpha，0 个异常。
-- **本机未装 git**（`git` 不在 PATH，Program Files 下也无安装），因此本轮改动只落盘、未提交，需在有 git 的终端按 §十九.1 路径逐条 `git add`。
+- **已提交**：`f3fb5e8 chore: 补齐四端品牌图标资产并完成前端接线`（暂存 335 个文件：`docs/logo/` 209、四工程 126；逐目录 `git add`，未夹带本轮之外的 docs/后端改动）。本机 git 在 `D:\Program Files\Git\cmd\git.exe`，未加入当前 shell 的 PATH，调用时需写全路径。
 
 ### 19.3 已知副作用与注意
 
