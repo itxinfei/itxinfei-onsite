@@ -49,9 +49,10 @@ body { background: var(--color-paper-2); }
 .hero__intro { position: relative; margin-top: var(--space-md); min-height: 128px; }
 /* 城市剪影背景占位（东郊真机为半透明白色楼群，无素材以 SVG 剪影占位） */
 .hero__skyline { position: absolute; left: -4px; top: 30px; width: 128px; height: 86px; opacity: 0.16; pointer-events: none; }
-/* 右侧代言人占位（真机为人物立绘，无素材以圆形剪影占位） */
-.hero__spokes { position: absolute; right: 0; top: 0; display: flex; align-items: center; gap: var(--space-2xs); }
-.hero__spokes .avatar { width: 64px; height: 64px; background: oklch(100% 0 0 / 0.16); color: oklch(100% 0 0 / 0.9); border: 1px solid oklch(100% 0 0 / 0.25); }
+/* 右侧代言人立绘（真机为半身人物露出绿头右缘） */
+.hero__spokes { position: absolute; right: 0; top: 4px; display: flex; align-items: center; gap: var(--space-2xs); }
+.hero__spokes .avatar { width: 78px; height: 92px; border-radius: var(--radius-md, 16px) var(--radius-md, 16px) 0 0; background: oklch(100% 0 0 / 0.16); color: oklch(100% 0 0 / 0.9); overflow: hidden; }
+.hero__spokes .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .hero__spokes .spokes-text { writing-mode: vertical-rl; font-size: var(--text-2xs); color: oklch(100% 0 0 / 0.72); letter-spacing: 0.08em; }
 .proof-row { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); color: oklch(100% 0 0 / 0.82); }
 .proof-row b { font-family: var(--font-num); font-weight: 700; color: oklch(100% 0 0); }
@@ -107,7 +108,8 @@ body { background: var(--color-paper-2); }
 
 /* 左：套餐轮播卡 */
 .deal { background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; }
-.deal__cover { position: relative; display: grid; place-items: center; height: 110px; background: linear-gradient(135deg, var(--color-accent-mid), var(--color-accent-soft)); }
+.deal__cover { position: relative; display: grid; place-items: center; height: 110px; background: linear-gradient(135deg, var(--color-accent-mid), var(--color-accent-soft)); overflow: hidden; }
+.deal__cover > img.cover-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .deal__cover svg { width: 38px; height: 38px; color: oklch(100% 0 0 / 0.9); }
 .deal__points { position: absolute; left: calc(var(--space-sm) + 22px); bottom: var(--space-2xs); display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: oklch(100% 0 0 / 0.85); }
 .deal__dur { position: absolute; left: var(--space-sm); bottom: var(--space-2xs); writing-mode: vertical-rl; padding: 3px 2px; border-radius: 6px; background: oklch(100% 0 0 / 0.18); font-size: 10px; line-height: 1.2; letter-spacing: 0.04em; }
@@ -264,7 +266,7 @@ body { background: var(--color-paper-2); }
         <rect x="6" y="40" width="18" height="56"/><rect x="28" y="24" width="14" height="72"/><rect x="46" y="50" width="20" height="46"/><rect x="70" y="14" width="12" height="82"/><rect x="86" y="34" width="18" height="62"/><rect x="108" y="46" width="16" height="50"/><rect x="128" y="28" width="14" height="68"/>
       </svg>
       <div class="hero__spokes">
-        <span class="avatar" aria-hidden="true">代言</span>
+        <span class="avatar" aria-hidden="true"><img src="assets/avatars/spokesperson.jpg" alt="品牌代言人"></span>
         <span class="spokes-text">心飞姑娘 · 为自己代言</span>
       </div>
       <div class="hero__title">
@@ -348,9 +350,9 @@ body { background: var(--color-paper-2); }
     <div class="reco">
       <article class="deal" role="listitem">
         <div class="deal__cover">
+          <img class="cover-photo" src="assets/deals/deal-shoulder.jpg" alt="肩颈推拿实拍">
           <span class="deal__flag"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>限时秒杀</span>
           <span class="deal__drop"><small>直降</small>¥40</span>
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21c4 0 7-3.2 7-7.5C19 9 15.5 5 12 3c-3.5 2-7 6-7 10.5C5 17.8 8 21 12 21Z" stroke="currentColor" stroke-width="1.4"/></svg>
           <span class="deal__dur">80 分钟</span>
           <span class="deal__points"><span>✓ 祛湿通络</span><span>✓ 激活能量</span></span>
         </div>
