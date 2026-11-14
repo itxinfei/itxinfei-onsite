@@ -14,14 +14,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
 import com.xinfei.xfdj.common.error.SystemErrorCode;
 import com.xinfei.xfdj.modules.catalog.api.CatalogApi;
-import com.xinfei.xfdj.modules.catalog.entity.ServiceItem;
+import com.xinfei.xfdj.modules.catalog.api.dto.ServiceItemDTO;
 import com.xinfei.xfdj.modules.order.dto.OrderCalcReq;
 import com.xinfei.xfdj.modules.order.dto.OrderCalcResp;
 import com.xinfei.xfdj.modules.order.dto.OrderCancelReq;
@@ -45,8 +45,8 @@ import com.xinfei.xfdj.modules.order.mapper.OrderRefundMapper;
 import com.xinfei.xfdj.modules.order.service.OrderService;
 import com.xinfei.xfdj.modules.order.statemachine.OrderStateMachine;
 import com.xinfei.xfdj.modules.user.api.UserApi;
-import com.xinfei.xfdj.modules.user.entity.User;
-import com.xinfei.xfdj.modules.user.entity.UserAddress;
+import com.xinfei.xfdj.modules.user.api.dto.UserDTO;
+import com.xinfei.xfdj.modules.user.api.dto.UserAddressDTO;
 
 /**
  * 订单核心服务实现（08 §2.5）。
@@ -105,7 +105,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public OrderCalcResp calc(Long userId, OrderCalcReq req) {
-        ServiceItem service = catalogApi.getOnSaleById(req.serviceId());
+        ServiceItemDTO service = catalogApi.getOnSaleById(req.serviceId());
         long amount = service.getPrice();
         long travelFee = calcTravelFee(service);
         // M1 优惠券不抵扣（M3 营销模块生效）
@@ -122,7 +122,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(rollbackFor = Exception.class)
     public OrderCreateResp create(Long userId, OrderCreateReq req) {
         // 1. 校验项目上架 + 取价格
-        ServiceItem service = catalogApi.getOnSaleById(req.serviceId());
+        ServiceItemDTO service = catalogApi.getOnSaleById(req.serviceId());
 
         // 2. 校验预约时间为未来
         if (!req.appointTime().isAfter(LocalDateTime.now())) {
@@ -138,11 +138,11 @@ public class OrderServiceImpl implements OrderService {
         }
 
         // 4. 取用户 + 地址
-        User user = userApi.getById(userId);
+        UserDTO user = userApi.getById(userId);
         if (user == null) {
             throw new ParamException("用户不存在");
         }
-        UserAddress address = userApi.getAddressById(req.addressId());
+        UserAddressDTO address = userApi.getAddressById(req.addressId());
         if (address == null || !address.getUserId().equals(userId)) {
             throw new ParamException("地址不存在或不属于当前用户");
         }
@@ -351,7 +351,7 @@ public class OrderServiceImpl implements OrderService {
      * 出行费计算（07 §2 service.travel_fee_type）。
      * type=0 免 / 1 按距离（M1 固定兜底）/ 2 固定（解析 travelFeeRule.fixedFee）。
      */
-    private long calcTravelFee(ServiceItem service) {
+    private long calcTravelFee(ServiceItemDTO service) {
         int feeType = service.getTravelFeeType() == null ? 0 : service.getTravelFeeType();
         if (feeType == 0) {
             return 0L;
@@ -405,7 +405,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     /** 构建地址快照 JSON（下单时冻结，07 §2 order.address_snapshot）。 */
-    private String buildAddressSnapshot(UserAddress addr) {
+    private String buildAddressSnapshot(UserAddressDTO addr) {
         ObjectNode node = objectMapper.createObjectNode();
         node.put("name", addr.getName());
         node.put("mobile", addr.getMobile());

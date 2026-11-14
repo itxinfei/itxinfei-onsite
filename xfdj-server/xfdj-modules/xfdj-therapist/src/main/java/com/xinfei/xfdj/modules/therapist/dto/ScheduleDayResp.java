@@ -5,7 +5,7 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * 排班查询响应（08 §3.6 GET /api/v1/therapist/schedules?date=）。
+ * 排班查询响应（08 §3.6 GET /api/v1/therapist/schedule?date=）。
  *
  * <p>返回某日全部时段，按 time_slot_start 升序。
  *

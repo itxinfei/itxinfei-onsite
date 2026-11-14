@@ -25,7 +25,7 @@ import org.redisson.api.RedissonClient;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
 import com.xinfei.xfdj.common.web.PageResult;
@@ -44,9 +44,9 @@ import com.xinfei.xfdj.modules.order.mapper.OrderMapper;
 import com.xinfei.xfdj.modules.order.mapper.ReviewMapper;
 import com.xinfei.xfdj.modules.order.statemachine.OrderStateMachine;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
-import com.xinfei.xfdj.modules.therapist.entity.Therapist;
+import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
 import com.xinfei.xfdj.modules.user.api.UserApi;
-import com.xinfei.xfdj.modules.user.entity.User;
+import com.xinfei.xfdj.modules.user.api.dto.UserDTO;
 
 /**
  * 评价服务单测（08 §2.8）。
@@ -168,7 +168,7 @@ class ReviewServiceImplTest {
         review.setContent("很好");
         review.setIsAnonymous(0);
         when(reviewMapper.selectList(any())).thenReturn(List.of(review));
-        Therapist therapist = new Therapist();
+        TherapistDTO therapist = new TherapistDTO();
         therapist.setId(THERAPIST_A);
         therapist.setName("王师傅");
         when(therapistApi.getById(THERAPIST_A)).thenReturn(therapist);
@@ -254,7 +254,7 @@ class ReviewServiceImplTest {
         page.setRecords(List.of(review));
         page.setTotal(1);
         when(reviewMapper.selectPage(any(), any())).thenReturn(page);
-        User author = new User();
+        UserDTO author = new UserDTO();
         author.setNickname("王小明");
         when(userApi.getById(999L)).thenReturn(author);
         when(orderMapper.selectById(anyLong())).thenReturn(completedOrder(999L));

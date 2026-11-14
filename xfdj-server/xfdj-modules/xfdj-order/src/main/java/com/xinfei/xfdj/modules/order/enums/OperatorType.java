@@ -24,7 +24,10 @@ public enum OperatorType {
     ADMIN(4, "运营"),
 
     /** 系统（定时任务/回调/MQ 消费）。 */
-    SYSTEM(5, "系统");
+    SYSTEM(5, "系统"),
+
+    /** 商户代操作（08 §3 M1 双主体：商户 token 代技师履约，operator_id = 商户 ID）。 */
+    MERCHANT_DELEGATE(6, "商户代操作");
 
     private final int value;
     private final String label;

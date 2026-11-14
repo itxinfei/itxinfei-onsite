@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 /**
- * 排班批量设置请求（08 §3.6 POST /api/v1/therapist/schedules/batch-update）。
+ * 排班批量设置请求（08 §3.6 POST /api/v1/therapist/schedule/batch-update）。
  *
  * <p>语义为「按日覆盖」：以 date 为维度全量替换当日 slots，
  * 上传空数组等效于清空当日排班。Service 层校验：

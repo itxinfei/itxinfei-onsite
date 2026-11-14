@@ -22,7 +22,7 @@ import org.redisson.api.RedissonClient;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.xinfei.xfdj.modules.catalog.dto.BannerResp;
 import com.xinfei.xfdj.modules.catalog.dto.CityResp;
 import com.xinfei.xfdj.modules.catalog.entity.CityOpen;

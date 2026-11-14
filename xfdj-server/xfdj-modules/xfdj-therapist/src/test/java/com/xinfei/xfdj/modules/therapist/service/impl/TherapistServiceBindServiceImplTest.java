@@ -20,7 +20,7 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.modules.catalog.api.CatalogApi;
-import com.xinfei.xfdj.modules.catalog.entity.ServiceItem;
+import com.xinfei.xfdj.modules.catalog.api.dto.ServiceItemDTO;
 import com.xinfei.xfdj.modules.catalog.error.CatalogErrorCode;
 import com.xinfei.xfdj.modules.therapist.dto.ServiceBindReq;
 import com.xinfei.xfdj.modules.therapist.dto.TherapistServiceResp;
@@ -59,8 +59,8 @@ class TherapistServiceBindServiceImplTest {
         TableInfoHelper.initTableInfo(assistant, TherapistService.class);
     }
 
-    private ServiceItem item(Long id, String name, Long price, Integer durationMin) {
-        ServiceItem item = new ServiceItem();
+    private ServiceItemDTO item(Long id, String name, Long price, Integer durationMin) {
+        ServiceItemDTO item = new ServiceItemDTO();
         item.setId(id);
         item.setName(name);
         item.setPrice(price);

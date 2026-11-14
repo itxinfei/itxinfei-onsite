@@ -1,32 +1,28 @@
-package com.xinfei.xfdj.modules.therapist.util;
+package com.xinfei.xfdj.starter.satoken;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
-import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
-import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
-import com.xinfei.xfdj.modules.therapist.error.TherapistErrorCode;
-import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
-import com.xinfei.xfdj.starter.satoken.StpTherapistUtil;
 
 /**
- * 技师端身份上下文（08 §3 M1 双主体）。
+ * 技师端身份上下文（08 §3 M1 双主体；下沉 starter，无模块归属）。
  *
  * <p><b>身份来源</b>：Sa-Token 会话，不再信任请求头裸值（历史缺陷 O-78：
  * 原实现以 {@code X-Therapist-Id} 标识身份，任意人可伪造越权操作他人订单/资料）。
  * <ul>
  *   <li>技师本人：{@link StpTherapistUtil}(type=therapist) 登录态，loginId = therapist.id；</li>
  *   <li>商户代操作：{@link StpMerchantUtil} 登录态 + {@code X-Therapist-Id} 指定<b>目标</b>技师，
- *       经归属校验（该技师须属于当前商户，否则 30006）。</li>
+ *       经 {@link TherapistOwnershipVerifier} 做归属校验（越权由实现抛 30006）。</li>
  * </ul>
  *
- * <p>{@code X-Therapist-Id} 语义已由「身份来源」降级为「商户代操作的目标参数」，
- * 仅在商户会话下读取，技师本人会话忽略之，避免越权。
+ * <p>{@code X-Therapist-Id} 语义为「商户代操作的目标参数」，仅在商户会话下读取，
+ * 技师本人会话忽略之，避免越权。
  *
- * <p>事务性留痕（order_status_log.operator_type 区分 THERAPIST / MERCHANT_DELEGATE）
+ * <p>下沉 starter 的理由：order / therapist 两个业务模块都要用，若留在任一模块会触发
+ * Modulith 「跨模块访问非 api 包类型」违规（O-77）；starter 无模块归属，可被各模块复用。
+ * 事务留痕（order_status_log.operator_type 区分 THERAPIST / MERCHANT_DELEGATE）
  * 由 Service 层按 {@link #isMerchantDelegate()} 处理。
  *
  * @author xfdj
@@ -38,10 +34,10 @@ public class TherapistContext {
     /** 商户代操作时指定目标技师的参数（M1 过渡口径，仅商户会话生效）。 */
     private static final String HEADER_THERAPIST_ID = "X-Therapist-Id";
 
-    private final TherapistApi therapistApi;
+    private final TherapistOwnershipVerifier ownershipVerifier;
 
-    public TherapistContext(TherapistApi therapistApi) {
-        this.therapistApi = therapistApi;
+    public TherapistContext(TherapistOwnershipVerifier ownershipVerifier) {
+        this.ownershipVerifier = ownershipVerifier;
     }
 
     /**
@@ -76,22 +72,15 @@ public class TherapistContext {
     }
 
     /**
-     * 解析商户代操作的目标技师并校验归属（越权防护：跨商户抛 30006）。
+     * 解析商户代操作的目标技师并校验归属（越权防护 30006 由校验器抛出）。
      */
     private Long resolveDelegateTarget() {
         Long merchantId = StpMerchantUtil.getMerchantId();
-        if (merchantId == null) {
-            throw new BusinessException(TherapistErrorCode.MERCHANT_PERMISSION_DENIED);
-        }
         Long target = readHeaderTherapistId();
         if (target == null) {
             throw new ParamException("商户代操作需通过 X-Therapist-Id 指定目标技师");
         }
-        TherapistDTO therapist = therapistApi.getById(target);
-        if (therapist == null || therapist.getMerchantId() == null
-                || !therapist.getMerchantId().equals(merchantId)) {
-            throw new BusinessException(TherapistErrorCode.MERCHANT_PERMISSION_DENIED);
-        }
+        ownershipVerifier.requireOwnedByMerchant(merchantId, target);
         return target;
     }
 

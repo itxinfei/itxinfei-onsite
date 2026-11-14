@@ -11,17 +11,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
 import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.modules.catalog.api.CatalogApi;
-import com.xinfei.xfdj.modules.catalog.entity.ServiceItem;
+import com.xinfei.xfdj.modules.catalog.api.dto.ServiceItemDTO;
 import com.xinfei.xfdj.modules.order.dto.ReviewFeedResp;
 import com.xinfei.xfdj.modules.order.dto.ReviewListResp;
 import com.xinfei.xfdj.modules.order.dto.ReviewReplyReq;
@@ -38,9 +38,9 @@ import com.xinfei.xfdj.modules.order.mapper.ReviewMapper;
 import com.xinfei.xfdj.modules.order.service.ReviewService;
 import com.xinfei.xfdj.modules.order.statemachine.OrderStateMachine;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
-import com.xinfei.xfdj.modules.therapist.entity.Therapist;
+import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
 import com.xinfei.xfdj.modules.user.api.UserApi;
-import com.xinfei.xfdj.modules.user.entity.User;
+import com.xinfei.xfdj.modules.user.api.dto.UserDTO;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -206,7 +206,7 @@ public class ReviewServiceImpl implements ReviewService {
     private ReviewListResp toResp(Review review) {
         String therapistName = null;
         if (review.getTherapistId() != null) {
-            Therapist therapist = therapistApi.getById(review.getTherapistId());
+            TherapistDTO therapist = therapistApi.getById(review.getTherapistId());
             if (therapist != null) {
                 therapistName = therapist.getName();
             }
@@ -237,7 +237,7 @@ public class ReviewServiceImpl implements ReviewService {
     private ReviewFeedResp toFeedResp(Review review) {
         // 昵称脱敏：姓+*（空昵称降级"用户*"）
         String nickname = "用户*";
-        User user = userApi.getById(review.getUserId());
+        UserDTO user = userApi.getById(review.getUserId());
         if (user != null && user.getNickname() != null && !user.getNickname().isBlank()) {
             nickname = user.getNickname().charAt(0) + "*";
         }
@@ -245,7 +245,7 @@ public class ReviewServiceImpl implements ReviewService {
         ReviewFeedResp.ServiceBrief service = null;
         Order order = orderMapper.selectById(review.getOrderId());
         if (order != null) {
-            ServiceItem item = catalogApi.getById(order.getServiceId());
+            ServiceItemDTO item = catalogApi.getById(order.getServiceId());
             if (item != null) {
                 service = new ReviewFeedResp.ServiceBrief(
                         item.getName(),
@@ -282,7 +282,7 @@ public class ReviewServiceImpl implements ReviewService {
         }
         try {
             return objectMapper.readValue(json, new TypeReference<List<String>>() {});
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("评价图片 JSON 解析失败: {}", json, e);
             return List.of();
         }
@@ -325,7 +325,7 @@ public class ReviewServiceImpl implements ReviewService {
             List<ReviewFeedResp> list = objectMapper.convertValue(node.get("list"),
                     new TypeReference<List<ReviewFeedResp>>() {});
             return PageResult.of(total, page, pageSize, list);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("review-feed 缓存解析失败: {}", json, e);
             return null;
         }
@@ -352,7 +352,7 @@ public class ReviewServiceImpl implements ReviewService {
         if (review.getIsAnonymous() == null || review.getIsAnonymous() != 1) {
             // 非匿名：昵称脱敏 姓+*（空昵称降级"用户*"，同 feed 惯例）
             userName = "用户*";
-            User user = userApi.getById(review.getUserId());
+            UserDTO user = userApi.getById(review.getUserId());
             if (user != null && user.getNickname() != null && !user.getNickname().isBlank()) {
                 userName = user.getNickname().charAt(0) + "*";
             }

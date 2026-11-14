@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.modules.admin.dto.AuditLogResp;
 import com.xinfei.xfdj.modules.admin.entity.AuditLog;
@@ -151,7 +151,7 @@ public class AuditLogServiceImpl implements AuditLogService {
     private String toJson(Object obj) {
         try {
             return objectMapper.writeValueAsString(obj);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("JSON 序列化失败", e);
         }
     }

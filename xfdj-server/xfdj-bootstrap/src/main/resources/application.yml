@@ -53,7 +53,10 @@ mybatis-plus:
 
 sa-token:
   token-name: Authorization
-  prefix: Bearer
+  # Sa-Token 1.34+ 使用 token-prefix（旧名 prefix 已废弃不生效）；
+  # 设为 Bearer 后框架会剥离/补全 Authorization 头里的 "Bearer " 前缀，
+  # 兼容前端 uni-app/axios 标准的 Authorization: Bearer <token> 写法。
+  token-prefix: Bearer
   timeout: 604800 # 7 天（O-38① 裁决：token 绝对有效期，08 §2.1；框架级配置，不进 sys_config）
   active-timeout: -1
   is-concurrent: true

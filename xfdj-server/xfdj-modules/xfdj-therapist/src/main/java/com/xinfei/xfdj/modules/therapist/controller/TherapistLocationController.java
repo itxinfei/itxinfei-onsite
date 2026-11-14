@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
 import com.xinfei.xfdj.modules.therapist.dto.LocationReportReq;
-import com.xinfei.xfdj.modules.therapist.util.TherapistContext;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

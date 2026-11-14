@@ -16,9 +16,9 @@ import org.junit.jupiter.api.Test;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.modules.order.dto.WorkbenchResp;
 import com.xinfei.xfdj.modules.order.mapper.OrderMapper;
+import com.xinfei.xfdj.modules.order.error.DispatchErrorCode;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
-import com.xinfei.xfdj.modules.therapist.entity.Therapist;
-import com.xinfei.xfdj.modules.therapist.error.TherapistErrorCode;
+import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
 
 /**
  * 技师工作台单测（08 §3.3）。
@@ -44,8 +44,8 @@ class TherapistWorkbenchServiceImplTest {
         service = new TherapistWorkbenchServiceImpl(orderMapper, therapistApi);
     }
 
-    private Therapist sampleTherapist() {
-        Therapist t = new Therapist();
+    private TherapistDTO sampleTherapist() {
+        TherapistDTO t = new TherapistDTO();
         t.setId(THERAPIST_A);
         t.setName("王师傅");
         t.setMonthOrders(25);
@@ -59,7 +59,7 @@ class TherapistWorkbenchServiceImplTest {
         assertThatThrownBy(() -> service.getWorkbench(THERAPIST_A))
                 .isInstanceOf(BusinessException.class)
                 .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
-                        .isEqualTo(TherapistErrorCode.NOT_FOUND));
+                        .isEqualTo(DispatchErrorCode.THERAPIST_NOT_FOUND));
     }
 
     @Test
@@ -82,7 +82,7 @@ class TherapistWorkbenchServiceImplTest {
 
     @Test
     void getWorkbenchDefaultsNullMonthOrdersToZero() {
-        Therapist t = sampleTherapist();
+        TherapistDTO t = sampleTherapist();
         t.setMonthOrders(null);
         when(therapistApi.getById(THERAPIST_A)).thenReturn(t);
         when(orderMapper.countCompleted(eq(THERAPIST_A), any())).thenReturn(0L);

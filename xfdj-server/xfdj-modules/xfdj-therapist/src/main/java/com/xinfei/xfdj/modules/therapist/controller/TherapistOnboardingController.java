@@ -14,7 +14,7 @@ import com.xinfei.xfdj.modules.therapist.dto.OnboardingSubmitResp;
 import com.xinfei.xfdj.modules.therapist.dto.QualificationUploadReq;
 import com.xinfei.xfdj.modules.therapist.dto.QualificationUploadResp;
 import com.xinfei.xfdj.modules.therapist.service.TherapistOnboardingService;
-import com.xinfei.xfdj.modules.therapist.util.TherapistContext;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

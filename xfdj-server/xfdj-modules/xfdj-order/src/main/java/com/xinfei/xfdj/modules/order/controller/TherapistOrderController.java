@@ -8,7 +8,7 @@ import com.xinfei.xfdj.modules.order.dto.DispatchOrderResp;
 import com.xinfei.xfdj.modules.order.dto.RejectReq;
 import com.xinfei.xfdj.modules.order.service.DispatchService;
 import com.xinfei.xfdj.modules.order.service.FulfillmentService;
-import com.xinfei.xfdj.modules.therapist.util.TherapistContext;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;

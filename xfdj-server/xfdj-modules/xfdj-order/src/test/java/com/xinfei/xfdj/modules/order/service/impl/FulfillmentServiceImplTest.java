@@ -23,6 +23,7 @@ import com.xinfei.xfdj.modules.order.mapper.OrderMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderTrackMapper;
 import com.xinfei.xfdj.modules.order.statemachine.OrderStateMachine;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
@@ -64,7 +65,8 @@ class FulfillmentServiceImplTest {
                 mock(OrderItemMapper.class),
                 trackMapper,
                 stateMachine,
-                mock(TherapistApi.class));
+                mock(TherapistApi.class),
+                mock(TherapistContext.class));
     }
 
     /** MP Lambda 缓存初始化：纯单测不启动 Spring，LambdaWrapper 取列名需实体 TableInfo。 */

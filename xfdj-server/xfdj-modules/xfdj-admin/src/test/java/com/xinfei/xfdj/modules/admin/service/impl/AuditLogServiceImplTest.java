@@ -23,7 +23,8 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.modules.admin.dto.AuditLogResp;
 import com.xinfei.xfdj.modules.admin.entity.AuditLog;
@@ -50,7 +51,7 @@ class AuditLogServiceImplTest {
     @BeforeEach
     void setUp() {
         auditLogMapper = mock(AuditLogMapper.class);
-        service = new AuditLogServiceImpl(auditLogMapper, new ObjectMapper().findAndRegisterModules());
+        service = new AuditLogServiceImpl(auditLogMapper, JsonMapper.builder().findAndAddModules().build());
     }
 
     private AuditLog entry() {

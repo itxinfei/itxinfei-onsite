@@ -13,9 +13,9 @@ import com.xinfei.xfdj.modules.order.dto.RecommendResp;
 import com.xinfei.xfdj.modules.order.dto.ReviewFeedResp;
 import com.xinfei.xfdj.modules.order.service.ReviewService;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
-import com.xinfei.xfdj.modules.therapist.entity.Therapist;
+import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
 import com.xinfei.xfdj.modules.user.api.UserApi;
-import com.xinfei.xfdj.modules.user.entity.Notification;
+import com.xinfei.xfdj.modules.user.api.dto.NotificationDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -78,7 +78,7 @@ public class UserHomeController {
     public R<RecommendResp> recommend(
             @RequestParam(required = false) Integer cityId,
             @RequestParam(defaultValue = "10") int pageSize) {
-        List<Therapist> top = therapistApi.listTopRatedByCity(cityId, Math.min(pageSize, 20));
+        List<TherapistDTO> top = therapistApi.listTopRatedByCity(cityId, Math.min(pageSize, 20));
         List<RecommendResp.RecommendTherapist> therapists = top.stream()
                 .map(t -> new RecommendResp.RecommendTherapist(
                         String.valueOf(t.getId()),
@@ -102,7 +102,7 @@ public class UserHomeController {
             return R.ok(Collections.emptyList());
         }
         Long userId = StpUtil.getLoginIdAsLong();
-        List<Notification> notices = userApi.listAnnouncements(userId, 10);
+        List<NotificationDTO> notices = userApi.listAnnouncements(userId, 10);
         List<AnnouncementResp> list = notices.stream()
                 .map(n -> new AnnouncementResp(
                         String.valueOf(n.getId()),

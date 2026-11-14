@@ -28,7 +28,7 @@ import org.redisson.api.RedissonClient;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.infrastructure.config.ConfigService;
 import com.xinfei.xfdj.modules.order.dto.AssignReq;
@@ -45,7 +45,8 @@ import com.xinfei.xfdj.modules.order.mapper.OrderItemMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderMapper;
 import com.xinfei.xfdj.modules.order.statemachine.OrderStateMachine;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
-import com.xinfei.xfdj.modules.therapist.entity.Therapist;
+import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
+import com.xinfei.xfdj.starter.satoken.TherapistContext;
 
 /**
  * 派单服务单测（08 §4.4 / §3.4 / §5.5）。
@@ -79,7 +80,8 @@ class DispatchServiceImplTest {
         configService = mock(ConfigService.class);
         redissonClient = mock(RedissonClient.class);
         service = new DispatchServiceImpl(orderMapper, orderItemMapper,
-                stateMachine, therapistApi, configService, new ObjectMapper(), redissonClient);
+                stateMachine, therapistApi, configService, new ObjectMapper(), redissonClient,
+                mock(TherapistContext.class));
     }
 
     @BeforeAll
@@ -100,8 +102,8 @@ class DispatchServiceImplTest {
     }
 
     /** 合法技师：上岗 + 在线空闲 + 归属商户 A。 */
-    private Therapist validTherapist() {
-        Therapist t = new Therapist();
+    private TherapistDTO validTherapist() {
+        TherapistDTO t = new TherapistDTO();
         t.setId(THERAPIST_A);
         t.setMerchantId(MERCHANT_A);
         t.setStatus(1);
@@ -152,7 +154,7 @@ class DispatchServiceImplTest {
     @Test
     void assignRejectsTherapistNotOwnedByMerchant() {
         when(orderMapper.findByNo(ORDER_NO)).thenReturn(merchantOrder());
-        Therapist foreign = validTherapist();
+        TherapistDTO foreign = validTherapist();
         foreign.setMerchantId(MERCHANT_B); // 归属另一商户
         when(therapistApi.getById(THERAPIST_A)).thenReturn(foreign);
         assertThatThrownBy(() -> service.assign(MERCHANT_A, ORDER_NO,
@@ -165,7 +167,7 @@ class DispatchServiceImplTest {
     @Test
     void assignRejectsTherapistNotApproved() {
         when(orderMapper.findByNo(ORDER_NO)).thenReturn(merchantOrder());
-        Therapist pending = validTherapist();
+        TherapistDTO pending = validTherapist();
         pending.setStatus(0); // 待审核
         when(therapistApi.getById(THERAPIST_A)).thenReturn(pending);
         assertThatThrownBy(() -> service.assign(MERCHANT_A, ORDER_NO,
@@ -178,7 +180,7 @@ class DispatchServiceImplTest {
     @Test
     void assignRejectsOfflineTherapist() {
         when(orderMapper.findByNo(ORDER_NO)).thenReturn(merchantOrder());
-        Therapist offline = validTherapist();
+        TherapistDTO offline = validTherapist();
         offline.setOnlineStatus(0);
         when(therapistApi.getById(THERAPIST_A)).thenReturn(offline);
         assertThatThrownBy(() -> service.assign(MERCHANT_A, ORDER_NO,
@@ -191,7 +193,7 @@ class DispatchServiceImplTest {
     @Test
     void assignRejectsInServiceTherapist() {
         when(orderMapper.findByNo(ORDER_NO)).thenReturn(merchantOrder());
-        Therapist busy = validTherapist();
+        TherapistDTO busy = validTherapist();
         busy.setOnlineStatus(2); // 服务中
         when(therapistApi.getById(THERAPIST_A)).thenReturn(busy);
         assertThatThrownBy(() -> service.assign(MERCHANT_A, ORDER_NO,

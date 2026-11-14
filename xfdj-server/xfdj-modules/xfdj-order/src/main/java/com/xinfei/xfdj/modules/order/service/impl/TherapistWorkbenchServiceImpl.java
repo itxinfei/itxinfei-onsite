@@ -11,8 +11,8 @@ import com.xinfei.xfdj.modules.order.dto.WorkbenchResp;
 import com.xinfei.xfdj.modules.order.mapper.OrderMapper;
 import com.xinfei.xfdj.modules.order.service.TherapistWorkbenchService;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
-import com.xinfei.xfdj.modules.therapist.entity.Therapist;
-import com.xinfei.xfdj.modules.therapist.error.TherapistErrorCode;
+import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
+import com.xinfei.xfdj.modules.order.error.DispatchErrorCode;
 
 /**
  * 技师工作台服务实现（08 §3.3）。
@@ -36,9 +36,9 @@ public class TherapistWorkbenchServiceImpl implements TherapistWorkbenchService 
 
     @Override
     public WorkbenchResp getWorkbench(Long therapistId) {
-        Therapist therapist = therapistApi.getById(therapistId);
+        TherapistDTO therapist = therapistApi.getById(therapistId);
         if (therapist == null) {
-            throw new BusinessException(TherapistErrorCode.NOT_FOUND);
+            throw new BusinessException(DispatchErrorCode.THERAPIST_NOT_FOUND);
         }
 
         LocalDateTime todayStart = LocalDate.now().atStartOfDay();
