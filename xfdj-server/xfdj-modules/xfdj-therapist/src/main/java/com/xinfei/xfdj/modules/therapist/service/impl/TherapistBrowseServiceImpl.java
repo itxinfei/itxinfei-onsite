@@ -18,7 +18,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.modules.catalog.api.CatalogApi;
-import com.xinfei.xfdj.modules.catalog.entity.ServiceItem;
+import com.xinfei.xfdj.modules.catalog.api.dto.ServiceItemDTO;
 import com.xinfei.xfdj.modules.therapist.api.NearbyTherapistDTO;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
 import com.xinfei.xfdj.modules.therapist.dto.ScheduleDayResp;
@@ -237,7 +237,7 @@ public class TherapistBrowseServiceImpl implements TherapistBrowseService {
         Set<Long> serviceIds = allBindings.stream()
                 .map(TherapistService::getServiceId)
                 .collect(Collectors.toSet());
-        Map<Long, ServiceItem> itemCache = new HashMap<>();
+        Map<Long, ServiceItemDTO> itemCache = new HashMap<>();
         for (Long sid : serviceIds) {
             itemCache.put(sid, catalogApi.getById(sid));
         }
@@ -253,11 +253,11 @@ public class TherapistBrowseServiceImpl implements TherapistBrowseService {
     private TherapistListItemResp toCard(Therapist t, Set<Long> favoriteIds,
                                          Map<Long, BigDecimal> distanceMap,
                                          List<TherapistService> bindings,
-                                         Map<Long, ServiceItem> itemCache) {
+                                         Map<Long, ServiceItemDTO> itemCache) {
         List<TherapistListItemResp.ServiceBrief> services = bindings.stream()
                 .limit(CARD_SERVICE_LIMIT)
                 .map(ts -> {
-                    ServiceItem item = itemCache.get(ts.getServiceId());
+                    ServiceItemDTO item = itemCache.get(ts.getServiceId());
                     String name = item != null ? item.getName() : "";
                     Integer duration = item != null ? item.getDurationMin() : null;
                     String price = ts.getCustomPrice() != null

@@ -105,12 +105,12 @@ class UserAddressServiceImplTest {
 
     @Test
     void foreignAndMissingBothReportSameCode() {
-        // 防探测：不存在与无权同报 20033
+        // 防探测：不存在与无权同报 20034（24 v1.6，O-60 关闭）
         when(mapper.selectOne(any())).thenReturn(null);
         String updateCode = catchCode(() -> service.update(USER_A, ADDR_ID,
                 new UserAddressUpdateReq(null, null, null, null, null, null, null, null, null, null)));
         String deleteCode = catchCode(() -> service.delete(USER_A, ADDR_ID));
-        assertThat(updateCode).isEqualTo(deleteCode).isEqualTo("20033");
+        assertThat(updateCode).isEqualTo(deleteCode).isEqualTo("20034");
     }
 
     private String catchCode(Runnable action) {

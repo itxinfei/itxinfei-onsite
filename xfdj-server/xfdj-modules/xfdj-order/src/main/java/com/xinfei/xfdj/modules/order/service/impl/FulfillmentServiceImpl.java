@@ -194,6 +194,13 @@ public class FulfillmentServiceImpl implements FulfillmentService {
         return new OrderTrackResp(orderNo, order.getStatus(), therapist, tracks, currentLocation);
     }
 
+    @Override
+    public List<TrackPointResp> trackForMerchant(Long merchantId, String orderNo) {
+        // 商户归属校验（越权防护：仅本商户订单可查轨迹，含 GPS 坐标与拍照凭证）
+        requireMerchantOrder(merchantId, orderNo);
+        return track(orderNo);
+    }
+
     // ==================== 内部方法 ====================
 
     /** 查单并校验技师归属（越权防护）。 */
@@ -215,6 +222,18 @@ public class FulfillmentServiceImpl implements FulfillmentService {
             throw new BusinessException(OrderErrorCode.ORDER_NOT_FOUND);
         }
         if (!order.getUserId().equals(userId)) {
+            throw new BusinessException(OrderErrorCode.ORDER_NOT_FOUND);
+        }
+        return order;
+    }
+
+    /** 查单并校验商户归属（越权防护：不存在与无权同报，防探测）。 */
+    private Order requireMerchantOrder(Long merchantId, String orderNo) {
+        Order order = orderMapper.findByNo(orderNo);
+        if (order == null) {
+            throw new BusinessException(OrderErrorCode.ORDER_NOT_FOUND);
+        }
+        if (order.getMerchantId() == null || !order.getMerchantId().equals(merchantId)) {
             throw new BusinessException(OrderErrorCode.ORDER_NOT_FOUND);
         }
         return order;

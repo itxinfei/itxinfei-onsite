@@ -5,7 +5,7 @@ import java.util.List;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import com.xinfei.xfdj.common.web.R;
-import com.xinfei.xfdj.modules.merchant.satoken.StpMerchantUtil;
+import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
 import com.xinfei.xfdj.modules.order.dto.AssignReq;
 import com.xinfei.xfdj.modules.order.dto.DispatchOrderResp;
 import com.xinfei.xfdj.modules.order.dto.NearbyTherapistResp;
@@ -79,18 +79,18 @@ public class MerchantDispatchController {
         return R.ok(dispatchService.listByMerchant(StpMerchantUtil.getMerchantId(), status));
     }
 
-    /** 商户订单详情（越权防护：仅本商户可见）。 */
-    @GetMapping("/{orderNo}")
+    /** 商户订单详情（08 §4.5 GET /{orderNo}/detail；越权防护：仅本商户可见）。 */
+    @GetMapping("/{orderNo}/detail")
     @SaCheckLogin(type = "merchant")
     public R<OrderDetailResp> detail(@PathVariable String orderNo) {
         return R.ok(dispatchService.merchantDetail(StpMerchantUtil.getMerchantId(), orderNo));
     }
 
-    /** 履约轨迹查询（08 §4.5）。 */
+    /** 履约轨迹查询（08 §4.5；越权防护：仅本商户订单可查轨迹）。 */
     @GetMapping("/{orderNo}/track")
     @SaCheckLogin(type = "merchant")
     public R<List<TrackPointResp>> track(@PathVariable String orderNo) {
-        return R.ok(fulfillmentService.track(orderNo));
+        return R.ok(fulfillmentService.trackForMerchant(StpMerchantUtil.getMerchantId(), orderNo));
     }
 
     /** 商户催技师（零状态迁移，status∈[2,3]，频控 key 区分主体 m:，08 §4.4）。 */
@@ -100,7 +100,12 @@ public class MerchantDispatchController {
         return R.ok(dispatchService.urgeByMerchant(StpMerchantUtil.getMerchantId(), orderNo));
     }
 
-    /** 附近技师搜索（Redis GEO，08 §4.4 派单辅助）。 */
+    /**
+     * 附近技师搜索（Redis GEO，派单辅助）。
+     *
+     * <p><b>⚠️ 契约状态</b>：该路径未被 08 收录（08 §4.4 的 GEO 检索仅 C 端 {@code /customer/browse/services}），
+     * 已按 AGENTS §3.1 登记 45 §8 O-83 待裁（补 08 契约或下线），勿据此扩接口。
+     */
     @GetMapping("/nearby-therapists")
     @SaCheckLogin(type = "merchant")
     public R<List<NearbyTherapistResp>> nearbyTherapists(

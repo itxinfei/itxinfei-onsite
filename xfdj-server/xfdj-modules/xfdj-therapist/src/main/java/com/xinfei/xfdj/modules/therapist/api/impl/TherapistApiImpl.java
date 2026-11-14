@@ -10,19 +10,23 @@ import org.redisson.api.RedissonClient;
 import org.redisson.api.geo.GeoOrder;
 import org.redisson.api.geo.GeoSearchArgs;
 import org.redisson.api.geo.GeoUnit;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.modules.therapist.api.NearbyTherapistDTO;
-import com.xinfei.xfdj.modules.therapist.error.TherapistErrorCode;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
+import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
 import com.xinfei.xfdj.modules.therapist.entity.Therapist;
+import com.xinfei.xfdj.modules.therapist.error.TherapistErrorCode;
 import com.xinfei.xfdj.modules.therapist.mapper.TherapistMapper;
 
 /**
  * {@link TherapistApi} 实现：委托 TherapistMapper + Redisson GEO。
+ *
+ * <p>对外仅暴露契约 DTO（O-77）；实体 ↔ DTO 转换收敛在本类，模块内其它逻辑仍用实体。
  *
  * @author xfdj
  * @since 1.0.0
@@ -42,8 +46,8 @@ public class TherapistApiImpl implements TherapistApi {
     }
 
     @Override
-    public Therapist getById(Long id) {
-        return therapistMapper.selectById(id);
+    public TherapistDTO getById(Long id) {
+        return toDto(therapistMapper.selectById(id));
     }
 
     @Override
@@ -104,14 +108,15 @@ public class TherapistApiImpl implements TherapistApi {
     }
 
     @Override
-    public List<Therapist> listTopRatedByCity(Integer cityId, int limit) {
+    public List<TherapistDTO> listTopRatedByCity(Integer cityId, int limit) {
         // M1 简化：grade_score 降序取前 N（推荐算法 M2 补，36 §3.1）
-        return therapistMapper.selectList(
+        List<Therapist> therapists = therapistMapper.selectList(
                 new LambdaQueryWrapper<Therapist>()
                         .eq(Therapist::getStatus, 1)
                         .eq(cityId != null, Therapist::getCityId, cityId)
                         .orderByDesc(Therapist::getGradeScore)
                         .last("LIMIT " + limit));
+        return therapists.stream().map(this::toDto).toList();
     }
 
     @Override
@@ -134,5 +139,15 @@ public class TherapistApiImpl implements TherapistApi {
         therapistMapper.update(null, new LambdaUpdateWrapper<Therapist>()
                 .eq(Therapist::getId, therapistId)
                 .set(Therapist::getOnlineStatus, onlineStatus));
+    }
+
+    /** 实体 → 契约 DTO，null 安全。 */
+    private TherapistDTO toDto(Therapist therapist) {
+        if (therapist == null) {
+            return null;
+        }
+        TherapistDTO dto = new TherapistDTO();
+        BeanUtils.copyProperties(therapist, dto);
+        return dto;
     }
 }

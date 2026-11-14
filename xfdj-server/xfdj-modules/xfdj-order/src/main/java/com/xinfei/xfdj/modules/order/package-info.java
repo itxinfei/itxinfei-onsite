@@ -8,4 +8,7 @@
  * @author xfdj
  * @since 1.0.0
  */
+@ApplicationModule
 package com.xinfei.xfdj.modules.order;
+
+import org.springframework.modulith.ApplicationModule;

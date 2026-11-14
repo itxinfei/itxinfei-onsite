@@ -1,4 +1,4 @@
-package com.xinfei.xfdj.modules.admin.satoken;
+package com.xinfei.xfdj.starter.satoken;
 
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.stp.StpLogic;
@@ -10,7 +10,13 @@ import cn.dev33.satoken.stp.StpLogic;
  * {@code StpMerchantUtil} 的 token 互不干扰；运营端登录/登出/鉴权全走本工具，
  * Controller 侧用 {@code @SaCheckLogin(type = "admin")} 校验。
  *
- * <p>loginId = sys_user.id；RBAC 角色/权限经 {@code AdminStpInterfaceImpl} 加载。
+ * <p>loginId = sys_user.id；RBAC 角色/权限经 admin 模块 {@code AdminStpInterfaceImpl} 加载。
+ *
+ * <p><b>下沉说明</b>：运营端接口分散在 order / catalog / ticket 等业务模块
+ * （08 §5.5-§5.10 按域归属），若本工具留在 {@code xfdj-admin}，这些模块须反向依赖 admin；
+ * 而 admin 后续 S2/S3 需引用 OrderApi/MerchantApi（45 §8 O-68），将形成循环依赖。
+ * 故置于基础设施层 {@code xfdj-starter}，各模块共用同一 StpLogic 实例，
+ * RBAC 实现仍归 admin 模块（按 loginType 过滤，与本工具位置无关）。
  *
  * @author xfdj
  * @since 1.0.0

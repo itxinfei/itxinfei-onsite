@@ -2,15 +2,16 @@ package com.xinfei.xfdj.modules.user.api;
 
 import java.util.List;
 
-import com.xinfei.xfdj.modules.user.entity.Notification;
-import com.xinfei.xfdj.modules.user.entity.User;
-import com.xinfei.xfdj.modules.user.entity.UserAddress;
+import com.xinfei.xfdj.modules.user.api.dto.NotificationDTO;
+import com.xinfei.xfdj.modules.user.api.dto.UserAddressDTO;
+import com.xinfei.xfdj.modules.user.api.dto.UserDTO;
 
 /**
- * 用户域对外 API（Spring Modulith 跨模块契约，13 §16.1）。
+ * 用户域对外 API（Spring Modulith 跨模块契约，13 §16.1：api = 接口 + DTO）。
  *
- * <p>归 xfdj-user 模块暴露；xfdj-auth 等其他模块须经本接口操作用户，
- * 不得直接注入 {@code UserMapper}（AGENTS.md §6.1 模块所有权）。
+ * <p>归 xfdj-user 模块暴露；xfdj-auth / xfdj-order 等其他模块须经本接口操作用户，
+ * 不得直接注入 {@code UserMapper}（AGENTS.md §6.1 模块所有权），
+ * 亦不得依赖 {@code user.entity.*} 实体（O-77：契约仅暴露 DTO）。
  *
  * @author xfdj
  * @since 1.0.0
@@ -18,27 +19,27 @@ import com.xinfei.xfdj.modules.user.entity.UserAddress;
 public interface UserApi {
 
     /** 按 ID 查询用户。 */
-    User getById(Long id);
+    UserDTO getById(Long id);
 
     /** 按微信 openid 查询用户（uk_openid 唯一）。 */
-    User getByOpenid(String openid);
+    UserDTO getByOpenid(String openid);
 
     /** 按手机号查询用户（uk_mobile 唯一）。 */
-    User getByMobile(String mobile);
+    UserDTO getByMobile(String mobile);
 
     /** 新增用户（登录注册场景，应用侧生成雪花 ID）。 */
-    void insert(User user);
+    void insert(UserDTO user);
 
     /** 按 ID 更新用户（非空字段更新）。 */
-    void updateById(User user);
+    void updateById(UserDTO user);
 
     /**
      * 按 ID 查询用户地址（order 模块下单时取地址快照）。
      *
      * @param id 地址 ID
-     * @return 地址实体，不存在返回 null
+     * @return 地址 DTO，不存在返回 null
      */
-    UserAddress getAddressById(Long id);
+    UserAddressDTO getAddressById(Long id);
 
     /**
      * 查询用户已收藏的技师 ID 集合（C 端技师列表/详情 isFavorite 标记，08 §2.3）。
@@ -56,7 +57,7 @@ public interface UserApi {
      *
      * @param userId 用户 ID
      * @param limit  条数上限
-     * @return 通知实体列表，空返回空列表
+     * @return 通知 DTO 列表，空返回空列表
      */
-    List<Notification> listAnnouncements(Long userId, int limit);
+    List<NotificationDTO> listAnnouncements(Long userId, int limit);
 }

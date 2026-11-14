@@ -1,5 +1,7 @@
 package com.xinfei.xfdj.modules.ticket.dto;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -13,9 +15,11 @@ import jakarta.validation.constraints.Size;
  */
 public record TicketExecuteReq(
 
-        Long refundAmount,
+        /** 退款金额上限：100 万元（分），防超大金额误录（P0 安全审查）。 */
+        @Positive @Max(100_000_000L) Long refundAmount,
 
-        Long compensationAmount,
+        /** 赔付金额上限：100 万元（分），防超大金额误录（P0 安全审查）。 */
+        @Positive @Max(100_000_000L) Long compensationAmount,
 
         @Size(max = 1024) String executeNote
 ) {

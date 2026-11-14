@@ -20,36 +20,37 @@ import lombok.RequiredArgsConstructor;
 /**
  * 技师排班接口（08 §3.6）。
  *
- * <p>M1 过渡：以请求头 X-Therapist-Id 标识身份（同入驻接口）。
- * batch-update 为按日覆盖语义；rest 为批量清空指定日期。
+ * <p>鉴权：全局拦截器对 {@code /api/v1/therapist/**} 做双主体登录态兜底（08 §3）；
+ * 身份经 {@link TherapistContext} 从会话取。batch-update 为按日覆盖语义；rest 为批量清空指定日期。
  *
  * @author xfdj
  * @since 1.0.0
  */
 @RestController
-@RequestMapping("/api/v1/therapist/schedules")
+@RequestMapping("/api/v1/therapist/schedule")
 @RequiredArgsConstructor
 public class TherapistScheduleController {
 
     private final TherapistScheduleService scheduleService;
+    private final TherapistContext therapistContext;
 
     /** 查询某日排班。 */
     @GetMapping
     public R<ScheduleDayResp> getSchedules(@RequestParam String date) {
-        return R.ok(scheduleService.getSchedules(TherapistContext.requireTherapistId(), date));
+        return R.ok(scheduleService.getSchedules(therapistContext.requireTherapistId(), date));
     }
 
     /** 批量设置排班（按日覆盖）。 */
     @PostMapping("/batch-update")
     public R<Void> batchUpdate(@Valid @RequestBody ScheduleBatchUpdateReq req) {
-        scheduleService.batchUpdate(TherapistContext.requireTherapistId(), req);
+        scheduleService.batchUpdate(therapistContext.requireTherapistId(), req);
         return R.ok();
     }
 
     /** 设置休息（批量清空指定日期排班）。 */
     @PostMapping("/rest")
     public R<Void> rest(@Valid @RequestBody ScheduleRestReq req) {
-        scheduleService.rest(TherapistContext.requireTherapistId(), req);
+        scheduleService.rest(therapistContext.requireTherapistId(), req);
         return R.ok();
     }
 }

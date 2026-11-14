@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Tag(name = "C 端-工单")
 @RestController
-@RequestMapping("/api/v1/user/cs/tickets")
+@RequestMapping("/api/v1/customer/cs/tickets")
 public class UserTicketController {
 
     private final TicketService ticketService;

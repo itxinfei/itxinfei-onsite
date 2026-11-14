@@ -33,7 +33,7 @@ import com.xinfei.xfdj.modules.admin.mapper.SysRoleMapper;
 import com.xinfei.xfdj.modules.admin.mapper.SysRolePermissionMapper;
 import com.xinfei.xfdj.modules.admin.mapper.SysUserMapper;
 import com.xinfei.xfdj.modules.admin.mapper.SysUserRoleMapper;
-import com.xinfei.xfdj.modules.admin.satoken.StpAdminUtil;
+import com.xinfei.xfdj.starter.satoken.StpAdminUtil;
 
 /**
  * 运营认证服务单测（08 §5.1；O-67 凭证错误码 20001 兜底＋防账号枚举）。

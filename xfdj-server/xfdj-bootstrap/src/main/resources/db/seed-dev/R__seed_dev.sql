@@ -5,7 +5,7 @@
 -- 幂等策略：固定造数 ID 段，重跑先按 ID 段带 WHERE 删除再插入；
 --           不触碰 V1_1 基础种子小 ID 与应用侧雪花 ID 数据
 -- ID 段约定（BIGINT UNSIGNED，99 开头 19 位，远离雪花 ID 实际产出区间）：
---   user 9900000000000000001+ / address ...1000001+ / merchant ...2000001+ /
+--   user 9200000000000000001+ / address ...1000001+ / merchant ...2000001+ /
 --   merchant_account ...3000001+ / merchant_staff ...4000001+ / therapist ...5000001+ /
 --   therapist_schedule ...6000001+ / service ...7000001+ / therapist_service ...8000001+
 -- 数据声明：手机号全虚构（135-139 段连号）、无身份证/银行卡/真实密钥、
@@ -16,24 +16,24 @@
 -- ============================================================
 
 -- ── 清理（子表先于父表；全部带 WHERE，仅删造数 ID 段）────────────
-DELETE FROM `therapist_service` WHERE id BETWEEN 9900000000008000001 AND 9900000000008000100;
-DELETE FROM `therapist_schedule` WHERE id BETWEEN 9900000000006000001 AND 9900000000006000100;
-DELETE FROM `therapist`          WHERE id BETWEEN 9900000000005000001 AND 9900000000005000100;
-DELETE FROM `merchant_staff`     WHERE id BETWEEN 9900000000004000001 AND 9900000000004000100;
-DELETE FROM `merchant_account`   WHERE id BETWEEN 9900000000003000001 AND 9900000000003000100;
-DELETE FROM `merchant`           WHERE id BETWEEN 9900000000002000001 AND 9900000000002000100;
-DELETE FROM `user_address`       WHERE id BETWEEN 9900000000001000001 AND 9900000000001000100;
-DELETE FROM `user`               WHERE id BETWEEN 9900000000000000001 AND 9900000000000000100;
-DELETE FROM `service`            WHERE id BETWEEN 9900000000007000001 AND 9900000000007000100;
+DELETE FROM `therapist_service` WHERE id BETWEEN 9200000000008000001 AND 9200000000008000101;
+DELETE FROM `therapist_schedule` WHERE id BETWEEN 9200000000006000001 AND 9200000000006000101;
+DELETE FROM `therapist`          WHERE id BETWEEN 9200000000005000001 AND 9200000000005000101;
+DELETE FROM `merchant_staff`     WHERE id BETWEEN 9200000000004000001 AND 9200000000004000101;
+DELETE FROM `merchant_account`   WHERE id BETWEEN 9200000000003000001 AND 9200000000003000101;
+DELETE FROM `merchant`           WHERE id BETWEEN 9200000000002000001 AND 9200000000002000101;
+DELETE FROM `user_address`       WHERE id BETWEEN 9200000000001000001 AND 9200000000001000101;
+DELETE FROM `user`               WHERE id BETWEEN 9200000000000000001 AND 9200000000000000101;
+DELETE FROM `service`            WHERE id BETWEEN 9200000000007000001 AND 9200000000007000101;
 
 -- ── 1. user ×100（状态/性别/注册城市分散；武汉 420100 为主）─────
+INSERT INTO `user`
+    (`id`, `mobile`, `nickname`, `gender`, `status`, `register_city_id`, `first_login_at`, `last_login_at`)
 WITH RECURSIVE seq(n) AS (
     SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
 )
-INSERT INTO `user`
-    (`id`, `mobile`, `nickname`, `gender`, `status`, `register_city_id`, `first_login_at`, `last_login_at`)
 SELECT
-    9900000000000000001 + n,
+    9200000000000000001 + n,
     CONCAT('139', LPAD(n, 8, '0')),
     CONCAT('测试用户', LPAD(n, 3, '0')),
     (n MOD 3),
@@ -44,15 +44,15 @@ SELECT
 FROM seq;
 
 -- ── 2. user_address ×100（每用户一条默认地址，uk_user_default 不冲突）──
-WITH RECURSIVE seq(n) AS (
-    SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
-)
 INSERT INTO `user_address`
     (`id`, `user_id`, `name`, `mobile`, `province`, `city`, `district`, `street`, `address`,
      `longitude`, `latitude`, `is_default`)
+WITH RECURSIVE seq(n) AS (
+    SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
+)
 SELECT
-    9900000000001000001 + n,
-    9900000000000000001 + n,
+    9200000000001000001 + n,
+    9200000000000000001 + n,
     CONCAT('联系人', LPAD(n, 3, '0')),
     CONCAT('139', LPAD(n, 8, '0')),
     '湖北省',
@@ -66,18 +66,18 @@ SELECT
 FROM seq;
 
 -- ── 3. merchant ×100（70 个体 + 30 企业，对齐 07 §6 构成；前 70 关联 C 端账号）──
-WITH RECURSIVE seq(n) AS (
-    SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
-)
 INSERT INTO `merchant`
     (`id`, `merchant_name`, `merchant_type`, `user_id`, `mobile`, `contact_name`,
      `city_id`, `city_name`, `district`, `address`, `longitude`, `latitude`,
      `business_hours`, `status`, `joined_at`)
+WITH RECURSIVE seq(n) AS (
+    SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
+)
 SELECT
-    9900000000002000001 + n,
+    9200000000002000001 + n,
     CONCAT(CASE WHEN n <= 70 THEN '个体技师工作室' ELSE '企业康养连锁' END, LPAD(n, 3, '0')),
     CASE WHEN n <= 70 THEN 1 ELSE 2 END,
-    CASE WHEN n <= 70 THEN 9900000000000000001 + n ELSE NULL END,
+    CASE WHEN n <= 70 THEN 9200000000000000001 + n ELSE NULL END,
     CONCAT('137', LPAD(n, 8, '0')),
     CONCAT('商户联系人', LPAD(n, 3, '0')),
     420100,
@@ -92,22 +92,22 @@ SELECT
 FROM seq;
 
 -- ── 4. merchant_account ×100（与商户一一对应，金额留默认 0 由业务事件驱动）──
+INSERT INTO `merchant_account` (`id`, `merchant_id`)
 WITH RECURSIVE seq(n) AS (
     SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
 )
-INSERT INTO `merchant_account` (`id`, `merchant_id`)
-SELECT 9900000000003000001 + n, 9900000000002000001 + n
+SELECT 9200000000003000001 + n, 9200000000002000001 + n
 FROM seq;
 
 -- ── 5. merchant_staff ×100（每商户一个店长 role=1，示例 BCrypt=admin123）──
+INSERT INTO `merchant_staff`
+    (`id`, `merchant_id`, `name`, `mobile`, `role`, `password_hash`, `status`)
 WITH RECURSIVE seq(n) AS (
     SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
 )
-INSERT INTO `merchant_staff`
-    (`id`, `merchant_id`, `name`, `mobile`, `role`, `password_hash`, `status`)
 SELECT
-    9900000000004000001 + n,
-    9900000000002000001 + n,
+    9200000000004000001 + n,
+    9200000000002000001 + n,
     CONCAT('店长', LPAD(n, 3, '0')),
     CONCAT('136', LPAD(n, 8, '0')),
     1,
@@ -116,14 +116,14 @@ SELECT
 FROM seq;
 
 -- ── 6. service ×100（类目轮换 V1_1 category 1-5；平台发布 merchant_id=NULL）──
-WITH RECURSIVE seq(n) AS (
-    SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
-)
 INSERT INTO `service`
     (`id`, `category_id`, `city_id`, `merchant_id`, `name`, `duration_min`,
      `price`, `original_price`, `travel_fee_type`, `tags`, `status`)
+WITH RECURSIVE seq(n) AS (
+    SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
+)
 SELECT
-    9900000000007000001 + n,
+    9200000000007000001 + n,
     (n MOD 5) + 1,
     0,
     NULL,
@@ -138,17 +138,17 @@ SELECT
 FROM seq;
 
 -- ── 7. therapist ×100（前 70 个体关联 user，后 30 企业技师归属 71-100 号商户）──
-WITH RECURSIVE seq(n) AS (
-    SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
-)
 INSERT INTO `therapist`
     (`id`, `merchant_id`, `user_id`, `name`, `gender`, `mobile`, `work_years`, `level`,
      `grade_score`, `rating_count`, `total_orders`, `month_orders`, `status`, `online_status`,
      `city_id`, `service_radius`)
+WITH RECURSIVE seq(n) AS (
+    SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
+)
 SELECT
-    9900000000005000001 + n,
-    CASE WHEN n <= 70 THEN NULL ELSE 9900000000002000001 + n END,
-    CASE WHEN n <= 70 THEN 9900000000000000001 + n ELSE NULL END,
+    9200000000005000001 + n,
+    CASE WHEN n <= 70 THEN NULL ELSE 9200000000002000001 + n END,
+    CASE WHEN n <= 70 THEN 9200000000000000001 + n ELSE NULL END,
     CONCAT('技师', LPAD(n, 3, '0')),
     CASE WHEN n MOD 2 = 0 THEN 1 ELSE 2 END,
     CONCAT('135', LPAD(n, 8, '0')),
@@ -165,14 +165,14 @@ SELECT
 FROM seq;
 
 -- ── 8. therapist_schedule ×100（每技师未来第 n%14 天一条可约排班，uk 不冲突）──
+INSERT INTO `therapist_schedule`
+    (`id`, `therapist_id`, `schedule_date`, `time_slot_start`, `time_slot_end`, `is_available`)
 WITH RECURSIVE seq(n) AS (
     SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
 )
-INSERT INTO `therapist_schedule`
-    (`id`, `therapist_id`, `schedule_date`, `time_slot_start`, `time_slot_end`, `is_available`)
 SELECT
-    9900000000006000001 + n,
-    9900000000005000001 + n,
+    9200000000006000001 + n,
+    9200000000005000001 + n,
     DATE_ADD(CURDATE(), INTERVAL (n MOD 14) DAY),
     '09:00:00',
     '18:00:00',
@@ -180,15 +180,15 @@ SELECT
 FROM seq;
 
 -- ── 9. therapist_service ×100（技师 n 挂服务 n，uk_therapist_service 不冲突）──
+INSERT INTO `therapist_service`
+    (`id`, `therapist_id`, `service_id`, `custom_price`, `is_visible`)
 WITH RECURSIVE seq(n) AS (
     SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
 )
-INSERT INTO `therapist_service`
-    (`id`, `therapist_id`, `service_id`, `custom_price`, `is_visible`)
 SELECT
-    9900000000008000001 + n,
-    9900000000005000001 + n,
-    9900000000007000001 + n,
+    9200000000008000001 + n,
+    9200000000005000001 + n,
+    9200000000007000001 + n,
     NULL,
     1
 FROM seq;

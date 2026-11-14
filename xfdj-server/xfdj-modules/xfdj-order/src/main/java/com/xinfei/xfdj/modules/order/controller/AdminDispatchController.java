@@ -1,7 +1,7 @@
 package com.xinfei.xfdj.modules.order.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
-import cn.dev33.satoken.stp.StpUtil;
+import com.xinfei.xfdj.starter.satoken.StpAdminUtil;
 import com.xinfei.xfdj.common.web.R;
 import com.xinfei.xfdj.modules.order.dto.AssignReq;
 import com.xinfei.xfdj.modules.order.service.DispatchService;
@@ -34,9 +34,9 @@ public class AdminDispatchController {
 
     /** 强制指派技师（1→2，绕过商户归属校验，08 §5.5）。 */
     @PostMapping("/{orderNo}/force-assign")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<String> forceAssign(@PathVariable String orderNo, @Valid @RequestBody AssignReq req) {
-        long adminId = StpUtil.getLoginIdAsLong();
+        long adminId = StpAdminUtil.getLoginIdAsLong();
         dispatchService.forceAssign(adminId, orderNo, req);
         return R.ok("强制指派成功");
     }

@@ -32,24 +32,27 @@ public class TherapistProfileController {
 
     private final TherapistProfileService profileService;
     private final TherapistServiceBindService bindService;
+    private final TherapistContext therapistContext;
 
     public TherapistProfileController(TherapistProfileService profileService,
-                                      TherapistServiceBindService bindService) {
+                                      TherapistServiceBindService bindService,
+                                      TherapistContext therapistContext) {
         this.profileService = profileService;
         this.bindService = bindService;
+        this.therapistContext = therapistContext;
     }
 
     /** 我的资料（08 §3.8）。 */
     @GetMapping("/profile")
     public R<TherapistProfileResp> getProfile() {
-        long therapistId = TherapistContext.requireTherapistId();
+        long therapistId = therapistContext.requireTherapistId();
         return R.ok(profileService.getProfile(therapistId));
     }
 
     /** 修改资料——服务半径/简介/专长标签（08 §3.8）。 */
     @PutMapping("/profile")
     public R<Void> updateProfile(@Valid @RequestBody TherapistProfileUpdateReq req) {
-        long therapistId = TherapistContext.requireTherapistId();
+        long therapistId = therapistContext.requireTherapistId();
         profileService.updateProfile(therapistId, req);
         return R.ok();
     }
@@ -57,14 +60,14 @@ public class TherapistProfileController {
     /** 我的服务项目（08 §3.8）。 */
     @GetMapping("/services")
     public R<List<TherapistServiceResp>> listServices() {
-        long therapistId = TherapistContext.requireTherapistId();
+        long therapistId = therapistContext.requireTherapistId();
         return R.ok(bindService.listBound(therapistId));
     }
 
     /** 绑定服务项目（08 §3.8）。 */
     @PostMapping("/services/bind")
     public R<Void> bindService(@Valid @RequestBody ServiceBindReq req) {
-        long therapistId = TherapistContext.requireTherapistId();
+        long therapistId = therapistContext.requireTherapistId();
         bindService.bind(therapistId, req);
         return R.ok();
     }

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.xinfei.xfdj.common.web.R;
-import com.xinfei.xfdj.modules.merchant.satoken.StpMerchantUtil;
+import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
 import com.xinfei.xfdj.modules.therapist.dto.MerchantTherapistResp;
 import com.xinfei.xfdj.modules.therapist.dto.TherapistAuditReq;
 import com.xinfei.xfdj.modules.therapist.service.MerchantTherapistService;

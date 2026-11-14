@@ -17,7 +17,7 @@ import com.xinfei.xfdj.modules.merchant.error.MerchantErrorCode;
 import com.xinfei.xfdj.modules.merchant.mapper.MerchantMapper;
 import com.xinfei.xfdj.modules.merchant.mapper.MerchantQualificationMapper;
 import com.xinfei.xfdj.modules.merchant.mapper.MerchantStaffMapper;
-import com.xinfei.xfdj.modules.merchant.satoken.StpMerchantUtil;
+import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
 import com.xinfei.xfdj.modules.merchant.service.MerchantAuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

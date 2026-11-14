@@ -25,15 +25,17 @@ import com.xinfei.xfdj.modules.therapist.util.TherapistContext;
 public class TherapistIncomeController {
 
     private final TherapistIncomeService incomeService;
+    private final TherapistContext therapistContext;
 
-    public TherapistIncomeController(TherapistIncomeService incomeService) {
+    public TherapistIncomeController(TherapistIncomeService incomeService, TherapistContext therapistContext) {
         this.incomeService = incomeService;
+        this.therapistContext = therapistContext;
     }
 
     /** 收入概览（本月/累计/待结算，08 §3.7）。 */
     @GetMapping("/summary")
     public R<IncomeSummaryResp> summary() {
-        long therapistId = TherapistContext.requireTherapistId();
+        long therapistId = therapistContext.requireTherapistId();
         return R.ok(incomeService.getSummary(therapistId));
     }
 
@@ -42,7 +44,7 @@ public class TherapistIncomeController {
     public R<PageResult<IncomeEntryResp>> entries(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
-        long therapistId = TherapistContext.requireTherapistId();
+        long therapistId = therapistContext.requireTherapistId();
         return R.ok(incomeService.getEntries(therapistId, page, pageSize));
     }
 }

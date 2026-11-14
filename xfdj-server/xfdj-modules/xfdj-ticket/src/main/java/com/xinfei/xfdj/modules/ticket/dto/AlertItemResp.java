@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 预警中心告警项响应（11 Week4 任务 5：3 类告警规则实时计算）。
  *
@@ -25,6 +28,7 @@ public record AlertItemResp(
 
         Integer priority,
 
+        @JsonSerialize(using = ToStringSerializer.class)
         Long targetId,
 
         String targetName,

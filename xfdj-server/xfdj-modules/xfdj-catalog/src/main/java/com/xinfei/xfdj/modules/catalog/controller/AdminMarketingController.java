@@ -19,6 +19,7 @@ import com.xinfei.xfdj.modules.catalog.dto.CouponTemplateResp;
 import com.xinfei.xfdj.modules.catalog.service.AdminMarketingService;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -41,16 +42,18 @@ public class AdminMarketingController {
 
     private final AdminMarketingService adminMarketingService;
 
-    /** 创建优惠券模板（08 §5.8）。 */
+    /** 创建优惠券模板（08 §5.8；资金工具，需 marketing:coupon 权限）。 */
     @PostMapping("/coupon/template/create")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
+    @SaCheckPermission("marketing:coupon")
     public R<String> createCouponTemplate(@Valid @RequestBody CouponTemplateReq req) {
         return R.ok(adminMarketingService.createCouponTemplate(req));
     }
 
-    /** 修改/上下架优惠券模板（08 §5.8）。 */
+    /** 修改/上下架优惠券模板（08 §5.8；资金工具，需 marketing:coupon 权限）。 */
     @PutMapping("/coupon/template/{id}")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
+    @SaCheckPermission("marketing:coupon")
     public R<Void> updateCouponTemplate(@PathVariable Long id, @Valid @RequestBody CouponTemplateReq req) {
         adminMarketingService.updateCouponTemplate(id, req);
         return R.ok();
@@ -58,23 +61,24 @@ public class AdminMarketingController {
 
     /** 优惠券模板列表（08 §5.8）。 */
     @GetMapping("/coupon/templates")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<PageResult<CouponTemplateResp>> couponTemplates(@RequestParam(required = false) Integer status,
                                                             @RequestParam(defaultValue = "1") int page,
                                                             @RequestParam(defaultValue = "20") int pageSize) {
         return R.ok(adminMarketingService.couponTemplates(status, page, pageSize));
     }
 
-    /** 创建营销活动（08 §5.8）。 */
+    /** 创建营销活动（08 §5.8；M1 借用 marketing:coupon，M2 拆独立活动权限码）。 */
     @PostMapping("/activity/create")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
+    @SaCheckPermission("marketing:coupon")
     public R<String> createActivity(@Valid @RequestBody ActivityReq req) {
         return R.ok(adminMarketingService.createActivity(req));
     }
 
     /** 修改/启停营销活动（08 §5.8）。 */
     @PutMapping("/activity/{id}")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<Void> updateActivity(@PathVariable Long id, @Valid @RequestBody ActivityReq req) {
         adminMarketingService.updateActivity(id, req);
         return R.ok();
@@ -82,24 +86,26 @@ public class AdminMarketingController {
 
     /** 营销活动列表（08 §5.8）。 */
     @GetMapping("/activity/list")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
     public R<PageResult<ActivityResp>> activityList(@RequestParam(required = false) Integer status,
                                                    @RequestParam(defaultValue = "1") int page,
                                                    @RequestParam(defaultValue = "20") int pageSize) {
         return R.ok(adminMarketingService.activityList(status, page, pageSize));
     }
 
-    /** 上线活动（含定时开始，08 §5.8）。 */
+    /** 上线活动（含定时开始，08 §5.8；M1 借用 marketing:coupon，M2 拆独立活动权限码）。 */
     @PutMapping("/activity/{id}/online")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
+    @SaCheckPermission("marketing:coupon")
     public R<Void> onlineActivity(@PathVariable Long id, @RequestBody(required = false) ActivityOnlineReq req) {
         adminMarketingService.onlineActivity(id, req);
         return R.ok();
     }
 
-    /** 手动下线活动（08 §5.8）。 */
+    /** 手动下线活动（08 §5.8；M1 借用 marketing:coupon，M2 拆独立活动权限码）。 */
     @PutMapping("/activity/{id}/offline")
-    @SaCheckLogin
+    @SaCheckLogin(type = "admin")
+    @SaCheckPermission("marketing:coupon")
     public R<Void> offlineActivity(@PathVariable Long id) {
         adminMarketingService.offlineActivity(id);
         return R.ok();

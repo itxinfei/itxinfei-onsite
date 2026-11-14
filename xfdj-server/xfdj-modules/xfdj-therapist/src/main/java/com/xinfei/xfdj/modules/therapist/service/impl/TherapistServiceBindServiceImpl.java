@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.xinfei.xfdj.modules.catalog.api.CatalogApi;
-import com.xinfei.xfdj.modules.catalog.entity.ServiceItem;
+import com.xinfei.xfdj.modules.catalog.api.dto.ServiceItemDTO;
 import com.xinfei.xfdj.modules.therapist.dto.ServiceBindReq;
 import com.xinfei.xfdj.modules.therapist.dto.TherapistServiceResp;
 import com.xinfei.xfdj.modules.therapist.entity.TherapistService;
@@ -80,7 +80,7 @@ public class TherapistServiceBindServiceImpl implements TherapistServiceBindServ
     }
 
     private TherapistServiceResp toResp(TherapistService ts) {
-        ServiceItem item = catalogApi.getById(ts.getServiceId());
+        ServiceItemDTO item = catalogApi.getById(ts.getServiceId());
         // M1 简化：项目被物理清理时（理论不发生，service 软删）名称兜底空串
         String name = item != null ? item.getName() : "";
         String defaultPrice = item != null && item.getPrice() != null

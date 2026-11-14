@@ -1,10 +1,10 @@
 package com.xinfei.xfdj.modules.user.service.impl;
 
 import com.xinfei.xfdj.common.error.BusinessException;
-import com.xinfei.xfdj.modules.user.api.UserApi;
+import com.xinfei.xfdj.modules.user.api.dto.UserDTO;
 import com.xinfei.xfdj.modules.user.dto.ProfileUpdateReq;
 import com.xinfei.xfdj.modules.user.dto.UserProfileResp;
-import com.xinfei.xfdj.modules.user.entity.User;
+import com.xinfei.xfdj.modules.user.api.UserApi;
 import com.xinfei.xfdj.modules.user.error.UserErrorCode;
 import com.xinfei.xfdj.modules.user.service.UserProfileService;
 import org.springframework.stereotype.Service;
@@ -29,7 +29,7 @@ public class UserProfileServiceImpl implements UserProfileService {
 
     @Override
     public UserProfileResp getProfile(Long userId) {
-        User user = userApi.getById(userId);
+        UserDTO user = userApi.getById(userId);
         if (user == null) {
             throw new BusinessException(UserErrorCode.TOKEN_INVALID);
         }
@@ -39,7 +39,7 @@ public class UserProfileServiceImpl implements UserProfileService {
     @Override
     @Transactional
     public void updateProfile(Long userId, ProfileUpdateReq req) {
-        User user = userApi.getById(userId);
+        UserDTO user = userApi.getById(userId);
         if (user == null) {
             throw new BusinessException(UserErrorCode.TOKEN_INVALID);
         }
@@ -56,7 +56,7 @@ public class UserProfileServiceImpl implements UserProfileService {
         userApi.updateById(user);
     }
 
-    private UserProfileResp toResp(User user) {
+    private UserProfileResp toResp(UserDTO user) {
         return new UserProfileResp(
                 String.valueOf(user.getId()),
                 maskMobile(user.getMobile()),

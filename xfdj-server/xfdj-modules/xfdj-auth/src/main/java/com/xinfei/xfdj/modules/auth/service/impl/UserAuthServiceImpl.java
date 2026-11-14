@@ -13,7 +13,7 @@ import com.xinfei.xfdj.modules.auth.dto.WechatBindReq;
 import com.xinfei.xfdj.modules.auth.error.UserAuthErrorCode;
 import com.xinfei.xfdj.modules.auth.service.UserAuthService;
 import com.xinfei.xfdj.modules.user.api.UserApi;
-import com.xinfei.xfdj.modules.user.entity.User;
+import com.xinfei.xfdj.modules.user.api.dto.UserDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
@@ -65,7 +65,7 @@ public class UserAuthServiceImpl implements UserAuthService {
     public LoginResp miniLogin(LoginReq req) {
         // M1 Mock：code 直接派生 openid，不调真实微信 API（05 §7 终裁、11 Week2）
         String openid = "mock_" + req.code();
-        User user = findByOpenid(openid);
+        UserDTO user = findByOpenid(openid);
         boolean isNew = false;
         if (user == null) {
             long id = IdWorker.getId();
@@ -91,8 +91,9 @@ public class UserAuthServiceImpl implements UserAuthService {
         }
         String code = randomCode();
         redissonClient.getBucket(SMS_CODE_KEY + mobile).set(code, Duration.ofSeconds(SMS_CODE_TTL));
-        // M1 Mock：不接真实短信通道，日志模拟（11 Week2）；mobile 脱敏（13 安全 / 19 数据分级）
-        log.info("[M1 Mock] 短信验证码下发 mobile={} code={}", maskMobile(mobile), code);
+        // M1 Mock：不接真实短信通道，日志模拟（11 Week2）；mobile 脱敏（13 安全 / 19 数据分级）。
+        // 验证码属账号敏感凭据，日志一律不打印（13 安全负面清单 / 19 数据分级）。
+        log.info("[M1 Mock] 短信验证码下发 mobile={}（code 已写入 Redis，日志不打印）", maskMobile(mobile));
     }
 
     @Override
@@ -116,7 +117,7 @@ public class UserAuthServiceImpl implements UserAuthService {
         codeBucket.delete();
         redissonClient.getBucket(SMS_FAIL_KEY + mobile).delete();
 
-        User user = findByMobile(mobile);
+        UserDTO user = findByMobile(mobile);
         boolean isNew = false;
         if (user == null) {
             long id = IdWorker.getId();
@@ -137,7 +138,7 @@ public class UserAuthServiceImpl implements UserAuthService {
         long userId = StpUtil.getLoginIdAsLong();
         // M1 Mock：code 派生 openid，不调真实微信 API
         String openid = "mock_" + req.code();
-        User user = userApi.getById(userId);
+        UserDTO user = userApi.getById(userId);
         if (user == null) {
             throw new BusinessException(UserAuthErrorCode.TOKEN_INVALID);
         }
@@ -149,7 +150,7 @@ public class UserAuthServiceImpl implements UserAuthService {
     @Transactional
     public RealNameResp realName(RealNameReq req) {
         long userId = StpUtil.getLoginIdAsLong();
-        User user = userApi.getById(userId);
+        UserDTO user = userApi.getById(userId);
         if (user == null) {
             throw new BusinessException(UserAuthErrorCode.TOKEN_INVALID);
         }
@@ -166,11 +167,11 @@ public class UserAuthServiceImpl implements UserAuthService {
         StpUtil.logout();
     }
 
-    private User findByOpenid(String openid) {
+    private UserDTO findByOpenid(String openid) {
         return userApi.getByOpenid(openid);
     }
 
-    private User findByMobile(String mobile) {
+    private UserDTO findByMobile(String mobile) {
         return userApi.getByMobile(mobile);
     }
 
@@ -182,8 +183,8 @@ public class UserAuthServiceImpl implements UserAuthService {
         return next;
     }
 
-    private User buildUser(long id, String mobile, String openid, String nickname, String avatar) {
-        User user = new User();
+    private UserDTO buildUser(long id, String mobile, String openid, String nickname, String avatar) {
+        UserDTO user = new UserDTO();
         user.setId(id);
         user.setMobile(mobile);
         user.setWechatOpenid(openid);
@@ -197,7 +198,7 @@ public class UserAuthServiceImpl implements UserAuthService {
         return user;
     }
 
-    private void touchLogin(User user) {
+    private void touchLogin(UserDTO user) {
         LocalDateTime now = LocalDateTime.now();
         user.setLastLoginAt(now);
         if (user.getFirstLoginAt() == null) {

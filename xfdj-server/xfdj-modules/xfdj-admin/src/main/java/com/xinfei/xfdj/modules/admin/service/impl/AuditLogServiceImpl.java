@@ -19,7 +19,7 @@ import com.xinfei.xfdj.modules.admin.dto.AuditLogResp;
 import com.xinfei.xfdj.modules.admin.entity.AuditLog;
 import com.xinfei.xfdj.modules.admin.error.AdminErrorCode;
 import com.xinfei.xfdj.modules.admin.mapper.AuditLogMapper;
-import com.xinfei.xfdj.modules.admin.satoken.StpAdminUtil;
+import com.xinfei.xfdj.starter.satoken.StpAdminUtil;
 import com.xinfei.xfdj.modules.admin.service.AuditLogService;
 
 import jakarta.annotation.PreDestroy;

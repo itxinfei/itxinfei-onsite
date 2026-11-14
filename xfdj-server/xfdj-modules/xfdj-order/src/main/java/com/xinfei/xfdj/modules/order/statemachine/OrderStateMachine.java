@@ -50,6 +50,10 @@ public class OrderStateMachine {
         register(OrderStatus.ASSIGN_PENDING, OrderEvent.AUTO_CANCEL_TIMEOUT, OrderStatus.CANCELED);
         register(OrderStatus.ASSIGN_PENDING, OrderEvent.REASSIGN, OrderStatus.ASSIGN_PENDING);
         register(OrderStatus.ASSIGN_PENDING, OrderEvent.USER_CANCEL, OrderStatus.CANCELED);
+        // 运营强制取消（08 §5.5；25 §2.1 行 107/438-440）
+        register(OrderStatus.PAY_PENDING, OrderEvent.ADMIN_CANCEL, OrderStatus.CANCELED);
+        register(OrderStatus.ASSIGN_PENDING, OrderEvent.ADMIN_CANCEL, OrderStatus.CANCELED);
+        register(OrderStatus.ASSIGNED, OrderEvent.ADMIN_CANCEL, OrderStatus.CANCELED);
 
         // ---- 2 已派单 ----
         register(OrderStatus.ASSIGNED, OrderEvent.THERAPIST_ACCEPT, OrderStatus.ASSIGNED);
@@ -75,11 +79,13 @@ public class OrderStateMachine {
         register(OrderStatus.CONFIRM_PENDING, OrderEvent.CONFIRM_START, OrderStatus.CONFIRM_PENDING);
         register(OrderStatus.CONFIRM_PENDING, OrderEvent.CONFIRM_END, OrderStatus.COMPLETED);
         register(OrderStatus.CONFIRM_PENDING, OrderEvent.CONFIRM_TIMEOUT, OrderStatus.COMPLETED);
+        register(OrderStatus.CONFIRM_PENDING, OrderEvent.CONFIRM_COMPLETE, OrderStatus.CONFIRM_PENDING);
         register(OrderStatus.CONFIRM_PENDING, OrderEvent.REFUND_APPLY, OrderStatus.AFTER_SALE);
         register(OrderStatus.CONFIRM_PENDING, OrderEvent.FORCE_STOP, OrderStatus.AFTER_SALE);
 
         // ---- 7 已完成 ----
         register(OrderStatus.COMPLETED, OrderEvent.REVIEW, OrderStatus.COMPLETED);
+        register(OrderStatus.COMPLETED, OrderEvent.AUTO_REVIEW_TIMEOUT, OrderStatus.COMPLETED);
         register(OrderStatus.COMPLETED, OrderEvent.TRIGGER_SETTLE, OrderStatus.SPLIT_PENDING);
         register(OrderStatus.COMPLETED, OrderEvent.REFUND_APPLY, OrderStatus.AFTER_SALE);
 

@@ -1,9 +1,10 @@
 # 心飞到家 · 第三方 SDK 清单与集成序列图
 
-> 版本 v2.3　日期 2026-11-11
+> 版本 v2.4　日期 2026-11-11
 > 依赖：[15-第三方对接手册](15-第三方对接手册.md) · [24-错误码完整字典](24-错误码完整字典.md)
 > 覆盖：SDK 总表 / 微信支付 SDK / 腾讯云 IM / 高德地图 / 微信小程序 / 内容安全 / 推送 / HTTP 客户端 / 风险缓解
 > 状态：SDK 集成技术规格说明书
+> **依赖准入口径**：本文档所列 SDK 均为 13 §15.2 已审批清单内或 M2/M3 不引；清单外 SDK 须走 13 §15.1 五步准入，禁未经审批引入（AGENTS §3）。
 
 > **v2.3 摘要（第 53 批 · O-38②③④⑤ 裁决收口＋⑥漏网补收 · 45 v1.39）**：用户四口径拍板，O-38 复合项整体关闭。②**spring-security-crypto 批准补登 13 §15.2**（见 13 v2.5 / 26 v2.3，本文不涉该依赖正文）；③**OkHttp 否决**——删总表 #23 行，HTTP 统一 Spring Boot 4 原生 **RestClient**（JDK HttpClient 请求工厂），不引任何清单外 HTTP 库；④**Resilience4j 否决**——§9.2 原 `RestClientConfig/RateLimiterConfig/CircuitBreakerConfig/DefaultRetryPolicy` 系发明 API（Spring 无此类），整节重写为真实 `RestClient.builder()` 体系：限流归已审批 **Redisson RRateLimiter**（拦截器承载，01/02/13/26/28 一致基线）、熔断归**应用层重试＋降级**（专业熔断 Sentinel 1.8.9 仍 M4 后，#22 不变）；⑤**Gradle→Maven**——§10.1 重写为根 `pom.xml`（BOM 导入＋maven-enforcer `bannedDependencies`），§10.4 License 扫描 Maven 化，原 okhttp/bcprov/gson/resilience4j 四个 `force` 全清（bcprov/gson 全库无正文使用、gson 撞 13 §15.2 Jackson3 统一令，改入 enforcer 禁入清单防传递带入）；⑥**补收**——附录 A 目录树两处裸 `com/xinfei/xfdj/`（第 41 批漏网）对齐 13 §16 包名根 `com.xinfei.xfdj`。§9.3 调用示例同步校正为真实 RestClient API；表数 75/接口 350 HTTP/363 端点/WS13/文档 46/错误码 122 全不变。
 
@@ -109,8 +110,8 @@ public class WeChatPayNotifyVerifier {
             throw new CryptoException("WECHAT_PAY_VERIFY_FAIL", "签名验证失败");
         }
 
-        // 4. 解析并解密
-        WeChatPayNotification notification = JSON.parseObject(body, WeChatPayNotification.class);
+        // 4. 解析并解密（Jackson 3：tools.jackson.databind.json.JsonMapper，禁 fastjson 13 §15.2）
+        WeChatPayNotification notification = JsonMapper.builder().build().readValue(body, WeChatPayNotification.class);
         EncryptCertificate encryptCert = notification.getResource();
 
         String plaintext = new AesUtil(apiV3Key.getBytes())
@@ -1037,3 +1038,4 @@ src/
 | v2.1 | 2026-11-11 | 第 41 批（O-38⑥ 机械收口）| **包名漂移对齐 13 §16 基线，纯包名根替换、零技术内容变更**：§3.2 行207 UserSig 生成器示例 `package com.xfdj.im` → `package com.xinfei.xfdj.im`（子包 im 原样保留，不发明新子包）；物理 `xfdj-server` 源码实测全部 `com.xinfei.xfdj.*`、裸包名零残留。同批同源漂移收口：26 号 3 处（security.crypto 包名、logback conversionRule/logger）、35 号 1 处（infrastructure.config 包名）。v2.0 变更行内 `com.xfdj` 历史登记文字按判例纪律保留不回写。**O-38⑤ Gradle（§10.1/§10.4 两段示例，含待审批 okhttp/resilience4j）及①②③④ 维持待裁** |
 | v2.2 | 2026-11-11 | 第 46 批（O-38① 裁决收口）| **token 有效期定值落裁，SDK 集成技术内容零变更、不引入清单外依赖**：§6.2 mini-login 集成序列行549 注释「禁止硬编码 3600/7200（O-38 悬置）」转裁决口径——超时由 `application.yml` 的 `sa-token.timeout=604800`（7 天，O-38① 裁决）统一配置，`expiresIn` 仍取 `StpLogic.getTokenTimeout()` 动态回填、禁代码字面量。O-38②（spring-security-crypto）③（OkHttp 4.12.0）④（Resilience4j 2.2.0）依赖审批、⑤ Gradle→Maven 重写维持待裁。联动 08 v1.19、26 v2.2、01 v1.24、30 v1.9、32 v1.6、45 v1.32、05 v3.25 |
 | v2.3 | 2026-11-11 | 第 53 批（O-38②③④⑤ 裁决收口＋⑥漏网补收）| **O-38 复合项整体关闭，HTTP 客户端与构建口径对齐工程基线**。②spring-security-crypto 经用户拍板批准补登 13 §15.2（见 13 v2.5、26 v2.3，本文无该依赖正文）；③**OkHttp 否决**——总表 #23 整行删除（编号断号留痕、表后补裁决注，#24/#25 不重排），表头「Maven / Gradle 坐标」改「Maven 坐标」，HTTP 统一 Spring Boot 4 原生 RestClient；④**Resilience4j 否决、§9.2 发明 API 整节重写**——删除不存在的 `new RestClient(RestClientConfig.builder()…)` 及 `RateLimiterConfig/CircuitBreakerConfig/DefaultRetryPolicy`，替换为真实 `RestClient.builder()`＋`ClientHttpRequestFactorySettings/ClientHttpRequestFactories`＋`JdkClientHttpRequestFactory`（connect 3s/read 10s 对齐 02 §4.1），限流改注 Redisson RRateLimiter 拦截器承载、熔断改注应用层重试＋§10.3 降级（Sentinel 1.8.9 仍 M4 后、#22 不变），internalRestClient 一期不建（单体无内部 HTTP、M4 后同模式另建）；§9.3 调用示例 `post(url).execute().handle()` 校正为真实 `post().uri().retrieve().body()`；⑤**§10.1 Gradle Groovy 整节重写为 Maven 根 pom.xml**（spring-boot-dependencies BOM 导入＋maven-enforcer：requireJavaVersion 25＋bannedDependencies 禁 okhttp/resilience4j/gson/bcprov/org.json/batik-css），四个 `force` 全清（bcprov/gson 全库零使用、gson 撞 Jackson 3 统一令）；§10.4 License 扫描由 `./gradlew generateLicenseReport` 改 MojoHaus `license-maven-plugin:aggregate-third-party-report`＋THIRD-PARTY.txt 黑名单卡口（FOSSA CLI 备选保留）；⑥**补收第 41 批漏网**——附录 A 目录树两处裸 `com/xfdj/`→`com/xinfei/xfdj/`（包名根对齐 13 §16，斜杠形式全文仅这两处）。历史摘要块与 v2.0-v2.2 变更行按判例纪律不回写。表数 75/接口 350 HTTP/363 端点/WS13/文档 46/错误码 122 全不变 |
+| v2.4 | 2026-11-14 | 第 67 批（P1-18/P1-19 审查修复）| **无依赖增删**：①§2.2 微信 SDK 示例 `JSON.parseObject`（fastjson）→`JsonMapper.builder().build().readValue`（Jackson 3，对齐 13 §15.2 禁 fastjson）；②§1 加「依赖准入口径」注（清单外 SDK 须走 13 §15.1 五步准入）。联动 45 §8 O-70、05 §7 |

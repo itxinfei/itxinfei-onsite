@@ -6,9 +6,8 @@
 
     <parent>
         <groupId>com.xinfei</groupId>
-        <artifactId>xfdj-server</artifactId>
+        <artifactId>xfdj-modules</artifactId>
         <version>1.0.0-SNAPSHOT</version>
-        <relativePath>../../pom.xml</relativePath>
     </parent>
 
     <artifactId>xfdj-therapist</artifactId>
@@ -16,6 +15,12 @@
     <description>技师模块：入驻/排班/绑定项目/商户审核（02 §5.1 therapist-service；08 §3.2/3.6/3.8/4.2）</description>
 
     <dependencies>
+        <!-- Spring Modulith @ApplicationModule：业务模块边界显式标注（O-77；provided 不向下游传递） -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
         <!-- 技术组件聚合：MyBatis-Plus / Sa-Token / Redisson / Flyway / springdoc / validation（13 §16.1） -->
         <dependency>
             <groupId>com.xinfei</groupId>

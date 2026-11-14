@@ -29,7 +29,7 @@ import com.xinfei.xfdj.modules.admin.mapper.SysRoleMapper;
 import com.xinfei.xfdj.modules.admin.mapper.SysRolePermissionMapper;
 import com.xinfei.xfdj.modules.admin.mapper.SysUserMapper;
 import com.xinfei.xfdj.modules.admin.mapper.SysUserRoleMapper;
-import com.xinfei.xfdj.modules.admin.satoken.StpAdminUtil;
+import com.xinfei.xfdj.starter.satoken.StpAdminUtil;
 import com.xinfei.xfdj.modules.admin.service.AdminAuthService;
 
 import lombok.RequiredArgsConstructor;

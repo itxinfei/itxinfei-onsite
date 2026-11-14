@@ -22,8 +22,8 @@ import lombok.RequiredArgsConstructor;
  * （{@code xfdj:therapist:geo}），供 C 端 sort=distance / searchNearby 召回；
  * MySQL 历史轨迹双写 + 独立限流为 M2（11 行130 范围裁剪，08 行1255-1258）。
  *
- * <p>M1 过渡：以请求头 X-Therapist-Id 标识身份（同 TherapistOrderController 惯例），
- * M2 接入 StpLogic("therapist") 后替换为会话取值。
+ * <p>鉴权：全局拦截器对 {@code /api/v1/therapist/**} 做双主体登录态兜底（08 §3），
+ * 身份经 {@link TherapistContext} 从会话取（不再信任请求头裸值，O-78）。
  *
  * <p>契约：Response 204 No Content（08 行536）。
  *
@@ -37,6 +37,7 @@ import lombok.RequiredArgsConstructor;
 public class TherapistLocationController {
 
     private final TherapistApi therapistApi;
+    private final TherapistContext therapistContext;
 
     /**
      * GPS 位置上报（后台定时，每 30s）。
@@ -47,7 +48,7 @@ public class TherapistLocationController {
     @PostMapping("/report")
     public ResponseEntity<Void> report(@Valid @RequestBody LocationReportReq req) {
         therapistApi.reportLocation(
-                TherapistContext.requireTherapistId(),
+                therapistContext.requireTherapistId(),
                 req.longitude(),
                 req.latitude());
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();

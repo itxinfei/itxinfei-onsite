@@ -1,4 +1,4 @@
-package com.xinfei.xfdj.modules.merchant.satoken;
+package com.xinfei.xfdj.starter.satoken;
 
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.stp.StpLogic;
@@ -7,10 +7,16 @@ import cn.dev33.satoken.stp.parameter.SaLogoutParameter;
 /**
  * 商户端 Sa-Token 多账号体系工具（13 §16.1 / Sa-Token 多账号模式）。
  *
- * <p>独立 {@link StpLogic}(type="merchant")，与 C 端默认 {@code StpUtil} 的 token 互不干扰：
- * 商户端登录/登出/鉴权全走本工具；Controller 侧可用 {@code @SaCheckLogin(type = "merchant")} 注解校验。
+ * <p>独立 {@link StpLogic}(type="merchant")，与 C 端默认 {@code StpUtil}、运营端
+ * {@code StpAdminUtil} 的 token 互不干扰：商户端登录/登出/鉴权全走本工具；
+ * Controller 侧可用 {@code @SaCheckLogin(type = "merchant")} 注解校验。
  *
  * <p>loginId = merchant_staff.id（子账号 ID）；商户归属（merchantId）登录后查 staff 获取。
+ *
+ * <p><b>下沉说明</b>：商户端代操作场景下，order / therapist / catalog 均需读取商户登录态
+ * （08 §3 双主体鉴权、§4 商户端接口），若本工具留在 {@code xfdj-merchant}，这些模块须反向
+ * 依赖 merchant 内部包，违反模块边界（AGENTS §6.1）。故置于基础设施层 {@code xfdj-starter}，
+ * 与 {@link StpAdminUtil} 同构，各模块共用同一 StpLogic 实例。
  *
  * @author xfdj
  * @since 1.0.0

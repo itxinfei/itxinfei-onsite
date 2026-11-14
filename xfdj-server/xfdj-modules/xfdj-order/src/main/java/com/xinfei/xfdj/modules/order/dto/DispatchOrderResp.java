@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 派单视角订单列表项（08 §3.4 技师端指派列表 / 抢单池 / §4.4 商户订单列表）。
  *
@@ -36,8 +39,10 @@ public record DispatchOrderResp(
 
         @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime appointTime,
 
+        @JsonSerialize(using = ToStringSerializer.class)
         Long payAmount,
 
+        @JsonSerialize(using = ToStringSerializer.class)
         Long therapistId,
 
         @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime createdAt
