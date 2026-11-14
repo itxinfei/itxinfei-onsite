@@ -25,8 +25,8 @@ for rel in ("组合标/lockup-horizontal-color-alpha.png",
             "组合标/wordmark-deep-alpha.png"):
     im = load(rel)
     im.thumbnail((460, 90), Image.LANCZOS)
-    for bgcol, x in (((255, 255, 255), 16), ((8, 75, 57), 516), ((43, 215, 155), 16)):
-        if x == 16 and bgcol == (43, 215, 155):
+    for bgcol, x in (((255, 255, 255), 16), ((8, 75, 57), 516), ((39, 196, 117), 16)):
+        if x == 16 and bgcol == (39, 196, 117):
             continue
         c = cell(bgcol, 480, 100)
         c.paste(im, (10, (100 - im.height) // 2), im)

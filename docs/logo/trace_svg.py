@@ -10,7 +10,7 @@ import subprocess
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-MINT_HEX = "#2BD79B"
+MINT_HEX = "#27C475"
 DEEP_HEX = "#084B39"
 SVG_DIR = os.path.join(ROOT, "矢量源")
 

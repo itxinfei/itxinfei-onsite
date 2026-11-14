@@ -2,7 +2,7 @@
 """第一阶段：从母版重建图形标（几何圆盘 + 母版负形），产出全部品牌图标位。
 
 原则：
-- 颜色一律用规范值（#2BD79B / #084B39 / #FFFFFF），不保留 JPEG 噪点；
+- 颜色一律用规范值（#27C475 / #084B39 / #FFFFFF），不保留 JPEG 噪点；
 - 圆盘边缘由几何重建，负形取自母版像素的双线性重采样，不重画、不改形；
 - 每张输出都显式声明是否带 Alpha，与各平台校验口径一致。
 """
@@ -13,7 +13,7 @@ import os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "旧版图标", "icon-symbol-color.png")
 
-MINT = (43, 215, 155)   # #2BD79B
+MINT = (39, 196, 117)   # #27C475 真机主绿（09 v1.15）
 DEEP = (8, 75, 57)      # #084B39
 WHITE = (255, 255, 255)
 GREY = (140, 140, 140)
@@ -214,29 +214,35 @@ def build_all():
     # iOS：满版、直角、无 Alpha（iOS 自行切圆角，不可预切）
     for s in APP_IOS:
         flat_icon(s, disc_scale=0.84).save(
-            os.path.join(ROOT, "应用图标", "ios", "app-icon-{0}.png".format(s)))
+            os.path.join(ROOT, "应用图标", "苹果", "app-icon-{0}.png".format(s)))
     print("ios icons:", len(APP_IOS))
 
     # Android 传统图标：圆角方 + 透明四角
     for s in APP_AND:
         rounded_icon(s).save(
-            os.path.join(ROOT, "应用图标", "android", "app-icon-{0}.png".format(s)))
+            os.path.join(ROOT, "应用图标", "安卓", "app-icon-{0}.png".format(s)))
     print("android icons:", len(APP_AND))
+
+    # 图形标目录圆角方三档（与安卓传统图标同构，白盘 78% 居中，四角透明）
+    for s in (1024, 512, 216):
+        rounded_icon(s).save(
+            os.path.join(ROOT, "图形标", "app-icon-rounded-{0}.png".format(s)))
+    print("rounded icons: 3")
 
     # Android 自适应：前景（白盘+薄荷负形，透明）+ 背景（纯薄荷）
     fg_size = 432
     fg = Image.new("RGBA", (fg_size, fg_size), (0, 0, 0, 0))
     core = resize(MASTERS["disc_white"], int(fg_size * 0.62))
     fg.alpha_composite(core, ((fg_size - core.width) // 2, (fg_size - core.height) // 2))
-    fg.save(os.path.join(ROOT, "应用图标", "adaptive", "app-icon-foreground-432.png"))
+    fg.save(os.path.join(ROOT, "应用图标", "自适应", "app-icon-foreground-432.png"))
     Image.new("RGB", (fg_size, fg_size), MINT).save(
-        os.path.join(ROOT, "应用图标", "adaptive", "app-icon-background-432.png"))
+        os.path.join(ROOT, "应用图标", "自适应", "app-icon-background-432.png"))
     print("adaptive layers done")
 
     # 商店 / 鸿蒙
     for s in (1024, 512, 216, 180, 144):
         flat_icon(s, disc_scale=0.84).save(
-            os.path.join(ROOT, "应用图标", "store", "app-icon-store-{0}.png".format(s)))
+            os.path.join(ROOT, "应用图标", "商店", "app-icon-store-{0}.png".format(s)))
     print("store icons done")
 
     # Web：透明盘 + 多尺寸 PNG

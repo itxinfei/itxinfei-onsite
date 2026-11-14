@@ -112,7 +112,7 @@ for size in ((1080, 1920), (750, 1334), (1242, 2688), (1536, 2048)):
     dsp = ImageDraw.Draw(sp)
     text_center(dsp, (size[0] / 2, size[1] * 0.615), "上门推拿 · 康养调理", font(int(size[0] * 0.030)), DEEP)
     text_center(dsp, (size[0] / 2, size[1] - int(size[1] * 0.09)), "安全 · 专业 · 就近派单", font(int(size[0] * 0.024)), (6, 96, 74))
-    sp.convert("RGB").save(os.path.join(ROOT, "应用图标", "splash",
+    sp.convert("RGB").save(os.path.join(ROOT, "应用图标", "启动图",
                                         "splash-{0}x{1}.png".format(*size)))
 print("splash done")
 

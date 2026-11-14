@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "预览质检")
 os.makedirs(OUT, exist_ok=True)
 
-BGS = [(255, 255, 255), (8, 75, 57), (43, 215, 155)]
+BGS = [(255, 255, 255), (8, 75, 57), (39, 196, 117)]
 SHOW = [
     "图形标/master-disc_mint-2048.png",
     "图形标/master-disc_white-2048.png",

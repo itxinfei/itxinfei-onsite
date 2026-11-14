@@ -5,7 +5,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DEEP = (8, 75, 57)
-MINT = (43, 215, 155)
+MINT = (39, 196, 117)   # #27C475 真机主绿（09 v1.15）
 GOLD = (201, 162, 39)
 W, H = 1200, 400
 

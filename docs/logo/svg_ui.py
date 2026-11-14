@@ -9,7 +9,7 @@ import os
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SVG_DIR = os.path.join(ROOT, "矢量源")
-MINT = "#2BD79B"
+MINT = "#27C475"
 DEEP = "#084B39"
 WHITE = "#FFFFFF"
 OFF = "#8A8A8A"

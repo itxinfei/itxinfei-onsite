@@ -74,6 +74,30 @@ def recolor(im, color):
     return out
 
 
+def recolor_green(im, new_green):
+    """把透明稿里的旧绿盘像素重染成新主绿，保留 alpha 与抗锯齿过渡；深墨绿字标不动。
+
+    判别：绿盘像素 G 明显高于 R、且 G > 120；深墨绿字标三色都低（G < 120），不进入重染。
+    重染只替换 RGB，alpha 原样保留，边缘半透明过渡自然落到新绿。
+    """
+    im = im.convert("RGBA")
+    w, h = im.size
+    src = im.load()
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    po = out.load()
+    nr, ng, nb = new_green
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = src[x, y]
+            if a == 0:
+                continue
+            if g > 120 and g - r > 30:
+                po[x, y] = (nr, ng, nb, a)
+            else:
+                po[x, y] = (r, g, b, a)
+    return out
+
+
 def trim(im, pad=0):
     bbox = im.getbbox()
     if not bbox:
@@ -94,7 +118,7 @@ def build():
     white_master = Image.open(os.path.join(ROOT, "原始母版", "logo-master-reverse-white.png"))
 
     print("decompose lockups ...")
-    lock_color = trim(dewhite(color_master.crop(LOCK_CROP)), 2)
+    lock_color = recolor_green(trim(dewhite(color_master.crop(LOCK_CROP)), 2), MINT)
     lock_white = trim(deblack_to_white(white_master.crop(LOCK_CROP)), 2)
     print("  color:", lock_color.size, " white:", lock_white.size)
 
@@ -115,6 +139,19 @@ def build():
         B.resize(B.MASTERS["disc_white"], size).save(
             os.path.join(ROOT, "电脑端", "logo-mark-white-{0}.png".format(size)))
     print("pc marks done")
+
+    # 图形标 1024 透明变体（由 2048 母版重采样，与 2048 同构）
+    B.resize(B.MASTERS["disc_mint"], 1024).save(
+        os.path.join(ROOT, "图形标", "symbol-alpha-disc-mint-1024.png"))
+    B.resize(B.MASTERS["disc_white"], 1024).save(
+        os.path.join(ROOT, "图形标", "symbol-alpha-disc-white-1024.png"))
+    B.resize(B.MASTERS["glyph_mint"], 1024).save(
+        os.path.join(ROOT, "图形标", "symbol-alpha-glyph-mint-1024.png"))
+    B.resize(B.MASTERS["glyph_white"], 1024).save(
+        os.path.join(ROOT, "图形标", "symbol-alpha-glyph-white-1024.png"))
+    B.flat_icon(1024, disc_scale=0.84).save(
+        os.path.join(ROOT, "图形标", "symbol-flat-square-mint-1024.png"))
+    print("1024 symbol variants done")
 
     # 小程序头像
     for s in (256, 144):
