@@ -21,22 +21,24 @@
   --color-rule: oklch(93% 0.012 60);
   --color-rule-strong: oklch(87% 0.014 60);
 
-  /* brand green family — 翠绿（09 §1.4 v1.15，真机实测）：填充、主操作、关键数字、成功态 */
-  --color-accent: oklch(72.5% 0.169 155);   /* #27C475 */
-  --color-accent-ink: oklch(47% 0.092 167); /* #0C6B50 深墨绿，浅绿底文字/深色外壳/焦点环 */
+  /* brand green family — 翠绿（09 §1.4 v1.15，真机实测）：填充、主操作、关键数字、成功态
+   * 第 85 批（09 v1.26）用户拍板：唯一绿取 index.html 品牌色板首块「翠绿」--color-accent，
+   * 不另设计色板、不新增色值；同义主绿一律 alias 到它，深浅/浅底沿用原型色板既有 -ink/-mid/-soft。 */
+  --color-accent: oklch(72.5% 0.169 155);   /* #27C475 翠绿 · 全站唯一主绿（index.html 品牌色板首块） */
+  --color-accent-ink: oklch(47% 0.092 167); /* #0C6B50 深墨绿，浅绿底文字/深色外壳/焦点环（色板第二块） */
   --color-accent-deep: oklch(64.9% 0.147 158); /* #16A96B，白底可点文字/链接 */
   --color-accent-soft: oklch(98.7% 0.018 179); /* #EFFFFB，选中/提示/悬停底 */
-  --color-accent-mid: oklch(94.4% 0.037 168);  /* #D6F5E8 */
-  --color-accent-gradient: linear-gradient(180deg, #2CC578 0%, #36C686 55%, #3BCA8A 100%); /* 头部品牌渐变（真机 canvas 采样：顶(44,197,120)→中(54,198,134)→底(59,202,138)） */
+  --color-accent-mid: oklch(94.4% 0.037 168);  /* #D6F5E8 浅绿底（色板第三块） */
+  --color-accent-gradient: linear-gradient(180deg, var(--color-accent) 0%, var(--color-accent) 100%); /* 头部：翠绿同色（原三段采样 #2CC578→#36C686→#3BCA8A 收敛） */
   /* 细节层色值：2026-11-15 真机同坐标取样，见 measurements.md §4.4。头部主绿 #27C475 不变。 */
-  --color-accent-mint: #18C183;      /* TabBar 圆 / 去预约按钮青绿（真机 #17BF7C~#31C993） */
+  --color-accent-mint: var(--color-accent);  /* 原 #18C183 青绿 → 唯一翠绿 */
   --color-coupon-cta: #FF7948;       /* 券「去使用」按钮浅橙（真机 255,121,72），区别于 #FF502D */
   --color-focus: oklch(47% 0.092 167);
 
   /* ── 真机采样色值令牌（2026-11-15 canvas 采样，对齐东郊真机）──
    * 金刚条深绿 / 券条底 / 分类卡底 / 橙红 CTA，统一各页写法，消除同语义色多值。 */
-  --color-kk-top: #1FC277;       /* 金刚条顶 真机(31,194,119) */
-  --color-kk-bottom: #15C17F;    /* 金刚条底 真机(21,193,127) */
+  --color-kk-top: var(--color-accent);     /* 原 #1FC277 → 唯一翠绿 */
+  --color-kk-bottom: var(--color-accent);  /* 原 #15C17F → 唯一翠绿 */
   --color-coupon-bg: #FFF8F7;    /* 券条底 真机(255,248,247) */
   --color-cat-green: #F3FFF9;    /* 分类卡绿底 真机(243,255,249) */
   --color-cat-pink: #FFF0EC;     /* 分类卡粉底 */
@@ -46,9 +48,9 @@
   --color-coupon-inner: #FFF1EF; /* 券块内底 */
   --color-coupon-name: #FF7A5E;  /* 券名文字 */
   --color-coupon-cta-light: #FF8A55; /* 券「去使用」渐变顶浅橙 */
-  --color-tag-brand: #06B886;    /* 品牌 tag 文字青绿 */
+  --color-tag-brand: var(--color-accent-ink); /* 原 #06B886 青绿文字 → 深墨绿（白底可读） */
   --color-soft-pink: #FCEEEA;    /* 粉底软色（tagline 等） */
-  --color-cta-grad: linear-gradient(135deg, var(--color-kk-top) 0%, #09C08A 100%); /* CTA 去预约渐变（复用金刚条顶绿） */
+  --color-cta-grad: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent) 100%); /* 原 #1FC277→#09C08A 双绿 → 翠绿同色 */
 
   /* ── 次级表面色（多页面共用，对齐东郊真机） ── */
   --color-head-mint: #DDFBF0;      /* 浅绿顶区（mine/discover/message/merchants） */

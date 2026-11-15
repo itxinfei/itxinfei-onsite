@@ -56,11 +56,12 @@ body { background: var(--color-page-bg); }
 .hero__proof { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 142px; margin: var(--geo-proof-gap) auto 0; }
 /* 左侧楼群剪影（心飞绿头左下角的淡色城市天际线，纯装饰不参与布局） */
 .hero__city { position: absolute; left: 8px; top: 42px; width: 138px; height: 46px; z-index: 0; pointer-events: none; }
-/* 右侧代言人立绘（半身贴绿头右下，竖排文案在最右）：实测 184×184 → 86×86 */
-.hero__spokes { position: absolute; right: 0; top: -3px; z-index: 1; display: flex; align-items: flex-end; gap: 2px; }
-.hero__spokes .avatar { width: 85px; height: 105px; border-radius: var(--radius-xs) var(--radius-xs) 0 0; background: transparent; color: oklch(100% 0 0 / 0.9); overflow: hidden; }
-.hero__spokes .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.hero__spokes .spokes-text { writing-mode: vertical-rl; font-size: 9px; line-height: 1.25; color: oklch(100% 0 0 / 0.72); letter-spacing: 0.04em; }
+/* 右侧代言人立绘（透明底半身像，无几何框、轮廓直接融入绿头；底部由绿头下缘自然截断）：容器 85×105，contain 顶部对齐 */
+.hero__spokes { position: absolute; right: 0; top: -3px; z-index: 1; display: flex; align-items: flex-end; gap: 3px; }
+.hero__spokes .avatar { width: 85px; height: 105px; border-radius: 0; background: transparent; overflow: hidden; }
+.hero__spokes .avatar img { width: 100%; height: 100%; object-fit: contain; object-position: top center; }
+.hero__spokes .spokes-text { writing-mode: vertical-rl; font-size: 9px; line-height: 1.3; color: oklch(100% 0 0 / 0.72); letter-spacing: 0.04em; }
+.hero__spokes .spokes-name { font-weight: 700; color: oklch(100% 0 0 / 0.95); }
 .proof-row { display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: 14px; line-height: 1.05; color: oklch(100% 0 0 / 0.96); text-shadow: 0 1px 3px oklch(28% 0.06 160 / 0.55); }
 .proof-row b { font-family: var(--font-num); font-weight: 800; font-size: 16px; color: oklch(100% 0 0); }
 .proof-pill { display: inline-flex; align-items: center; gap: 2px; height: 17px; margin-bottom: 4px; padding: 0 10px; border: 1px solid var(--glass-border); border-radius: var(--radius-pill); background: var(--glass-bg-strong); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); box-shadow: 0 2px 8px -4px oklch(40% 0.08 160 / 0.22); color: var(--color-accent-ink); font-size: 10px; font-weight: 700; }
@@ -290,7 +291,7 @@ body { background: var(--color-page-bg); }
       <svg class="hero__city" viewBox="0 0 138 46" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><defs><linearGradient id="xfCityFade" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E9F8F0" stop-opacity="0.5"/><stop offset="0.55" stop-color="#E9F8F0" stop-opacity="0.25"/><stop offset="1" stop-color="#E9F8F0" stop-opacity="0.08"/></linearGradient></defs><g fill="url(#xfCityFade)"><rect x="0" y="27" width="17" height="19"/><rect x="18" y="34" width="10" height="12"/><rect x="29" y="19" width="15" height="27"/><polygon points="34,19 36.5,7 39,19"/><rect x="45" y="31" width="9" height="15"/><rect x="55" y="11" width="19" height="35"/><rect x="75" y="25" width="11" height="21"/><rect x="87" y="17" width="15" height="29"/><rect x="103" y="29" width="9" height="17"/><rect x="113" y="9" width="16" height="37"/><polygon points="131,26 133.5,17 136,26"/><rect x="129" y="24" width="9" height="22"/></g></svg>
       <div class="hero__spokes">
         <span class="avatar" aria-hidden="true"><img src="assets/avatars/spokesperson.png" alt="品牌代言人"></span>
-        <span class="spokes-text">心飞姑娘 · 为自己代言</span>
+        <span class="spokes-text"><span class="spokes-name">漂亮姑娘</span>· 为自己代言</span>
       </div>
       <div class="hero__title">
         <h1>心飞到家</h1>
