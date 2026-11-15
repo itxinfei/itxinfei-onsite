@@ -35,6 +35,7 @@ public record MerchantTherapistResp(
         Integer level,
 
         @Schema(description = "累计完成单数")
+        @JsonSerialize(using = ToStringSerializer.class)
         Long totalOrders,
 
         @Schema(description = "综合评分（保留 1 位）")

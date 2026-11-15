@@ -18,6 +18,7 @@ import com.xinfei.xfdj.modules.order.dto.MerchantSettlementResp;
 import com.xinfei.xfdj.modules.order.entity.Order;
 import com.xinfei.xfdj.modules.order.entity.OrderItem;
 import com.xinfei.xfdj.modules.order.entity.SplitRecord;
+import com.xinfei.xfdj.modules.order.enums.OrderStatus;
 import com.xinfei.xfdj.modules.order.mapper.OrderItemMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderMapper;
 import com.xinfei.xfdj.modules.order.mapper.SplitRecordMapper;
@@ -123,12 +124,16 @@ public class MerchantFinanceServiceImpl implements MerchantFinanceService {
         List<Order> orders = orderMapper.selectList(
                 new LambdaQueryWrapper<Order>()
                         .eq(Order::getMerchantId, merchantId)
-                        .in(Order::getStatus, List.of(7, 8, 11, 13))
+                        .in(Order::getStatus, List.of(
+                                OrderStatus.COMPLETED.getValue(),
+                                OrderStatus.SPLIT_PENDING.getValue(),
+                                OrderStatus.REFUNDED.getValue(),
+                                OrderStatus.SPLIT_DONE.getValue()))
                         .orderByDesc(Order::getCreatedAt));
 
         List<MerchantFinanceEntryResp> result = new ArrayList<>();
         for (Order order : orders) {
-            if (order.getStatus() == 11) {
+            if (order.getStatus() == OrderStatus.REFUNDED.getValue()) {
                 // 已退款 → 退款支出
                 result.add(new MerchantFinanceEntryResp(
                         String.valueOf(order.getId()),
