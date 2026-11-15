@@ -74,8 +74,10 @@ body { background: var(--color-paper-2); }
   <a href="c-home.html">C 端首页</a>
   <a href="c-discover.html">发现</a>
   <a href="c-merchants.html" aria-current="page">商户</a>
+  <a href="c-merchant-detail.html">商户详情</a>
   <a href="c-message.html">消息</a>
   <a href="c-mine.html">我的</a>
+  <a href="c-login.html">登录</a>
   <a href="technician.html">技师端</a>
   <a href="merchant.html">商户端</a>
   <a href="operator.html">运营端</a>
@@ -116,7 +118,7 @@ body { background: var(--color-paper-2); }
       <div class="merchant__body">
         <div class="merchant__row1">
           <span class="merchant__name">婉娜</span>
-          <span class="merchant__eta">最早可约今 13:00</span>
+          <span class="merchant__eta">最早可约今 14:00</span>
         </div>
         <div class="merchant__row2">
           <span class="merchant__score num">5.0分</span>
@@ -126,7 +128,7 @@ body { background: var(--color-paper-2); }
         </div>
         <div class="merchant__row3">
           <span class="merchant__serve">可服务</span>
-          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>107</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>106</span>
           <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>143</span>
           <span class="merchant__fee">免出行费</span>
         </div>
@@ -143,7 +145,7 @@ body { background: var(--color-paper-2); }
         <div class="merchant__row1">
           <span class="merchant__name">金婉</span>
           <span class="mtag mtag--fast">极速达</span>
-          <span class="merchant__eta">最早可约今 13:00</span>
+          <span class="merchant__eta">最早可约今 14:00</span>
         </div>
         <div class="merchant__row2">
           <span class="merchant__score num">5.0分</span>
@@ -170,19 +172,19 @@ body { background: var(--color-paper-2); }
         <div class="merchant__row1">
           <span class="merchant__name">刘诗佳</span>
           <span class="mtag mtag--new">🌱 初见</span>
-          <span class="merchant__eta">最早可约今 13:00</span>
+          <span class="merchant__eta">最早可约今 14:00</span>
         </div>
         <div class="merchant__row2">
           <span class="merchant__score num">5.0分</span>
           <span class="merchant__sep"></span>
           <span class="merchant__shop">诗佳个体</span>
-          <span class="merchant__orders">半年 290 单</span>
+          <span class="merchant__orders">一年 444 单</span>
         </div>
         <div class="merchant__row3">
           <span class="merchant__serve">可服务</span>
           <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>8048</span>
-          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>286</span>
-          <span class="merchant__meta">· 614m</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>432</span>
+          <span class="merchant__fee">免出行费</span>
         </div>
       </div>
       <button class="merchant__action" type="button" data-tip="去下单跳转预约（城市未开通占位）">去下单</button>
@@ -191,25 +193,24 @@ body { background: var(--color-paper-2); }
     <article class="merchant" data-tip="商户详情在后续版本开放">
       <div class="merchant__avatar">
         <span class="merchant__badge">优</span>
-        <img src="assets/avatars/tech-senior.jpg" alt="商户王雅诺">
+        <img src="assets/avatars/tech-expert.jpg" alt="商户张艺希">
       </div>
       <div class="merchant__body">
         <div class="merchant__row1">
-          <span class="merchant__name">王雅诺</span>
-          <span class="mtag mtag--hot"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1-.5-1.8-1-2.4C15.5 10 17 11.6 17 14a5 5 0 0 1-10 0c0-5 5-6 5-12Z"/></svg>火爆</span>
-          <span class="merchant__eta">最早可约今 13:00</span>
+          <span class="merchant__name">张艺希</span>
+          <span class="mtag mtag--new">新人</span>
+          <span class="mtag mtag--fast">极速达</span>
+          <span class="merchant__eta">最早可约今 14:00</span>
         </div>
         <div class="merchant__row2">
-          <span class="merchant__score num">4.9分</span>
-          <span class="merchant__sep"></span>
-          <span class="merchant__shop">雅诺健康</span>
-          <span class="merchant__orders">30日 42 单</span>
+          <span class="merchant__shop">艺希健康</span>
+          <span class="merchant__orders">30日 20 单</span>
         </div>
         <div class="merchant__row3">
           <span class="merchant__serve">可服务</span>
-          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>94</span>
-          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>40</span>
-          <span class="merchant__meta">· 616m</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>14</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>0</span>
+          <span class="merchant__fee">免出行费</span>
         </div>
       </div>
       <button class="merchant__action" type="button" data-tip="去下单跳转预约（城市未开通占位）">去下单</button>
@@ -224,7 +225,7 @@ body { background: var(--color-paper-2); }
         <div class="merchant__row1">
           <span class="merchant__name">卿秀秀</span>
           <span class="mtag mtag--fast">极速达</span>
-          <span class="merchant__eta">最早可约今 13:00</span>
+          <span class="merchant__eta">最早可约今 14:00</span>
         </div>
         <div class="merchant__row2">
           <span class="merchant__score num">5.0分</span>
@@ -234,7 +235,7 @@ body { background: var(--color-paper-2); }
         </div>
         <div class="merchant__row3">
           <span class="merchant__serve">可服务</span>
-          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>9</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>10</span>
           <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>13</span>
           <span class="merchant__fee">免出行费</span>
         </div>
