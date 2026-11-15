@@ -458,25 +458,25 @@ body { background: var(--color-paper-2); }
 </main>
 
 <nav class="tabbar" aria-label="底部导航">
-  <button class="tab tab--brand" type="button" aria-label="心飞到家">
+  <button class="tab tab--brand" type="button" aria-label="心飞到家" aria-current="page">
     <span class="tab__wrap">心飞</span>
   </button>
-  <button class="tab" type="button">
+  <button class="tab" type="button" data-page="c-discover.html">
     <span class="tab__wrap">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.6" stroke="currentColor" stroke-width="1.7"/></svg>
     </span>
     发现
   </button>
-  <button class="tab__cta" type="button" aria-label="预约">
+  <button class="tab__cta" type="button" data-page="c-merchants.html" aria-label="预约">
     <span class="cta-disc">预约</span>
   </button>
-  <button class="tab" type="button">
+  <button class="tab" type="button" data-page="c-message.html">
     <span class="tab__wrap">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></svg>
     </span>
     消息
   </button>
-  <button class="tab" type="button">
+  <button class="tab" type="button" data-page="c-mine.html">
     <span class="tab__wrap">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
     </span>
@@ -625,7 +625,6 @@ body { background: var(--color-paper-2); }
   });
 
   /* ---------- 4. TabBar ---------- */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabbar .tab'));
   var toast = document.createElement('div');
   toast.className = 'toast';
   toast.setAttribute('role', 'status');
@@ -637,16 +636,13 @@ body { background: var(--color-paper-2); }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.classList.remove('is-on'); }, 1900);
   }
-  tabs.forEach(function (t, i) {
+  document.querySelectorAll('.tabbar .tab, .tabbar .tab__cta').forEach(function (t) {
     t.addEventListener('click', function () {
-      tabs.forEach(function (o) { o.classList.remove('is-on'); o.removeAttribute('aria-current'); });
-      t.classList.add('is-on');
-      t.setAttribute('aria-current', 'page');
-      if (i > 0) say('「' + t.textContent.trim() + '」在 M2 开放，一期先看首页');
+      var page = t.dataset.page;
+      if (page) { location.href = page; }
+      else { say('当前已在本页'); }
     });
   });
-  var cta = document.querySelector('.tab__cta');
-  if (cta) cta.addEventListener('click', function () { openSheet({ name: '就近技师', item: '智能派单' }, cta); });
 
   /* 优惠券入口：一期视觉占位，点击给提示 */
   Array.prototype.forEach.call(document.querySelectorAll('.coupon__use, .gift__more'), function (el) {
