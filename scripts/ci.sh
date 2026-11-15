@@ -8,7 +8,7 @@
 #   WITH_IMAGE=1 ./ci.sh     # 追加 docker 镜像构建（后台 + 四个前端）
 #   WITH_DEPLOY=1 ./ci.sh    # 追加 compose 起后台与四个前端容器（会重建容器，谨慎）
 #   FRONTEND_IMAGE_APPS="xfdj-merchant" ./ci.sh   # 只重建某一端的前端镜像
-#   WITH_CLEAN=1 ./ci.sh     # 追加清理 7 天前的构建缓存与悬空镜像
+#   WITH_CLEAN=1 ./ci.sh     # 追加“深度清理”（清 7 天前全部未引用镜像+缓存）；默认每次已做轻量回收
 #   BRANCH=main ./ci.sh      # 指定分支（默认 main）
 set -uo pipefail
 
@@ -127,7 +127,7 @@ if [ "${WITH_TESTS:-0}" = "1" ]; then
   # 关键：把 DB_URL 指到 xfdj_test。万一将来有人加了 Spring 上下文测试，
   # Flyway 也只会在测试库建表，不会落到 dev 库上。
   run "backend test" env SPRING_PROFILES_ACTIVE=test \
-      DB_URL="$TEST_DB_URL" DB_USER=xfdj_app DB_PASS=xfdj_app_dev_2026 \
+      DB_URL="$TEST_DB_URL" DB_USER=xfdj_app DB_PASS=admin123 \
       bash -c "cd '$SRC/xfdj-server' && mvn -B test"
   if [ -f "$SNAP_BEFORE" ]; then
     run "dev 库数据完整性（测试阶段）" check_data_loss "$SNAP_BEFORE" "$LOGDIR/dbcount-$RUN_ID-after-test.txt"
@@ -222,11 +222,25 @@ if [ -f "$SNAP_START" ]; then
   run "data integrity" check_data_loss "$SNAP_START" "$LOGDIR/dbcount-$RUN_ID-end.txt"
 fi
 
-# ---------- 8 清理（可选，WITH_CLEAN=1） ----------
-# 每次构建都会留构建缓存，VM 盘小，跑一段时间就得清；默认不动，避免误删还要用的层
+# ---------- 8 清理（默认每次构建后轻量回收，防“每次构建都留垃圾”） ----------
+# 根因：WITH_IMAGE 重建 :dev 镜像时，旧镜像 ID 变成 <none>:<none> 悬空镜像；
+# docker build 每层都进 Build Cache（曾积到 92 条 / 5GB+）。VM 盘仅 97G，长期必爆。
+# 默认每次收尾做“安全回收”（只动未被引用/悬空的资源，不影响 12 个运行容器）：
+#   - docker image prune -af              删全部未使用镜像（含重建 :dev 产生的旧 ID、mirror 重复拉取的 base 镜像），不影响运行容器
+#   - docker builder prune -af              清全部未引用构建缓存（当前 :dev 镜像引用的层会保留，不影响复用）
+#   - docker container prune -f           删已退出容器（运行中的不受影响）
+#   - 日志轮转：删 14 天前的 ci/stage/dbcount 日志
+#   - 非前端构建时顺手清掉 frontend node_modules（默认 CI 不构建前端，1.1GB 是死重）
+# WITH_CLEAN=1 额外做深度清理（清 7 天前的全部未引用镜像+缓存）。
+stage "8. 收尾清理（防构建垃圾堆积）"
+run "docker image prune" docker image prune -af
+run "docker builder prune" docker builder prune -af
+run "docker container prune" docker container prune -f
+run "日志轮转" bash -c "find '$LOGDIR' -type f \( -name '*.log' -o -name 'dbcount-*.txt' \) -mtime +14 -delete; echo \"保留日志文件：$(ls '$LOGDIR' 2>/dev/null | wc -l) 个\""
+if [ "${WITH_FRONTEND:-0}" != "1" ]; then
+  run "清理 frontend node_modules" bash -c "for d in '$SRC'/frontend/*/; do [ -d \"\${d}node_modules\" ] && rm -rf \"\${d}node_modules\"; done; echo done"
+fi
 if [ "${WITH_CLEAN:-0}" = "1" ]; then
-  stage "8. 清理构建缓存与悬空镜像"
-  run "docker builder prune" docker builder prune -f --filter until=168h
-  run "docker image prune" docker image prune -f --filter until=168h
-  run "磁盘占用" bash -c 'docker system df'
+  stage "8b. 深度清理（WITH_CLEAN=1）"
+  run "docker system prune" docker system prune -af --filter until=168h
 fi
