@@ -1,11 +1,14 @@
 # xfdj CI：push 到 main 或手动触发，在 131 宿主机上跑 scripts/ci.sh
 # runner = vm-host（act_runner v0.6.1，标签 host，直接在 VM 上执行，不是容器里）
+# schedule 每周一 03:00 UTC（北京时间 11:00）只跑清理，不跑编译单测
 name: xfdj-ci
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -15,6 +18,7 @@ jobs:
   vm-ci:
     name: VM 编译+单测+数据守卫
     runs-on: host
+    if: github.event_name != 'schedule'
     timeout-minutes: 60
     steps:
       - name: 环境预检
@@ -29,6 +33,22 @@ jobs:
       - name: 执行 VM CI
         # 走宿主机绝对路径：runner 的工作区 checkout 不保证可用，CI 本身也不需要它
         # （ci.sh 会自己从 Gitea 拉源码，并按 CI_COMMIT_SHA 校验 commit 一致性）
+        # WITH_TESTS=1：默认纳入后端单测门禁（走隔离测试库，不碰 dev 库 xfdj）
         run: bash /opt/xfdj/ci/gitea-actions.sh
         env:
           CI_COMMIT_SHA: ${{ github.sha }}
+          WITH_TESTS: "1"
+
+  weekly-clean:
+    name: 每周清理构建缓存
+    runs-on: host
+    if: github.event_name == 'schedule'
+    timeout-minutes: 10
+    steps:
+      - name: 清理 7 天前构建缓存与悬空镜像
+        run: |
+          echo "每周定时清理：回收构建缓存与悬空镜像，防 VM 盘堆积"
+          docker builder prune -f --filter until=168h
+          docker image prune -f --filter until=168h
+          echo "=== 清理后磁盘占用 ==="
+          docker system df

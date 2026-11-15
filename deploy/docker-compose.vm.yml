@@ -1,13 +1,38 @@
 # 192.168.20.131 单机运行态覆盖（不改主编排）
 # 1) 限制 RocketMQ JVM 堆，避免 8G 内存 VM 上默认大堆导致 OOM
 # 2) broker 用 broker.single.conf（brokerIP1 写死内网 IP，Linux VM 上 host.docker.internal 不可解析）
+# 3) 各容器加 mem_limit：7.7G 内存 VM，防单容器内存暴涨触发 OOM-killer 拖垮整机；
+#    limit 总和约 7G，buff/cache 可回收，留 ~0.5G 给系统。
+# 4) app 显式设堆：JVM 默认按 cgroup limit 算堆，mem_limit 1g 时默认堆仅 ~250m 偏小，
+#    用 JAVA_OPTS 钉 -Xms256m -Xmx768m，Dockerfile ENTRYPOINT 已引用 JAVA_OPTS。
 services:
   app:
     build:
       dockerfile: deploy/Dockerfile
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx768m -XX:+UseG1GC"
+    mem_limit: 1g
+  mysql:
+    mem_limit: 1g
+  redis:
+    mem_limit: 768m
+  web-user:
+    mem_limit: 64m
+  web-therapist:
+    mem_limit: 64m
+  web-merchant:
+    mem_limit: 64m
+  web-admin:
+    mem_limit: 64m
   rocketmq-namesrv:
     environment:
       JAVA_OPT_EXT: "-Xms256m -Xmx512m -Xmn256m"
+    mem_limit: 768m
   rocketmq-broker:
     environment:
       JAVA_OPT_EXT: "-Xms512m -Xmx1g -Xmn512m"
+    mem_limit: 1536m
+  xxl-job-admin:
+    mem_limit: 768m
+  minio:
+    mem_limit: 512m
