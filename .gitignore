@@ -25,10 +25,12 @@
 .atomcode/
 .playwright-mcp/
 
-# --- 需求文档仅本地保留：Gitee 只发布代码与品牌 Logo 资产 ---
+# --- 需求文档仅本地保留：Gitee 只发布代码与 README 配图 ---
 docs/*
 !docs/logo/
-!docs/logo/**
+docs/logo/*
+!docs/logo/README配图/
+!docs/logo/README配图/**
 
 # --- 凭据 / 环境 / 证书 ---
 .env
@@ -74,9 +76,6 @@ deploy/local-dev-vm.md
 # --- 本机开发启动脚本（含 VM IP 与 DB/Redis 口令，仅本地保留） ---
 xfdj-server/run-dev.bat
 xfdj-server/start-dev-bg.bat
-
-# --- Logo 预览质检临时产物 ---
-docs/logo/预览质检/_tmp_*
 
 # --- Windows 保留名文件（git 无法索引） ---
 /nul
