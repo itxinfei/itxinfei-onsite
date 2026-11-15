@@ -82,6 +82,15 @@ body { background: var(--color-page-bg); }
 .proj-row__price s { font-size: var(--text-sm); color: var(--color-muted); }
 .proj-row__cta { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 27px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-kk-top); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
 
+/* 上滑吸顶导航（真机 merchant-detail-scroll.png：返回 + 姓名 + 收藏，白底）。
+   sticky 高度用等量负 margin 抵消，不占文档流，避免推移已收敛的 .hero/.profile 几何。 */
+.detail-nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-sm); height: 40px; margin-bottom: -40px; padding: 0 var(--space-md); background: var(--color-paper); box-shadow: var(--shadow-card); opacity: 0; pointer-events: none; transition: opacity 160ms ease-out; }
+.detail-nav.is-on { opacity: 1; pointer-events: auto; }
+.detail-nav__back { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; }
+.detail-nav__back svg { width: 20px; height: 20px; }
+.detail-nav__name { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font-size: var(--text-md); font-weight: 700; color: var(--color-ink); }
+.detail-nav__fav { flex: none; margin-left: auto; min-height: 30px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark)); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+
 /* 轻提示 toast（与首页同一套） */
 .toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, 8px); padding: 10px 16px; border-radius: 999px; background: oklch(24% 0.02 160 / 0.92); color: oklch(99% 0 0); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
@@ -105,6 +114,13 @@ body { background: var(--color-page-bg); }
 </nav>
 
 <main class="app">
+  <div class="detail-nav" id="detailNav" aria-hidden="true">
+    <button class="detail-nav__back" type="button" data-tip="返回上一页" aria-label="返回">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <span class="detail-nav__name">婉娜</span>
+    <button class="detail-nav__fav" type="button" data-tip="收藏在后续版本接入">收藏</button>
+  </div>
   <header class="hero">
     <img class="hero__img" src="assets/hero/detail-hero.jpg" alt="商户形象照">
     <button class="hero__back" type="button" data-tip="返回上一页" aria-label="返回">
@@ -262,6 +278,17 @@ body { background: var(--color-page-bg); }
   document.querySelectorAll('[data-tip]').forEach(function (el) {
     el.addEventListener('click', function () { say(el.dataset.tip); });
   });
+
+  // 背景图滚出视口后显示吸顶导航；阈值由 hero 实际高度算出，避免写死滚动距离。
+  var detailNav = document.getElementById('detailNav');
+  var hero = document.querySelector('.hero');
+  function syncDetailNav() {
+    var on = window.scrollY > hero.offsetHeight - detailNav.offsetHeight;
+    detailNav.classList.toggle('is-on', on);
+    detailNav.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+  window.addEventListener('scroll', syncDetailNav, { passive: true });
+  syncDetailNav();
 })();
 </script>
 </body>
