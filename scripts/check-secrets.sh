@@ -80,9 +80,8 @@ scan_content() {
   done <<< "$matches"
 }
 
-scan_tree() {
-  local rows row path rest ln line
-  rows=$(git grep -n -I -i -E -e "$bigre" --cached -- . 2>/dev/null || true)
+parse_grep_rows() {
+  local rows="$1" row path rest ln line
   [ -z "$rows" ] && return 0
   while IFS= read -r row; do
     [ -z "$row" ] && continue
@@ -95,19 +94,27 @@ scan_tree() {
   done <<< "$rows"
 }
 
+scan_tree() {
+  local rows
+  rows=$(git grep -n -I -i -E -e "$bigre" --cached -- . 2>/dev/null || true)
+  parse_grep_rows "$rows"
+}
+
 case "$mode" in
   --stdin)
     scan_content "stdin" "$(cat)"
     ;;
   --staged)
-    files=$(git diff --cached --name-only --diff-filter=ACM)
-    while IFS= read -r f; do
-      [ -z "$f" ] && continue
-      skip_file "$f" && continue
-      content=$(git show ":$f" 2>/dev/null || true)
-      [ -z "$content" ] && continue
-      scan_content "$f" "$content"
-    done <<< "$files"
+    # 批量扫描：把暂存文件按 120 个一组交给 git grep --cached，一次读取索引。
+    # 早期实现逐文件 git show + grep，Windows 上 949 文件的发布快照提交会 fork
+    # 近 2000 个进程并超时中断，故改为分块批量（行为与逐文件一致）。
+    files=$(git diff --cached --name-only --diff-filter=ACM \
+      | grep -vE '\.(png|jpe?g|gif|ico|woff2?|ttf|eot|jar|zip|gz|pdf|class|svg|mp4|xlsx|docx)$|pnpm-lock\.yaml$|package-lock\.json$|yarn\.lock$' || true)
+    if [ -n "$files" ]; then
+      rows=$(printf '%s\n' "$files" | tr '\n' '\0' \
+        | xargs -0 -n 120 git grep -n -I -i -E -e "$bigre" --cached -- 2>/dev/null || true)
+      parse_grep_rows "$rows"
+    fi
     ;;
   --tree)
     scan_tree
