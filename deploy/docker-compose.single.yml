@@ -2,9 +2,9 @@
 # xfdj 单机全栈（192.168.20.131 开发虚拟机）
 # 组成：数据库中间件（mysql/redis + extra: rocketmq/xxl-job/minio）
 #       + 后台 Java（app）+ 四个前端静态站（web profile）
-#       + 可观测四件套（observability profile）+ 宝塔面板（bt-panel）
+#       + 可观测四件套（observability profile）
 # 用法：cp .env.example .env 改值后
-#   docker compose -f docker-compose.single.yml up -d                      # mysql+redis+app+宝塔
+#   docker compose -f docker-compose.single.yml up -d                      # mysql+redis+app
 #   docker compose -f docker-compose.single.yml --profile extra up -d     # 再带 rocketmq/xxl-job/minio
 #   docker compose -f docker-compose.single.yml --profile web up -d       # 再带四个前端
 #   docker compose -f docker-compose.single.yml --profile observability up -d  # 再带 Prometheus/Loki/Tempo/Grafana
@@ -282,20 +282,6 @@ services:
     restart: unless-stopped
     networks: [xfdj-net]
 
-  # ===== 宝塔面板（运维管理：文件/数据库/网站，官方镜像 btpanel/baota） =====
-  #   注意：bridge 网络下宝塔管不了宿主机防火墙，端口放行请用 deploy/open-ports.sh
-  bt-panel:
-    image: btpanel/baota:9.0_lts_lnmp
-    container_name: xfdj-bt
-    privileged: true
-    volumes:
-      - bt_www:/www
-    ports:
-      - "8888:8888"   # 面板
-      - "888:888"     # phpMyAdmin
-    restart: unless-stopped
-    networks: [xfdj-net]
-
 networks:
   xfdj-net:
     driver: bridge
@@ -309,4 +295,3 @@ volumes:
   loki_data:
   tempo_data:
   grafana_data:
-  bt_www:

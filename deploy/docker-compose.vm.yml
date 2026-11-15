@@ -72,5 +72,3 @@ services:
     mem_limit: 256m
   grafana:
     mem_limit: 256m
-  bt-panel:
-    mem_limit: 512m
