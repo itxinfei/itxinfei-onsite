@@ -1,5 +1,8 @@
 package com.xinfei.xfdj.modules.order.mapper;
 
+import java.util.List;
+import java.util.Map;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.xinfei.xfdj.modules.order.entity.Order;
@@ -65,4 +68,40 @@ public interface OrderMapper extends BaseMapper<Order> {
     @Select("SELECT COALESCE(SUM(pay_amount), 0) FROM `order` WHERE therapist_id = #{therapistId} "
             + "AND status = 8")
     long sumPendingSettlePayAmount(@Param("therapistId") Long therapistId);
+
+    // ==================== 商户端财务（08 §4.6，MerchantFinanceServiceImpl 专用）====================
+
+    /** 商户已完成订单实付金额合计（分，status IN 7/8/13，complete_time >= since）。 */
+    @Select("SELECT COALESCE(SUM(pay_amount), 0) FROM `order` WHERE merchant_id = #{merchantId} "
+            + "AND status IN (7, 8, 13) AND complete_time >= #{since}")
+    long sumMerchantCompletedPayAmount(@Param("merchantId") Long merchantId,
+                                       @Param("since") java.time.LocalDateTime since);
+
+    /** 商户已完成订单数（status IN 7/8/13，complete_time >= since）。 */
+    @Select("SELECT COUNT(*) FROM `order` WHERE merchant_id = #{merchantId} "
+            + "AND status IN (7, 8, 13) AND complete_time >= #{since}")
+    long countMerchantCompleted(@Param("merchantId") Long merchantId,
+                                @Param("since") java.time.LocalDateTime since);
+
+    /** 商户累计已完成订单实付金额合计（分，status IN 7/8/13）。 */
+    @Select("SELECT COALESCE(SUM(pay_amount), 0) FROM `order` WHERE merchant_id = #{merchantId} "
+            + "AND status IN (7, 8, 13)")
+    long sumMerchantAllCompletedPayAmount(@Param("merchantId") Long merchantId);
+
+    /** 商户待结算金额（分，status=8 待分账）。 */
+    @Select("SELECT COALESCE(SUM(pay_amount), 0) FROM `order` WHERE merchant_id = #{merchantId} "
+            + "AND status = 8")
+    long sumMerchantPendingSettle(@Param("merchantId") Long merchantId);
+
+    /**
+     * 商户每日收入聚合（收入趋势折线图）。
+     *
+     * <p>返回列：stat_date（DATE）/ income（分）/ order_count；仅统计已完成订单（status IN 7/8/13）。
+     */
+    @Select("SELECT DATE(complete_time) AS stat_date, COALESCE(SUM(pay_amount), 0) AS income, "
+            + "COUNT(*) AS order_count FROM `order` WHERE merchant_id = #{merchantId} "
+            + "AND status IN (7, 8, 13) AND complete_time >= #{since} "
+            + "GROUP BY DATE(complete_time) ORDER BY stat_date")
+    List<Map<String, Object>> dailyMerchantIncome(@Param("merchantId") Long merchantId,
+                                                  @Param("since") java.time.LocalDateTime since);
 }

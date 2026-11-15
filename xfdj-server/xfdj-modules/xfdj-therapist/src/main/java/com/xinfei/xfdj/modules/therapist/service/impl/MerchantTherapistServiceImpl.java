@@ -11,6 +11,7 @@ import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
 import com.xinfei.xfdj.modules.therapist.dto.MerchantTherapistResp;
 import com.xinfei.xfdj.modules.therapist.dto.TherapistAuditReq;
+import com.xinfei.xfdj.modules.therapist.dto.TherapistHireReq;
 import com.xinfei.xfdj.modules.therapist.entity.Therapist;
 import com.xinfei.xfdj.modules.therapist.error.TherapistErrorCode;
 import com.xinfei.xfdj.modules.therapist.mapper.TherapistMapper;
@@ -76,6 +77,62 @@ public class MerchantTherapistServiceImpl implements MerchantTherapistService {
 
         log.info("技师审核完成 merchantId={} therapistId={} approved={} remark={}",
                 merchantId, therapistId, req.approved(), req.auditRemark());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void hire(Long merchantId, TherapistHireReq req) {
+        Therapist existing = therapistMapper.selectOne(
+                new LambdaQueryWrapper<Therapist>().eq(Therapist::getMobile, req.mobile()));
+        if (existing != null) {
+            // 已绑定任意商户（含本商户重复绑定）→ 30004
+            if (existing.getMerchantId() != null) {
+                throw new BusinessException(TherapistErrorCode.ALREADY_BOUND);
+            }
+            // 个体技师（merchantId=null）→ 绑定本商户，置待审核
+            existing.setMerchantId(merchantId);
+            existing.setName(req.name());
+            existing.setStatus(0);
+            therapistMapper.updateById(existing);
+            log.info("技师绑定商户成功 merchantId={} therapistId={}", merchantId, existing.getId());
+            return;
+        }
+        // 不存在 → 新建技师（绑定本商户，待审核）
+        Therapist therapist = new Therapist();
+        therapist.setMobile(req.mobile());
+        therapist.setName(req.name());
+        therapist.setMerchantId(merchantId);
+        therapist.setStatus(0);
+        therapistMapper.insert(therapist);
+        log.info("技师新建并绑定商户成功 merchantId={} therapistId={}", merchantId, therapist.getId());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void fire(Long merchantId, Long therapistId) {
+        Therapist therapist = requireMerchantTherapist(merchantId, therapistId);
+        therapist.setMerchantId(null);
+        therapist.setStatus(3);
+        therapistMapper.updateById(therapist);
+        log.info("技师解绑商户成功 merchantId={} therapistId={}", merchantId, therapistId);
+    }
+
+    @Override
+    public MerchantTherapistResp detail(Long merchantId, Long therapistId) {
+        Therapist therapist = requireMerchantTherapist(merchantId, therapistId);
+        return toResp(therapist);
+    }
+
+    /** 归属校验：技师不存在抛 30005，非本商户抛 30006。 */
+    private Therapist requireMerchantTherapist(Long merchantId, Long therapistId) {
+        Therapist therapist = therapistMapper.selectById(therapistId);
+        if (therapist == null) {
+            throw new BusinessException(TherapistErrorCode.NOT_FOUND);
+        }
+        if (!merchantId.equals(therapist.getMerchantId())) {
+            throw new BusinessException(TherapistErrorCode.MERCHANT_PERMISSION_DENIED);
+        }
+        return therapist;
     }
 
     private MerchantTherapistResp toResp(Therapist t) {

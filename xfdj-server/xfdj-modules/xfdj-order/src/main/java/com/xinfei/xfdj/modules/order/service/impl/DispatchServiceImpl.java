@@ -278,6 +278,15 @@ public class DispatchServiceImpl implements DispatchService {
     }
 
     @Override
+    public List<DispatchOrderResp> listPendingByMerchant(Long merchantId) {
+        LambdaQueryWrapper<Order> wrapper = new LambdaQueryWrapper<Order>()
+                .eq(Order::getMerchantId, merchantId)
+                .eq(Order::getStatus, 1)
+                .orderByDesc(Order::getCreatedAt);
+        return toDispatchList(orderMapper.selectList(wrapper));
+    }
+
+    @Override
     public OrderDetailResp merchantDetail(Long merchantId, String orderNo) {
         Order order = requireMerchantOrder(merchantId, orderNo);
         OrderItem item = orderItemMapper.selectOne(

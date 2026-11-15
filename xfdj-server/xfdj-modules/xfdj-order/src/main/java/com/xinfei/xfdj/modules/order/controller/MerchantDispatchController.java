@@ -79,6 +79,13 @@ public class MerchantDispatchController {
         return R.ok(dispatchService.listByMerchant(StpMerchantUtil.getMerchantId(), status));
     }
 
+    /** 商户待接单池（status=1，创建时间倒序，08 §4.4 派单工作台）。 */
+    @GetMapping("/pending")
+    @SaCheckLogin(type = "merchant")
+    public R<List<DispatchOrderResp>> pending() {
+        return R.ok(dispatchService.listPendingByMerchant(StpMerchantUtil.getMerchantId()));
+    }
+
     /** 商户订单详情（08 §4.5 GET /{orderNo}/detail；越权防护：仅本商户可见）。 */
     @GetMapping("/{orderNo}/detail")
     @SaCheckLogin(type = "merchant")
