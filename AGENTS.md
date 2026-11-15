@@ -125,12 +125,13 @@
 | 凭据与环境 | `.env*`（仅 `.env.example` 例外）、`*.pem`/`*.key`/`*.p12`/`*.jks`、`application-prod.*`、真实手机号/身份证/银行卡/地址、生产与预发域名及账号口令 | 安全红线（§5、13、19、26） |
 | 构建与依赖产物 | `target/`、`node_modules/`、`dist/`、`build/`、`out/`、`unpackage/`、`coverage/`、`*.log`、`logs/` | 体积与可复现性 |
 | 数据转储 | `*.sql.gz`、`*.dump`、任何含真实数据的备份/导出 | PII 泄露 |
+| 内网运维编排 | `deploy/` 下 `local-dev-vm.md`、`docker-compose.single.yml`、`docker-compose.vm.yml`、`gitea-ctl.sh`、`stack.sh`、`open-ports.sh`、`rocketmq/broker.single.conf`、`grafana/`、`loki/`、`prometheus/`、`tempo/` | 含内网 VM `192.168.20.131`、内网 Gitea/宝塔运维细节与内部文档编号（48/28/16），仅内网单机适用；`§8.2` 未登记，执行点见 `.gitignore` 同名规则 |
 
 ### 8.2 允许上传（白名单；新增顶层目录必须先在本表登记）
 
 1. 业务代码：后端模块目录、`src/`、`pages.json`、小程序/PC 前端工程——**`frontend/`**（2026-11-09 第 16 批登记：xfdj-user / xfdj-therapist / xfdj-merchant / xfdj-admin 四工程，仅代码/配置/锁文件；构建产物由各工程 `.gitignore` 与根 `.gitignore` 排除）
 2. 品牌展示图：`docs/logo/README配图/**`（27 件）；`docs/logo/` 下其余目录与文件（母版、矢量源、应用图标、生成脚本、预览质检、旧版资产等）一律不发布
-3. 工程配置：`pom.xml`、`package.json`、`pnpm-lock.yaml`/`package-lock.json`、`vite.config.*`、`tsconfig.json`、`Dockerfile`、`docker-compose.dev.yml`、脱敏后的 `nginx.conf`、`.gitignore`、`README.md`、`LICENSE`
+3. 工程配置：`pom.xml`、`package.json`、`pnpm-lock.yaml`/`package-lock.json`、`vite.config.*`、`tsconfig.json`、`Dockerfile`、`docker-compose.dev.yml`、脱敏后的 `nginx.conf`、`.gitignore`、`README.md`、`LICENSE`；`deploy/` 顶层目录**仅登记** dev 编排基础文件（`Dockerfile`、`docker-compose.dev.yml`、`.env.example`、`mysql/`、`rocketmq/broker.conf` 及配套通用脚本，README §快速开始引用），其余内网运维编排一律见 §8.1
 4. 数据库脚本：Flyway 迁移脚本位于 `xfdj-server/xfdj-bootstrap/src/main/resources/db/migration/`（`spring.flyway.locations: classpath:db/migration`，权威见 22 §2.2，仓库根不设 `sql/` 目录）——**只放结构与脱敏种子**；`14-初始化数据.sql` 不得原样搬入，须先脱敏评审
 5. 测试：`src/test/**` 与脱敏测试数据（手机号 `138****`、地址虚构）
 6. 工程工具脚本：`scripts/`（2026-11-12 登记：`scripts/hooks/pre-commit` 提交闸门自检脚本，多 Agent 克隆后 `git config core.hooksPath scripts/hooks` 启用，见 §6.1 ④）

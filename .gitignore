@@ -70,8 +70,18 @@ logs/
 *.dump
 *.bak
 
-# --- 内网运维手册（含内网 IP 与测试口令，不进公开快照，见 AGENTS §8.1/§8.4） ---
+# --- 内网运维编排（内网 IP / 内网 Gitea·宝塔运维 / 内部文档编号 48·28·16，不进公开快照，见 AGENTS §8.1/§8.2/§8.4） ---
 deploy/local-dev-vm.md
+deploy/docker-compose.single.yml
+deploy/docker-compose.vm.yml
+deploy/gitea-ctl.sh
+deploy/stack.sh
+deploy/open-ports.sh
+deploy/rocketmq/broker.single.conf
+deploy/grafana/
+deploy/loki/
+deploy/prometheus/
+deploy/tempo/
 
 # --- 本机开发启动脚本（含 VM IP 与 DB/Redis 口令，仅本地保留） ---
 xfdj-server/run-dev.bat
