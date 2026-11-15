@@ -68,4 +68,27 @@
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
 
   --tracking-display: -0.01em;
+
+  /* ── 真机几何令牌（阶段 1）──────────────────────────────────────────────
+   * 依据：reference/measurements.md §4.1 人工读数 + 2026-11-15 逐行像素实测。
+   * 口径：1080×2400 → 390 CSS px（×0.3611），裁状态栏 25px，仅纯产品内容区。
+   * 这些是「真机目标尺寸」，不是原型原值；改这里会联动所有引用页面。
+   * 真机 home 关键带：绿头 0–192 / 分类卡 204–321 / 券条 332–450 /
+   *   推荐标题 450–494 / 首张横卡 494–604 / 次张 615–730（卡间 11px）。
+   * 真机 mine 关键带：资料头 0–100 / 双卡 100–204 / 订单卡 215–433 /
+   *   功能行 444–498 / 快讯 510–550 / banner 562–649。
+   */
+  --geo-hero-intro-gap: 16px;   /* home 绿头内品牌区上间距（原 31；首轮 21 仍全页 +5px，收敛到 16） */
+  --geo-proof-gap: 11px;        /* home 背书块上边距（原 16） */
+  --geo-kk-pad: 8px;            /* home 金刚条上下内边距（原 10） */
+  --geo-cat-card-h: 117px;      /* home 分类双栏卡：真机 204–321 */
+  --geo-gift-h: 118px;          /* home 新人券条：真机 332–450 */
+  --geo-section-gap: 12px;      /* 区块间距：真机 11–12px */
+  --geo-deal-row-h: 110px;      /* home 推荐横卡：真机 494–604 */
+  --geo-deal-cover: 84px;       /* home 横卡封面边长（原 100） */
+  --geo-page-head-h: 100px;     /* mine 资料头：真机 0–100 */
+  --geo-asset-card-h: 104px;    /* mine 资产双卡：真机 100–204 */
+  --geo-news-card-h: 40px;      /* mine 城市快讯：真机 510–550 */
+  --geo-banner-card-h: 87px;    /* mine APP banner：真机 562–649 */
+  --geo-card-pad: 10px;         /* 卡片内边距：真机比原型更紧 */
 }
