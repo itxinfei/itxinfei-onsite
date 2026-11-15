@@ -70,22 +70,26 @@ body { background: var(--color-page-bg); }
 .proof-pill { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 2px; height: 20px; padding: 0 8px; border: 1px solid var(--glass-border); border-radius: var(--radius-pill); background: var(--glass-bg-strong); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); box-shadow: 0 2px 8px -4px oklch(40% 0.08 160 / 0.22); color: var(--color-accent-ink); font-size: var(--text-2xs); font-weight: 700; white-space: nowrap; }
 .proof-pill b { font-family: var(--font-num); color: var(--color-alert-strong); }
 
-/* 服务金刚（深绿玻璃卡片嵌于绿头下缘）：面板高125→58px；
+/* 服务金刚（苹果式磨砂玻璃卡片嵌于绿头下缘）：面板高125→58px；
    图标44×38→20px、文字4字宽92→11px；图标与文字间距约9px；
    面板顶距上一数据行约12px。
-   【四层视觉层次 · 真机 1080px 逐像素实测，390px 折算 0.3611】
-   L1 绿头背景纵向渐变：见 .hero（x20 列 y0 (36,194,114) → y560 (88,209,148)）。
-   L2 卡片外沿柔光：轮廓外一圈浅绿白过渡，y428 (91,214,152)。
-   L3 顶边双层高光：外侧浅绿 → 内侧峰值 (168,254,211)，共 4px → 1.5px。
-   L4 卡片内部纵向渐变：y434 (35,195,116) → y594 (13,192,134)，非纯色。
-   【红线】四层全部只用唯一翠绿的明度/彩度变化：L1/L2/L3 是叠白，
-   L4 终点 oklch(72% 0.156 162) 与 --color-accent (72.5% 0.169 155) 同色相族（Δh=7°、ΔC=0.013），
-   为真机实测渐变端点，不新增色板令牌、不用于其它组件。禁止回到「均匀背景 + 单根描边 + 纯色卡片」。 */
-.hero__kk { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 7px -5px 0; padding: 6px 6px; border: 0; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, var(--color-kk-top) 0%, oklch(72% 0.156 162) 100%); box-shadow: 0 -1px 0 oklch(100% 0 0 / 0.10), 0 0 10px oklch(100% 0 0 / 0.06), 0 6px 14px oklch(30% 0.09 160 / 0.10); }
-/* L2 外沿：伪元素向卡片外扩 1.5px 画一圈浅绿白描边，圆角连续、不占布局 */
-.hero__kk::before { content: ""; position: absolute; inset: -1.5px -1.5px 0; z-index: 2; border: 1.5px solid oklch(100% 0 0 / 0.16); border-bottom: 0; border-radius: 11px 11px 0 0; pointer-events: none; }
-/* L3 内层：顶边 60% 白最亮、左右 12% 白显著弱、底边 0 由绿头浅弧裁掉 */
-.hero__kk::after { content: ""; position: absolute; inset: 0; z-index: 3; border: 1px solid oklch(100% 0 0 / 0.12); border-top-color: oklch(100% 0 0 / 0.60); border-bottom: 0; border-radius: 10px 10px 0 0; pointer-events: none; }
+   【边框样式 · 真机 1080px 逐像素实测，390px 折算 0.3611】
+   口径：这是「另一种绿色的 1px 边框 + 苹果玻璃效果」——高斯模糊作用于背景
+   （backdrop-filter），边框本身是清晰 1px 细线，不对 border 做 filter: blur()。
+   · 侧边框色：左 x30 / 右 x1050（y=500）均为 (53,214,145) → oklch(77.8% 0.162 160)；
+     比背景 (82,208,145) 更青、比卡片内 (26,194,124) 更亮，是独立于填充的「另一个绿」。
+   · 上边框同为 1px，并被苹果式打光提亮成中间亮两端暗的渐变：
+     y430 沿 x=120→540→960 = (90,240,165) → (168,254,211) → (93,239,165)。
+   · 底边不加：真机卡片下缘被绿头中间下凸的浅弧直接裁断，无可见下边框。
+   · 卡片填充纵向渐变：y434 (35,195,116) → y594 (13,192,134)，非纯色。
+   【红线】所有颜色都是唯一翠绿 --color-accent (72.5% 0.169 155) 的同色相族明度/彩度分层
+   （边框 Δh=+5°、填充终点 Δh=+8°），不新增色板令牌、不用于其它组件。
+   禁止：① 对 border 加 filter: blur()（会糊成雾，不是苹果边）；② 回到白色高光描边（会发灰）；
+   ③ 补下边框（弧边必须直接裁断）；④ 卡片填充改成全不透明（玻璃的高斯模糊会失效）。 */
+.hero__kk { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 7px -5px 0; padding: 6px 6px; border: 1px solid oklch(77.8% 0.162 160 / 0.92); border-bottom: 0; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, oklch(72.2% 0.170 155 / 0.90) 0%, oklch(71.2% 0.152 163 / 0.90) 100%); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15); backdrop-filter: blur(var(--glass-blur)) saturate(1.15); box-shadow: 0 6px 14px oklch(30% 0.09 160 / 0.10); }
+/* 上边框苹果光泽：同色相族 1px 渐变（两端 (90,240,165) → 正中 (168,254,211)），
+   覆盖在 border-top 之上、左右两端随圆角自然收束；pointer-events: none 保证不挡点击 */
+.hero__kk::before { content: ""; position: absolute; top: -1px; left: -1px; right: -1px; height: 1px; z-index: 3; border-radius: 10px 10px 0 0; background: linear-gradient(90deg, oklch(85.5% 0.166 158) 0%, oklch(93% 0.102 162) 50%, oklch(85.5% 0.166 158) 100%); pointer-events: none; }
 .hkk { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--color-ink-inverse); font: inherit; cursor: pointer; text-align: center; }
 .hkk svg { width: 28px; height: 28px; }
 .hkk svg, .hkk svg * { stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
