@@ -47,7 +47,9 @@ PAGES = [
 ]
 
 VIEW_WIDTH = 390          # 原型画布逻辑宽度，与 tokens.css --mobile 一致
-VIEW_HEIGHT = 868         # 无头浏览器视口高度
+# 真机 2400 × 0.3611 ≈ 867，裁状态栏 25 + 手势条 12 = 830 CSS px 纯内容区。
+# 原型视口必须与之等高，否则 position:fixed; bottom:0 的 TabBar 会整体偏下约 38px。
+VIEW_HEIGHT = 830
 REF_WIDTH = 1080          # 基准截图物理宽度（reference/README.md：AVD 1080×2400, density 420）
 STATUS_BAR = 25           # 系统状态栏，CSS px（假设值，待确认）
 GESTURE_BAR = 12          # 底部手势条，CSS px（假设值，待确认）
@@ -69,12 +71,47 @@ TARGET_BANDS = {
         ".page-head": (0, 100), ".asset-row": (100, 204), ".order-card": (215, 433),
         ".fn-row": (444, 498), ".news-card": (510, 550), ".banner-card": (562, 649),
     },
+    # 2026-11-15 第二轮：逐行「纯白卡边界 / 行平均色差 / 行平均色突边」实测，
+    # 见 measurements.md §4.3。merchant-list 为纯白卡边界（精确到 1px）；
+    # merchant-detail / discover / message 的起点来自强边界检测（±2~5px）。
+    "merchant-list": {
+        ".list > .merchant:nth-child(1)": (130, 241),
+        ".list > .merchant:nth-child(2)": (252, 364),
+        ".list > .merchant:nth-child(3)": (374, 486),
+        ".list > .merchant:nth-child(4)": (496, 608),
+        ".list > .merchant:nth-child(5)": (619, 730),
+    },
+    "merchant-detail": {
+        ".hero": (0, 300),
+        ".profile": (288, 426), ".facts": (429, 521), ".guarantee": (590, 636),
+        ".proj-tabs": (647, 686), ".proj-list > .proj-row:nth-child(1)": (696, 790),
+    },
+    "discover": {
+        ".page-head": (0, 66), ".feed > .card:nth-child(1)": (66, 307),
+    },
+    "message": {
+        ".entry-card": (69, 185), ".empty-state p": (454, 474),
+    },
 }
+
+# 目标带本身的可信精度：纯白卡边界可精确到 1px，用 3px 判据；
+# 图片型/渐变型页面的起点靠强边界估读（±5px），用 8px 判据，不假装像素级精度。
+BAND_TOLERANCE = {"discover": 8, "message": 8}
+
+
+def dom_verdict(name: str, worst: int) -> str:
+    limit = BAND_TOLERANCE.get(name, 3)
+    return f"✅ 已收敛 (≤{limit}px)" if worst <= limit else f"⬜ 待收敛 (≤{limit}px)"
 
 CLEAN_CSS = """<style data-align-clean>
 .proto-bar, .statusbar { display: none !important; }
 *, *::before, *::after { animation: none !important; transition: none !important; }
 [data-enter] { opacity: 1 !important; transform: none !important; }
+/* Chrome 无头布局视口最小 512px；若不钉死宽度，.app/.tabbar 的 auto 居中会让
+   产品 UI 整体右移约 61px 并在 390px 截图右缘被裁。这里把画布还原成真实 390 视口。 */
+html, body { width: 390px !important; min-width: 390px !important; max-width: 390px !important; margin: 0 !important; }
+.app { margin-inline: 0 !important; }
+.tabbar { left: 0 !important; transform: none !important; }
 </style>"""
 
 
@@ -152,7 +189,10 @@ def collect_dom_geometry(browser: Path, clean_file: Path, work_dir: Path) -> dic
     match = re.search(r'<pre id="ALIGN_GEOMETRY">(.*?)</pre>', result.stdout, re.S)
     if not match:
         return {}
-    raw = match.group(1).replace("&quot;", '"').replace("&amp;", "&")
+    # Chrome --dump-dom 会把文本节点里的 > / < 也实体化，选择器含子代组合符时必须还原，
+    # 否则 ".list > .merchant" 会变成 ".list &gt; .merchant" 而漏判。
+    raw = (match.group(1).replace("&quot;", '"').replace("&gt;", ">")
+           .replace("&lt;", "<").replace("&amp;", "&"))
     return json.loads(raw)
 
 
@@ -358,8 +398,7 @@ def render_dom_table(reports: list[dict]) -> str:
             worst = max(worst, abs(row["delta_y"]), abs(bottom) if bottom is not None else 0)
             cells.append(f"`{row['selector']}` {signed(row['delta_y'])}/{signed(bottom)}")
         lines.append(
-            f"| {report['page']} | {' · '.join(cells)} | {worst}px | "
-            f"{'✅ 已收敛' if worst <= 3 else '⬜ 待收敛'} |"
+            f"| {report['page']} | {' · '.join(cells)} | {worst}px | {dom_verdict(report['page'], worst)} |"
         )
     return chr(10).join(lines)
 
@@ -374,8 +413,8 @@ def update_dom_table(reports: list[dict]) -> None:
     _, after = rest.split(DOM_END, 1)
     block = (
         chr(10) + render_dom_table(reports) + chr(10) + chr(10)
-        + "> 判据：登记的关键带 `|Δ起点| ≤ 3px` 且 `|Δ终点| ≤ 3px` 视为收敛；"
-        "未登记目标带的页面不参与本表（仍按 §4.1 人工读数施工）。" + chr(10)
+        + "> 判据：纯白卡边界页 `|Δ| ≤ 3px`；渐变/图片型页（discover / message）目标带本身是强边界估读（±5px），"
+        "按 `|Δ| ≤ 8px` 判定，见 §4.3。未登记目标带的页面不参与本表。" + chr(10)
     )
     MEASUREMENTS.write_text(before + DOM_START + block + DOM_END + after, encoding="utf-8")
 
@@ -392,7 +431,8 @@ def verdict(report: dict) -> str:
             max(abs(r["delta_y"]), abs(r["delta_bottom"]) if r["delta_bottom"] is not None else 0)
             for r in rows
         )
-        return "✅ DOM 已收敛（§4.2）" if worst <= 3 else "⬜ DOM 待收敛（§4.2）"
+        ok = worst <= BAND_TOLERANCE.get(report["page"], 3)
+        return ("✅ DOM 已收敛（§4.2）" if ok else "⬜ DOM 待收敛（§4.2）")
     if report["geometry_converged"]:
         return "✅ 已收敛"
     if report["notes"]:
@@ -482,7 +522,7 @@ def main() -> int:
                 max(abs(r["delta_y"]), abs(r["delta_bottom"]) if r["delta_bottom"] is not None else 0)
                 for r in report["dom_deltas"]
             )
-            print("           DOM 关键带最大 |Δ| = %dpx %s" % (worst, "✅ 已收敛" if worst <= 3 else "⬜ 待收敛"))
+            print("           DOM 关键带 %d 项，最大 |Δ| = %dpx  %s" % (len(report["dom_deltas"]), worst, dom_verdict(name, worst)))
         green = report["green_end"]
         first = report["first_content_y"]
         print(

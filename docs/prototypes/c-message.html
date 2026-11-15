@@ -25,7 +25,7 @@ body { background: #F3F6F8; }
 .head-manage svg { width: 21px; height: 21px; }
 
 /* 四宫格入口白卡 */
-.entry-card { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-lg) var(--space-sm) var(--space-md); background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.entry-card { margin: -1px var(--space-md) 0; padding: 16px var(--space-sm) 8px; background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .entry-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-sm); }
 .entry { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); border: 0; background: transparent; font: inherit; cursor: pointer; }
 .entry__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; }
@@ -37,7 +37,7 @@ body { background: #F3F6F8; }
 .entry__label { font-size: var(--text-md); color: var(--color-ink); }
 
 /* 空态 */
-.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-4xl) var(--space-md) 0; color: var(--color-muted); }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--geo-message-empty-gap) var(--space-md) 0; color: var(--color-muted); }
 .empty-state svg { width: 72px; height: 72px; color: var(--color-rule); }
 .empty-state p { font-size: var(--text-md); }
 
