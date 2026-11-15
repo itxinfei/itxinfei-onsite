@@ -26,7 +26,7 @@ body { background: var(--color-login-bg); }
 
 /* 白色表单卡，向上叠压欢迎区 */
 .form { position: relative; margin: -40px var(--space-md) 0; padding: var(--space-xl) var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-card) var(--radius-card); box-shadow: var(--shadow-card); }
-.field { display: flex; align-items: center; gap: var(--space-sm); min-height: 58px; padding: 0 var(--space-md); background: #F3F6F8; border-radius: var(--radius-pill); }
+.field { display: flex; align-items: center; gap: var(--space-sm); min-height: 58px; padding: 0 var(--space-md); background: var(--color-page-bg); border-radius: var(--radius-pill); }
 .field + .field { margin-top: var(--space-md); }
 .field input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); }
 .field input::placeholder { color: var(--color-muted); font-weight: 400; }
@@ -35,10 +35,10 @@ body { background: var(--color-login-bg); }
 .field__clear svg { width: 14px; height: 14px; }
 .field__resend { flex: none; border: 0; background: transparent; font: inherit; font-size: var(--text-sm); color: var(--color-muted); cursor: pointer; white-space: nowrap; }
 
-.login-btn { width: 100%; min-height: 52px; margin-top: var(--space-xl); border: 0; border-radius: var(--radius-pill); background: #EDF1F3; color: var(--color-muted); font: inherit; font-size: var(--text-lg); font-weight: 600; cursor: not-allowed; }
+.login-btn { width: 100%; min-height: 52px; margin-top: var(--space-xl); border: 0; border-radius: var(--radius-pill); background: var(--color-login-btn); color: var(--color-muted); font: inherit; font-size: var(--text-lg); font-weight: 600; cursor: not-allowed; }
 
 .agreement { display: flex; gap: var(--space-2xs); margin-top: var(--space-md); font-size: var(--text-sm); line-height: var(--leading-body); color: var(--color-muted); }
-.agreement__check { flex: none; width: 18px; height: 18px; margin-top: 3px; display: grid; place-items: center; border-radius: 50%; background: #18C27D; color: #fff; }
+.agreement__check { flex: none; width: 18px; height: 18px; margin-top: 3px; display: grid; place-items: center; border-radius: 50%; background: var(--color-kk-top); color: var(--color-ink-inverse); }
 .agreement__check svg { width: 12px; height: 12px; }
 .agreement a { color: var(--color-accent-deep); text-decoration: none; }
 
