@@ -62,6 +62,24 @@
   --color-banner-grad: linear-gradient(120deg, #E6F8EE 0%, #DDF3E7 100%); /* APP banner */
   --color-coupon-strip: #FFF2F0;   /* 券条 strip 底 */
   --color-hero-bg: #F2F3F8;        /* 详情页 hero 背景底 */
+  --color-title-underline: #D6F2E6; /* 标题下划线底 */
+  --color-icon-green-bg: #E8F8F0;  /* 消息图标绿底 */
+  --color-icon-orange-bg: #FCEEE6; /* 消息图标橙底 */
+  --color-icon-orange: #FF8A4C;    /* 消息图标橙 */
+  --color-icon-teal-bg: #EAF7E9;   /* 消息图标青底 */
+  --color-icon-blue-bg: #E8F2FC;   /* 消息图标蓝底 */
+  --color-icon-blue: #3B9DFF;      /* 消息图标蓝 */
+  /* 发现页瀑布流封面占位渐变（六卡各异） */
+  --color-cover-a: linear-gradient(160deg, #FBE3D8, #F6C9C0);
+  --color-cover-b: linear-gradient(160deg, #BFD9F2, #E8C9A8);
+  --color-cover-c: linear-gradient(160deg, #2E3A5E, #4E6A8F);
+  --color-cover-d: linear-gradient(160deg, #D8EEDD, #A9D8BE);
+  --color-cover-e: linear-gradient(160deg, #F6D9C9, #EDB4A0);
+  --color-cover-f: linear-gradient(160deg, #E7DCEF, #C9B6DE);
+  /* 登录页 */
+  --color-login-bg: #F0F0F3;       /* 登录页底色 */
+  --color-login-grad: linear-gradient(165deg, #CFFCEF 0%, #E4FCF4 55%, #F1FFF8 100%); /* 登录页 hero 渐变 */
+  --color-login-btn: #EDF1F3;      /* 登录按钮灰底 */
 
   /* functional signals — 价格珊瑚红（09 §1.4.1 #FF7358 系），文本色加深保 4.5:1 */
   --color-alert: oklch(71.9% 0.176 33);     /* #FF7358 价格珊瑚红 */
@@ -91,13 +109,16 @@
   --font-outlier: var(--font-body);
 
   --radius-xs: 8px; --radius-sm: 12px; --radius-card: 16px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
+  /* 卡片四层层次（统一规矩，所有实体内容卡复用）：页面灰底托底 → 1px 白高光描边 → 卡面填充 → --shadow-card 柔影。
+     描边/圆角/阴影一律引用本令牌，禁止各页内联散写白值；浅彩软底条（券条/保障条/banner）不走白边。 */
+  --card-border: oklch(100% 0 0 / 0.9);
   /* 阴影：近距柔影 + 扩散柔光，两层都带偏移与柔糊；不做零偏移彩色光晕 */
   --shadow-card: 0 1px 3px oklch(40% 0.05 160 / 0.08), 0 10px 24px -12px oklch(40% 0.08 160 / 0.16);
   --shadow-lift: 0 2px 6px oklch(40% 0.05 160 / 0.10), 0 18px 36px -18px oklch(40% 0.1 160 / 0.26);
   --shadow-pin: 0 -6px 24px -12px oklch(40% 0.08 160 / 0.18);
 
   /* 苹果玻璃拟态：浮在彩色头/图片背景上的浮层（胶囊、金刚面板、浮起卡片）。
-     实体白卡不用这套，走实白 + --shadow-card；边框与阴影不同时叠。 */
+     实体内容卡不走玻璃，统一走 .card 原语：--card-border 白高光边 + --shadow-card 柔影。 */
   --glass-bg: oklch(100% 0 0 / 0.82);
   --glass-bg-strong: oklch(100% 0 0 / 0.9);
   --glass-border: oklch(100% 0 0 / 0.45);

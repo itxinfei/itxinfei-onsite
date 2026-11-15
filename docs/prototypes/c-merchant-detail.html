@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家 C 端商户详情：背景大图+资料头、资料卡、简介、服务保障、项目 Tab 与项目横卡列表。">
+<title>心飞到家 · C 端商户详情</title>
+<style>
+/* 心飞到家 · C 端商户详情 · 心飞到家设计语言
+ * nav: 背景大图 + 叠压资料卡 + 资料网格 + 简介 + 保障 + 项目 Tab/横卡
+ * 动效：仅 :active 按压反馈，App 端无 hover 悬停特效 */
+@import url("./app.css");
+
+body { background: var(--color-page-bg); }
+.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); min-height: 100dvh; }
+@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
+
+/* 顶部背景大图（人物照为素材占位，渐变替代） */
+.hero { position: relative; height: 300px; background: var(--color-hero-bg); overflow: hidden; }
+.hero__img { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; max-width: 62%; object-fit: cover; object-position: top center; }
+.hero__back { position: absolute; left: var(--space-md); top: var(--space-lg); width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; }
+.hero__back svg { width: 22px; height: 22px; }
+.hero__date { position: absolute; left: var(--space-md); bottom: 64px; padding: 5px 12px; border-radius: var(--radius-pill); background: oklch(30% 0.02 60 / 0.5); color: oklch(99% 0 0); font-size: var(--text-xs); }
+.hero__feed { position: absolute; right: var(--space-md); bottom: 64px; display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 7px 14px; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+
+/* 资料主卡，向上叠压背景 */
+.profile { position: relative; margin: var(--geo-profile-offset) var(--space-md) 0; padding: var(--geo-card-pad); background: var(--color-cat-green); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.profile__head { display: flex; align-items: center; gap: var(--space-md); }
+.profile__avatar { flex: none; width: var(--geo-profile-avatar); height: var(--geo-profile-avatar); border-radius: 50%; overflow: hidden; background: var(--color-accent-mid); border: 3px solid var(--color-paper); }
+.profile__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile__id { min-width: 0; flex: 1; }
+.profile__name { font-size: 22px; font-weight: 800; color: var(--color-ink); }
+.profile__sub { margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
+.profile__sub b { color: var(--color-ink-2); font-weight: 500; }
+.profile__fav { position: absolute; right: var(--space-md); top: var(--space-md); display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 34px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark)); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.profile__name { padding-right: 64px; }
+.profile__stats { display: flex; align-items: center; gap: var(--space-md); margin-top: 6px; font-size: var(--text-sm); color: var(--color-muted); }
+.profile__stats b { color: var(--color-ink); font-weight: 700; }
+.profile__stats .spacer { flex: 1; }
+.profile__meta { display: flex; align-items: center; margin-top: 4px; }
+.profile__badge { flex: none; padding: 2px var(--space-2xs); border-radius: var(--radius-xs); background: var(--color-gold); color: var(--color-gold-ink); font-size: var(--text-2xs); font-weight: 700; }
+.profile__eta { margin-left: auto; padding: 4px 12px; border-radius: var(--radius-pill); background: var(--color-accent-soft-2); font-size: var(--text-sm); color: var(--color-accent-deep); font-weight: 500; }
+.profile__eta b { color: var(--color-accent-ink); font-weight: 700; }
+
+/* 资料卡浅绿网格 */
+.facts { margin: var(--geo-facts-gap) var(--space-md) 0; padding: var(--geo-card-pad); background: var(--color-card-green); border-radius: var(--radius-card); }
+.facts__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--geo-facts-row-gap); }
+.fact { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+.fact b { color: var(--color-ink); font-weight: 700; }
+
+/* 简介 */
+.bio { margin: var(--space-md) var(--space-md) 0; font-size: var(--text-md); line-height: var(--leading-body); color: var(--color-ink-2); }
+
+/* 服务保障条 */
+.guarantee { display: flex; align-items: center; gap: var(--space-sm); margin: var(--geo-guarantee-gap) var(--space-md) 0; padding: 12px var(--geo-card-pad); border-radius: var(--radius-card); background: var(--color-accent-soft-2); }
+.guarantee__title { flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-md); font-weight: 800; color: var(--color-ink); }
+.guarantee__items { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-sm); }
+.guarantee__item { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); white-space: nowrap; }
+.guarantee__item svg { width: 18px; height: 18px; color: var(--color-kk-top); }
+.guarantee__div { width: 1px; height: 16px; background: var(--color-rule-strong); }
+
+/* 项目 Tab */
+.proj-tabs { display: flex; margin: var(--geo-tabs-gap) var(--space-md) 0; }
+.proj-tab { flex: 1; border: 0; background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-md); font-weight: 500; padding: 8px 0; cursor: pointer; }
+.proj-tab.is-on { position: relative; color: var(--color-ink); font-weight: 800; }
+.proj-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: 999px; background: var(--color-accent-mid); z-index: -1; }
+
+/* 项目横卡（详情版：无人数，描述灰字一行） */
+.proj-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--geo-proj-list-gap) var(--space-md) 0; }
+.proj-row { display: flex; gap: var(--space-sm); padding: var(--geo-proj-row-pad); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.proj-row__cover { position: relative; flex: none; width: var(--geo-proj-cover); height: var(--geo-proj-cover); border-radius: 12px; overflow: hidden; background: var(--color-accent-soft); }
+.proj-row__cover img { width: 100%; height: 100%; object-fit: cover; }
+.proj-row__dur { position: absolute; left: 6px; bottom: 6px; writing-mode: vertical-rl; padding: 3px 2px; border-radius: 6px; background: var(--color-accent); color: oklch(100% 0 0 / 0.95); font-size: 9px; line-height: 1.2; }
+.proj-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.proj-row__top { display: flex; align-items: center; gap: var(--space-2xs); }
+.proj-row__name { font-size: 16px; font-weight: 800; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proj-row__line { margin-top: 2px; font-size: 12px; color: var(--color-muted); white-space: nowrap; }
+.proj-row__line span + span::before { content: "|"; margin: 0 var(--space-2xs); }
+.proj-row__foot { display: flex; align-items: center; margin-top: auto; padding-top: 2px; }
+.proj-row__price { display: flex; align-items: baseline; gap: var(--space-2xs); }
+.proj-row__price b { font-family: var(--font-num); font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); }
+.proj-row__price s { font-size: var(--text-sm); color: var(--color-muted); }
+.proj-row__cta { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 27px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-kk-top); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
+
+/* 轻提示 toast（与首页同一套） */
+.toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, 8px); padding: 10px 16px; border-radius: 999px; background: oklch(24% 0.02 160 / 0.92); color: oklch(99% 0 0); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
+  <a href="index.html">总览</a>
+  <a href="c-home.html">C 端首页</a>
+  <a href="c-discover.html">发现</a>
+  <a href="c-merchants.html">商户</a>
+  <a href="c-merchant-detail.html" aria-current="page">商户详情</a>
+  <a href="c-message.html">消息</a>
+  <a href="c-mine.html">我的</a>
+  <a href="c-login.html">登录</a>
+  <a href="technician.html">技师端</a>
+  <a href="merchant.html">商户端</a>
+  <a href="operator.html">运营端</a>
+  <a href="states.html">状态</a>
+</nav>
+
+<main class="app">
+  <header class="hero">
+    <img class="hero__img" src="assets/hero/detail-hero.jpg" alt="商户形象照">
+    <button class="hero__back" type="button" data-tip="返回上一页" aria-label="返回">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <span class="hero__date">2026.10.01上传</span>
+    <button class="hero__feed" type="button" data-tip="商户动态在后续版本开放">商户动态 ›</button>
+  </header>
+
+  <section class="profile">
+    <div class="profile__head">
+      <span class="profile__avatar"><img src="assets/avatars/tech-senior.jpg" alt="商户婉娜"></span>
+      <div class="profile__id">
+        <div class="profile__name">婉娜</div>
+        <div class="profile__sub">商家：<b>婉娜健康</b>　地址：<b>上海市</b></div>
+      </div>
+      <button class="profile__fav" type="button" data-tip="收藏在后续版本接入">收藏</button>
+    </div>
+    <div class="profile__stats">
+      <span>全部 <b class="num">153</b> 单</span>
+      <span>收藏 <b class="num">106</b></span>
+      <span class="spacer"></span>
+      <span>直线 <b class="num">386m</b></span>
+    </div>
+    <div class="profile__meta">
+      <span class="profile__badge">优</span>
+      <span class="profile__eta">最早可约今 <b>14:00</b></span>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="商户资料">
+    <div class="facts__grid">
+      <div class="fact">入驻 <b>5月</b></div>
+      <div class="fact">品控 <b>优</b></div>
+      <div class="fact">回头率 <b>高</b></div>
+      <div class="fact">满意度 <b>100%</b></div>
+      <div class="fact">籍贯 <b>贵州</b></div>
+      <div class="fact">民族 <b>汉</b></div>
+      <div class="fact">星座 <b>射手座</b></div>
+      <div class="fact">学历 <b>大专</b></div>
+      <div class="fact">身高 <b>165cm</b></div>
+      <div class="fact">体重 <b>54kg</b></div>
+    </div>
+  </section>
+
+  <p class="bio">我是高级技师从事按摩行业多年，擅长法式降压舒缓.推拿精油按摩、欢迎下单。</p>
+
+  <section class="guarantee" aria-label="服务保障">
+    <span class="guarantee__title">服务保障</span>
+    <div class="guarantee__items">
+      <span class="guarantee__item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m8.5 12.2 2.3 2.3 4.7-4.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>爽约包退</span>
+      <span class="guarantee__div"></span>
+      <span class="guarantee__item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m8.5 12.2 2.3 2.3 4.7-4.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>实名认证</span>
+      <span class="guarantee__div"></span>
+      <span class="guarantee__item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m8.5 12.2 2.3 2.3 4.7-4.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>资质证书</span>
+    </div>
+  </section>
+
+  <nav class="proj-tabs" role="tablist" aria-label="商户内容">
+    <button class="proj-tab is-on" type="button" data-tip="当前选中：推荐项目">推荐项目</button>
+    <button class="proj-tab" type="button" data-tip="全部项目在后续版本开放">全部项目</button>
+    <button class="proj-tab" type="button" data-tip="用户评价在后续版本开放">用户评价</button>
+    <button class="proj-tab" type="button" data-tip="商户动态在后续版本开放">商户动态</button>
+  </nav>
+
+  <section class="proj-list" aria-label="推荐项目">
+    <article class="proj-row" data-tip="项目详情在后续版本开放">
+      <div class="proj-row__cover">
+        <img src="assets/deals/deal-shoulder.jpg" alt="法式SPA">
+        <span class="proj-row__dur">120 分钟</span>
+      </div>
+      <div class="proj-row__body">
+        <div class="proj-row__top">
+          <p class="proj-row__name">法式SPA</p>
+          <span class="tag tag--brand">保健</span>
+        </div>
+        <div class="proj-row__line"><span>120分钟</span><span>释放压力 舒缓疲劳</span></div>
+        <div class="proj-row__foot">
+          <div class="proj-row__price"><b>¥498</b><s>¥598</s></div>
+          <button class="proj-row__cta" type="button" data-tip="去预约跳转下单（城市未开通占位）">去预约</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="proj-row" data-tip="项目详情在后续版本开放">
+      <div class="proj-row__cover">
+        <img src="assets/deals/deal-thai.jpg" alt="泰式SPA">
+        <span class="proj-row__dur">120 分钟</span>
+      </div>
+      <div class="proj-row__body">
+        <div class="proj-row__top">
+          <p class="proj-row__name">泰式SPA</p>
+          <span class="tag tag--brand">保健</span>
+        </div>
+        <div class="proj-row__line"><span>120分钟</span><span>缺乏运动 腰腿酸软</span></div>
+        <div class="proj-row__foot">
+          <div class="proj-row__price"><b>¥398</b><s>¥498</s></div>
+          <button class="proj-row__cta" type="button" data-tip="去预约跳转下单（城市未开通占位）">去预约</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="proj-row" data-tip="项目详情在后续版本开放">
+      <div class="proj-row__cover">
+        <img src="assets/deals/deal-spine.jpg" alt="通络培元">
+        <span class="proj-row__dur">80 分钟</span>
+      </div>
+      <div class="proj-row__body">
+        <div class="proj-row__top">
+          <p class="proj-row__name">通络培元</p>
+          <span class="tag tag--brand">保健</span>
+        </div>
+        <div class="proj-row__line"><span>80分钟</span><span>祛湿通络 激活能量</span></div>
+        <div class="proj-row__foot">
+          <div class="proj-row__price"><b>¥298</b><s>¥398</s></div>
+          <button class="proj-row__cta" type="button" data-tip="去预约跳转下单（城市未开通占位）">去预约</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="proj-row" data-tip="项目详情在后续版本开放">
+      <div class="proj-row__cover">
+        <img src="assets/deals/deal-tuina.jpg" alt="中式推拿">
+        <span class="proj-row__dur">60 分钟</span>
+      </div>
+      <div class="proj-row__body">
+        <div class="proj-row__top">
+          <p class="proj-row__name">中式推拿</p>
+          <span class="tag tag--brand">保健</span>
+        </div>
+        <div class="proj-row__line"><span>60分钟</span><span>放松身心 缓解疲劳</span></div>
+        <div class="proj-row__foot">
+          <div class="proj-row__price"><b>¥218</b><s>¥318</s></div>
+          <button class="proj-row__cta" type="button" data-tip="去预约跳转下单（城市未开通占位）">去预约</button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  var timer = null;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('is-on'); }, 1900);
+  }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('click', function () { say(el.dataset.tip); });
+  });
+})();
+</script>
+</body>
+</html>

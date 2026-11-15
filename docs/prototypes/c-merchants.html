@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家 C 端商户列表：城市搜索、筛选 chip、商户卡（评分/可服务/收藏评论/出行费/距离/去下单）。">
+<title>心飞到家 · C 端商户列表</title>
+<style>
+/* 心飞到家 · C 端商户列表 · 心飞到家设计语言
+ * nav: 搜索 + 筛选 chip + 商户卡列表 · signature: 浅绿顶区 + 白卡横排商户行
+ * 动效：仅 :active 按压反馈，App 端无 hover 悬停特效 */
+@import url("./app.css");
+
+body { background: var(--color-page-bg); }
+.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
+@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
+
+/* 顶部浅绿渐变 + 搜索 */
+.page-head { padding: var(--space-md) var(--space-md) var(--space-sm); background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
+.search { display: flex; align-items: center; gap: var(--space-sm); height: 44px; padding: 0 var(--space-md); border: 1.5px solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); }
+.search__city { display: inline-flex; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
+.search__city svg { width: 12px; height: 12px; color: var(--color-muted); }
+.search__divider { width: 1px; height: 20px; background: var(--color-rule); }
+.search__icon { flex: none; width: 18px; height: 18px; color: var(--color-muted); }
+.search__input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); }
+.search__input::placeholder { color: var(--color-muted); }
+.search__input:focus { outline: none; }
+.search__btn { flex: none; border: 0; background: transparent; color: var(--color-accent-deep); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
+
+/* 筛选 chip 横滑 */
+.filters { display: flex; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); overflow-x: auto; scrollbar-width: none; }
+.filters::-webkit-scrollbar { display: none; }
+.filter { flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 32px; padding: 0 var(--space-md); border-radius: var(--radius-pill); border: 1px solid transparent; background: var(--color-paper-3); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.filter.is-on { background: var(--color-soft-pink); border-color: var(--color-alert-cta); color: var(--color-alert-cta); font-weight: 600; }
+.filter--more { padding: 0 var(--space-sm); }
+.filter--more svg { width: 16px; height: 16px; }
+
+/* 商户卡 */
+.list { display: flex; flex-direction: column; gap: var(--space-sm); padding: 0 var(--space-md); }
+.merchant { display: flex; gap: var(--space-sm); padding: var(--geo-merchant-card-pad); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.merchant__avatar { position: relative; flex: none; width: 64px; height: 64px; }
+.merchant__avatar img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.merchant__badge { position: absolute; left: -4px; top: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--color-gold); color: var(--color-gold-ink); font-size: var(--text-2xs); font-weight: 700; }
+.merchant__body { min-width: 0; flex: 1; }
+.merchant__row1 { display: flex; align-items: center; gap: var(--space-2xs); }
+.merchant__name { flex: none; white-space: nowrap; font-size: var(--text-lg); font-weight: 700; color: var(--color-ink); }
+.mtag { flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 1px var(--space-2xs); border-radius: var(--radius-xs); font-size: var(--text-2xs); font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.mtag--fast { background: var(--color-soft-pink); color: var(--color-alert-strong); }
+.mtag--new { background: var(--color-accent-soft-2); color: var(--color-accent-ink); }
+.mtag--hot { color: var(--color-alert-cta); }
+.mtag--hot svg { width: 13px; height: 13px; }
+.merchant__eta { margin-left: auto; flex: none; white-space: nowrap; font-size: var(--text-xs); font-weight: 600; color: var(--color-accent-deep); }
+.merchant__row2 { display: flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-2xs); font-size: var(--text-sm); white-space: nowrap; }
+.merchant__score { color: var(--color-alert-cta); font-weight: 700; }
+.merchant__sep { width: 1px; height: 12px; background: var(--color-rule-strong); }
+.merchant__shop { color: var(--color-muted); }
+.merchant__orders { color: var(--color-muted); }
+.merchant__row3 { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-sm); white-space: nowrap; }
+.merchant__serve { flex: none; display: inline-flex; align-items: center; padding: 3px var(--space-sm); border-radius: var(--radius-pill); background: var(--color-kk-top); color: var(--color-ink-inverse); font-size: var(--text-xs); font-weight: 600; }
+.merchant__meta { display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-muted); font-size: var(--text-xs); }
+.merchant__meta svg { width: 15px; height: 15px; }
+.merchant__fee { color: var(--color-alert-cta); font-weight: 600; }
+.merchant__action { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 20px; border: 0; border-radius: var(--radius-pill); background: var(--color-kk-top); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+
+/* 轻提示 toast（与首页同一套） */
+.toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, 8px); padding: 10px 16px; border-radius: 999px; background: oklch(24% 0.02 160 / 0.92); color: oklch(99% 0 0); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
+  <a href="index.html">总览</a>
+  <a href="c-home.html">C 端首页</a>
+  <a href="c-discover.html">发现</a>
+  <a href="c-merchants.html" aria-current="page">商户</a>
+  <a href="c-merchant-detail.html">商户详情</a>
+  <a href="c-message.html">消息</a>
+  <a href="c-mine.html">我的</a>
+  <a href="c-login.html">登录</a>
+  <a href="technician.html">技师端</a>
+  <a href="merchant.html">商户端</a>
+  <a href="operator.html">运营端</a>
+  <a href="states.html">状态</a>
+</nav>
+
+<main class="app">
+  <header class="page-head">
+    <div class="search">
+      <button class="search__city" type="button" data-tip="城市选择在后续版本开放">
+        未知城市
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="search__divider"></span>
+      <svg class="search__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <input class="search__input" type="search" placeholder="请搜索商户姓名" aria-label="搜索商户姓名">
+      <button class="search__btn" type="button" data-tip="商户搜索在后续版本开放">搜索</button>
+    </div>
+  </header>
+
+  <div class="filters" role="tablist" aria-label="商户筛选">
+    <button class="filter is-on" type="button" data-tip="当前选中：热门推荐">热门推荐</button>
+    <button class="filter" type="button" data-tip="调理筛选在后续版本开放">调理</button>
+    <button class="filter" type="button" data-tip="保健筛选在后续版本开放">保健</button>
+    <button class="filter" type="button" data-tip="免出行费筛选在后续版本开放">免出行费</button>
+    <button class="filter" type="button" data-tip="极速达筛选在后续版本开放">极速</button>
+    <button class="filter filter--more" type="button" aria-label="更多筛选" data-tip="更多筛选在后续版本开放">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <section class="list" aria-label="商户列表">
+    <article class="merchant" data-tip="商户详情在后续版本开放">
+      <div class="merchant__avatar">
+        <span class="merchant__badge">优</span>
+        <img src="assets/avatars/avatar-w1.jpg" alt="商户婉娜">
+      </div>
+      <div class="merchant__body">
+        <div class="merchant__row1">
+          <span class="merchant__name">婉娜</span>
+          <span class="merchant__eta">最早可约今 14:00</span>
+        </div>
+        <div class="merchant__row2">
+          <span class="merchant__score num">5.0分</span>
+          <span class="merchant__sep"></span>
+          <span class="merchant__shop">婉娜健康</span>
+          <span class="merchant__orders">全部 153 单</span>
+        </div>
+        <div class="merchant__row3">
+          <span class="merchant__serve">可服务</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>106</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>143</span>
+          <span class="merchant__fee">免出行费</span>
+        </div>
+      </div>
+      <button class="merchant__action" type="button" data-tip="去下单跳转预约（城市未开通占位）">去下单</button>
+    </article>
+
+    <article class="merchant" data-tip="商户详情在后续版本开放">
+      <div class="merchant__avatar">
+        <span class="merchant__badge">优</span>
+        <img src="assets/avatars/tech-expert.jpg" alt="商户金婉">
+      </div>
+      <div class="merchant__body">
+        <div class="merchant__row1">
+          <span class="merchant__name">金婉</span>
+          <span class="mtag mtag--fast">极速达</span>
+          <span class="merchant__eta">最早可约今 14:00</span>
+        </div>
+        <div class="merchant__row2">
+          <span class="merchant__score num">5.0分</span>
+          <span class="merchant__sep"></span>
+          <span class="merchant__shop">金婉健康</span>
+          <span class="merchant__orders">半年 125 单</span>
+        </div>
+        <div class="merchant__row3">
+          <span class="merchant__serve">可服务</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>115</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>117</span>
+          <span class="merchant__fee">免出行费</span>
+        </div>
+      </div>
+      <button class="merchant__action" type="button" data-tip="去下单跳转预约（城市未开通占位）">去下单</button>
+    </article>
+
+    <article class="merchant" data-tip="商户详情在后续版本开放">
+      <div class="merchant__avatar">
+        <span class="merchant__badge">优</span>
+        <img src="assets/avatars/tech-care.jpg" alt="商户刘诗佳">
+      </div>
+      <div class="merchant__body">
+        <div class="merchant__row1">
+          <span class="merchant__name">刘诗佳</span>
+          <span class="mtag mtag--new">🌱 初见</span>
+          <span class="merchant__eta">最早可约今 14:00</span>
+        </div>
+        <div class="merchant__row2">
+          <span class="merchant__score num">5.0分</span>
+          <span class="merchant__sep"></span>
+          <span class="merchant__shop">诗佳个体</span>
+          <span class="merchant__orders">一年 444 单</span>
+        </div>
+        <div class="merchant__row3">
+          <span class="merchant__serve">可服务</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>8048</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>432</span>
+          <span class="merchant__fee">免出行费</span>
+        </div>
+      </div>
+      <button class="merchant__action" type="button" data-tip="去下单跳转预约（城市未开通占位）">去下单</button>
+    </article>
+
+    <article class="merchant" data-tip="商户详情在后续版本开放">
+      <div class="merchant__avatar">
+        <span class="merchant__badge">优</span>
+        <img src="assets/avatars/avatar-w2.jpg" alt="商户张艺希">
+      </div>
+      <div class="merchant__body">
+        <div class="merchant__row1">
+          <span class="merchant__name">张艺希</span>
+          <span class="mtag mtag--new">新人</span>
+          <span class="mtag mtag--fast">极速达</span>
+          <span class="merchant__eta">最早可约今 14:00</span>
+        </div>
+        <div class="merchant__row2">
+          <span class="merchant__shop">艺希健康</span>
+          <span class="merchant__orders">30日 20 单</span>
+        </div>
+        <div class="merchant__row3">
+          <span class="merchant__serve">可服务</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>14</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>0</span>
+          <span class="merchant__fee">免出行费</span>
+        </div>
+      </div>
+      <button class="merchant__action" type="button" data-tip="去下单跳转预约（城市未开通占位）">去下单</button>
+    </article>
+
+    <article class="merchant" data-tip="商户详情在后续版本开放">
+      <div class="merchant__avatar">
+        <span class="merchant__badge">优</span>
+        <img src="assets/avatars/tech-senior.jpg" alt="商户卿秀秀">
+      </div>
+      <div class="merchant__body">
+        <div class="merchant__row1">
+          <span class="merchant__name">卿秀秀</span>
+          <span class="mtag mtag--fast">极速达</span>
+          <span class="merchant__eta">最早可约今 14:00</span>
+        </div>
+        <div class="merchant__row2">
+          <span class="merchant__score num">5.0分</span>
+          <span class="merchant__sep"></span>
+          <span class="merchant__shop">秀秀健康</span>
+          <span class="merchant__orders">30日 19 单</span>
+        </div>
+        <div class="merchant__row3">
+          <span class="merchant__serve">可服务</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5S4.5 16 4.5 9.8A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7.5 2.6c0 6.2-7.5 10.9-7.5 10.9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>10</span>
+          <span class="merchant__meta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>13</span>
+          <span class="merchant__fee">免出行费</span>
+        </div>
+      </div>
+      <button class="merchant__action" type="button" data-tip="去下单跳转预约（城市未开通占位）">去下单</button>
+    </article>
+  </section>
+
+</main>
+
+<nav class="tabbar" aria-label="底部导航">
+  <button class="tab" type="button" data-page="c-home.html">
+    <span class="tab__wrap">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    </span>
+    首页
+  </button>
+  <button class="tab" type="button" data-page="c-discover.html">
+    <span class="tab__wrap">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    </span>
+    发现
+  </button>
+  <button class="tab__cta" type="button" aria-label="预约">
+    <span class="cta-disc">预约</span>
+  </button>
+  <button class="tab" type="button" data-page="c-message.html">
+    <span class="tab__wrap">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></svg>
+    </span>
+    消息
+  </button>
+  <button class="tab" type="button" data-page="c-mine.html">
+    <span class="tab__wrap">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </span>
+    我的
+  </button>
+</nav>
+
+<script>
+(function () {
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  var timer = null;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('is-on'); }, 1900);
+  }
+
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('click', function () { say(el.dataset.tip); });
+  });
+  document.querySelectorAll('.tabbar .tab, .tabbar .tab__cta').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var page = t.dataset.page;
+      if (page) { location.href = page; }
+      else { say('预约入口在后续版本开放'); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
