@@ -109,9 +109,9 @@
   --font-outlier: var(--font-body);
 
   --radius-2xs: 6px; --radius-xs: 8px; --radius-sm: 12px; --radius-card: 12px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
-  /* 卡片层次（统一规矩，所有实体内容卡复用，苹果扁平口径）：页面灰底托底 → 1px 极浅中性灰细线 → 卡面填充 → --shadow-card 轻浮影。
+  /* 卡片层次（统一规矩，所有实体内容卡复用，苹果扁平口径）：页面灰底托底 → 1px 主绿相浅描边 → 卡面填充 → --shadow-card 轻浮影。
      描边/圆角/阴影一律引用本令牌，禁止各页内联散写色值；浅彩软底条（券条/保障条/banner）不走描边。 */
-  --card-border: oklch(93% 0.004 260 / 1);
+  --card-border: oklch(93.5% 0.022 155 / 1);
   --avatar-ring: #C2E2D2;          /* 分类卡头像单层浅灰绿细环（真机采样 194,226,210） */
   /* 阴影叠加：扁平口径，不做顶部白内高光；仅近距柔影 + 轻扩散柔光，中性灰相与页面底同族，不做零偏移彩色光晕，描边与阴影不叠出幽灵卡 */
   --shadow-card: 0 1px 2px oklch(40% 0.005 260 / 0.06), 0 4px 12px -8px oklch(40% 0.005 260 / 0.10);
@@ -119,7 +119,7 @@
   --shadow-pin: 0 -6px 24px -12px oklch(40% 0.006 260 / 0.14);
 
   /* 苹果玻璃拟态：浮在彩色头/图片背景上的浮层（胶囊、金刚面板、浮起卡片）。
-     实体内容卡不走玻璃，统一走 .card 原语：--card-border 极浅中性灰细线 + --shadow-card 轻浮影。 */
+     实体内容卡不走玻璃，统一走 .card 原语：--card-border 主绿相浅描边 + --shadow-card 轻浮影。 */
   --glass-bg: oklch(100% 0 0 / 0.82);
   --glass-bg-strong: oklch(100% 0 0 / 0.9);
   --glass-border: oklch(100% 0 0 / 0.45);
