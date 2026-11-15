@@ -81,7 +81,7 @@ body { background: var(--color-paper-2); }
 .cat-card--green { background: linear-gradient(150deg, #E9F8F0 0%, oklch(100% 0 0) 72%); }
 .cat-card--pink { background: linear-gradient(150deg, #FCEEEA 0%, oklch(100% 0 0) 72%); }
 .cat-card__head { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-.cat-card h3 { font-size: 16px; font-weight: 800; color: #192422; }
+.cat-card h2 { font-size: 16px; font-weight: 800; color: #192422; }
 .cat-card__more { font-size: 13px; font-weight: 600; color: var(--color-accent-ink); white-space: nowrap; }
 .cat-card__people { display: flex; gap: 12px; margin-top: 14px; }
 .cat-person { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -92,7 +92,7 @@ body { background: var(--color-paper-2); }
 .cat-card__img { position: absolute; right: 0; bottom: 0; z-index: 0; width: 100px; height: 96px; object-fit: cover; object-position: top center; opacity: 0.95; }
 
 /* ============ 新人专享大礼包券条（对齐东郊真机首屏） ============ */
-.gift { position: relative; margin-top: 12px; padding: 12px 10px 12px; border-radius: 14px; background: #FFF5F2; overflow: hidden; }
+.gift { position: relative; margin: 12px 11px 0; padding: 12px 10px 12px; border-radius: 14px; background: #FFF5F2; overflow: hidden; }
 .gift::before { content: "EXCLUSIVE FOR NEWCOMERS"; position: absolute; top: 6px; left: 0; right: 0; z-index: 0; white-space: nowrap; text-align: center; font-size: 21px; font-weight: 800; letter-spacing: 2px; color: #FF502D; opacity: 0.07; transform: skewX(-12deg); pointer-events: none; }
 .gift__head { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .gift__icon { display: inline-flex; width: 20px; height: 20px; }
@@ -136,7 +136,7 @@ body { background: var(--color-paper-2); }
 .sec-head h2 { position: relative; isolation: isolate; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: #192422; }
 .sec-head h2::after { content: ""; position: absolute; right: -18px; top: 4px; width: 34px; height: 18px; border-radius: 999px; background: oklch(94.4% 0.042 26); transform: rotate(-9deg); z-index: -1; }
 .sec-head h2.is-green::after { background: oklch(97.2% 0.032 162); }
-.sec-head a { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); text-decoration: none; }
+.sec-head a { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-accent-deep); text-decoration: none; }
 
 /* 底部 TabBar — 左品牌圆标（绿底白字）；5 列与中置凸起预约钮原语见 app.css，对齐东郊 */
 .tab--brand { color: var(--color-accent-ink); }
@@ -299,7 +299,7 @@ body { background: var(--color-paper-2); }
   <section class="cat-grid" aria-label="服务分类">
     <a class="cat-card cat-card--green" href="#care">
       <div class="cat-card__head">
-        <h3>保健调理</h3>
+        <h2>保健调理</h2>
         <span class="cat-card__more">全部 ›</span>
       </div>
       <div class="cat-card__people">
@@ -308,7 +308,7 @@ body { background: var(--color-paper-2); }
       </div>
     </a>
     <a class="cat-card cat-card--pink" href="#public">
-      <h3>东郊公益</h3>
+      <h2>东郊公益</h2>
       <p>情系东郊<br>爱在行动</p>
       <span class="cat-card__cta">前往查看 ›</span>
       <img class="cat-card__img" src="assets/avatars/tech-expert.jpg" alt="">
