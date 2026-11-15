@@ -86,10 +86,12 @@ body { background: var(--color-page-bg); }
    （边框 Δh=+5°、填充终点 Δh=+8°），不新增色板令牌、不用于其它组件。
    禁止：① 对 border 加 filter: blur()（会糊成雾，不是苹果边）；② 回到白色高光描边（会发灰）；
    ③ 补下边框（弧边必须直接裁断）；④ 卡片填充改成全不透明（玻璃的高斯模糊会失效）。 */
-.hero__kk { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 7px -5px 0; padding: 6px 6px; border: 1px solid oklch(77.8% 0.162 160 / 0.92); border-bottom: 0; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, oklch(72.2% 0.170 155 / 0.90) 0%, oklch(71.2% 0.152 163 / 0.90) 100%); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15); backdrop-filter: blur(var(--glass-blur)) saturate(1.15); box-shadow: 0 6px 14px oklch(30% 0.09 160 / 0.10); }
-/* 上边框苹果光泽：同色相族 1px 渐变（两端 (90,240,165) → 正中 (168,254,211)），
-   覆盖在 border-top 之上、左右两端随圆角自然收束；pointer-events: none 保证不挡点击 */
-.hero__kk::before { content: ""; position: absolute; top: -1px; left: -1px; right: -1px; height: 1px; z-index: 3; border-radius: 10px 10px 0 0; background: linear-gradient(90deg, oklch(85.5% 0.166 158) 0%, oklch(93% 0.102 162) 50%, oklch(85.5% 0.166 158) 100%); pointer-events: none; }
+.hero__kk { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 7px -5px 0; padding: 7px 7px 6px; border: 0; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, oklch(72.2% 0.170 155 / 0.90) 0%, oklch(71.2% 0.152 163 / 0.90) 100%); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15); backdrop-filter: blur(var(--glass-blur)) saturate(1.15); box-shadow: 0 6px 14px oklch(30% 0.09 160 / 0.10); }
+/* 上 + 左 + 右 1px 边框：一整层圆角渐变，沿 10px 圆角连续，不是 1px 高直条。
+   左右端色统一为侧边框色 oklch(77.8% 0.162 160)，正中提亮到 oklch(93% 0.102 162)，左右严格对称、无接缝。
+   padding: 1px 1px 0 + mask 挖空内容盒只留边框区域：上/左/右各 1px，底部为 0 由绿头弧线裁断。
+   pointer-events: none 保证不挡点击；border-box 下 .hero__kk 的 padding 补 1px 抵消原 1px border，内容位置不变。 */
+.hero__kk::before { content: ""; position: absolute; inset: 0; z-index: 3; padding: 1px 1px 0; border-radius: 10px 10px 0 0; background: linear-gradient(90deg, oklch(77.8% 0.162 160) 0%, oklch(93% 0.102 162) 50%, oklch(77.8% 0.162 160) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events: none; }
 .hkk { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--color-ink-inverse); font: inherit; cursor: pointer; text-align: center; }
 .hkk svg { width: 28px; height: 28px; }
 .hkk svg, .hkk svg * { stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
