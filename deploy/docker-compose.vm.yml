@@ -1,21 +1,42 @@
 # 192.168.20.131 单机运行态覆盖（不改主编排）
-# 1) 限制 RocketMQ JVM 堆，避免 8G 内存 VM 上默认大堆导致 OOM
-# 2) broker 用 broker.single.conf（brokerIP1 写死内网 IP，Linux VM 上 host.docker.internal 不可解析）
-# 3) 各容器加 mem_limit：7.7G 内存 VM，防单容器内存暴涨触发 OOM-killer 拖垮整机；
-#    limit 总和约 7G，buff/cache 可回收，留 ~0.5G 给系统。
-# 4) app 显式设堆：JVM 默认按 cgroup limit 算堆，mem_limit 1g 时默认堆仅 ~250m 偏小，
-#    用 JAVA_OPTS 钉 -Xms256m -Xmx768m，Dockerfile ENTRYPOINT 已引用 JAVA_OPTS。
+# 2026-11-15 性能优化（8G/4vCPU 虚机实测）：
+# 原 mem_limit 合计约 7G 未给 dockerd/containerd/宝塔/gitea 留余量，namesrv 曾因超配被 OOM 杀掉 6 次。
+# 现按实际用量重分配，合计约 5.6G，给系统留 ~2G。
+# app healthcheck 原为 /actuator/health，每 10s 触发 DB+Redis 全量探测，造成 CPU 尖峰与僵尸 curl，改 liveness。
 services:
   app:
     build:
       dockerfile: deploy/Dockerfile
     environment:
-      JAVA_OPTS: "-Xms256m -Xmx768m -XX:+UseG1GC"
-    mem_limit: 1g
+      JAVA_OPTS: "-Xms256m -Xmx768m -XX:+UseG1GC -XX:MaxMetaspaceSize=320m -XX:MaxDirectMemorySize=128m -XX:MaxGCPauseMillis=100 -XX:+ExitOnOutOfMemoryError"
+    mem_limit: 1280m
+    healthcheck:
+      test: ["CMD-SHELL", "exec curl -fsS http://127.0.0.1:8080/actuator/health/liveness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
   mysql:
-    mem_limit: 1g
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+      - --performance-schema=OFF
+      - --innodb-buffer-pool-size=384M
+      - --max-connections=120
+      - --innodb-flush-log-at-trx-commit=2
+      - --sync-binlog=0
+      - --skip-name-resolve
+    mem_limit: 900m
+
   redis:
-    mem_limit: 768m
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_PASSWORD" --maxmemory 256mb --maxmemory-policy allkeys-lru --appendonly yes --appendfsync everysec
+    mem_limit: 320m
+
   web-user:
     mem_limit: 64m
   web-therapist:
@@ -24,19 +45,25 @@ services:
     mem_limit: 64m
   web-admin:
     mem_limit: 64m
+
   rocketmq-namesrv:
     environment:
-      JAVA_OPT_EXT: "-Xms256m -Xmx512m -Xmn256m"
-    mem_limit: 768m
+      JAVA_OPT_EXT: "-Xms256m -Xmx384m -Xmn128m -XX:MaxMetaspaceSize=128m"
+    mem_limit: 512m
+
   rocketmq-broker:
     environment:
-      JAVA_OPT_EXT: "-Xms512m -Xmx1g -Xmn512m"
-    mem_limit: 1536m
+      JAVA_OPT_EXT: "-Xms512m -Xmx768m -Xmn256m -XX:MaxMetaspaceSize=128m -XX:MaxDirectMemorySize=256m"
+    mem_limit: 1024m
+
   xxl-job-admin:
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx384m -Xss512k -XX:MaxMetaspaceSize=192m"
     mem_limit: 768m
+
   minio:
-    mem_limit: 512m
-  # 可观测四件套（profile: observability 启动时生效）
+    mem_limit: 384m
+
   prometheus:
     mem_limit: 256m
   loki:
@@ -45,6 +72,5 @@ services:
     mem_limit: 256m
   grafana:
     mem_limit: 256m
-  # 宝塔面板（LNMP 全家桶镜像较重，给 512m）
   bt-panel:
     mem_limit: 512m
