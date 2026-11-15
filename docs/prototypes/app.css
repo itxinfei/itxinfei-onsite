@@ -99,15 +99,14 @@ strong, b { font-weight: 600; }
 /* tab bar — the app shell：5 入口，中置凸起预约钮，对齐东郊到家 */
 .tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: var(--z-sticky-nav); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: var(--mobile); padding: var(--space-xs) var(--space-xs) calc(var(--space-xs) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); background: color-mix(in oklab, var(--color-paper) 96%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow-pin); }
 .tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-3xs) var(--space-2xs); border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--color-muted); font: inherit; font-size: var(--text-2xs); font-weight: 500; cursor: pointer; }
-.tab svg { width: 23px; height: 23px; }
-.tab[aria-current="page"] { color: var(--color-accent-ink); font-weight: 600; }
-.tab[aria-current="page"] svg { color: var(--color-accent); }
+.tab svg { width: 23px; height: 23px; color: inherit; }
+.tab[aria-current="page"] { color: var(--color-accent); font-weight: 600; }
 .tab__wrap { position: relative; display: grid; place-items: center; }
 .tab__wrap .badge { top: calc(-1 * var(--space-2xs)); right: calc(-1 * var(--space-xs)); }
 
 /* 中置凸起预约钮：翠绿底白字，凸起于 TabBar 顶缘，对齐东郊 */
 .tab__cta { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; background: transparent; font: inherit; cursor: pointer; }
-.tab__cta .cta-disc { display: grid; place-items: center; width: 56px; height: 56px; margin: 0; border-radius: 50%; background: linear-gradient(150deg, #1FC277 0%, #0EC086 100%); color: var(--color-ink-inverse); border: 0; box-shadow: 0 6px 18px -6px oklch(45% 0.16 155 / 0.6); font-size: var(--text-md); font-weight: 700; }
+.tab__cta .cta-disc { display: grid; place-items: center; width: 56px; height: 56px; margin: 0; border-radius: 50%; background: var(--color-accent); color: var(--color-ink-inverse); border: 0; box-shadow: 0 6px 18px -6px oklch(45% 0.16 155 / 0.6); font-size: var(--text-md); font-weight: 700; }
 
 /* prototype chrome — review navigation, never part of the product UI */
 .proto-bar { position: relative; z-index: 600; display: flex; align-items: center; gap: var(--space-md); min-height: 34px; padding: 0 var(--space-md); background: var(--color-shell); color: var(--color-shell-ink); font-size: var(--text-xs); overflow-x: auto; scrollbar-width: none; }

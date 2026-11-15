@@ -72,7 +72,7 @@ body { background: var(--color-page-bg); }
 .hero__kk { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 12px -5px 0; padding: 6px 6px; border: 1px solid oklch(100% 0 0 / 0.18); border-bottom: 0; border-radius: var(--radius-card) var(--radius-card) 0 0; background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 34%), linear-gradient(180deg, var(--color-kk-top) 0%, var(--color-kk-bottom) 100%); box-shadow: 0 8px 18px oklch(40% 0.09 160 / 0.22); }
 .hkk { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--color-ink-inverse); font: inherit; cursor: pointer; text-align: center; }
 .hkk svg { width: 28px; height: 28px; }
-.hkk svg, .hkk svg * { stroke-width: 2.8; }
+.hkk svg, .hkk svg * { stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .hkk__name { font-size: 12px; line-height: 1; }
 /* 一期未开放项：视觉按心飞真机保持纯白，不降透明度；业务置灰由 aria-disabled 承载 */
 .hkk--soon { opacity: 1; }
@@ -133,10 +133,7 @@ body { background: var(--color-page-bg); }
 /* ============ 双栏推荐：左套餐轮播 + 右头像阵列 ============ */
 .section { margin-top: var(--geo-section-gap); padding-inline: 11px; }
 .sec-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; padding-left: 9px; }
-.sec-head h2 { position: relative; isolation: isolate; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
-.sec-head h2::after { content: ""; position: absolute; right: -18px; top: 4px; width: 34px; height: 18px; border-radius: var(--radius-pill); background: oklch(94.4% 0.042 26); transform: rotate(-9deg); z-index: -1; }
-.sec-head h2.is-green::after { background: oklch(97.2% 0.032 162); }
-.sec-head a { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-accent-deep); text-decoration: none; }
+.sec-head h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
 
 /* 底部 TabBar — 5 列与中置预约钮原语见 app.css，对齐心飞 */
 
@@ -202,15 +199,49 @@ body { background: var(--color-page-bg); }
   <span class="proto-brand">心飞到家</span>
   <a href="index.html">总览</a>
   <a href="c-home.html" aria-current="page">C 端首页</a>
+  <a href="c-launch.html">启动页</a>
+  <a href="c-wechat-login.html">微信登录</a>
+  <a href="c-login.html">登录</a>
   <a href="c-discover.html">发现</a>
   <a href="c-merchants.html">商户</a>
   <a href="c-merchant-detail.html">商户详情</a>
+  <a href="c-therapist-list.html">技师列表</a>
+  <a href="c-therapist-detail.html">技师详情</a>
+  <a href="c-service-detail.html">项目详情</a>
+  <a href="c-booking.html">预约下单</a>
+  <a href="c-order-list.html">订单列表</a>
+  <a href="c-order-detail.html">订单详情</a>
+  <a href="c-review.html">评价</a>
+  <a href="c-complaint.html">投诉工单</a>
+  <a href="c-refund.html">退款申请</a>
+  <a href="c-scene.html">服务场景</a>
+  <a href="c-night-rule.html">夜间校验</a>
+  <a href="c-confirm.html">验收双确认</a>
+  <a href="c-emergency-contact.html">紧急联系人</a>
   <a href="c-message.html">消息</a>
   <a href="c-mine.html">我的</a>
-  <a href="c-login.html">登录</a>
   <a href="technician.html">技师端</a>
+  <a href="t-login.html">技师登录</a>
+  <a href="t-grab.html">抢单池</a>
+  <a href="t-order-detail.html">技师订单</a>
+  <a href="t-schedule.html">排班日历</a>
+  <a href="t-earnings.html">收入明细</a>
   <a href="merchant.html">商户端</a>
+  <a href="m-login.html">商户登录</a>
+  <a href="m-technician.html">技师管理</a>
+  <a href="m-orders.html">订单派单</a>
+  <a href="m-finance.html">财务报表</a>
+  <a href="m-contract.html">合同签署</a>
+  <a href="m-empower.html">商户赋能</a>
   <a href="operator.html">运营端</a>
+  <a href="o-login.html">运营登录</a>
+  <a href="o-merchant-audit.html">商户审核</a>
+  <a href="o-dispatch.html">派单监控</a>
+  <a href="o-marketing.html">营销配置</a>
+  <a href="o-rbac.html">角色权限</a>
+  <a href="o-insurance.html">保单管理</a>
+  <a href="o-alert.html">预警队列</a>
+  <a href="o-event.html">验收事件</a>
   <a href="states.html">状态</a>
 </nav>
 
@@ -274,15 +305,15 @@ body { background: var(--color-page-bg); }
 
     <nav class="hero__kk" aria-label="快捷功能">
       <button class="hkk hkk--soon" type="button" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5" stroke="currentColor" stroke-width="2.1"/><path d="M6 12.5h4M6 15.5h7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 5h13A2.5 2.5 0 0 1 21 7.5V10.2M21 13.8v2.7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9A2.5 2.5 0 0 1 5.5 5Z" stroke="currentColor"/><path d="M3 10.5h18" stroke="currentColor"/><path d="M7 15.3h3.2M12 15.3h3.2" stroke="currentColor"/></svg>
         <span class="hkk__name">心飞骏卡</span>
       </button>
       <button class="hkk hkk--soon" type="button" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8" cy="7.5" r="3" stroke="currentColor" stroke-linecap="round"/><path d="M2.7 19.6c0-3.3 2.4-5.3 5.3-5.3s5.3 2 5.3 5.3" stroke="currentColor" stroke-linecap="round"/><path d="M16.3 5.2a2.1 2.1 0 0 1 0 4.2" stroke="currentColor" stroke-linecap="round"/><path d="M15.4 14.8c2.2.3 3.9 1.8 4.7 4.2" stroke="currentColor" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.5" cy="7" r="2.8" stroke="currentColor"/><ellipse cx="8.5" cy="15.6" rx="4.2" ry="3.3" stroke="currentColor"/><path d="M16.6 4.7a2.3 2.3 0 0 1 2.3 2.3" stroke="currentColor"/><path d="M15.7 13.3a3.4 3 0 0 1 3.3 2.8" stroke="currentColor"/></svg>
         <span class="hkk__name">商户入驻</span>
       </button>
       <button class="hkk hkk--soon" type="button" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="7.5" r="3" stroke="currentColor" stroke-linecap="round"/><path d="M3.2 19.6c0-3.2 2.6-5.2 5.6-5.2" stroke="currentColor" stroke-linecap="round"/><path d="M17.6 19.6s-3-1.8-3-4a1.8 1.8 0 0 1 3-1.2 1.8 1.8 0 0 1 3 1.2c0 2.2-3 4-3 4Z" stroke="currentColor" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="7.5" r="3" stroke="currentColor"/><path d="M3.2 19.6c0-3.2 2.6-5.2 5.6-5.2" stroke="currentColor"/><path d="M17.6 19.6s-3-1.8-3-4a1.8 1.8 0 0 1 3-1.2 1.8 1.8 0 0 1 3 1.2c0 2.2-3 4-3 4Z" stroke="currentColor"/></svg>
         <span class="hkk__name">收藏商户</span>
       </button>
       <button class="hkk hkk--soon" type="button" aria-disabled="true">
@@ -349,9 +380,6 @@ body { background: var(--color-page-bg); }
   <section class="section deal-section">
     <div class="sec-head">
       <h2>推荐项目</h2>
-      <a href="#list">更多项目
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
     </div>
     <div class="deal-list">
       <article class="deal-row" data-book="name:法式SPA|item:法式SPA|dur:120|price:498|avatar:assets/deals/deal-shoulder.jpg">
