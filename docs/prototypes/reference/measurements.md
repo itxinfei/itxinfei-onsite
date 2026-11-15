@@ -55,7 +55,7 @@
 
 | 页面 | 头部结束 Δy | 首块内容 Δy | 白色内容带数（真机/原型） | 像素 MAE | 几何判定 |
 |---|---|---|---|---|---|
-| home | +1 | -23 | 7 / 13 | 31.4 | ✅ DOM 已收敛（§4.2） |
+| home | +6 | -18 | 7 / 13 | 33.7 | ⬜ DOM 待收敛（§4.2） |
 | discover | — | -68 | 13 / 5 | 80.0 | ✅ DOM 已收敛（§4.2） |
 | merchant-list | — | -9 | 4 / 13 | 29.4 | ✅ DOM 已收敛（§4.2） |
 | merchant-detail | — | +128 | 7 / 7 | 43.3 | ✅ DOM 已收敛（§4.2） |
@@ -123,7 +123,7 @@
 <!-- DOM REPORT START -->
 | 页面 | 关键带 Δ（起点 / 终点） | 最大 |Δ| | 判定 |
 |---|---|---|---|
-| home | `.hero` +0/+0 · `.cat-grid` +0/+0 · `.gift` +1/+1 · `.deal-list` +0/— · `.deal-row` +0/+0 | 1px | ✅ 已收敛 (≤3px) |
+| home | `.hero` +0/+5 · `.cat-grid` +5/+5 · `.gift` +6/+6 · `.deal-list` +5/— · `.deal-row` +5/+5 | 6px | ⬜ 待收敛 (≤3px) |
 | discover | `.page-head` +0/+0 · `.feed > .card:nth-child(1)` +0/+7 | 7px | ✅ 已收敛 (≤8px) |
 | merchant-list | `.list > .merchant:nth-child(1)` -2/-2 · `.list > .merchant:nth-child(2)` -1/-2 · `.list > .merchant:nth-child(3)` +0/+0 · `.list > .merchant:nth-child(4)` +2/+1 · `.list > .merchant:nth-child(5)` +2/+2 | 2px | ✅ 已收敛 (≤3px) |
 | merchant-detail | `.hero` +0/+0 · `.profile` +0/+0 · `.facts` +0/+0 · `.guarantee` +0/+1 · `.proj-tabs` +1/+0 · `.proj-list > .proj-row:nth-child(1)` +0/+1 | 1px | ✅ 已收敛 (≤3px) |
@@ -176,8 +176,8 @@
 <!-- DETAIL REPORT START -->
 | 页面 | 元件 | x / y / w / h 的 Δ | 最大 |Δ| | 判定 |
 |---|---|---|---|---|
-| home | `.coupon__use` | +0 / +1 / +0 / +0 | 1px | ✅ 已收敛 |
-| home | `.deal-row .btn--sm` | +1 / +2 / +0 / +0 | 2px | ✅ 已收敛 |
+| home | `.coupon__use` | +0 / +6 / +0 / +0 | 6px | ⬜ 待收敛 |
+| home | `.deal-row .btn--sm` | +1 / +7 / +0 / +0 | 7px | ⬜ 待收敛 |
 
 > 判据：四项几何 `|Δ| ≤ 4px`（真机颜色段本身 ±2px）；未登记元件走人工复核。
 <!-- DETAIL REPORT END -->

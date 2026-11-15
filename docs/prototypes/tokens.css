@@ -27,11 +27,39 @@
   --color-accent-deep: oklch(64.9% 0.147 158); /* #16A96B，白底可点文字/链接 */
   --color-accent-soft: oklch(98.7% 0.018 179); /* #EFFFFB，选中/提示/悬停底 */
   --color-accent-mid: oklch(94.4% 0.037 168);  /* #D6F5E8 */
-  --color-accent-gradient: linear-gradient(180deg, #39C981 0%, #1BC27C 55%, #0EC086 100%); /* 头部品牌渐变 */
+  --color-accent-gradient: linear-gradient(180deg, #2CC578 0%, #36C686 55%, #3BCA8A 100%); /* 头部品牌渐变（真机 canvas 采样：顶(44,197,120)→中(54,198,134)→底(59,202,138)） */
   /* 细节层色值：2026-11-15 真机同坐标取样，见 measurements.md §4.4。头部主绿 #27C475 不变。 */
   --color-accent-mint: #18C183;      /* TabBar 圆 / 去预约按钮青绿（真机 #17BF7C~#31C993） */
   --color-coupon-cta: #FF7948;       /* 券「去使用」按钮浅橙（真机 255,121,72），区别于 #FF502D */
   --color-focus: oklch(47% 0.092 167);
+
+  /* ── 真机采样色值令牌（2026-11-15 canvas 采样，对齐东郊真机）──
+   * 金刚条深绿 / 券条底 / 分类卡底 / 橙红 CTA，统一各页写法，消除同语义色多值。 */
+  --color-kk-top: #1FC277;       /* 金刚条顶 真机(31,194,119) */
+  --color-kk-bottom: #15C17F;    /* 金刚条底 真机(21,193,127) */
+  --color-coupon-bg: #FFF8F7;    /* 券条底 真机(255,248,247) */
+  --color-cat-green: #F3FFF9;    /* 分类卡绿底 真机(243,255,249) */
+  --color-cat-pink: #FFF0EC;     /* 分类卡粉底 */
+  --color-alert-cta: #FF502D;    /* 橙红 CTA 统一值（价格/券金额/按钮，真机主橙红） */
+  --color-page-bg: #F3F6F8;      /* 页面底色（真机(243,246,248)） */
+  --color-ink-deep: #192422;     /* 深墨绿主文字色 */
+  --color-coupon-inner: #FFF1EF; /* 券块内底 */
+  --color-coupon-name: #FF7A5E;  /* 券名文字 */
+  --color-coupon-cta-light: #FF8A55; /* 券「去使用」渐变顶浅橙 */
+  --color-tag-brand: #06B886;    /* 品牌 tag 文字青绿 */
+  --color-soft-pink: #FCEEEA;    /* 粉底软色（tagline 等） */
+  --color-cta-grad: linear-gradient(135deg, var(--color-kk-top) 0%, #09C08A 100%); /* CTA 去预约渐变（复用金刚条顶绿） */
+
+  /* ── 次级表面色（多页面共用，对齐东郊真机） ── */
+  --color-head-mint: #DDFBF0;      /* 浅绿顶区（mine/discover/message/merchants） */
+  --color-accent-soft-2: #E8FCF4;  /* 绿软底（多页面） */
+  --color-coupon-card: #FDF3EE;    /* 券卡底 */
+  --color-card-green: #F0FBF6;     /* 绿卡底 */
+  --color-orange-deep: #FF6239;    /* 深橙（券 tag） */
+  --color-orange-dark: #FF512E;    /* 更深橙 */
+  --color-gold: #F6D9A0;           /* 金底（优角标） */
+  --color-gold-ink: #8A5A12;       /* 金字 */
+  --color-banner-grad: linear-gradient(120deg, #E6F8EE 0%, #DDF3E7 100%); /* APP banner */
 
   /* functional signals — 价格珊瑚红（09 §1.4.1 #FF7358 系），文本色加深保 4.5:1 */
   --color-alert: oklch(71.9% 0.176 33);     /* #FF7358 价格珊瑚红 */
