@@ -28,6 +28,9 @@
   --color-accent-soft: oklch(98.7% 0.018 179); /* #EFFFFB，选中/提示/悬停底 */
   --color-accent-mid: oklch(94.4% 0.037 168);  /* #D6F5E8 */
   --color-accent-gradient: linear-gradient(180deg, #39C981 0%, #1BC27C 55%, #0EC086 100%); /* 头部品牌渐变 */
+  /* 细节层色值：2026-11-15 真机同坐标取样，见 measurements.md §4.4。头部主绿 #27C475 不变。 */
+  --color-accent-mint: #18C183;      /* TabBar 圆 / 去预约按钮青绿（真机 #17BF7C~#31C993） */
+  --color-coupon-cta: #FF7948;       /* 券「去使用」按钮浅橙（真机 255,121,72），区别于 #FF502D */
   --color-focus: oklch(47% 0.092 167);
 
   /* functional signals — 价格珊瑚红（09 §1.4.1 #FF7358 系），文本色加深保 4.5:1 */

@@ -50,6 +50,10 @@ VIEW_WIDTH = 390          # 原型画布逻辑宽度，与 tokens.css --mobile �
 # 真机 2400 × 0.3611 ≈ 867，裁状态栏 25 + 手势条 12 = 830 CSS px 纯内容区。
 # 原型视口必须与之等高，否则 position:fixed; bottom:0 的 TabBar 会整体偏下约 38px。
 VIEW_HEIGHT = 830
+# Chrome headless: --screenshot 的布局视口 = window-size 高；--dump-dom 会扣掉约 98px 窗口装饰。
+# 实测 window-size=390,830 时 screenshot 的 fixed bottom:0 落在 y=824..829（即 830），
+# 但 dump-dom 的 innerHeight 只有 732；用 928 才能让两种模式的 fixed 元素坐标一致。
+DOM_VIEW_HEIGHT = VIEW_HEIGHT + 98
 REF_WIDTH = 1080          # 基准截图物理宽度（reference/README.md：AVD 1080×2400, density 420）
 STATUS_BAR = 25           # 系统状态栏，CSS px（假设值，待确认）
 GESTURE_BAR = 12          # 底部手势条，CSS px（假设值，待确认）
@@ -96,6 +100,21 @@ TARGET_BANDS = {
 
 # 目标带本身的可信精度：纯白卡边界可精确到 1px，用 3px 判据；
 # 图片型/渐变型页面的起点靠强边界估读（±5px），用 8px 判据，不假装像素级精度。
+DETAIL_START = "<!-- DETAIL REPORT START -->"
+DETAIL_END = "<!-- DETAIL REPORT END -->"
+
+# 细节层目标（阶段 3）：区块内部元件的几何，见 measurements.md §4.4。
+# 格式 选择器 -> (x, y, width, height)，来自真机逐行颜色段实测，不是目测。
+# 只登记有明确像素证据的元件；图标形状 / 图片构图归素材批次，不参与判定。
+DETAIL_BANDS = {
+    "home": {
+        ".coupon__use": (25, 415, 65, 21),         # 真机橙红段 y=415..436、x=25..90
+        ".deal-row .btn--sm": (300, 560, 68, 32),  # 真机绿段 y=560..595、x=300..368
+    },
+}
+DETAIL_TOLERANCE = 4
+
+
 BAND_TOLERANCE = {"discover": 8, "message": 8}
 
 
@@ -167,7 +186,7 @@ def render(browser: Path, clean_file: Path, target: Path) -> None:
     if not target.exists():
         raise RuntimeError(f"渲染失败 {clean_file.name}: {result.stderr[-600:]}")
 
-DOM_JS = """<script>(function(){var s=__SELECTORS__,o={};s.forEach(function(k){var e=document.querySelector(k);if(!e)return;var r=e.getBoundingClientRect();o[k]={y:Math.round(r.top+scrollY),h:Math.round(r.height),b:Math.round(r.bottom+scrollY)}});var p=document.createElement('pre');p.id='ALIGN_GEOMETRY';p.textContent=JSON.stringify(o);document.body.appendChild(p)})();</script>"""
+DOM_JS = """<script>(function(){var s=__SELECTORS__,o={};s.forEach(function(k){var e=document.querySelector(k);if(!e)return;var r=e.getBoundingClientRect();o[k]={x:Math.round(r.left),y:Math.round(r.top+scrollY),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom+scrollY)}});var p=document.createElement('pre');p.id='ALIGN_GEOMETRY';p.textContent=JSON.stringify(o);document.body.appendChild(p)})();</script>"""
 
 
 def collect_dom_geometry(browser: Path, clean_file: Path, work_dir: Path) -> dict:
@@ -175,7 +194,7 @@ def collect_dom_geometry(browser: Path, clean_file: Path, work_dir: Path) -> dic
 
     单独复制一份注入脚本的副本，避免 <pre> 出现在对照截图里。
     """
-    selectors = sorted({s for bands in TARGET_BANDS.values() for s in bands})
+    selectors = sorted({s for bands in [*TARGET_BANDS.values(), *DETAIL_BANDS.values()] for s in bands})
     html = clean_file.read_text(encoding="utf-8")
     js = DOM_JS.replace("__SELECTORS__", json.dumps(selectors, ensure_ascii=False))
     dom_file = work_dir / f"dom-{clean_file.name}"
@@ -183,7 +202,7 @@ def collect_dom_geometry(browser: Path, clean_file: Path, work_dir: Path) -> dic
     result = subprocess.run(
         [str(browser), "--headless=new", "--disable-gpu", "--allow-file-access-from-files",
          "--force-device-scale-factor=1", "--virtual-time-budget=3000", "--dump-dom",
-         f"--window-size={VIEW_WIDTH},{VIEW_HEIGHT}", dom_file.as_uri()],
+         f"--window-size={VIEW_WIDTH},{DOM_VIEW_HEIGHT}", dom_file.as_uri()],
         capture_output=True, text=True, timeout=120,
     )
     match = re.search(r'<pre id="ALIGN_GEOMETRY">(.*?)</pre>', result.stdout, re.S)
@@ -418,6 +437,47 @@ def update_dom_table(reports: list[dict]) -> None:
     )
     MEASUREMENTS.write_text(before + DOM_START + block + DOM_END + after, encoding="utf-8")
 
+def detail_delta_rows(name: str, geom: dict) -> list[dict]:
+    rows = []
+    for selector, (ref_x, ref_y, ref_w, ref_h) in DETAIL_BANDS.get(name, {}).items():
+        value = geom.get(selector)
+        if not value:
+            continue
+        rows.append({
+            "selector": selector,
+            "ref": (ref_x, ref_y, ref_w, ref_h),
+            "proto": (value["x"], value["y"], value["w"], value["h"]),
+            "deltas": (value["x"] - ref_x, value["y"] - ref_y,
+                       value["w"] - ref_w, value["h"] - ref_h),
+        })
+    return rows
+
+
+def render_detail_table(reports: list[dict]) -> str:
+    lines = ["| 页面 | 元件 | x / y / w / h 的 Δ | 最大 |Δ| | 判定 |", "|---|---|---|---|---|"]
+    for report in reports:
+        for row in report.get("detail_deltas", []):
+            worst = max(abs(d) for d in row["deltas"])
+            cells = " / ".join(signed(d) for d in row["deltas"])
+            verdict = "✅ 已收敛" if worst <= DETAIL_TOLERANCE else "⬜ 待收敛"
+            lines.append("| " + report["page"] + " | `" + row["selector"] + "` | "
+                         + cells + " | " + str(worst) + "px | " + verdict + " |")
+    return chr(10).join(lines)
+
+
+def update_detail_table(reports: list[dict]) -> None:
+    if not MEASUREMENTS.exists():
+        return
+    text = MEASUREMENTS.read_text(encoding="utf-8")
+    if DETAIL_START not in text or DETAIL_END not in text:
+        return
+    before, rest = text.split(DETAIL_START, 1)
+    _, after = rest.split(DETAIL_END, 1)
+    block = (chr(10) + render_detail_table(reports) + chr(10) + chr(10)
+             + "> 判据：四项几何 `|Δ| ≤ 4px`（真机颜色段本身 ±2px）；未登记元件走人工复核。" + chr(10))
+    MEASUREMENTS.write_text(before + DETAIL_START + block + DETAIL_END + after, encoding="utf-8")
+
+
 def signed(value: int | float | None) -> str:
     if value is None:
         return "—"
@@ -515,8 +575,14 @@ def main() -> int:
         proto_image = Image.open(rendered).convert("RGB")
         report = build_page_report(name, ref_image, proto_image, out_dir, args.overlay)
         reports.append(report)
-        report["dom_geometry"] = collect_dom_geometry(browser, clean_file, work_dir) if name in TARGET_BANDS else {}
+        report["dom_geometry"] = collect_dom_geometry(browser, clean_file, work_dir) if (name in TARGET_BANDS or name in DETAIL_BANDS) else {}
         report["dom_deltas"] = dom_delta_rows(name, report["dom_geometry"])
+        report["detail_deltas"] = detail_delta_rows(name, report["dom_geometry"])
+        if report["detail_deltas"]:
+            worst = max(max(abs(d) for d in r["deltas"]) for r in report["detail_deltas"])
+            print("           细节层元件 %d 项，最大 |Δ| = %dpx  %s" % (
+                len(report["detail_deltas"]), worst,
+                "✅ 已收敛" if worst <= DETAIL_TOLERANCE else "⬜ 待收敛"))
         if report["dom_deltas"]:
             worst = max(
                 max(abs(r["delta_y"]), abs(r["delta_bottom"]) if r["delta_bottom"] is not None else 0)
@@ -540,6 +606,7 @@ def main() -> int:
     if args.page is None:
         update_measurements(reports)
         update_dom_table(reports)
+        update_detail_table(reports)
         print(f"已刷新 7 页基线表: {MEASUREMENTS}")
     else:
         print("单页模式：只打印读数，不刷新基线表（全量运行才刷新，避免把 7 页表覆盖成 1 行）")

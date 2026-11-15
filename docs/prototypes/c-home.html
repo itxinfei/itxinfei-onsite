@@ -78,8 +78,8 @@ body { background: #F3F6F8; }
 /* ============ 分类双栏卡（对齐东郊真机：保健调理 / 东郊公益） ============ */
 .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; padding-inline: 11px; }
 .cat-card { position: relative; display: block; height: var(--geo-cat-card-h); padding: 9px 11px 8px; border-radius: 14px; text-decoration: none; overflow: hidden; }
-.cat-card--green { background: linear-gradient(150deg, #E9F8F0 0%, oklch(100% 0 0) 72%); }
-.cat-card--pink { background: linear-gradient(150deg, #FCEEEA 0%, oklch(100% 0 0) 72%); }
+.cat-card--green { background: linear-gradient(150deg, #F1FFF8 0%, #FFFFFF 72%); }
+.cat-card--pink { background: linear-gradient(150deg, #FFFFFF 0%, #FCEEEA 78%); }
 .cat-card__head { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
 .cat-card h2 { font-size: 16px; font-weight: 800; color: #192422; }
 .cat-card__more { font-size: 13px; font-weight: 600; color: var(--color-accent-ink); white-space: nowrap; }
@@ -92,7 +92,7 @@ body { background: #F3F6F8; }
 .cat-card__img { position: absolute; right: 0; bottom: 0; z-index: 0; width: 100px; height: 96px; object-fit: cover; object-position: top center; opacity: 0.95; }
 
 /* ============ 新人专享大礼包券条（对齐东郊真机首屏） ============ */
-.gift { position: relative; height: var(--geo-gift-h); margin: var(--geo-section-gap) 11px 0; padding: 7px 10px 7px; border-radius: 14px; background: #FFF5F2; overflow: hidden; }
+.gift { position: relative; height: var(--geo-gift-h); margin: var(--geo-section-gap) 11px 0; padding: 7px 10px 7px; border-radius: 14px; background: #FFF8F6; overflow: hidden; }
 .gift::before { content: "EXCLUSIVE FOR NEWCOMERS"; position: absolute; top: 6px; left: 0; right: 0; z-index: 0; white-space: nowrap; text-align: center; font-size: 21px; font-weight: 800; letter-spacing: 2px; color: #FF502D; opacity: 0.07; transform: skewX(-12deg); pointer-events: none; }
 .gift__head { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .gift__icon { display: inline-flex; width: 20px; height: 20px; }
@@ -101,14 +101,14 @@ body { background: #F3F6F8; }
 .gift__title b { color: #FF502D; font-weight: 800; }
 .gift__more { margin-left: auto; font-size: 13px; font-weight: 600; color: #FF502D; text-decoration: none; white-space: nowrap; }
 .gift__coupons { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.coupon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 6px; border-radius: 12px; background: #FFF2F0; }
-.coupon::before, .coupon::after { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: #FFF5F2; transform: translateY(-50%); }
+.coupon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 70px; justify-self: start; padding: 4px; border-radius: 10px; background: #FFF1EF; box-shadow: 0 0 0 1px #FFFFFF; }
+.coupon::before, .coupon::after { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: #FFF8F6; transform: translateY(-50%); }
 .coupon::before { left: -5px; }
 .coupon::after { right: -5px; }
-.coupon__amount { font-size: 20px; font-weight: 800; color: #FF502D; line-height: 1; font-family: var(--font-num); }
+.coupon__amount { font-size: 18px; font-weight: 800; color: #FF502D; line-height: 1; font-family: var(--font-num); }
 .coupon__amount small { font-size: 12px; font-weight: 700; margin-right: 1px; }
-.coupon__name { font-size: 12px; color: #FF7A5E; }
-.coupon__use { margin-top: 5px; width: 100%; height: 25px; border: 0; border-radius: 14px; background: linear-gradient(180deg, #FF6239 0%, #FF512E 100%); color: oklch(100% 0 0); font-size: 12px; font-weight: 700; }
+.coupon__name { font-size: 11px; color: #FF7A5E; }
+.coupon__use { align-self: flex-start; margin: 3px 0 0 0; width: 65px; height: 21px; border: 0; border-radius: 8px; background: linear-gradient(180deg, #FF8A55 0%, var(--color-coupon-cta) 100%); color: oklch(100% 0 0); font-size: 11px; font-weight: 700; }
 
 /* ============ 推荐项目：全宽横卡列表（对齐东郊真机） ============ */
 .deal-section { margin-top: var(--geo-section-gap); }
@@ -123,12 +123,12 @@ body { background: #F3F6F8; }
 .deal-row__name { font-size: var(--text-md); font-weight: 800; color: #192422; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .deal-row__count { margin-left: auto; font-size: var(--text-2xs); color: var(--color-muted); white-space: nowrap; }
 .deal-row__tagline { margin-top: 6px; align-self: flex-start; padding: 4px 10px; border-radius: 8px; background: #FCEEEA; color: #FF502D; font-size: 13px; white-space: nowrap; }
-.deal-row__foot { display: flex; align-items: center; margin-top: auto; padding-top: 5px; }
+.deal-row__foot { display: flex; align-items: center; margin-top: auto; padding: 0 0 8px; }
 .deal-row__price { display: flex; align-items: baseline; gap: 6px; }
 .deal-row__price b { font-family: var(--font-num); font-size: 20px; font-weight: 800; color: #FF502D; }
 .deal-row__price s { font-size: 13px; color: var(--color-muted); }
 .deal-row__price span { font-size: 13px; color: var(--color-muted); border-left: 1px solid var(--color-rule); padding-left: 8px; }
-.deal-row__foot .btn { margin-left: auto; min-height: 32px; padding: 0 22px; border-radius: var(--radius-pill); }
+.deal-row__foot .btn { margin-left: auto; flex: none; width: 68px; min-height: 32px; padding: 0; border: 0; border-radius: 9px; background: linear-gradient(135deg, #1FC277 0%, #09C08A 100%); }
 
 /* ============ 双栏推荐：左套餐轮播 + 右头像阵列 ============ */
 .section { margin-top: var(--geo-section-gap); padding-inline: 11px; }
@@ -140,7 +140,7 @@ body { background: #F3F6F8; }
 
 /* 底部 TabBar — 左品牌圆标（绿底白字）；5 列与中置凸起预约钮原语见 app.css，对齐东郊 */
 .tab--brand { color: var(--color-accent-ink); }
-.tab--brand .tab__wrap { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--color-accent); color: var(--color-ink-inverse); font-weight: 700; font-size: var(--text-sm); box-shadow: 0 2px 8px -3px oklch(55% 0.16 155 / 0.55); }
+.tab--brand .tab__wrap { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; border-radius: 50%; background: linear-gradient(150deg, #1FC277 0%, #0EC086 100%); color: var(--color-ink-inverse); font-weight: 700; font-size: var(--text-sm); box-shadow: 0 2px 8px -3px oklch(55% 0.16 155 / 0.55); }
 .tab--brand svg { color: var(--color-ink-inverse); }
 
 /* ============ 交互层：筛选 / 排序 / 预约弹层 / 提示 ============ */
@@ -463,7 +463,7 @@ body { background: #F3F6F8; }
   </button>
   <button class="tab" type="button" data-page="c-discover.html">
     <span class="tab__wrap">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.6" stroke="currentColor" stroke-width="1.7"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
     </span>
     发现
   </button>
