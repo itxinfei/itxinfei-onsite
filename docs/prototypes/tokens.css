@@ -153,13 +153,13 @@
   --geo-gift-h: 118px;          /* home 新人券条：真机 332–450 */
   --geo-section-gap: 12px;      /* 区块间距：真机 11–12px */
   --geo-deal-row-h: 110px;      /* home 推荐横卡：真机 494–604 */
-  --geo-deal-cover: 96px;       /* home 横卡封面边长 */
+  --geo-deal-cover: 90px;       /* home 横卡封面边长（= 卡高 − 上下内边距，垂直居中） */
   --geo-page-head-h: 100px;     /* mine 资料头：真机 0–100 */
   --geo-asset-card-h: 104px;    /* mine 资产双卡：真机 100–204 */
   --geo-news-card-h: 40px;      /* mine 城市快讯：真机 510–550 */
   --geo-banner-card-h: 87px;    /* mine APP banner：真机 562–649 */
   --geo-card-pad: 10px;         /* 卡片内边距（通用） */
-  --geo-deal-pad: 4px;          /* deal-list 内卡片内边距（紧凑仿苹果，上下左右统一） */
+  --geo-deal-pad: 10px;         /* deal-list 内卡片内边距，上下左右统一（对齐 --geo-card-pad） */
 
   /* ── 第二轮（P1/P2）真机几何目标 ──────────────────────────────────
    * 依据：2026-11-15 逐行「纯白卡边界 / 行平均色差 / 行平均色突边」实测，
