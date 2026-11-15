@@ -126,6 +126,7 @@
 | 构建与依赖产物 | `target/`、`node_modules/`、`dist/`、`build/`、`out/`、`unpackage/`、`coverage/`、`*.log`、`logs/` | 体积与可复现性 |
 | 数据转储 | `*.sql.gz`、`*.dump`、任何含真实数据的备份/导出 | PII 泄露 |
 | 内网运维编排 | `deploy/` 下 `local-dev-vm.md`、`docker-compose.single.yml`、`docker-compose.vm.yml`、`gitea-ctl.sh`、`stack.sh`、`open-ports.sh`、`rocketmq/broker.single.conf`、`grafana/`、`loki/`、`prometheus/`、`tempo/` | 含内网 VM `192.168.20.131`、内网 Gitea/宝塔运维细节与内部文档编号（48/28/16），仅内网单机适用；`§8.2` 未登记，执行点见 `.gitignore` 同名规则 |
+| 第三方凭据 | 地图 SDK key（高德/腾讯/百度）、云厂商 AccessKey（阿里云 `LTAI*`、腾讯云 `AKID*`、AWS `AKIA*`）、LLM `sk-*`、支付/短信/推送密钥、OAuth client secret、平台 token、私钥块 | **公网泄露会被盗刷额度**，安全红线；常硬编码在 `application-*.yml`、`manifest.config.ts`、`.env.example` 等白名单文件里，路径规则拦不住，一律由 `scripts/check-secrets.sh` 按内容拦截。**内网 VM 容器账号口令不在此列**，仅本地/内网保留即可 |
 
 ### 8.2 允许上传（白名单；新增顶层目录必须先在本表登记）
 
@@ -150,13 +151,14 @@ git push -f origin publish:main
 git checkout main && git branch -D publish
 ```
 
-推送前在 `publish` 分支上（快照构建完成、`push -f` 之前）四条自检必须全部为空（任一非空即停手，不许"先推了再说"）：
+推送前在 `publish` 分支上（快照构建完成、`push -f` 之前）五条自检必须全部为空（任一非空即停手，不许"先推了再说"）。前四条按路径过滤，第五条按内容扫描：
 
 ```bash
 git ls-files 'docs/*' | grep -v '^docs/logo/README配图/'                                  # 需求文档 + logo 非配图资产
-git ls-files | grep -Ei 'agents\.md|claude\.md|(^|/)\.env'                               # 内部指令 / 环境（.env.example 除外）
+git ls-files | grep -Ei 'agents\.md|claude\.md|(^|/)\.env' | grep -v '\.env\.example'     # 内部指令 / 环境（.env.example 除外）
 git ls-files | grep -E '(^|/)\.(workbuddy|qoder|creative-design|claude|cursor|codex)/'   # AI 工具目录
 git ls-files | grep -E '(^|/)(target|node_modules|dist|build|out|unpackage|coverage)/'   # 构建产物
+bash scripts/check-secrets.sh --tree                                                     # 第三方凭据内容扫描（§8.1，必须 0 命中）
 git status --ignored --short   # 复核忽略清单是否符合预期
 ```
 

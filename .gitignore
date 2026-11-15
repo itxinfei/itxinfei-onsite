@@ -43,6 +43,12 @@ docs/logo/*
 application-prod.*
 application-*.local.*
 
+# --- 第三方凭据文件（地图 / 云 / 支付 / LLM，公网泄露会被盗刷额度，见 AGENTS §8.1）---
+serviceAccountKey.json
+*service-account*.json
+credentials.json
+*.keystore
+
 # --- IDE / 编辑器 / OS ---
 .idea/
 .vscode/
