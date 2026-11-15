@@ -79,7 +79,7 @@ body { background: var(--color-page-bg); }
 
 /* ============ 分类双栏卡（对齐心飞真机：保健调理 / 心飞公益） ============ */
 .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; padding-inline: 11px; }
-.cat-card { position: relative; display: block; height: var(--geo-cat-card-h); padding: 9px 11px 8px; border-radius: var(--radius-card); box-shadow: var(--shadow-card); text-decoration: none; overflow: hidden; }
+.cat-card { position: relative; display: block; height: var(--geo-cat-card-h); padding: 9px 11px 8px; border: 1px solid oklch(100% 0 0 / 0.9); border-radius: var(--radius-card); box-shadow: var(--shadow-card); text-decoration: none; overflow: hidden; }
 .cat-card--green { background: linear-gradient(150deg, var(--color-cat-green) 0%, #FFFFFF 72%); }
 .cat-card--pink { background: linear-gradient(150deg, #FFFFFF 0%, var(--color-cat-pink) 78%); }
 .cat-card__head { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }

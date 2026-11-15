@@ -61,6 +61,7 @@
   --color-gold-ink: #8A5A12;       /* 金字 */
   --color-banner-grad: linear-gradient(120deg, #E6F8EE 0%, #DDF3E7 100%); /* APP banner */
   --color-coupon-strip: #FFF2F0;   /* 券条 strip 底 */
+  --color-hero-bg: #F2F3F8;        /* 详情页 hero 背景底 */
 
   /* functional signals — 价格珊瑚红（09 §1.4.1 #FF7358 系），文本色加深保 4.5:1 */
   --color-alert: oklch(71.9% 0.176 33);     /* #FF7358 价格珊瑚红 */
