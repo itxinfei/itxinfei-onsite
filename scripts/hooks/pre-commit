@@ -37,6 +37,14 @@ if [ -n "$v" ]; then
   [ -n "$not_ignored" ] && violations+="[未忽略的严禁内容·会进入发布快照]\n$not_ignored\n\n"
 fi
 
+# 3. 第三方凭据内容扫描（§8.1）——路径规则拦不住硬编码在白名单配置文件里的 key
+if [ -f scripts/check-secrets.sh ]; then
+  secret_out=$(bash scripts/check-secrets.sh --staged 2>&1 || true)
+  if printf '%s\n' "$secret_out" | grep -q '扫描未通过'; then
+    violations+="[第三方凭据·内容扫描]\n$secret_out\n\n"
+  fi
+fi
+
 if [ -n "$violations" ]; then
   printf '==============================================\n'
   printf 'pre-commit 自检未通过，已阻断提交（AGENTS.md §8.1）\n'
