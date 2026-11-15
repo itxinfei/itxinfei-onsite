@@ -16,16 +16,18 @@ body { background: var(--color-page-bg); }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* ============ 通栏绿头（对齐心飞真机：品牌 + 背书 + 剪影占位 + 功能金刚） ============ */
-/* 绿头背景：唯一翠绿 --color-accent 的明度分层（不引入新色相）。
-   真机 1080px 实测：绿头底 #4BCE8C (75,206,140) = 纯翠绿叠 16% 白；
-   金刚卡片内 #23C374 (35,195,116) ≈ --color-accent 本色，二者靠明度差 + 顶边高光区分。
-   绿头下缘为浅弧：两端 y579 / 中点 y602（1080px）→ 390px 下中间下凸 9px。 */
-.hero { position: relative; padding: var(--space-md) var(--space-md) 0; background: linear-gradient(oklch(100% 0 0 / 0.16), oklch(100% 0 0 / 0.16)), var(--color-accent-gradient); color: var(--color-ink-inverse); overflow: hidden; border-radius: 0 0 50% 50% / 0 0 9px 9px; }
+/* 【L1 · 绿头背景纵向渐变】唯一翠绿 --color-accent 的明度分层，全程不引入新色相。
+   真机 1080px 边缘列 x20 竖扫：y0 (36,194,114) → y420 (75,206,140) → y560 (88,209,148)，
+   是「顶部纯翠绿 → 底部叠白约 22%」的连续线性渐变，不是均匀色块。
+   390px 折算：卡片顶所在 73% 处约 (74,206,140)，与真机卡片外背景 (75,206,140) 一致。
+   绿头下缘浅弧：两端 y579 / 中点 y602（1080px）→ 390px 下中间下凸 9px。 */
+.hero { position: relative; padding: var(--space-md) var(--space-md) 0; background: linear-gradient(180deg, oklch(100% 0 0 / 0) 0%, oklch(100% 0 0 / 0.22) 100%), var(--color-accent-gradient); color: var(--color-ink-inverse); overflow: hidden; border-radius: 0 0 50% 50% / 0 0 9px 9px; }
 /* 复刻心飞真机：绿头顺序「品牌名 → 背书数据 → 金刚条」，真机首屏无城市行与搜索框。
    36 §1 三秒区（城市/搜索/消息/订单）在此折叠保留；恢复时删掉下面这行即可。 */
 .hero .top__bar.hero__aux, .hero .search.hero__aux { display: none; }
 
-.hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 200px; background: radial-gradient(120% 90% at 30% 0%, oklch(100% 0 0 / 0.14), transparent 60%); pointer-events: none; }
+/* 真机绿头顶部为最深的纯翠绿 (36,194,114)，无径向白光；原 ::before 的 14% 白高光会
+   把顶部抬亮、抹掉 L1 的纵向渐变，故移除。右下角 ::after 柔光保留（立绘区亮度过渡）。 */
 .hero::after { content: ""; position: absolute; inset: auto calc(-1 * 50px) calc(-1 * 120px) auto; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, oklch(100% 0 0 / 0.14), transparent 62%); pointer-events: none; }
 
 /* 顶部 3 秒区：城市 / 品牌 / 消息 / 订单 */
@@ -61,7 +63,7 @@ body { background: var(--color-page-bg); }
 .hero__spokes { position: absolute; right: 0; top: -3px; z-index: 1; display: flex; align-items: flex-end; gap: 3px; }
 .hero__spokes .avatar { width: 85px; height: 105px; border-radius: 0; background: transparent; overflow: hidden; }
 .hero__spokes .avatar img { width: 100%; height: 100%; object-fit: contain; object-position: top center; }
-.hero__spokes .spokes-text { writing-mode: vertical-rl; font-size: 9px; line-height: 1.3; color: oklch(100% 0 0 / 0.72); letter-spacing: 0.04em; }
+.hero__spokes .spokes-text { writing-mode: vertical-rl; font-size: var(--text-2xs); line-height: 1.3; color: oklch(100% 0 0 / 0.72); letter-spacing: 0.04em; }
 .hero__spokes .spokes-name { font-weight: 700; color: oklch(100% 0 0 / 0.95); }
 .proof-row { display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: 14px; line-height: 1.05; color: oklch(100% 0 0 / 0.96); text-shadow: 0 1px 3px oklch(28% 0.06 160 / 0.55); white-space: nowrap; }
 .proof-row b { font-family: var(--font-num); font-weight: 800; font-size: 16px; color: oklch(100% 0 0); }
@@ -71,14 +73,19 @@ body { background: var(--color-page-bg); }
 /* 服务金刚（深绿玻璃卡片嵌于绿头下缘）：面板高125→58px；
    图标44×38→20px、文字4字宽92→11px；图标与文字间距约9px；
    面板顶距上一数据行约12px。
-   【边框效果 · 真机 1:1】真机竖扫 x=540：背景 y420..427 = (75,206,140)，
-   高光 y428..431 = (91,214,152)→(168,254,211)，卡片内 y432+ = (35,195,116)。
-   → 顶边一条约 1.5px(390px) 的近白高光，顶边最亮、左右侧边渐弱，底边被绿头浅弧裁掉；
-   卡片内保持 --color-accent 本色（原来叠 22% 白会让卡片比背景更浅，与真机相反）。 */
-.hero__kk { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 7px -5px 0; padding: 6px 6px; border: 0; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, var(--color-kk-top) 0%, var(--color-kk-bottom) 100%); box-shadow: 0 6px 14px oklch(30% 0.09 160 / 0.10); }
-/* 高光描边走伪元素：圆角连续、不占布局；真机横扫 y500 左侧 x30 仅一条窄过渡，
-   故侧边 12% 白极弱、顶边 60% 白最亮，底边 0 由绿头浅弧裁掉 */
-.hero__kk::before { content: ""; position: absolute; inset: 0; z-index: 3; border: 1.5px solid oklch(100% 0 0 / 0.12); border-top-color: oklch(100% 0 0 / 0.60); border-bottom: 0; border-radius: 10px 10px 0 0; pointer-events: none; }
+   【四层视觉层次 · 真机 1080px 逐像素实测，390px 折算 0.3611】
+   L1 绿头背景纵向渐变：见 .hero（x20 列 y0 (36,194,114) → y560 (88,209,148)）。
+   L2 卡片外沿柔光：轮廓外一圈浅绿白过渡，y428 (91,214,152)。
+   L3 顶边双层高光：外侧浅绿 → 内侧峰值 (168,254,211)，共 4px → 1.5px。
+   L4 卡片内部纵向渐变：y434 (35,195,116) → y594 (13,192,134)，非纯色。
+   【红线】四层全部只用唯一翠绿的明度/彩度变化：L1/L2/L3 是叠白，
+   L4 终点 oklch(72% 0.156 162) 与 --color-accent (72.5% 0.169 155) 同色相族（Δh=7°、ΔC=0.013），
+   为真机实测渐变端点，不新增色板令牌、不用于其它组件。禁止回到「均匀背景 + 单根描边 + 纯色卡片」。 */
+.hero__kk { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 7px -5px 0; padding: 6px 6px; border: 0; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, var(--color-kk-top) 0%, oklch(72% 0.156 162) 100%); box-shadow: 0 -1px 0 oklch(100% 0 0 / 0.10), 0 0 10px oklch(100% 0 0 / 0.06), 0 6px 14px oklch(30% 0.09 160 / 0.10); }
+/* L2 外沿：伪元素向卡片外扩 1.5px 画一圈浅绿白描边，圆角连续、不占布局 */
+.hero__kk::before { content: ""; position: absolute; inset: -1.5px -1.5px 0; z-index: 2; border: 1.5px solid oklch(100% 0 0 / 0.16); border-bottom: 0; border-radius: 11px 11px 0 0; pointer-events: none; }
+/* L3 内层：顶边 60% 白最亮、左右 12% 白显著弱、底边 0 由绿头浅弧裁掉 */
+.hero__kk::after { content: ""; position: absolute; inset: 0; z-index: 3; border: 1px solid oklch(100% 0 0 / 0.12); border-top-color: oklch(100% 0 0 / 0.60); border-bottom: 0; border-radius: 10px 10px 0 0; pointer-events: none; }
 .hkk { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--color-ink-inverse); font: inherit; cursor: pointer; text-align: center; }
 .hkk svg { width: 28px; height: 28px; }
 .hkk svg, .hkk svg * { stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
