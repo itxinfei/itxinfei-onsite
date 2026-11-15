@@ -24,6 +24,7 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./mysql/my.cnf:/etc/mysql/conf.d/99-custom.cnf:ro
     ports:
       - "3306:3306"
     healthcheck:
