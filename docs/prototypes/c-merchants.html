@@ -30,7 +30,7 @@ body { background: #F3F6F8; }
 /* 筛选 chip 横滑 */
 .filters { display: flex; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); overflow-x: auto; scrollbar-width: none; }
 .filters::-webkit-scrollbar { display: none; }
-.filter { flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 30px; padding: 0 var(--space-md); border-radius: var(--radius-pill); border: 1px solid transparent; background: var(--color-paper-3); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.filter { flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 32px; padding: 0 var(--space-md); border-radius: var(--radius-pill); border: 1px solid transparent; background: var(--color-paper-3); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; }
 .filter.is-on { background: #FCEEEA; border-color: #FF502D; color: #FF502D; font-weight: 600; }
 .filter--more { padding: 0 var(--space-sm); }
 .filter--more svg { width: 16px; height: 16px; }
@@ -60,7 +60,7 @@ body { background: #F3F6F8; }
 .merchant__meta { display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-muted); font-size: var(--text-xs); }
 .merchant__meta svg { width: 15px; height: 15px; }
 .merchant__fee { color: #FF502D; font-weight: 600; }
-.merchant__action { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: #18C27D; color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.merchant__action { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 20px; border: 0; border-radius: var(--radius-pill); background: #18C27D; color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
 /* 轻提示 toast（与首页同一套） */
 .toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, 8px); padding: 10px 16px; border-radius: 999px; background: oklch(24% 0.02 160 / 0.92); color: oklch(99% 0 0); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
