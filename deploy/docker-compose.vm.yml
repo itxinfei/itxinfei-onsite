@@ -36,3 +36,15 @@ services:
     mem_limit: 768m
   minio:
     mem_limit: 512m
+  # 可观测四件套（profile: observability 启动时生效）
+  prometheus:
+    mem_limit: 256m
+  loki:
+    mem_limit: 512m
+  tempo:
+    mem_limit: 256m
+  grafana:
+    mem_limit: 256m
+  # 宝塔面板（LNMP 全家桶镜像较重，给 512m）
+  bt-panel:
+    mem_limit: 512m

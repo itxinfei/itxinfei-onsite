@@ -2,10 +2,13 @@
 # xfdj 单机全栈（192.168.20.131 开发虚拟机）
 # 组成：数据库中间件（mysql/redis + extra: rocketmq/xxl-job/minio）
 #       + 后台 Java（app）+ 四个前端静态站（web profile）
+#       + 可观测四件套（observability profile）+ 宝塔面板（bt-panel）
 # 用法：cp .env.example .env 改值后
-#   docker compose -f docker-compose.single.yml up -d                      # 只起 mysql+redis+app
+#   docker compose -f docker-compose.single.yml up -d                      # mysql+redis+app+宝塔
 #   docker compose -f docker-compose.single.yml --profile extra up -d     # 再带 rocketmq/xxl-job/minio
 #   docker compose -f docker-compose.single.yml --profile web up -d       # 再带四个前端
+#   docker compose -f docker-compose.single.yml --profile observability up -d  # 再带 Prometheus/Loki/Tempo/Grafana
+# 端口放行：bash deploy/open-ports.sh（一次性放行全部 25 端口，firewalld/ufw 自动检测）
 # ============================================================
 name: xfdj-single
 
@@ -222,6 +225,77 @@ services:
     restart: unless-stopped
     networks: [xfdj-net]
 
+  # ===== 可观测四件套（profile: observability，48 §3.4 / §5.1 模板） =====
+  #   docker compose -f docker-compose.single.yml --profile observability up -d
+  prometheus:
+    profiles: ["observability"]
+    image: prom/prometheus:v2.54.1
+    container_name: xfdj-prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules/xfdj-alerts.yml:/etc/prometheus/rules/xfdj-alerts.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  loki:
+    profiles: ["observability"]
+    image: grafana/loki:3.1.1
+    container_name: xfdj-loki
+    volumes:
+      - ./loki/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    ports:
+      - "3100:3100"
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  tempo:
+    profiles: ["observability"]
+    image: grafana/tempo:2.6.1
+    container_name: xfdj-tempo
+    command: ["-config.file=/etc/tempo/tempo.yml"]
+    volumes:
+      - ./tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo_data:/var/tempo
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+      - "3200:3200"   # HTTP 查询（Grafana 数据源走此端口）
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  grafana:
+    profiles: ["observability"]
+    image: grafana/grafana:11.2.0
+    container_name: xfdj-grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?请在 deploy/.env 设置 GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on: [prometheus, loki, tempo]
+    ports:
+      - "3001:3000"   # 宿主 3001：VM 上 3000 已被 Gitea 占用（48 §8），避让
+    restart: unless-stopped
+    networks: [xfdj-net]
+
+  # ===== 宝塔面板（运维管理：文件/数据库/网站，官方镜像 btpanel/baota） =====
+  #   注意：bridge 网络下宝塔管不了宿主机防火墙，端口放行请用 deploy/open-ports.sh
+  bt-panel:
+    image: btpanel/baota:9.0_lts_lnmp
+    container_name: xfdj-bt
+    privileged: true
+    volumes:
+      - bt_www:/www
+    ports:
+      - "8888:8888"   # 面板
+      - "888:888"     # phpMyAdmin
+    restart: unless-stopped
+    networks: [xfdj-net]
+
 networks:
   xfdj-net:
     driver: bridge
@@ -231,3 +305,8 @@ volumes:
   redis_data:
   rocketmq_data:
   minio_data:
+  prometheus_data:
+  loki_data:
+  tempo_data:
+  grafana_data:
+  bt_www:
