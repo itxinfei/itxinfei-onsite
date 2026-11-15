@@ -13,6 +13,7 @@ import com.xinfei.xfdj.common.web.R;
 import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
 import com.xinfei.xfdj.modules.therapist.dto.MerchantTherapistResp;
 import com.xinfei.xfdj.modules.therapist.dto.TherapistAuditReq;
+import com.xinfei.xfdj.modules.therapist.dto.TherapistHireReq;
 import com.xinfei.xfdj.modules.therapist.service.MerchantTherapistService;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
@@ -47,5 +48,25 @@ public class MerchantTherapistController {
     public R<Void> audit(@PathVariable Long id, @Valid @RequestBody TherapistAuditReq req) {
         merchantTherapistService.audit(StpMerchantUtil.getMerchantId(), id, req);
         return R.ok();
+    }
+
+    /** 招募/绑定技师（按手机号找/建并绑定本商户，置待审核）。 */
+    @PostMapping("/hire")
+    public R<Void> hire(@Valid @RequestBody TherapistHireReq req) {
+        merchantTherapistService.hire(StpMerchantUtil.getMerchantId(), req);
+        return R.ok();
+    }
+
+    /** 解绑技师（归属校验后置空 merchantId + 下线）。 */
+    @PostMapping("/{id}/fire")
+    public R<Void> fire(@PathVariable Long id) {
+        merchantTherapistService.fire(StpMerchantUtil.getMerchantId(), id);
+        return R.ok();
+    }
+
+    /** 技师详情（归属校验，仅本商户可见）。 */
+    @GetMapping("/{id}/detail")
+    public R<MerchantTherapistResp> detail(@PathVariable Long id) {
+        return R.ok(merchantTherapistService.detail(StpMerchantUtil.getMerchantId(), id));
     }
 }

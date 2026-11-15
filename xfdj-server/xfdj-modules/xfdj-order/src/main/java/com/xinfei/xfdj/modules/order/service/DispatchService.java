@@ -158,4 +158,12 @@ public interface DispatchService {
      * @return 详情视图
      */
     OrderDetailResp merchantDetail(Long merchantId, String orderNo);
+
+    /**
+     * 商户待接单池（status=1 待派单，创建时间倒序，08 §4.4）。
+     *
+     * @param merchantId 商户 ID
+     * @return 待接单列表
+     */
+    List<DispatchOrderResp> listPendingByMerchant(Long merchantId);
 }
