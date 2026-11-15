@@ -16,7 +16,8 @@ body { background: #F3F6F8; }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 顶部背景大图（人物照为素材占位，渐变替代） */
-.hero { position: relative; height: 300px; background: #F2F3F8; }
+.hero { position: relative; height: 300px; background: #F2F3F8; overflow: hidden; }
+.hero__img { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; max-width: 62%; object-fit: cover; object-position: top center; }
 .hero__back { position: absolute; left: var(--space-md); top: var(--space-lg); width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; }
 .hero__back svg { width: 22px; height: 22px; }
 .hero__date { position: absolute; left: var(--space-md); bottom: 64px; padding: 5px 12px; border-radius: var(--radius-pill); background: oklch(30% 0.02 60 / 0.5); color: oklch(99% 0 0); font-size: var(--text-xs); }
@@ -105,6 +106,7 @@ body { background: #F3F6F8; }
 
 <main class="app">
   <header class="hero">
+    <img class="hero__img" src="assets/hero/detail-hero.jpg" alt="商户形象照">
     <button class="hero__back" type="button" data-tip="返回上一页" aria-label="返回">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
@@ -189,7 +191,7 @@ body { background: #F3F6F8; }
 
     <article class="proj-row" data-tip="项目详情在后续版本开放">
       <div class="proj-row__cover">
-        <img src="assets/avatars/tech-expert.jpg" alt="泰式SPA">
+        <img src="assets/deals/deal-thai.jpg" alt="泰式SPA">
         <span class="proj-row__dur">120 分钟</span>
       </div>
       <div class="proj-row__body">
@@ -207,7 +209,7 @@ body { background: #F3F6F8; }
 
     <article class="proj-row" data-tip="项目详情在后续版本开放">
       <div class="proj-row__cover">
-        <img src="assets/avatars/tech-care.jpg" alt="通络培元">
+        <img src="assets/deals/deal-spine.jpg" alt="通络培元">
         <span class="proj-row__dur">80 分钟</span>
       </div>
       <div class="proj-row__body">
@@ -225,7 +227,7 @@ body { background: #F3F6F8; }
 
     <article class="proj-row" data-tip="项目详情在后续版本开放">
       <div class="proj-row__cover">
-        <img src="assets/avatars/tech-senior.jpg" alt="中式推拿">
+        <img src="assets/deals/deal-tuina.jpg" alt="中式推拿">
         <span class="proj-row__dur">60 分钟</span>
       </div>
       <div class="proj-row__body">
