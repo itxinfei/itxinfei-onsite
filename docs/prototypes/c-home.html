@@ -91,6 +91,25 @@ body { background: var(--color-paper-2); }
 .cat-card__cta { position: relative; z-index: 1; display: inline-flex; align-items: center; margin-top: 12px; padding: 7px 14px; border-radius: var(--radius-pill); background: var(--color-alert); color: oklch(100% 0 0); font-size: 13px; font-weight: 700; }
 .cat-card__img { position: absolute; right: 0; bottom: 0; z-index: 0; width: 100px; height: 96px; object-fit: cover; object-position: top center; opacity: 0.95; }
 
+/* ============ 新人专享大礼包券条（对齐东郊真机首屏） ============ */
+.gift { position: relative; margin-top: 12px; padding: 12px 10px 12px; border-radius: 14px; background: #FFF5F2; overflow: hidden; }
+.gift::before { content: "EXCLUSIVE FOR NEWCOMERS"; position: absolute; top: 6px; left: 0; right: 0; z-index: 0; white-space: nowrap; text-align: center; font-size: 21px; font-weight: 800; letter-spacing: 2px; color: #FF502D; opacity: 0.07; transform: skewX(-12deg); pointer-events: none; }
+.gift__head { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.gift__icon { display: inline-flex; width: 20px; height: 20px; }
+.gift__icon svg { width: 100%; height: 100%; }
+.gift__title { font-size: 16px; font-weight: 800; color: var(--color-ink); }
+.gift__title b { color: #FF502D; font-weight: 800; }
+.gift__more { margin-left: auto; font-size: 13px; font-weight: 600; color: #FF502D; text-decoration: none; white-space: nowrap; }
+.gift__coupons { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.coupon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px 10px; border-radius: 12px; background: #FFF2F0; }
+.coupon::before, .coupon::after { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: #FFF5F2; transform: translateY(-50%); }
+.coupon::before { left: -5px; }
+.coupon::after { right: -5px; }
+.coupon__amount { font-size: 22px; font-weight: 800; color: #FF502D; line-height: 1; font-family: var(--font-num); }
+.coupon__amount small { font-size: 12px; font-weight: 700; margin-right: 1px; }
+.coupon__name { font-size: 12px; color: #FF7A5E; }
+.coupon__use { margin-top: 8px; width: 100%; height: 28px; border: 0; border-radius: 14px; background: linear-gradient(180deg, #FF6239 0%, #FF512E 100%); color: oklch(100% 0 0); font-size: 12px; font-weight: 700; }
+
 /* ============ 推荐项目：全宽横卡列表（对齐东郊真机） ============ */
 .deal-section { margin-top: 22px; }
 .deal-list { display: flex; flex-direction: column; gap: 12px; }
@@ -289,6 +308,39 @@ body { background: var(--color-paper-2); }
       <span class="cat-card__cta">前往查看 ›</span>
       <img class="cat-card__img" src="assets/avatars/tech-expert.jpg" alt="">
     </a>
+  </section>
+
+  <!-- 新人专享大礼包（对齐东郊真机首屏，分类卡与推荐项目之间） -->
+  <section class="gift" aria-label="新人专享大礼包">
+    <div class="gift__head">
+      <span class="gift__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="4" fill="#FF502D"/><path d="M3 9.5h18" stroke="#fff" stroke-width="1.6"/><circle cx="9" cy="13.5" r="1.3" fill="#fff"/><circle cx="15" cy="13.5" r="1.3" fill="#fff"/><path d="M9.5 16.2q2.5 2 5 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </span>
+      <p class="gift__title">新人专享 <b>· 大礼包</b></p>
+      <a class="gift__more" href="#coupon">更多优惠券 ›</a>
+    </div>
+    <div class="gift__coupons">
+      <div class="coupon">
+        <p class="coupon__amount"><small>¥</small>40</p>
+        <p class="coupon__name">现金券</p>
+        <button class="coupon__use" type="button">去使用</button>
+      </div>
+      <div class="coupon">
+        <p class="coupon__amount"><small>¥</small>30</p>
+        <p class="coupon__name">现金券</p>
+        <button class="coupon__use" type="button">去使用</button>
+      </div>
+      <div class="coupon">
+        <p class="coupon__amount"><small>¥</small>20</p>
+        <p class="coupon__name">现金券</p>
+        <button class="coupon__use" type="button">去使用</button>
+      </div>
+      <div class="coupon">
+        <p class="coupon__amount"><small>¥</small>10</p>
+        <p class="coupon__name">现金券</p>
+        <button class="coupon__use" type="button">去使用</button>
+      </div>
+    </div>
   </section>
 
   <!-- 推荐项目：全宽横卡列表（对齐东郊真机） -->
@@ -591,6 +643,11 @@ body { background: var(--color-paper-2); }
   });
   var cta = document.querySelector('.tab__cta');
   if (cta) cta.addEventListener('click', function () { openSheet({ name: '就近技师', item: '智能派单' }, cta); });
+
+  /* 优惠券入口：一期视觉占位，点击给提示 */
+  Array.prototype.forEach.call(document.querySelectorAll('.coupon__use, .gift__more'), function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); say('优惠券在后续版本开放，一期先看首页'); });
+  });
 
 })();
 
