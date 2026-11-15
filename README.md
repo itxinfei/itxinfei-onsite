@@ -339,27 +339,27 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 - 发布内容限定为：业务代码、工程配置与锁文件、Flyway 结构与脱敏种子、脱敏测试数据、`docs/logo/README配图/` 品牌展示图、`assets/` 下的架构与链路配图。
 - 架构图与链路图只画公开的分层、技术与业务流程，不含接口清单、表结构、业务参数与资金规则。
 - 凭据只走环境变量或本地 `.env`，`.env` 系列文件不入库；示例口令一律改掉再用。
-- 许可性质：这里说的「开源版」指对外发布的这份代码快照，不等于 OSI 认证的开源许可证；具体授权见下节。
+- 许可性质：根目录 [`LICENSE`](LICENSE) 采用 Apache-2.0（OSI 认证）；这里说的「开源版」指按发布白名单过滤后对外公开的代码快照，内部需求文档与业务数据不在其中。
 
 ## 许可与致谢
 
-本仓库根目录 [`LICENSE`](LICENSE) 采用 **Business Source License 1.1**（SPDX `BUSL-1.1`），与作者的另一个项目 [心飞物流 TMS](https://gitee.com/itxinfei/xinfei-tms/blob/master/LICENSE) 保持同一口径。
+本仓库根目录 [`LICENSE`](LICENSE) 采用 **Apache License 2.0**（SPDX `Apache-2.0`，OSI 认证）。全文逐字取自 [apache.org/licenses/LICENSE-2.0.txt](https://www.apache.org/licenses/LICENSE-2.0.txt)，仅按该文件 APPENDIX 的说明将版权占位符替换为 `Copyright 2026 itxinfei`。
 
-| 项 | 内容 |
-|---|---|
-| 许可性质 | 源码可见（source-available）+ 延迟开源，**不是 OSI 认证的开源许可证**；BUSL 文本自身在 Notice 段也如此声明 |
-| 免费使用 | 个人学习、研究、教学、毕设及个人非商业用途 |
-| 需书面商业授权 | 生产环境、商业运营、对外提供服务（含 SaaS、私有化交付、二次开发商用）、公司部署、接私活、对客户收费服务，以及任何以营利为目的的使用 |
-| Change Date | `2030-12-31`；按 BUSL 条款，若某版本首次公开发布满四周年早于该日期，则以四周年为准 |
-| Change License | GNU General Public License, Version 2.0 **or any later version**（BUSL 的 Covenants 允许此写法；后端依赖多为 Apache-2.0，与 GPL-2.0-only 不兼容，保留 later version 才能在转换后合法合成分发） |
-| 商业授权联系 | 见 `LICENSE` 中 `Licensor` 字段 |
+| 项 | 内容 | 条款出处 |
+|---|---|---|
+| 许可性质 | 宽松型（permissive）开源许可证，OSI 认证，代码托管平台可识别 | `LICENSE` 全文 |
+| 允许用途 | 使用、复制、修改、再分发、商用、闭源衍生，均无需另行授权 | §2 版权授权、§4 再分发 |
+| 必须履行 | 保留 `LICENSE` 与版权声明；修改过的文件须带显著变更声明；上游有 `NOTICE` 时须原样保留 | §4(a)(b)(d) |
+| 专利授权 | 明示授予专利许可；对发起专利诉讼者自动终止 | §3 |
+| 商标 | 明确不授予商标、商号、Logo 使用权 | §6 |
+| 担保与责任 | 按「现状」提供，不含担保；不承担使用产生的损失 | §7、§8 |
 
 几点说明：
 
-- BUSL 不授予商标与 Logo 权利。`docs/logo/README配图/` 的品牌展示图、`assets/diagrams/` 的架构图仅用于说明本仓库，不因代码授权而获得使用许可；商标尚未注册，正式商用前需完成检索。
-- 违反许可用途会自动终止授权；每份原始或修改后的副本都须显著展示本 `LICENSE`。
-- 移动端两个工程基于 unibest（MIT）脚手架初始化，其 `LICENSE`（Copyright (c) 2025 菲鸽）与 PC 两个工程的 create-vue 模板许可原样保留。子目录许可只覆盖脚手架原始代码，**本项目自有代码适用根目录的 BUSL-1.1**。
-- 各第三方依赖的许可以其各自仓库声明为准，本仓库不代为重新授权。
+- `docs/logo/README配图/` 的品牌展示图、`assets/diagrams/` 的架构图仅用于说明本仓库；依 §6，代码授权不附带商标与 Logo 使用权。商标尚未注册，正式商用前需完成检索。
+- 移动端两个工程基于 unibest（MIT）脚手架初始化，其 `LICENSE`（Copyright (c) 2025 菲鸽）与 PC 两个工程的 create-vue 模板许可原样保留。子目录许可只覆盖脚手架原始代码，**本项目自有代码适用根目录的 Apache-2.0**；MIT 与 Apache-2.0 兼容。
+- 各第三方依赖的许可以其各自仓库声明为准，本仓库不代为重新授权；后端 Spring Boot、MyBatis-Plus、Sa-Token、Redisson 等主要为 Apache-2.0 系，与其兼容。
+- 本仓库不含任何第三方凭据，真实 key 一律通过环境变量注入；发布前由 `scripts/check-secrets.sh` 做内容级扫描。
 - 感谢 Spring、uni-app、wot-ui、Element Plus、MyBatis-Plus、Sa-Token 这些开源项目，省了我们很多年。
 
 ---
