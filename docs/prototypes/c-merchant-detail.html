@@ -16,19 +16,19 @@ body { background: #F3F6F8; }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 顶部背景大图（人物照为素材占位，渐变替代） */
-.hero { position: relative; height: 360px; background: linear-gradient(160deg, #BFE6D6 0%, #DCEFE6 55%, #F2F7F4 100%); }
+.hero { position: relative; height: 300px; background: linear-gradient(160deg, #BFE6D6 0%, #DCEFE6 55%, #F2F7F4 100%); }
 .hero__back { position: absolute; left: var(--space-md); top: var(--space-lg); width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: oklch(100% 0 0 / 0.22); color: var(--color-ink); cursor: pointer; }
 .hero__back svg { width: 22px; height: 22px; }
 .hero__date { position: absolute; left: var(--space-md); bottom: 64px; padding: 5px 12px; border-radius: var(--radius-pill); background: oklch(30% 0.02 60 / 0.5); color: oklch(99% 0 0); font-size: var(--text-xs); }
 .hero__feed { position: absolute; right: var(--space-md); bottom: 64px; display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 7px 14px; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
 /* 资料主卡，向上叠压背景 */
-.profile { position: relative; margin: -56px var(--space-md) 0; padding: var(--space-md); background: var(--color-paper); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.profile { position: relative; margin: -56px var(--space-md) 0; padding: var(--space-md); background: #F1FFF8; border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
 .profile__head { display: flex; align-items: center; gap: var(--space-md); }
-.profile__avatar { flex: none; width: 76px; height: 76px; border-radius: 50%; overflow: hidden; background: var(--color-accent-mid); border: 3px solid var(--color-paper); }
+.profile__avatar { flex: none; width: 82px; height: 82px; border-radius: 50%; overflow: hidden; background: var(--color-accent-mid); border: 3px solid var(--color-paper); }
 .profile__avatar img { width: 100%; height: 100%; object-fit: cover; }
 .profile__id { min-width: 0; flex: 1; }
-.profile__name { font-size: var(--text-xl); font-weight: 800; color: var(--color-ink); }
+.profile__name { font-size: 22px; font-weight: 800; color: var(--color-ink); }
 .profile__sub { margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
 .profile__sub b { color: var(--color-ink-2); font-weight: 500; }
 .profile__fav { position: absolute; right: var(--space-md); top: var(--space-md); display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 34px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: linear-gradient(135deg, #FF6239, #FF512E); color: #fff; font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
@@ -38,7 +38,7 @@ body { background: #F3F6F8; }
 .profile__stats .spacer { flex: 1; }
 .profile__meta { display: flex; align-items: center; margin-top: var(--space-sm); }
 .profile__badge { flex: none; padding: 2px var(--space-2xs); border-radius: var(--radius-xs); background: #F6D9A0; color: #8A5A12; font-size: var(--text-2xs); font-weight: 700; }
-.profile__eta { margin-left: auto; font-size: var(--text-sm); color: var(--color-accent-deep); font-weight: 500; }
+.profile__eta { margin-left: auto; padding: 4px 12px; border-radius: var(--radius-pill); background: #E8FCF4; font-size: var(--text-sm); color: var(--color-accent-deep); font-weight: 500; }
 .profile__eta b { color: var(--color-accent-ink); font-weight: 700; }
 
 /* 资料卡浅绿网格 */
@@ -67,7 +67,7 @@ body { background: #F3F6F8; }
 /* 项目横卡（详情版：无人数，描述灰字一行） */
 .proj-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) 0; }
 .proj-row { display: flex; gap: var(--space-sm); padding: var(--space-md); background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-.proj-row__cover { position: relative; flex: none; width: 100px; height: 100px; border-radius: 12px; overflow: hidden; background: var(--color-accent-soft); }
+.proj-row__cover { position: relative; flex: none; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; background: var(--color-accent-soft); }
 .proj-row__cover img { width: 100%; height: 100%; object-fit: cover; }
 .proj-row__dur { position: absolute; left: 6px; bottom: 6px; writing-mode: vertical-rl; padding: 3px 2px; border-radius: 6px; background: var(--color-accent); color: oklch(100% 0 0 / 0.95); font-size: 9px; line-height: 1.2; }
 .proj-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
