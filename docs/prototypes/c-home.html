@@ -139,10 +139,7 @@ body { background: var(--color-page-bg); }
 .sec-head h2.is-green::after { background: oklch(97.2% 0.032 162); }
 .sec-head a { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-accent-deep); text-decoration: none; }
 
-/* 底部 TabBar — 左品牌圆标（绿底白字）；5 列与中置凸起预约钮原语见 app.css，对齐心飞 */
-.tab--brand { color: var(--color-accent-ink); }
-.tab--brand .tab__wrap { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; border-radius: 50%; background: var(--color-cta-grad); color: var(--color-ink-inverse); font-weight: 700; font-size: var(--text-sm); box-shadow: 0 2px 8px -3px oklch(55% 0.16 155 / 0.55); }
-.tab--brand svg { color: var(--color-ink-inverse); }
+/* 底部 TabBar — 5 列与中置预约钮原语见 app.css，对齐心飞 */
 
 /* ============ 交互层：筛选 / 排序 / 预约弹层 / 提示 ============ */
 /* 底部弹层：预约确认 */
@@ -454,8 +451,11 @@ body { background: var(--color-page-bg); }
 </main>
 
 <nav class="tabbar" aria-label="底部导航">
-  <button class="tab tab--brand" type="button" aria-label="心飞到家" aria-current="page">
-    <span class="tab__wrap">心飞</span>
+  <button class="tab" type="button" aria-label="心飞到家" aria-current="page">
+    <span class="tab__wrap">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    </span>
+    首页
   </button>
   <button class="tab" type="button" data-page="c-discover.html">
     <span class="tab__wrap">
