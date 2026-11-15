@@ -113,12 +113,10 @@ strong, b { font-weight: 600; }
 .proto-bar a { flex: none; color: var(--color-shell-ink-2); text-decoration: none; padding: var(--space-xs) var(--space-3xs); border-bottom: 1px solid transparent; }
 .proto-bar a:hover { color: var(--color-ink-inverse); }
 .proto-bar a[aria-current="page"] { color: var(--color-ink-inverse); border-bottom-color: var(--color-accent); }
-.proto-demo { margin-left: auto; flex: none; padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-pill); border: 1px solid var(--color-shell-rule); color: var(--color-shell-ink-2); font-size: var(--text-2xs); }
 @media (max-width: 480px) {
   .proto-bar { gap: var(--space-sm); padding-block: var(--space-2xs); }
-  .proto-brand, .proto-demo { display: none; }
+  .proto-brand { display: none; }
 }
-.demo-foot { margin: var(--space-lg) var(--space-md) var(--space-xl); font-size: var(--text-2xs); color: var(--color-muted); text-align: center; }
 
 /* 动效层：首屏入场一次 + 卡片悬停抬升（不随滚动触发） */
 [data-enter] { animation: app-enter var(--dur-long) var(--ease-out) both; }

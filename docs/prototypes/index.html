@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="心飞到家界面视觉稿总览：C 端首页、技师端、商户端、运营中台与状态页，依据 docs/36-40 绘制。">
-<title>心飞到家 · 界面视觉稿 · 总览</title>
+<meta name="description" content="心飞到家界面总览：C 端首页、技师端、商户端、运营中台与状态页。">
+<title>心飞到家 · 界面总览</title>
 <style>
-/* 心飞到家 · 界面视觉稿总览 · 东郊到家设计语言 v2.3
+/* 心飞到家 · 界面总览 · 东郊到家设计语言 v2.3
  * nav: 仅评审导航 · signature: 四端页面按编号列表陈列，令牌侧栏并排
  * states: n/a（索引页）· 动效：链接悬停反馈，禁用 reduced-motion */
 @import url("./app.css");
@@ -61,10 +61,6 @@ body { background: var(--color-paper-2); }
 .files code { font-family: var(--font-num); color: var(--color-ink-2); }
 .files span { color: var(--color-muted); }
 
-.note { margin-top: var(--space-2xl); padding: var(--space-md) var(--space-lg); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); font-size: var(--text-sm); color: var(--color-ink-2); }
-.note b { font-weight: 600; }
-.note p + p { margin-top: var(--space-xs); }
-
 @media (max-width: 900px) {
   .cols { grid-template-columns: minmax(0, 1fr); }
   .head { flex-wrap: wrap; }
@@ -80,8 +76,8 @@ body { background: var(--color-paper-2); }
 </style>
 </head>
 <body>
-<nav class="proto-bar" aria-label="视觉稿导航">
-  <span class="proto-brand">心飞到家 · 视觉稿</span>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
   <a href="index.html" aria-current="page">总览</a>
   <a href="c-home.html">C 端首页</a>
   <a href="c-discover.html">发现</a>
@@ -94,16 +90,15 @@ body { background: var(--color-paper-2); }
   <a href="merchant.html">商户端</a>
   <a href="operator.html">运营端</a>
   <a href="states.html">状态</a>
-  <span class="proto-demo">示例数据</span>
 </nav>
 
 <main class="wrap">
   <header class="head">
     <div>
-      <h1>心飞到家 · 界面视觉稿</h1>
-      <p>四端关键页与状态规范。版式依据 docs/36 至 docs/40，颜色、字体、间距全部走一套令牌，可直接对照施工。</p>
+      <h1>心飞到家 · 界面总览</h1>
+      <p>四端关键页面与控件规范，统一配色、字体与间距。</p>
     </div>
-    <p class="mark"><img src="../logo/图形标/app-icon-rounded-216.png" alt="心飞到家">v2.3 · 2026-11-14</p>
+    <p class="mark"><img src="../logo/图形标/app-icon-rounded-216.png" alt="心飞到家"></p>
   </header>
 
   <div class="cols">
@@ -160,7 +155,7 @@ body { background: var(--color-paper-2); }
           <span class="screen__no">05</span>
           <span>
             <span class="screen__name">C 端消息<span class="tag">390px</span></span>
-            <span class="screen__sig">订单服务、活动通知、系统通知、在线客服四宫格入口，未读清空与空态占位。</span>
+            <span class="screen__sig">订单服务、活动通知、系统通知、在线客服四宫格入口，未读清空与空态展示。</span>
           </span>
           <span class="screen__go">打开
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -299,12 +294,6 @@ body { background: var(--color-paper-2); }
       </section>
     </aside>
   </div>
-
-  <section class="note" aria-label="使用说明">
-    <p><b>数据说明</b>　各屏中的姓名、金额、单量均为示例，用于验证信息密度与版式；上线前由接口真实数据替换。</p>
-    <p><b>施工对照</b>　每页的模块顺序对应 docs/36 至 docs/40 的小节；验收后再回写 09 与对应布局手册，改动走 docs/12 修订程序。</p>
-    <p><b>响应式</b>　移动端为 390px 单列，后台在 1180px 收起搜索、900px 收起侧栏文字、620px 单列；均已按断点出图。</p>
-  </section>
 </main>
 </body>
 </html>
