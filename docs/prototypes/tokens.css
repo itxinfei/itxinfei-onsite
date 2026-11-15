@@ -109,17 +109,17 @@
   --font-outlier: var(--font-body);
 
   --radius-2xs: 6px; --radius-xs: 8px; --radius-sm: 12px; --radius-card: 12px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
-  /* 卡片四层层次（统一规矩，所有实体内容卡复用）：页面灰底托底 → 1px 白高光描边 → 卡面填充 → --shadow-card 柔影。
-     描边/圆角/阴影一律引用本令牌，禁止各页内联散写白值；浅彩软底条（券条/保障条/banner）不走白边。 */
-  --card-border: oklch(100% 0 0 / 0.9);
+  /* 卡片层次（统一规矩，所有实体内容卡复用）：页面灰底托底 → 1px 主绿相浅描边 → 卡面填充 → --shadow-card 轻浮影。
+     描边/圆角/阴影一律引用本令牌，禁止各页内联散写色值；浅彩软底条（券条/保障条/banner）不走描边。 */
+  --card-border: oklch(93.5% 0.022 155 / 1);
   --avatar-ring: #C2E2D2;          /* 分类卡头像单层浅灰绿细环（真机采样 194,226,210） */
-  /* 阴影四层叠加（叠加 --card-border 白描边共四层视觉层次）：顶部内高光 + 近距柔影 + 扩散柔光；不做零偏移彩色光晕 */
-  --shadow-card: inset 0 1px 0 oklch(100% 0 0 / 0.8), 0 1px 2px oklch(40% 0.05 160 / 0.12), 0 8px 20px -10px oklch(40% 0.08 160 / 0.22);
-  --shadow-lift: 0 2px 6px oklch(40% 0.05 160 / 0.10), 0 18px 36px -18px oklch(40% 0.1 160 / 0.26);
-  --shadow-pin: 0 -6px 24px -12px oklch(40% 0.08 160 / 0.18);
+  /* 阴影叠加：顶部极弱内高光 + 近距柔影 + 轻扩散柔光；绿相与主绿同族，不做零偏移彩色光晕，描边与阴影不叠出幽灵卡 */
+  --shadow-card: inset 0 1px 0 oklch(100% 0 0 / 0.35), 0 1px 2px oklch(40% 0.04 155 / 0.08), 0 6px 16px -10px oklch(40% 0.06 155 / 0.14);
+  --shadow-lift: 0 2px 6px oklch(40% 0.05 155 / 0.10), 0 18px 36px -18px oklch(40% 0.1 155 / 0.26);
+  --shadow-pin: 0 -6px 24px -12px oklch(40% 0.08 155 / 0.18);
 
   /* 苹果玻璃拟态：浮在彩色头/图片背景上的浮层（胶囊、金刚面板、浮起卡片）。
-     实体内容卡不走玻璃，统一走 .card 原语：--card-border 白高光边 + --shadow-card 柔影。 */
+     实体内容卡不走玻璃，统一走 .card 原语：--card-border 主绿相浅描边 + --shadow-card 轻浮影。 */
   --glass-bg: oklch(100% 0 0 / 0.82);
   --glass-bg-strong: oklch(100% 0 0 / 0.9);
   --glass-border: oklch(100% 0 0 / 0.45);
