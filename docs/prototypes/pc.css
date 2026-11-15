@@ -63,8 +63,6 @@ body { background: var(--color-paper-2); }
 .kpi__d.down { color: var(--color-alert-text); }
 .kpi--alert .kpi__v { color: var(--color-alert-text); }
 
-.page-foot { margin-top: var(--space-lg); font-size: var(--text-2xs); color: var(--color-muted); text-align: center; }
-
 @media (max-width: 1180px) {
   .topbar__search { display: none; }
 }

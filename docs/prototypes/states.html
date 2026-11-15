@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="心飞到家视觉稿状态页：数据区域四态与控件八态的统一样式，供四端复用。">
-<title>心飞到家 · 状态与控件 · 视觉稿</title>
+<meta name="description" content="心飞到家状态页：数据区域四态与控件八态的统一样式，供四端复用。">
+<title>心飞到家 · 状态与控件</title>
 <style>
 /* 心飞到家 · 状态与控件 · 东郊到家设计语言 v2.3
  * nav: 仅评审导航 · signature: 数据四态并排，一态一卡
@@ -55,7 +55,6 @@ h2 { margin-top: var(--space-2xl); font-size: var(--text-lg); font-weight: 600; 
 .demo-focus.input { border-color: var(--color-accent-deep); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 28%, transparent); }
 .demo-hover.input { border-color: var(--color-muted); }
 .tagset { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
-.page-foot { margin-top: var(--space-2xl); font-size: var(--text-2xs); color: var(--color-muted); text-align: center; }
 
 @media (max-width: 900px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
@@ -66,15 +65,14 @@ h2 { margin-top: var(--space-2xl); font-size: var(--text-lg); font-weight: 600; 
 </style>
 </head>
 <body>
-<nav class="proto-bar" aria-label="视觉稿导航">
-  <span class="proto-brand">心飞到家 · 视觉稿</span>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
   <a href="index.html">总览</a>
   <a href="c-home.html">C 端首页</a>
   <a href="technician.html">技师端</a>
   <a href="merchant.html">商户端</a>
   <a href="operator.html">运营端</a>
   <a href="states.html" aria-current="page">状态</a>
-  <span class="proto-demo">示例数据</span>
 </nav>
 
 <main class="wrap">
@@ -211,7 +209,6 @@ h2 { margin-top: var(--space-2xl); font-size: var(--text-lg); font-weight: 600; 
     </div>
   </div>
 
-  <p class="page-foot">视觉稿，数据均为示例。令牌见 docs/prototypes/tokens.css，原语见 app.css 与 pc.css。</p>
 </main>
 </body>
 </html>
