@@ -69,7 +69,7 @@ body { background: var(--color-page-bg); }
 /* 服务金刚（深绿实心圆角卡片嵌于绿头下缘）：面板高125→58px；
    图标44×38→20px、文字4字宽92→11px；图标与文字间距约9px；
    面板顶距上一数据行约12px */
-.hero__kk { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 12px -5px 0; padding: 6px 6px; border: 1px solid oklch(100% 0 0 / 0.18); border-bottom: 0; border-radius: 16px 16px 0 0; background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 34%), linear-gradient(180deg, var(--color-kk-top) 0%, var(--color-kk-bottom) 100%); box-shadow: 0 8px 18px oklch(40% 0.09 160 / 0.22); }
+.hero__kk { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 12px -5px 0; padding: 6px 6px; border: 1px solid oklch(100% 0 0 / 0.18); border-bottom: 0; border-radius: var(--radius-card) var(--radius-card) 0 0; background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 34%), linear-gradient(180deg, var(--color-kk-top) 0%, var(--color-kk-bottom) 100%); box-shadow: 0 8px 18px oklch(40% 0.09 160 / 0.22); }
 .hkk { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--color-ink-inverse); font: inherit; cursor: pointer; text-align: center; }
 .hkk svg { width: 28px; height: 28px; }
 .hkk svg, .hkk svg * { stroke-width: 2.8; }
@@ -87,7 +87,7 @@ body { background: var(--color-page-bg); }
 .cat-card__more { font-size: 13px; font-weight: 600; color: var(--color-accent-ink); white-space: nowrap; }
 .cat-card__people { display: flex; gap: 12px; margin-top: 8px; }
 .cat-person { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.cat-person img { width: 100%; height: 46px; border-radius: 50% / 50%; object-fit: cover; border: 2px solid oklch(100% 0 0 / 0.9); box-shadow: 0 0 0 1.5px var(--color-accent-soft); }
+.cat-person img { width: 100%; height: 46px; border-radius: var(--radius-sm); object-fit: cover; object-position: center top; border: 1px solid var(--avatar-ring); }
 .cat-person i { font-style: normal; font-size: 13px; color: var(--color-ink); }
 .cat-card p { position: relative; z-index: 1; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--color-ink-2); }
 .cat-card__cta { position: relative; z-index: 1; display: inline-flex; align-items: center; margin-top: 7px; padding: 5px 12px; border-radius: var(--radius-pill); background: var(--color-alert); color: oklch(100% 0 0); font-size: 13px; font-weight: 700; }
@@ -103,14 +103,14 @@ body { background: var(--color-page-bg); }
 .gift__title b { color: var(--color-alert-cta); font-weight: 800; }
 .gift__more { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--color-alert-cta); text-decoration: none; white-space: nowrap; }
 .gift__coupons { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.coupon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 70px; justify-self: start; padding: 4px; border-radius: 10px; background: var(--color-coupon-inner); box-shadow: 0 0 0 1px #FFFFFF; }
+.coupon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 70px; justify-self: start; padding: 4px; border-radius: var(--radius-xs); background: var(--color-coupon-inner); box-shadow: 0 0 0 1px #FFFFFF; }
 .coupon::before, .coupon::after { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: var(--color-coupon-bg); transform: translateY(-50%); }
 .coupon::before { left: -5px; }
 .coupon::after { right: -5px; }
 .coupon__amount { font-size: 18px; font-weight: 800; color: var(--color-alert-cta); line-height: 1; font-family: var(--font-num); }
 .coupon__amount small { font-size: 12px; font-weight: 700; margin-right: 1px; }
 .coupon__name { font-size: 11px; color: var(--color-coupon-name); }
-.coupon__use { align-self: flex-start; margin: 3px 0 0 0; width: 65px; height: 21px; border: 0; border-radius: 8px; background: linear-gradient(180deg, var(--color-coupon-cta-light) 0%, var(--color-coupon-cta) 100%); color: oklch(100% 0 0); font-size: 11px; font-weight: 700; }
+.coupon__use { align-self: flex-start; margin: 3px 0 0 0; width: 65px; height: 21px; border: 0; border-radius: var(--radius-xs); background: linear-gradient(180deg, var(--color-coupon-cta-light) 0%, var(--color-coupon-cta) 100%); color: oklch(100% 0 0); font-size: 11px; font-weight: 700; }
 
 /* ============ 推荐项目：全宽横卡列表（对齐心飞真机） ============ */
 .deal-section { margin-top: var(--geo-section-gap); }
@@ -130,7 +130,7 @@ body { background: var(--color-page-bg); }
 .deal-row__price b { font-family: var(--font-num); font-size: 20px; font-weight: 800; color: var(--color-alert-cta); }
 .deal-row__price s { font-size: 13px; color: var(--color-muted); }
 .deal-row__price span { font-size: 13px; color: var(--color-muted); border-left: 1px solid var(--color-rule); padding-left: 8px; }
-.deal-row__foot .btn { margin-left: auto; flex: none; width: 68px; min-height: 32px; padding: 0; border: 0; border-radius: 9px; background: var(--color-cta-grad); }
+.deal-row__foot .btn { margin-left: auto; flex: none; width: 68px; min-height: 32px; padding: 0; border: 0; border-radius: var(--radius-xs); background: var(--color-cta-grad); }
 
 /* ============ 双栏推荐：左套餐轮播 + 右头像阵列 ============ */
 .section { margin-top: var(--geo-section-gap); padding-inline: 11px; }
@@ -150,7 +150,7 @@ body { background: var(--color-page-bg); }
 .sheet-scrim { position: fixed; inset: 0; z-index: var(--z-modal); display: none; background: oklch(18% 0.02 160 / 0.42); backdrop-filter: blur(2px); }
 .sheet-scrim.is-open { display: block; animation: scrimIn 240ms ease-out; }
 @keyframes scrimIn { from { opacity: 0; } to { opacity: 1; } }
-.sheet { position: fixed; left: 50%; bottom: 0; z-index: calc(var(--z-modal) + 1); display: none; flex-direction: column; width: 100%; max-width: var(--mobile); max-height: 86dvh; transform: translateX(-50%); border-radius: 22px 22px 0 0; background: var(--color-paper); box-shadow: 0 -12px 40px -18px oklch(30% 0.04 160 / 0.5); }
+.sheet { position: fixed; left: 50%; bottom: 0; z-index: calc(var(--z-modal) + 1); display: none; flex-direction: column; width: 100%; max-width: var(--mobile); max-height: 86dvh; transform: translateX(-50%); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--color-paper); box-shadow: 0 -12px 40px -18px oklch(30% 0.04 160 / 0.5); }
 .sheet.is-open { display: flex; animation: sheetIn 320ms cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes sheetIn { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
 .sheet__grab { flex: none; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 999px; background: var(--color-rule-strong); }
@@ -171,7 +171,7 @@ body { background: var(--color-page-bg); }
 .sheet__opt:active { transform: scale(0.97); }
 .sheet__opt:disabled { opacity: 0.4; cursor: not-allowed; }
 .sheet__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sheet__slot { height: 40px; display: grid; place-items: center; border: 1px solid var(--color-rule-strong); border-radius: 10px; background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sheet__slot { height: 40px; display: grid; place-items: center; border: 1px solid var(--color-rule-strong); border-radius: var(--radius-xs); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .sheet__slot[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .sheet__slot:disabled { color: var(--color-muted); background: var(--color-paper-2); text-decoration: line-through; cursor: not-allowed; }
 .sheet__foot { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); }
