@@ -13,8 +13,8 @@ CREATE DATABASE IF NOT EXISTS `xxl_job`
     DEFAULT CHARACTER SET utf8mb4
     DEFAULT COLLATE utf8mb4_unicode_ci;
 
--- 应用账号：dev 固定口令，生产严禁沿用（口令经 .env 的 MYSQL_ROOT_PASSWORD 体系另行管理）
-CREATE USER IF NOT EXISTS 'xfdj_app'@'%' IDENTIFIED BY 'xfdj_app_dev_2026';
+-- 应用账号：dev 按要求使用简单口令 admin123（生产严禁沿用）
+CREATE USER IF NOT EXISTS 'xfdj_app'@'%' IDENTIFIED BY 'admin123';
 GRANT ALL PRIVILEGES ON `xfdj`.* TO 'xfdj_app'@'%';
 GRANT ALL PRIVILEGES ON `xxl_job`.* TO 'xfdj_app'@'%';
 FLUSH PRIVILEGES;
