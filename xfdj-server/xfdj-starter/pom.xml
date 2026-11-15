@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.xinfei</groupId>
+        <artifactId>xfdj-server</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>xfdj-starter</artifactId>
+    <name>xfdj-starter</name>
+    <description>技术组件薄封装：MyBatis-Plus / Redisson / Sa-Token / Flyway / springdoc（13 §16.1）</description>
+
+    <properties>
+        <redisson.version>4.8.0</redisson.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-common</artifactId>
+        </dependency>
+
+        <!-- MyBatis-Plus 官方 Boot4 starter（02 §4.1，≥3.5.17） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+        </dependency>
+        <!-- 3.5.9 起 JSqlParser 相关插件（分页/乐观锁/租户）拆至独立构件，boot4-starter 不传递 -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+            <version>${mybatis-plus.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+        </dependency>
+
+        <!-- Flyway 社区版（版本由 Boot BOM 管理；严禁 H2，02 §4.1） -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
+
+        <!-- Redisson：分布式锁/限流/延迟队列/GEO（02 §4.1，4.6.0 起支持 Boot 4.1） -->
+        <dependency>
+            <groupId>org.redisson</groupId>
+            <artifactId>redisson-spring-boot-starter</artifactId>
+            <version>${redisson.version}</version>
+        </dependency>
+
+        <!-- Sa-Token 鉴权（Boot4 starter + Jackson3 插件，02 §4.1） -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-boot4-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-jackson3</artifactId>
+        </dependency>
+
+        <!-- springdoc 原生 swagger-ui（/v3/api-docs 供 openapi-typescript，02 §4.1） -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- Spring Modulith @NamedInterface 注解：声明 config 子包为模块公开命名接口（02 §5.1） -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+</project>

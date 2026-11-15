@@ -1,0 +1,97 @@
+# ============================================================
+# 心飞到家（xfdj）· Gitee 只发布可开源内容
+# 规则正文见 AGENTS.md §8；本文件是唯一执行点，禁止 git add -f 绕过。
+# ============================================================
+
+# --- AI 协作指令文件（引用内部需求文档，仅本地保留）---
+/AGENTS.md
+/CLAUDE.md
+.cursorrules
+.github/copilot-instructions.md
+
+# --- AI 开发工具目录（会话/缓存/设计源，不入库）---
+.workbuddy/
+.qoder/
+.creative-design/
+.hallmark/
+.claude/
+.cursor/
+.agents/
+.codex/
+.aider*
+.continue/
+.serena/
+.joycode/
+.atomcode/
+.playwright-mcp/
+
+# --- 需求文档仅本地保留：Gitee 只发布代码与 README 配图 ---
+docs/*
+!docs/logo/
+docs/logo/*
+!docs/logo/README配图/
+!docs/logo/README配图/**
+
+# --- 凭据 / 环境 / 证书 ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+application-prod.*
+application-*.local.*
+
+# --- 第三方凭据文件（地图 / 云 / 支付 / LLM，公网泄露会被盗刷额度，见 AGENTS §8.1）---
+serviceAccountKey.json
+*service-account*.json
+credentials.json
+*.keystore
+
+# --- IDE / 编辑器 / OS ---
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# --- 构建 / 依赖 / 缓存产物 ---
+target/
+node_modules/
+dist/
+build/
+out/
+unpackage/
+coverage/
+*.log
+logs/
+*.tsbuildinfo
+.turbo/
+.cache/
+
+# --- 数据转储 / 发布包 ---
+*.sql.gz
+*.dump
+*.bak
+
+# --- 内网运维编排（内网 IP / 内网 Gitea·宝塔运维 / 内部文档编号 48·28·16，不进公开快照，见 AGENTS §8.1/§8.2/§8.4） ---
+deploy/local-dev-vm.md
+deploy/docker-compose.single.yml
+deploy/docker-compose.vm.yml
+deploy/gitea-ctl.sh
+deploy/stack.sh
+deploy/open-ports.sh
+deploy/rocketmq/broker.single.conf
+deploy/grafana/
+deploy/loki/
+deploy/prometheus/
+deploy/tempo/
+
+# --- 本机开发启动脚本（含 VM IP 与 DB/Redis 口令，仅本地保留） ---
+xfdj-server/run-dev.bat
+xfdj-server/start-dev-bg.bat
+
+# --- Windows 保留名文件（git 无法索引） ---
+/nul

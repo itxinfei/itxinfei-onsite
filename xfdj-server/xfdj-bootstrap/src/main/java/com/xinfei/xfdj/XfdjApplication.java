@@ -1,0 +1,24 @@
+package com.xinfei.xfdj;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+/**
+ * 心飞到家模块化单体唯一启动类（13 §16.1）。
+ * 扫描根包 com.xinfei.xfdj，覆盖 common/starter/modules 全部组件。
+ *
+ * <p>{@code @EnableScheduling}：M1 定时任务基建（派单超时兜底等，11 Week5），
+ * M2 切换 XXL-Job 后可移除。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+@EnableScheduling
+@SpringBootApplication(scanBasePackages = "com.xinfei.xfdj")
+public class XfdjApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(XfdjApplication.class, args);
+    }
+}

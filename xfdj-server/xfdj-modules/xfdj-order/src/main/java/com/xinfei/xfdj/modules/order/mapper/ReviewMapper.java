@@ -1,0 +1,17 @@
+package com.xinfei.xfdj.modules.order.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.xinfei.xfdj.modules.order.entity.Review;
+import org.apache.ibatis.annotations.Mapper;
+
+/**
+ * 订单评价 Mapper（07 §2.7 `review` 表）。
+ *
+ * <p>归 xfdj-order 模块所有；跨模块不得直接注入（AGENTS §6.1）。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+@Mapper
+public interface ReviewMapper extends BaseMapper<Review> {
+}

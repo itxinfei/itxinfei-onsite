@@ -1,0 +1,13 @@
+/**
+ * User 模块对外契约 DTO 子包（13 §16.1：api = 接口 + DTO）。
+ *
+ * <p>与 {@code com.xinfei.xfdj.modules.user.api} 同属命名接口 {@code "UserApi"}，
+ * 使 DTO 类型对 auth / order 等模块可见（Modulith 默认仅暴露命名接口包及其下被声明子包，O-77）。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+@NamedInterface("UserApi")
+package com.xinfei.xfdj.modules.user.api.dto;
+
+import org.springframework.modulith.NamedInterface;

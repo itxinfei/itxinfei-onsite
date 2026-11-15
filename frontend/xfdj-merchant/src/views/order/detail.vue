@@ -1,0 +1,223 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { getMerchantOrderDetail, getMerchantOrderTrack } from '@/api/merchant'
+import type { IOrderDetailResp, ITrackPointResp } from '@/api/merchant'
+import { enumLabel, fenToYuan, formatTime, ORDER_STATUS_MAP, TRACK_EVENT_MAP } from '@/utils/format'
+
+const route = useRoute()
+
+const loading = ref(false)
+const detail = ref<IOrderDetailResp | null>(null)
+const track = ref<ITrackPointResp[]>([])
+
+const orderNo = computed(() => route.params.orderNo as string)
+
+/** 地址快照 JSON 展开 */
+const addressInfo = computed(() => {
+  if (!detail.value?.addressSnapshot)
+    return null
+  try {
+    return JSON.parse(detail.value.addressSnapshot) as Record<string, unknown>
+  }
+  catch {
+    return null
+  }
+})
+
+async function loadData() {
+  loading.value = true
+  try {
+    const [d, t] = await Promise.allSettled([
+      getMerchantOrderDetail(orderNo.value),
+      getMerchantOrderTrack(orderNo.value),
+    ])
+    if (d.status === 'fulfilled')
+      detail.value = d.value
+    if (t.status === 'fulfilled')
+      track.value = t.value
+  }
+  finally {
+    loading.value = false
+  }
+}
+
+function statusTagType(status: number) {
+  if (status === 7 || status === 13)
+    return 'success'
+  if (status === 12 || status === 11)
+    return 'info'
+  if (status === 9 || status === 10)
+    return 'warning'
+  if (status === 0)
+    return 'danger'
+  return 'primary'
+}
+
+function trackIconType(eventType: number) {
+  if (eventType === 9 || eventType === 5)
+    return 'danger'
+  if (eventType === 4)
+    return 'success'
+  return 'primary'
+}
+
+onMounted(loadData)
+</script>
+
+<template>
+  <div v-loading="loading">
+    <el-page-header content="订单详情" @back="$router.back()" />
+
+    <template v-if="detail">
+      <!-- 基本信息 -->
+      <el-card shadow="never" class="section">
+        <template #header>
+          <div class="section-header">
+            <span>基本信息</span>
+            <el-tag :type="statusTagType(detail.status)" size="large">
+              {{ detail.statusLabel || enumLabel(ORDER_STATUS_MAP, detail.status) }}
+            </el-tag>
+          </div>
+        </template>
+        <el-descriptions :column="3" border>
+          <el-descriptions-item label="订单号">
+            {{ detail.orderNo }}
+          </el-descriptions-item>
+          <el-descriptions-item label="服务项目">
+            {{ detail.serviceName }}
+          </el-descriptions-item>
+          <el-descriptions-item label="时长">
+            {{ detail.duration }} 分钟
+          </el-descriptions-item>
+          <el-descriptions-item label="预约时间">
+            {{ formatTime(detail.appointTime) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="技师 ID">
+            {{ detail.therapistId || '未派单' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="下单时间">
+            {{ formatTime(detail.createdAt) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="支付时间">
+            {{ formatTime(detail.payTime) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="用户备注" :span="2">
+            {{ detail.userRemark || '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item v-if="detail.cancelReason" label="取消原因" :span="3">
+            {{ detail.cancelReason }}
+          </el-descriptions-item>
+        </el-descriptions>
+      </el-card>
+
+      <!-- 金额明细 -->
+      <el-card shadow="never" class="section">
+        <template #header>
+          金额明细
+        </template>
+        <el-descriptions :column="4" border>
+          <el-descriptions-item label="订单金额">
+            ¥{{ fenToYuan(detail.amount) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="出行费">
+            ¥{{ fenToYuan(detail.travelFee) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="优惠抵扣">
+            -¥{{ fenToYuan(detail.discountAmount) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="实付金额">
+            <span class="amount-highlight">¥{{ fenToYuan(detail.payAmount) }}</span>
+          </el-descriptions-item>
+        </el-descriptions>
+      </el-card>
+
+      <!-- 服务地址 -->
+      <el-card shadow="never" class="section">
+        <template #header>
+          服务地址
+        </template>
+        <template v-if="addressInfo">
+          <el-descriptions :column="2" border>
+            <el-descriptions-item v-for="(val, key) in addressInfo" :key="String(key)" :label="String(key)">
+              {{ val }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </template>
+        <el-empty v-else description="无地址快照" :image-size="40" />
+      </el-card>
+
+      <!-- 履约轨迹 -->
+      <el-card shadow="never" class="section">
+        <template #header>
+          履约轨迹
+        </template>
+        <el-empty v-if="track.length === 0" description="暂无轨迹记录" :image-size="60" />
+        <el-timeline v-else>
+          <el-timeline-item
+            v-for="(point, idx) in track"
+            :key="idx"
+            :timestamp="formatTime(point.createdAt)"
+            :type="trackIconType(point.eventType)"
+            placement="top"
+          >
+            <div class="track-item">
+              <span class="track-item__label">{{ point.eventTypeLabel || enumLabel(TRACK_EVENT_MAP, point.eventType) }}</span>
+              <span v-if="point.longitude && point.latitude" class="track-item__geo">
+                ({{ point.longitude }}, {{ point.latitude }})
+              </span>
+              <el-image
+                v-if="point.snapshotImage"
+                :src="point.snapshotImage"
+                :preview-src-list="[point.snapshotImage]"
+                fit="cover"
+                class="track-item__img"
+              />
+            </div>
+          </el-timeline-item>
+        </el-timeline>
+      </el-card>
+    </template>
+
+    <el-empty v-else-if="!loading" description="订单不存在或无权查看" />
+  </div>
+</template>
+
+<style scoped>
+.section {
+  margin-top: 16px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.amount-highlight {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--el-color-danger);
+}
+
+.track-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.track-item__label {
+  font-weight: 500;
+}
+
+.track-item__geo {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.track-item__img {
+  width: 60px;
+  height: 60px;
+  border-radius: 4px;
+}
+</style>

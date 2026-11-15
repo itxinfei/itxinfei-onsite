@@ -1,0 +1,275 @@
+<script setup lang="ts">
+import { onMounted, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
+import { auditTherapist, fireTherapist, getMerchantTherapistList, hireTherapist } from '@/api/merchant'
+import type { IMerchantTherapistResp } from '@/api/merchant'
+import { enumLabel, formatTime, ONLINE_STATUS_MAP, THERAPIST_LEVEL_MAP, THERAPIST_STATUS_MAP } from '@/utils/format'
+
+const loading = ref(false)
+const list = ref<IMerchantTherapistResp[]>([])
+const statusFilter = ref<number | ''>('')
+
+const filteredList = () => {
+  if (statusFilter.value === '')
+    return list.value
+  return list.value.filter(t => t.status === statusFilter.value)
+}
+
+async function loadList() {
+  loading.value = true
+  try {
+    list.value = await getMerchantTherapistList()
+  }
+  finally {
+    loading.value = false
+  }
+}
+
+/* ---------- 状态样式 ---------- */
+function statusTagType(status: number) {
+  if (status === 1)
+    return 'success'
+  if (status === 0)
+    return 'warning'
+  if (status === 4)
+    return 'danger'
+  return 'info'
+}
+
+function onlineTagType(online: number) {
+  if (online === 1)
+    return 'success'
+  if (online === 2)
+    return 'primary'
+  if (online === 3)
+    return 'warning'
+  return 'info'
+}
+
+/* ---------- 审核弹窗 ---------- */
+const auditVisible = ref(false)
+const auditTarget = ref<IMerchantTherapistResp | null>(null)
+const auditForm = reactive({ approved: true, auditRemark: '' })
+
+function openAudit(row: IMerchantTherapistResp) {
+  auditTarget.value = row
+  auditForm.approved = true
+  auditForm.auditRemark = ''
+  auditVisible.value = true
+}
+
+async function submitAudit() {
+  if (!auditTarget.value)
+    return
+  await auditTherapist(auditTarget.value.id, {
+    approved: auditForm.approved,
+    auditRemark: auditForm.auditRemark || undefined,
+  })
+  ElMessage.success(auditForm.approved ? '已通过审核' : '已驳回')
+  auditVisible.value = false
+  loadList()
+}
+
+/* ---------- 新增技师弹窗 ---------- */
+const hireVisible = ref(false)
+const hireFormRef = ref<FormInstance>()
+const hireForm = reactive({ name: '', mobile: '' })
+const hireRules: FormRules = {
+  name: [{ required: true, message: '请输入技师姓名', trigger: 'blur' }],
+  mobile: [
+    { required: true, message: '请输入手机号', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确', trigger: 'blur' },
+  ],
+}
+
+function openHire() {
+  hireForm.name = ''
+  hireForm.mobile = ''
+  hireVisible.value = true
+}
+
+async function submitHire() {
+  await hireFormRef.value?.validate()
+  await hireTherapist({ ...hireForm })
+  ElMessage.success('招募申请已提交，技师确认后即可绑定')
+  hireVisible.value = false
+  loadList()
+}
+
+/* ---------- 解除绑定 ---------- */
+async function handleFire(row: IMerchantTherapistResp) {
+  await ElMessageBox.confirm(
+    `确认与技师「${row.name}」解除绑定关系？该技师将不再出现在您的技师列表中。`,
+    '解除绑定',
+    { type: 'warning', confirmButtonText: '确认解绑', cancelButtonText: '取消' },
+  )
+  await fireTherapist(row.id)
+  ElMessage.success('已解除绑定')
+  loadList()
+}
+
+onMounted(loadList)
+</script>
+
+<template>
+  <div>
+    <!-- 筛选栏 -->
+    <el-card shadow="never" class="filter-bar">
+      <div class="filter-bar__inner">
+        <el-select v-model="statusFilter" placeholder="全部状态" clearable style="width: 160px" @change="filteredList">
+          <el-option label="全部状态" value="" />
+          <el-option
+            v-for="(label, val) in THERAPIST_STATUS_MAP"
+            :key="val"
+            :label="label"
+            :value="Number(val)"
+          />
+        </el-select>
+        <el-button type="primary" @click="openHire">
+          招募技师
+        </el-button>
+      </div>
+    </el-card>
+
+    <!-- 列表 -->
+    <el-card shadow="never">
+      <el-table v-loading="loading" :data="filteredList()" stripe>
+        <el-table-column prop="name" label="技师姓名" min-width="100" />
+        <el-table-column prop="mobile" label="手机号" min-width="120" />
+        <el-table-column label="入驻状态" width="100">
+          <template #default="{ row }">
+            <el-tag :type="statusTagType(row.status)" size="small">
+              {{ enumLabel(THERAPIST_STATUS_MAP, row.status) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="在线状态" width="100">
+          <template #default="{ row }">
+            <el-tag :type="onlineTagType(row.onlineStatus)" size="small" effect="plain">
+              {{ enumLabel(ONLINE_STATUS_MAP, row.onlineStatus) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="等级" width="80">
+          <template #default="{ row }">
+            {{ enumLabel(THERAPIST_LEVEL_MAP, row.level) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="totalOrders" label="累计接单" width="90" align="right" />
+        <el-table-column label="评分" width="80" align="right">
+          <template #default="{ row }">
+            {{ row.rating || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="入驻时间" width="170">
+          <template #default="{ row }">
+            {{ formatTime(row.createdAt) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="180" fixed="right">
+          <template #default="{ row }">
+            <el-button
+              v-if="row.status === 0"
+              type="primary"
+              link
+              @click="openAudit(row)"
+            >
+              审核
+            </el-button>
+            <el-button
+              v-if="row.status !== 0"
+              type="danger"
+              link
+              @click="handleFire(row)"
+            >
+              解除绑定
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-card>
+
+    <!-- 审核弹窗 -->
+    <el-dialog v-model="auditVisible" title="技师入驻审核" width="440px">
+      <el-descriptions :column="1" border>
+        <el-descriptions-item label="技师姓名">
+          {{ auditTarget?.name }}
+        </el-descriptions-item>
+        <el-descriptions-item label="手机号">
+          {{ auditTarget?.mobile }}
+        </el-descriptions-item>
+      </el-descriptions>
+      <el-form label-width="80px" class="audit-form">
+        <el-form-item label="审核结果">
+          <el-radio-group v-model="auditForm.approved">
+            <el-radio-button :value="true">
+              通过
+            </el-radio-button>
+            <el-radio-button :value="false">
+              驳回
+            </el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item v-if="!auditForm.approved" label="驳回原因">
+          <el-input v-model="auditForm.auditRemark" type="textarea" :rows="2" placeholder="请填写驳回原因" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="auditVisible = false">
+          取消
+        </el-button>
+        <el-button type="primary" @click="submitAudit">
+          确认
+        </el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 招募技师弹窗 -->
+    <el-dialog v-model="hireVisible" title="招募技师" width="440px">
+      <el-alert
+        type="info"
+        :closable="false"
+        show-icon
+        title="填写技师姓名与手机号发起招募，技师确认后绑定至本商户。"
+        class="hire-tip"
+      />
+      <el-form ref="hireFormRef" :model="hireForm" :rules="hireRules" label-width="80px">
+        <el-form-item label="姓名" prop="name">
+          <el-input v-model="hireForm.name" placeholder="技师真实姓名" />
+        </el-form-item>
+        <el-form-item label="手机号" prop="mobile">
+          <el-input v-model="hireForm.mobile" placeholder="技师手机号" maxlength="11" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="hireVisible = false">
+          取消
+        </el-button>
+        <el-button type="primary" @click="submitHire">
+          发起招募
+        </el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<style scoped>
+.filter-bar {
+  margin-bottom: 16px;
+}
+
+.filter-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.audit-form {
+  margin-top: 16px;
+}
+
+.hire-tip {
+  margin-bottom: 16px;
+}
+</style>

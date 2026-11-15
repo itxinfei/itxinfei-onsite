@@ -1,0 +1,8 @@
+<script setup lang="ts">
+</script>
+
+<template>
+  <div class="dashboard-page">
+    <el-empty description="Dashboard 待 39 施工" />
+  </div>
+</template>

@@ -1,0 +1,26 @@
+package com.xinfei.xfdj.modules.user.dto;
+
+import java.time.LocalDateTime;
+
+/**
+ * 个人资料响应（08 §2.9 GET /api/v1/user/profile）。
+ *
+ * <p>ID 转 String（AGENTS §3.8）；mobile 脱敏（13 安全 / 19 数据分级）；
+ * idCardNo 等敏感字段不返回。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+public record UserProfileResp(
+        String id,
+        String mobile,
+        String nickname,
+        String avatar,
+        Integer gender,
+        String realName,
+        Integer faceVerify,
+        Integer registerCityId,
+        LocalDateTime firstLoginAt,
+        LocalDateTime lastLoginAt
+) {
+}

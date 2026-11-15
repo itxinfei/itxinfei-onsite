@@ -1,0 +1,104 @@
+# ============================================================
+# 心飞到家 · 开发环境中间件拓扑（Week1，依据 16-部署与运维手册 §3 裁剪）
+# 与生产模板差异：不含 app（本地 mvn spring-boot:run）、不含可观测四件套；
+# 新增 MinIO（Week1 任务清单要求，16 §3.1 说明其按需补挂）。
+# 用法：cp .env.example .env 改值后  docker compose -f docker-compose.dev.yml up -d
+# ============================================================
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: xfdj-dev-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "3306:3306"
+    restart: unless-stopped
+    networks: [xfdj-dev-net]
+
+  redis:
+    image: redis:7-alpine
+    container_name: xfdj-dev-redis
+    # dev 也启用口令；应用经 REDIS_PASS 注入（10 §5 Redis key 统一 xfdj: 前缀）
+    command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 512mb
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    networks: [xfdj-dev-net]
+
+  rocketmq-namesrv:
+    image: apache/rocketmq:5.3.1
+    container_name: xfdj-dev-namesrv
+    command: sh mqnamesrv
+    ports:
+      - "9876:9876"
+    restart: unless-stopped
+    networks: [xfdj-dev-net]
+
+  rocketmq-broker:
+    image: apache/rocketmq:5.3.1
+    container_name: xfdj-dev-broker
+    command: sh mqbroker -n rocketmq-namesrv:9876 -c /home/rocketmq/conf/broker.conf
+    volumes:
+      - rocketmq_data:/home/rocketmq/store
+      - ./rocketmq/broker.conf:/home/rocketmq/conf/broker.conf:ro
+    depends_on: [rocketmq-namesrv]
+    ports:
+      - "10911:10911"
+      - "10909:10909"
+    restart: unless-stopped
+    networks: [xfdj-dev-net]
+
+  # XXL-Job 调度中心（兜底调度，02 §4.1 钉 2.4.1）
+  # 首次启动前需向 xxl_job 库导入官方 2.4.1 tag 的 Tables_xxl_job.sql
+  # （https://github.com/xuxueli/xxl-job/blob/2.4.1/doc/db/tables_xxl_job.sql），否则 admin 启动报表不存在
+  xxl-job-admin:
+    image: xuxueli/xxl-job-admin:2.4.1
+    container_name: xfdj-dev-xxljob
+    environment:
+      PARAMS: >-
+        --spring.datasource.url=jdbc:mysql://mysql:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+        --spring.datasource.username=root
+        --spring.datasource.password=${MYSQL_ROOT_PASSWORD}
+    depends_on: [mysql]
+    ports:
+      - "8088:8080"
+    restart: unless-stopped
+    networks: [xfdj-dev-net]
+
+  # 对象存储（S3 协议，前端预签名直传，02 §4.1）
+  # 标签不硬编码：Docker Hub 直连受限时由 .env 的 MINIO_TAG 指定实测可拉取的 RELEASE 标签，禁 latest
+  minio:
+    image: minio/minio:${MINIO_TAG:?请在 .env 中设置实测可拉取的 minio RELEASE 标签}
+    container_name: xfdj-dev-minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    # API 用 9100、控制台 9101，避让本机 unibest H5 默认 9000 端口
+    ports:
+      - "9100:9000"
+      - "9101:9001"
+    restart: unless-stopped
+    networks: [xfdj-dev-net]
+
+networks:
+  xfdj-dev-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  redis_data:
+  rocketmq_data:
+  minio_data:

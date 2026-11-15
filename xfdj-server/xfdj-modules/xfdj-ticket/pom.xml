@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.xinfei</groupId>
+        <artifactId>xfdj-modules</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>xfdj-ticket</artifactId>
+    <description>工单与预警模块（ticket 六态机 90-95 · 预警中心 3 类告警规则）</description>
+
+    <dependencies>
+        <!-- Spring Modulith @ApplicationModule：业务模块边界显式标注（O-77；provided 不向下游传递） -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-starter</artifactId>
+        </dependency>
+        <!-- 预警中心查技师在线数经 TherapistApi 契约 -->
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-therapist</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- 单测：JUnit5 + Mockito（版本随 Boot BOM；仅 test 域，17 测试策略） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
