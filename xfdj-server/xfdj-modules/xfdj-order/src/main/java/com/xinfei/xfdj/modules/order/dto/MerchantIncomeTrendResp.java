@@ -2,6 +2,9 @@ package com.xinfei.xfdj.modules.order.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 商户收入趋势点（08 §4.6 GET /api/v1/merchant/finance/income-trend；39 §2.2 折线图数据源）。
  *
@@ -18,6 +21,7 @@ public record MerchantIncomeTrendResp(
         String income,
 
         @Schema(description = "当日订单数")
+        @JsonSerialize(using = ToStringSerializer.class)
         Long orders
 ) {
 }

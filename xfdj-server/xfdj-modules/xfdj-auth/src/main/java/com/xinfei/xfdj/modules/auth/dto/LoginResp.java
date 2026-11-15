@@ -1,5 +1,8 @@
 package com.xinfei.xfdj.modules.auth.dto;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 登录响应（08 §2.1 mini-login / mobile-login 共用出参结构）。
  *
@@ -12,6 +15,7 @@ package com.xinfei.xfdj.modules.auth.dto;
  */
 public record LoginResp(
         String token,
+        @JsonSerialize(using = ToStringSerializer.class)
         Long expiresIn,
         Boolean isNewUser,
         String userId

@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * C 端工单接口（08 §5.27，路径前缀对齐项目 C 端约定 /api/v1/user/）。
+ * C 端工单接口（08 §5.27，路径前缀 /api/v1/customer/cs/tickets 对齐 08 契约）。
  *
  * <p>Controller 薄：参数校验 + 调 Service + 组装返回；均需登录态（@SaCheckLogin）。
  *

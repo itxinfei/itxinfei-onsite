@@ -41,7 +41,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
     private static final String THERAPIST_AUTH_PREFIX = "/api/v1/therapist/auth/**";
 
     /** 技师入驻首步资质上传：允许匿名（无 therapist 记录时自动建草稿，见 45 §8 O-78 残余风险登记）。 */
-    private static final String THERAPIST_QUALIFICATION_PATH = "/api/v1/therapist/onboarding/qualification/**";
+    private static final String THERAPIST_QUALIFICATION_PATH = "/api/v1/therapist/onboarding/quality/**";
 
     /** 支付回调：由签名/幂等机制保证安全，无需登录态（08 §7 回调契约）。 */
     private static final String CALLBACK_PREFIX = "/api/v1/common/callback/**";

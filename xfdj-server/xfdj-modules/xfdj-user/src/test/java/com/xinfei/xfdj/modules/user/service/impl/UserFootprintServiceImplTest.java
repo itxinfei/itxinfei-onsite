@@ -22,12 +22,11 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.xinfei.xfdj.common.error.BusinessException;
+import com.xinfei.xfdj.common.error.ParamException;
 import com.xinfei.xfdj.infrastructure.config.ConfigService;
 import com.xinfei.xfdj.modules.user.dto.FootprintReportReq;
 import com.xinfei.xfdj.modules.user.dto.FootprintResp;
 import com.xinfei.xfdj.modules.user.entity.UserFootprint;
-import com.xinfei.xfdj.modules.user.error.UserErrorCode;
 import com.xinfei.xfdj.modules.user.mapper.UserFootprintMapper;
 
 /**
@@ -157,9 +156,8 @@ class UserFootprintServiceImplTest {
         when(userFootprintMapper.selectOne(any())).thenReturn(null);
 
         assertThatThrownBy(() -> service.delete(USER_A, FP_ID))
-                .isInstanceOf(BusinessException.class)
-                .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
-                        .isEqualTo(UserErrorCode.ADDRESS_NOT_FOUND));
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("足迹不存在");
         verify(userFootprintMapper, never()).deleteById(eq(FP_ID));
     }
 }

@@ -13,6 +13,7 @@ import com.xinfei.xfdj.modules.order.dto.MockPayResp;
 import com.xinfei.xfdj.modules.order.dto.PayStatusResp;
 import com.xinfei.xfdj.modules.order.service.PayService;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
 import jakarta.validation.Valid;
 
@@ -44,6 +45,7 @@ public class UserPayController {
      * <p>M1 复用 mockPay（校验订单归属 + 状态 0 + 生成 Mock 收银台参数）；
      * M2 替换为真实微信 JSAPI 下单换取 prepay 参数。
      */
+    @SaCheckLogin
     @PostMapping("/wechat-jsapi")
     public R<MockPayResp> wechatJsapi(@Valid @RequestBody MockPayReq req) {
         long userId = StpUtil.getLoginIdAsLong();
@@ -51,6 +53,7 @@ public class UserPayController {
     }
 
     /** 查询支付状态（08 §2.6，M1 由订单状态推导）。 */
+    @SaCheckLogin
     @GetMapping("/status")
     public R<PayStatusResp> status(@RequestParam String orderNo) {
         long userId = StpUtil.getLoginIdAsLong();

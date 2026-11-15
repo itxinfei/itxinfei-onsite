@@ -1,5 +1,8 @@
 package com.xinfei.xfdj.modules.merchant.dto;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 商户子账号登录响应（08 §4.1）。
  *
@@ -15,6 +18,7 @@ package com.xinfei.xfdj.modules.merchant.dto;
  */
 public record MerchantLoginResp(
         String token,
+        @JsonSerialize(using = ToStringSerializer.class)
         Long tokenTimeout,
         String staffId,
         String merchantId,

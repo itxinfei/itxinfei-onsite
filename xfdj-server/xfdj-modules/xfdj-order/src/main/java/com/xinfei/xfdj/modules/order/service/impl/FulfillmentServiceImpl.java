@@ -152,8 +152,8 @@ public class FulfillmentServiceImpl implements FulfillmentService {
         orderMapper.updateById(update);
     }
 
-    @Override
-    public List<TrackPointResp> track(String orderNo) {
+    /** 内部轨迹查询（仅 trackForUser/trackForMerchant 归属校验后调用，无独立入口）。 */
+    private List<TrackPointResp> track(String orderNo) {
         Order order = orderMapper.findByNo(orderNo);
         if (order == null) {
             throw new BusinessException(OrderErrorCode.ORDER_NOT_FOUND);

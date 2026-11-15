@@ -127,10 +127,10 @@ public class DispatchServiceImpl implements DispatchService {
     @Transactional(rollbackFor = Exception.class)
     public void rejectByMerchant(Long merchantId, String orderNo, RejectReq req) {
         requireMerchantOrder(merchantId, orderNo);
-        stateMachine.fire(orderNo, OrderEvent.MERCHANT_REJECT, OperatorType.MERCHANT, merchantId, req.reason());
+        Order updated = stateMachine.fire(orderNo, OrderEvent.MERCHANT_REJECT, OperatorType.MERCHANT, merchantId, req.reason());
         // 回写取消信息（全款退 M2 真实退款链路，M1 仅留痕）
         Order update = new Order();
-        update.setId(orderMapper.findByNo(orderNo).getId());
+        update.setId(updated.getId());
         update.setCancelReason(req.reason() != null ? req.reason() : "商户拒单");
         update.setCancelUser(OperatorType.MERCHANT.getValue());
         orderMapper.updateById(update);
@@ -281,7 +281,7 @@ public class DispatchServiceImpl implements DispatchService {
     public List<DispatchOrderResp> listPendingByMerchant(Long merchantId) {
         LambdaQueryWrapper<Order> wrapper = new LambdaQueryWrapper<Order>()
                 .eq(Order::getMerchantId, merchantId)
-                .eq(Order::getStatus, 1)
+                .eq(Order::getStatus, OrderStatus.ASSIGN_PENDING.getValue())
                 .orderByDesc(Order::getCreatedAt);
         return toDispatchList(orderMapper.selectList(wrapper));
     }

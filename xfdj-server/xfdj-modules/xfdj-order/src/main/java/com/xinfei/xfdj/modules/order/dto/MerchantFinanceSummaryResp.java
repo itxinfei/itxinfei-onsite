@@ -2,6 +2,9 @@ package com.xinfei.xfdj.modules.order.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 商户经营总览（08 §4.6 GET /api/v1/merchant/finance/summary）。
  *
@@ -24,9 +27,11 @@ public record MerchantFinanceSummaryResp(
         String totalIncome,
 
         @Schema(description = "今日完成订单数")
+        @JsonSerialize(using = ToStringSerializer.class)
         Long todayOrders,
 
         @Schema(description = "本月完成订单数")
+        @JsonSerialize(using = ToStringSerializer.class)
         Long monthOrders,
 
         @Schema(description = "待结算金额（分，status=8 待分账）")

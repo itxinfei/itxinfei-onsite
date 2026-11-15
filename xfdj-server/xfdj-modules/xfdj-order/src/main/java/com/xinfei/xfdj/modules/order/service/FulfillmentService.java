@@ -78,14 +78,6 @@ public interface FulfillmentService {
     void confirmEnd(Long userId, String orderNo);
 
     /**
-     * 查询履约轨迹（08 §4.5 商户端 / §2.5 C 端）。
-     *
-     * @param orderNo 订单编号
-     * @return 轨迹点列表（按时间升序）
-     */
-    List<TrackPointResp> track(String orderNo);
-
-    /**
      * C 端履约轨迹聚合查询（08 §2.7 `GET /api/v1/user/order/{orderNo}/track`）。
      *
      * <p>用户归属校验 + 组装订单状态/技师摘要/轨迹点/当前位置。

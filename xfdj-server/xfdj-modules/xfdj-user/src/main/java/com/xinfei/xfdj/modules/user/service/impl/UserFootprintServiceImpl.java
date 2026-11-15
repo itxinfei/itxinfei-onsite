@@ -7,13 +7,12 @@ import java.time.LocalTime;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.xinfei.xfdj.common.error.BusinessException;
+import com.xinfei.xfdj.common.error.ParamException;
 import com.xinfei.xfdj.common.error.SystemErrorCode;
 import com.xinfei.xfdj.infrastructure.config.ConfigService;
 import com.xinfei.xfdj.modules.user.dto.FootprintReportReq;
 import com.xinfei.xfdj.modules.user.dto.FootprintResp;
 import com.xinfei.xfdj.modules.user.entity.UserFootprint;
-import com.xinfei.xfdj.modules.user.error.UserErrorCode;
 import com.xinfei.xfdj.modules.user.mapper.UserFootprintMapper;
 import com.xinfei.xfdj.modules.user.service.UserFootprintService;
 import org.springframework.stereotype.Service;
@@ -100,8 +99,8 @@ public class UserFootprintServiceImpl implements UserFootprintService {
                 .eq(UserFootprint::getUserId, userId)
                 .last("LIMIT 1"));
         if (fp == null) {
-            // 足迹不存在或不属于本人：暂用 20033 兜底（24 无足迹不存在专用码，同 O-60 范式）
-            throw new BusinessException(UserErrorCode.ADDRESS_NOT_FOUND);
+            // 足迹不存在或不属于本人：24 无足迹专用码，走 ParamException(10002) 通用兜底（同 ticket 范式）
+            throw new ParamException("足迹不存在");
         }
         userFootprintMapper.deleteById(id);
     }
