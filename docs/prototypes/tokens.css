@@ -108,7 +108,7 @@
   --font-num: "SF Pro Text", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-body);
 
-  --radius-2xs: 6px; --radius-xs: 8px; --radius-sm: 12px; --radius-card: 16px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
+  --radius-2xs: 6px; --radius-xs: 8px; --radius-sm: 12px; --radius-card: 12px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
   /* 卡片四层层次（统一规矩，所有实体内容卡复用）：页面灰底托底 → 1px 白高光描边 → 卡面填充 → --shadow-card 柔影。
      描边/圆角/阴影一律引用本令牌，禁止各页内联散写白值；浅彩软底条（券条/保障条/banner）不走白边。 */
   --card-border: oklch(100% 0 0 / 0.9);
@@ -153,12 +153,13 @@
   --geo-gift-h: 118px;          /* home 新人券条：真机 332–450 */
   --geo-section-gap: 12px;      /* 区块间距：真机 11–12px */
   --geo-deal-row-h: 110px;      /* home 推荐横卡：真机 494–604 */
-  --geo-deal-cover: 84px;       /* home 横卡封面边长（原 100） */
+  --geo-deal-cover: 96px;       /* home 横卡封面边长 */
   --geo-page-head-h: 100px;     /* mine 资料头：真机 0–100 */
   --geo-asset-card-h: 104px;    /* mine 资产双卡：真机 100–204 */
   --geo-news-card-h: 40px;      /* mine 城市快讯：真机 510–550 */
   --geo-banner-card-h: 87px;    /* mine APP banner：真机 562–649 */
-  --geo-card-pad: 8px;          /* 卡片内边距：真机比原型更紧，统一维护 */
+  --geo-card-pad: 10px;         /* 卡片内边距（通用） */
+  --geo-deal-pad: 4px;          /* deal-list 内卡片内边距（紧凑仿苹果，上下左右统一） */
 
   /* ── 第二轮（P1/P2）真机几何目标 ──────────────────────────────────
    * 依据：2026-11-15 逐行「纯白卡边界 / 行平均色差 / 行平均色突边」实测，
