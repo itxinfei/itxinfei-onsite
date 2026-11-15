@@ -11,32 +11,32 @@
  * 动效：仅 :active 按压反馈，App 端无 hover 悬停特效 */
 @import url("./app.css");
 
-body { background: var(--color-paper-2); }
-.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-paper-2); padding-bottom: 92px; min-height: 100dvh; }
+body { background: #F3F6F8; }
+.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: #F3F6F8; padding-bottom: 92px; min-height: 100dvh; }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 顶部浅绿渐变 + 分类横滑 Tab */
-.page-head { padding: var(--space-md) var(--space-md) var(--space-sm); background: linear-gradient(180deg, #E9F8F1 0%, oklch(97.5% 0.008 70) 100%); }
-.tabs { display: flex; gap: var(--space-lg); overflow-x: auto; scrollbar-width: none; }
+.page-head { padding: var(--space-md) var(--space-sm) var(--space-sm); background: linear-gradient(180deg, #E9F8F1 0%, #F3F6F8 100%); }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-.tab-item { position: relative; flex: none; border: 0; background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-lg); font-weight: 500; padding: var(--space-xs) 0; cursor: pointer; }
+.tab-item { position: relative; border: 0; background: transparent; color: var(--color-ink-2); font: inherit; font-size: 14px; font-weight: 500; padding: var(--space-xs) 0; text-align: center; white-space: nowrap; cursor: pointer; }
 .tab-item.is-on { color: var(--color-ink); font-weight: 800; }
 .tab-item.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: 999px; background: var(--color-accent-mid); z-index: -1; }
 
 /* 双列瀑布流 */
-.feed { columns: 2; column-gap: var(--space-sm); padding: var(--space-sm) var(--space-md) 0; }
+.feed { columns: 2; column-gap: var(--space-sm); padding: var(--space-sm) var(--space-sm) 0; }
 .card { break-inside: avoid; margin-bottom: var(--space-sm); background: var(--color-paper); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-card); }
 .card__cover { position: relative; width: 100%; display: grid; place-items: center; }
 .card__cover svg { width: 44px; height: 44px; opacity: 0.5; color: var(--color-ink-inverse); }
-.cover--a { height: 250px; background: linear-gradient(160deg, #FBE3D8, #F6C9C0); }
-.cover--b { height: 320px; background: linear-gradient(160deg, #BFD9F2, #E8C9A8); }
-.cover--c { height: 210px; background: linear-gradient(160deg, #2E3A5E, #4E6A8F); }
-.cover--d { height: 230px; background: linear-gradient(160deg, #D8EEDD, #A9D8BE); }
-.cover--e { height: 190px; background: linear-gradient(160deg, #F6D9C9, #EDB4A0); }
-.cover--f { height: 200px; background: linear-gradient(160deg, #E7DCEF, #C9B6DE); }
+.cover--a { height: 195px; background: linear-gradient(160deg, #FBE3D8, #F6C9C0); }
+.cover--b { height: 185px; background: linear-gradient(160deg, #BFD9F2, #E8C9A8); }
+.cover--c { height: 195px; background: linear-gradient(160deg, #2E3A5E, #4E6A8F); }
+.cover--d { height: 185px; background: linear-gradient(160deg, #D8EEDD, #A9D8BE); }
+.cover--e { height: 170px; background: linear-gradient(160deg, #F6D9C9, #EDB4A0); }
+.cover--f { height: 180px; background: linear-gradient(160deg, #E7DCEF, #C9B6DE); }
 .card__badge { position: absolute; top: var(--space-sm); right: var(--space-sm); display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 2px var(--space-xs); border-radius: var(--radius-pill); background: oklch(30% 0.02 60 / 0.55); color: var(--color-ink-inverse); font-size: var(--text-2xs); font-weight: 500; }
 .card__body { padding: var(--space-sm); }
-.card__title { font-size: var(--text-md); font-weight: 700; line-height: var(--leading-snug); color: var(--color-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card__title { font-size: 15px; font-weight: 700; line-height: var(--leading-snug); color: var(--color-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card__meta { display: flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-sm); }
 .card__avatar { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--color-accent-mid); display: grid; place-items: center; overflow: hidden; }
 .card__avatar svg { width: 16px; height: 16px; color: var(--color-accent-ink); }
