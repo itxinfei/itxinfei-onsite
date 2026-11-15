@@ -55,6 +55,21 @@ SCALE = VIEW_WIDTH / REF_WIDTH
 
 REPORT_START = "<!-- ALIGN REPORT START -->"
 REPORT_END = "<!-- ALIGN REPORT END -->"
+DOM_START = "<!-- DOM REPORT START -->"
+DOM_END = "<!-- DOM REPORT END -->"
+
+# 真机目标带（纯产品内容区 y / bottom）：2026-11-15 逐行「页面底色间隙」实测，
+# 见 reference/measurements.md §4.2。只有登记目标带的页面才做 DOM 判定。
+TARGET_BANDS = {
+    "home": {
+        ".hero": (0, 192), ".cat-grid": (204, 321), ".gift": (332, 450),
+        ".deal-list": (494, None), ".deal-row": (494, 604),
+    },
+    "mine": {
+        ".page-head": (0, 100), ".asset-row": (100, 204), ".order-card": (215, 433),
+        ".fn-row": (444, 498), ".news-card": (510, 550), ".banner-card": (562, 649),
+    },
+}
 
 CLEAN_CSS = """<style data-align-clean>
 .proto-bar, .statusbar { display: none !important; }
@@ -114,6 +129,47 @@ def render(browser: Path, clean_file: Path, target: Path) -> None:
     result = subprocess.run(command, capture_output=True, text=True, timeout=120)
     if not target.exists():
         raise RuntimeError(f"渲染失败 {clean_file.name}: {result.stderr[-600:]}")
+
+DOM_JS = """<script>(function(){var s=__SELECTORS__,o={};s.forEach(function(k){var e=document.querySelector(k);if(!e)return;var r=e.getBoundingClientRect();o[k]={y:Math.round(r.top+scrollY),h:Math.round(r.height),b:Math.round(r.bottom+scrollY)}});var p=document.createElement('pre');p.id='ALIGN_GEOMETRY';p.textContent=JSON.stringify(o);document.body.appendChild(p)})();</script>"""
+
+
+def collect_dom_geometry(browser: Path, clean_file: Path, work_dir: Path) -> dict:
+    """用 getBoundingClientRect() 采集关键区块的精确 y / height / bottom。
+
+    单独复制一份注入脚本的副本，避免 <pre> 出现在对照截图里。
+    """
+    selectors = sorted({s for bands in TARGET_BANDS.values() for s in bands})
+    html = clean_file.read_text(encoding="utf-8")
+    js = DOM_JS.replace("__SELECTORS__", json.dumps(selectors, ensure_ascii=False))
+    dom_file = work_dir / f"dom-{clean_file.name}"
+    dom_file.write_text(html.replace("</body>", js + chr(10) + "</body>"), encoding="utf-8")
+    result = subprocess.run(
+        [str(browser), "--headless=new", "--disable-gpu", "--allow-file-access-from-files",
+         "--force-device-scale-factor=1", "--virtual-time-budget=3000", "--dump-dom",
+         f"--window-size={VIEW_WIDTH},{VIEW_HEIGHT}", dom_file.as_uri()],
+        capture_output=True, text=True, timeout=120,
+    )
+    match = re.search(r'<pre id="ALIGN_GEOMETRY">(.*?)</pre>', result.stdout, re.S)
+    if not match:
+        return {}
+    raw = match.group(1).replace("&quot;", '"').replace("&amp;", "&")
+    return json.loads(raw)
+
+
+def dom_delta_rows(name: str, geom: dict) -> list[dict]:
+    rows = []
+    for selector, (ref_y, ref_bottom) in TARGET_BANDS.get(name, {}).items():
+        value = geom.get(selector)
+        if not value:
+            continue
+        rows.append({
+            "selector": selector,
+            "ref_y": ref_y, "proto_y": value["y"], "delta_y": value["y"] - ref_y,
+            "ref_bottom": ref_bottom, "proto_bottom": value["b"],
+            "delta_bottom": (value["b"] - ref_bottom) if ref_bottom else None,
+            "height": value["h"],
+        })
+    return rows
 
 
 # ---------------------------------------------------------------- 图像分析
@@ -290,6 +346,39 @@ def build_page_report(name: str, ref: Image.Image, proto: Image.Image, out_dir: 
     }
 
 
+def render_dom_table(reports: list[dict]) -> str:
+    lines = ["| 页面 | 关键带 Δ（起点 / 终点） | 最大 |Δ| | 判定 |", "|---|---|---|---|"]
+    for report in reports:
+        rows = report.get("dom_deltas", [])
+        if not rows:
+            continue
+        cells, worst = [], 0
+        for row in rows:
+            bottom = row["delta_bottom"]
+            worst = max(worst, abs(row["delta_y"]), abs(bottom) if bottom is not None else 0)
+            cells.append(f"`{row['selector']}` {signed(row['delta_y'])}/{signed(bottom)}")
+        lines.append(
+            f"| {report['page']} | {' · '.join(cells)} | {worst}px | "
+            f"{'✅ 已收敛' if worst <= 3 else '⬜ 待收敛'} |"
+        )
+    return chr(10).join(lines)
+
+
+def update_dom_table(reports: list[dict]) -> None:
+    if not MEASUREMENTS.exists():
+        return
+    text = MEASUREMENTS.read_text(encoding="utf-8")
+    if DOM_START not in text or DOM_END not in text:
+        return
+    before, rest = text.split(DOM_START, 1)
+    _, after = rest.split(DOM_END, 1)
+    block = (
+        chr(10) + render_dom_table(reports) + chr(10) + chr(10)
+        + "> 判据：登记的关键带 `|Δ起点| ≤ 3px` 且 `|Δ终点| ≤ 3px` 视为收敛；"
+        "未登记目标带的页面不参与本表（仍按 §4.1 人工读数施工）。" + chr(10)
+    )
+    MEASUREMENTS.write_text(before + DOM_START + block + DOM_END + after, encoding="utf-8")
+
 def signed(value: int | float | None) -> str:
     if value is None:
         return "—"
@@ -297,6 +386,13 @@ def signed(value: int | float | None) -> str:
 
 
 def verdict(report: dict) -> str:
+    rows = report.get("dom_deltas", [])
+    if rows:
+        worst = max(
+            max(abs(r["delta_y"]), abs(r["delta_bottom"]) if r["delta_bottom"] is not None else 0)
+            for r in rows
+        )
+        return "✅ DOM 已收敛（§4.2）" if worst <= 3 else "⬜ DOM 待收敛（§4.2）"
     if report["geometry_converged"]:
         return "✅ 已收敛"
     if report["notes"]:
@@ -379,6 +475,14 @@ def main() -> int:
         proto_image = Image.open(rendered).convert("RGB")
         report = build_page_report(name, ref_image, proto_image, out_dir, args.overlay)
         reports.append(report)
+        report["dom_geometry"] = collect_dom_geometry(browser, clean_file, work_dir) if name in TARGET_BANDS else {}
+        report["dom_deltas"] = dom_delta_rows(name, report["dom_geometry"])
+        if report["dom_deltas"]:
+            worst = max(
+                max(abs(r["delta_y"]), abs(r["delta_bottom"]) if r["delta_bottom"] is not None else 0)
+                for r in report["dom_deltas"]
+            )
+            print("           DOM 关键带最大 |Δ| = %dpx %s" % (worst, "✅ 已收敛" if worst <= 3 else "⬜ 待收敛"))
         green = report["green_end"]
         first = report["first_content_y"]
         print(
@@ -395,6 +499,7 @@ def main() -> int:
     print("-" * 78)
     if args.page is None:
         update_measurements(reports)
+        update_dom_table(reports)
         print(f"已刷新 7 页基线表: {MEASUREMENTS}")
     else:
         print("单页模式：只打印读数，不刷新基线表（全量运行才刷新，避免把 7 页表覆盖成 1 行）")
