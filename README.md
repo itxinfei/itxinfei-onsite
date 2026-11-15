@@ -134,7 +134,7 @@ xfdj/
 │   └── xfdj-modules/               #   业务模块聚合（auth / user 已挂载，其余按周次推进）
 ├── deploy/                         # 开发环境编排：docker-compose.dev.yml + mysql/ + rocketmq/
 ├── assets/diagrams/                # README 配图：架构图、主链路图（SVG + PNG + 生成脚本）
-├── docs/logo/                      # 品牌资产（166 件，随仓库发布；其余 docs 不入开源版）
+├── docs/logo/README配图/          # 品牌展示图（27 件，随仓库发布；其余 docs 不入开源版）
 └── .gitignore                      # 开源发布边界的唯一执行点
 ```
 
@@ -245,7 +245,7 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 
 一套品牌落到 166 件图上，这事听着夸张，做过才知道为什么不夸张：微信标签页要 16px 的 ico，iPhone 要 13 档且不能带圆角，安卓要五套密度加自适应两层，商店要 512，启动图要两个比例，还要顾及深色侧栏、小程序头像、地图 marker、空状态、等级徽标。差一档，界面上就会出现一块白底，或者糊成一团的小方块。这 166 件没有一张是手工画的，全部从同一个母版用脚本派出来，改一次母版，全量重出。
 
-规则统一在 [`docs/logo/README.md`](docs/logo/README.md) 维护：实心薄荷绿正圆，圆内白色负形一形两读（既是心形，也是屋顶），右侧深墨绿「心飞到家」字标。所有变体从同一母版派生，不另造第二套图形。
+规则统一在本地品牌规范中维护（不随开源版发布）：实心薄荷绿正圆，圆内白色负形一形两读（既是心形，也是屋顶），右侧深墨绿「心飞到家」字标。所有变体从同一母版派生，不另造第二套图形。
 
 <table>
 <tr>
@@ -261,12 +261,12 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 
 <table>
 <tr>
-<td align="center" colspan="3"><img src="docs/logo/README配图/品牌横幅.png" width="640" /><br /><sub>品牌横幅 · <code>网页/logo-banner-1200x400.png</code></sub><br /><sub>仓库头图、官网 hero、对外介绍页</sub></td>
+<td align="center" colspan="3"><img src="docs/logo/README配图/品牌横幅.png" width="640" /><br /><sub>品牌横幅</sub><br /><sub>仓库头图、官网 hero、对外介绍页</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="docs/logo/README配图/母版-满版方.png" width="110" /><br /><sub>满版方 · <code>图形标/master-flat-2048.png</code></sub><br /><sub>iOS / 商店 / 旧版安卓图标的派生源</sub></td>
-<td align="center" width="33%"><img src="docs/logo/README配图/母版-薄荷盘.png" width="110" /><br /><sub>薄荷盘 · <code>图形标/master-disc_mint-2048.png</code></sub><br /><sub>透明底，所有小尺寸的母本</sub></td>
-<td align="center" width="33%"><img src="docs/logo/README配图/母版-白盘（深底）.png" width="110" /><br /><sub>反白盘 · <code>图形标/master-disc_white-2048.png</code></sub><br /><sub>深墨绿、品牌绿、照片底专用</sub></td>
+<td align="center" width="33%"><img src="docs/logo/README配图/母版-满版方.png" width="110" /><br /><sub>满版方</sub><br /><sub>iOS / 商店 / 旧版安卓图标的派生源</sub></td>
+<td align="center" width="33%"><img src="docs/logo/README配图/母版-薄荷盘.png" width="110" /><br /><sub>薄荷盘</sub><br /><sub>透明底，所有小尺寸的母本</sub></td>
+<td align="center" width="33%"><img src="docs/logo/README配图/母版-白盘（深底）.png" width="110" /><br /><sub>反白盘</sub><br /><sub>深墨绿、品牌绿、照片底专用</sub></td>
 </tr>
 </table>
 
@@ -274,9 +274,9 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/logo/README配图/组合标-横版彩色.png" width="220" /><br /><sub>彩色横版 · <code>网页/logo-horizontal-color-560.png</code></sub><br /><sub>浅色页眉、后台白侧栏、官网白底导航</sub></td>
-<td align="center" width="33%"><img src="docs/logo/README配图/组合标-横版反白（深底）.png" width="220" /><br /><sub>反白横版 · <code>网页/logo-horizontal-white-560.png</code></sub><br /><sub>深墨绿侧栏、官网深色首屏（示意铺深底）</sub></td>
-<td align="center" width="33%"><img src="docs/logo/README配图/组合标-PC浅色.png" width="200" /><br /><sub>PC 浅色 · <code>电脑端/logo-horizontal-{light,deep}-{120,240,480}.png</code></sub><br /><sub>后台两套底色：light 配白、deep 配深绿</sub></td>
+<td align="center" width="33%"><img src="docs/logo/README配图/组合标-横版彩色.png" width="220" /><br /><sub>彩色横版</sub><br /><sub>浅色页眉、后台白侧栏、官网白底导航</sub></td>
+<td align="center" width="33%"><img src="docs/logo/README配图/组合标-横版反白（深底）.png" width="220" /><br /><sub>反白横版</sub><br /><sub>深墨绿侧栏、官网深色首屏（示意铺深底）</sub></td>
+<td align="center" width="33%"><img src="docs/logo/README配图/组合标-PC浅色.png" width="200" /><br /><sub>PC 浅色</sub><br /><sub>后台两套底色：light 配白、deep 配深绿</sub></td>
 </tr>
 </table>
 
@@ -296,9 +296,9 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 
 <table>
 <tr>
-<td align="center" width="16%"><img src="docs/logo/README配图/图标-iOS.png" width="72" /><br /><sub>iOS 13 档</sub><br /><sub><code>应用图标/苹果/</code></sub></td>
-<td align="center" width="16%"><img src="docs/logo/README配图/图标-安卓.png" width="72" /><br /><sub>安卓 5 密度</sub><br /><sub><code>应用图标/安卓/</code></sub></td>
-<td align="center" width="16%"><img src="docs/logo/README配图/徽标-阶梯金牌.png" width="64" /><br /><sub>等级徽标</sub><br /><sub><code>内容位/level-badge-*</code></sub></td>
+<td align="center" width="16%"><img src="docs/logo/README配图/图标-iOS.png" width="72" /><br /><sub>iOS 13 档</sub></td>
+<td align="center" width="16%"><img src="docs/logo/README配图/图标-安卓.png" width="72" /><br /><sub>安卓 5 密度</sub></td>
+<td align="center" width="16%"><img src="docs/logo/README配图/徽标-阶梯金牌.png" width="64" /><br /><sub>等级徽标</sub></td>
 <td align="center" width="16%"><img src="docs/logo/README配图/小图标-16.png" width="16" /><br /><sub>16</sub><br /><sub>标签页</sub></td>
 <td align="center" width="16%"><img src="docs/logo/README配图/小图标-32.png" width="32" /><br /><sub>32</sub><br /><sub>常用</sub></td>
 <td align="center" width="16%"><img src="docs/logo/README配图/小图标-48.png" width="48" /><br /><sub>48</sub><br /><sub>书签</sub></td>
@@ -311,14 +311,14 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 
 <table>
 <tr>
-<td align="center" width="50%"><img src="docs/logo/README配图/物料-工牌示意.png" width="240" /><br /><sub>员工工牌 / 胸牌 · <code>实物物料/badge-id-card.png</code></sub><br /><sub>二维码是示意点阵，字段为占位</sub></td>
-<td align="center" width="50%"><img src="docs/logo/README配图/物料-围裙示意.png" width="160" /><br /><sub>技师上门围裙 · <code>实物物料/apron-service.png</code></sub><br /><sub>胸口标识居中</sub></td>
+<td align="center" width="50%"><img src="docs/logo/README配图/物料-工牌示意.png" width="240" /><br /><sub>员工工牌 / 胸牌</sub><br /><sub>二维码是示意点阵，字段为占位</sub></td>
+<td align="center" width="50%"><img src="docs/logo/README配图/物料-围裙示意.png" width="160" /><br /><sub>技师上门围裙</sub><br /><sub>胸口标识居中</sub></td>
 </tr>
 </table>
 
-这些预览图都取自 [`docs/logo/README配图/`](docs/logo/README配图)，是按展示宽度 2 倍出的展示副本，改完母本跑一次 `build_readme_images.py` 就全部重出。全量 166 件的分类、规格、Alpha 口径与选型表在 [`docs/logo/README.md`](docs/logo/README.md)，逐件的尺寸、色彩模式、体积见 `docs/logo/预览质检/manifest.txt`。架构与链路图另见 [`assets/diagrams`](assets/diagrams)。
+这些预览图都取自 [`docs/logo/README配图/`](docs/logo/README配图)，是按展示宽度 2 倍出的展示副本。随仓库发布的只有这 27 张展示图；母版、矢量源、应用图标、生成脚本与预览质检清单等品牌资产保留在本地，不随开源版发布。架构与链路图另见 [`assets/diagrams`](assets/diagrams)。
 
-> 使用规则：安全区净空不小于图形圆半径的一半；浅色底用彩色版，深色 / 品牌绿 / 摄影底用反白版；透明叠放只认真 Alpha 图，`multiply` / `screen` 或同色底块那种“看起来透明”的做法不接受。不拉伸、不换色、不加渐变投影、不拆字改写。图标与徽标有真矢量源（`docs/logo/矢量源/`），位图全部是真 PNG，不是改了后缀的 JPEG。商标尚未注册，正式商用前需完成检索。
+> 使用规则：安全区净空不小于图形圆半径的一半；浅色底用彩色版，深色 / 品牌绿 / 摄影底用反白版；透明叠放只认真 Alpha 图，`multiply` / `screen` 或同色底块那种“看起来透明”的做法不接受。不拉伸、不换色、不加渐变投影、不拆字改写。图标与徽标有配套真矢量源，位图全部是真 PNG，不是改了后缀的 JPEG。商标尚未注册，正式商用前需完成检索。
 
 ## 已知限制
 
@@ -336,7 +336,7 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 这条线比一般开源项目画得狠，因为 `docs/` 里装的是商业规则，不是产品说明书。
 
 - `docs/` 下的需求规格、接口契约、决策记录、初始化业务数据属于内部资料，不随开源版发布；这条边界由根目录 `.gitignore` 与提交前自检固定住。
-- 发布内容限定为：业务代码、工程配置与锁文件、Flyway 结构与脱敏种子、脱敏测试数据、`docs/logo/` 品牌资产、`assets/` 下的 README 配图。
+- 发布内容限定为：业务代码、工程配置与锁文件、Flyway 结构与脱敏种子、脱敏测试数据、`docs/logo/README配图/` 品牌展示图、`assets/` 下的架构与链路配图。
 - 架构图与链路图只画公开的分层、技术与业务流程，不含接口清单、表结构、业务参数与资金规则。
 - 凭据只走环境变量或本地 `.env`，`.env` 系列文件不入库；示例口令一律改掉再用。
 

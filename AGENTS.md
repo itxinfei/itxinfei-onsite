@@ -129,7 +129,7 @@
 ### 8.2 允许上传（白名单；新增顶层目录必须先在本表登记）
 
 1. 业务代码：后端模块目录、`src/`、`pages.json`、小程序/PC 前端工程——**`frontend/`**（2026-11-09 第 16 批登记：xfdj-user / xfdj-therapist / xfdj-merchant / xfdj-admin 四工程，仅代码/配置/锁文件；构建产物由各工程 `.gitignore` 与根 `.gitignore` 排除）
-2. 品牌资产：`docs/logo/**`（15 件）
+2. 品牌展示图：`docs/logo/README配图/**`（27 件）；`docs/logo/` 下其余目录与文件（母版、矢量源、应用图标、生成脚本、预览质检、旧版资产等）一律不发布
 3. 工程配置：`pom.xml`、`package.json`、`pnpm-lock.yaml`/`package-lock.json`、`vite.config.*`、`tsconfig.json`、`Dockerfile`、`docker-compose.dev.yml`、脱敏后的 `nginx.conf`、`.gitignore`、`README.md`、`LICENSE`
 4. 数据库脚本：Flyway 迁移脚本位于 `xfdj-server/xfdj-bootstrap/src/main/resources/db/migration/`（`spring.flyway.locations: classpath:db/migration`，权威见 22 §2.2，仓库根不设 `sql/` 目录）——**只放结构与脱敏种子**；`14-初始化数据.sql` 不得原样搬入，须先脱敏评审
 5. 测试：`src/test/**` 与脱敏测试数据（手机号 `138****`、地址虚构）
@@ -152,7 +152,7 @@ git checkout main && git branch -D publish
 推送前在 `publish` 分支上（快照构建完成、`push -f` 之前）四条自检必须全部为空（任一非空即停手，不许"先推了再说"）：
 
 ```bash
-git ls-files 'docs/*' | grep -v '^docs/logo/'                                            # 需求文档
+git ls-files 'docs/*' | grep -v '^docs/logo/README配图/'                                  # 需求文档 + logo 非配图资产
 git ls-files | grep -Ei 'agents\.md|claude\.md|(^|/)\.env'                               # 内部指令 / 环境（.env.example 除外）
 git ls-files | grep -E '(^|/)\.(workbuddy|qoder|creative-design|claude|cursor|codex)/'   # AI 工具目录
 git ls-files | grep -E '(^|/)(target|node_modules|dist|build|out|unpackage|coverage)/'   # 构建产物
