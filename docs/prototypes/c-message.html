@@ -3,38 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="心飞到家 C 端消息中心：全部/订单服务/活动通知/系统通知/工单/退款 5 类消息 Tab，消息卡片含图标、标题、摘要、时间与未读红点，支持全部已读与按 Tab 筛选。">
+<meta name="description" content="心飞到家 C 端消息中心：按真机 message.png 对齐的 4 个分类图标入口（订单服务/活动通知/系统通知/在线客服）与「暂无消息」空态；点分类可查看该类示例消息，支持标记已读与清除未读。">
 <title>心飞到家 · 消息中心</title>
 <style>
 /* 心飞到家 · C 端消息中心 · 心飞到家设计语言
- * nav: 顶栏「消息通知」+ 清除未读/消息管理 · signature: 5 类 Tab（横向滑动）+ 分组消息列表
- * 口径：09 §6.2.7 + 30 §9.9 + 14-初始化数据.sql id120-124（M1 唯一口径 5 类） */
+ * 布局基准：reference/screenshots/message.png（09 v1.32 · 第 91 批「也对齐」拍板）
+ * nav: 顶栏「消息通知」+ 清除未读/消息管理 · signature: 1 行 4 列分类图标宫格 + 默认空态
+ * 数据口径仍为 09 §6.2.7 + 30 §9.9 + 14-初始化数据.sql id120-124 五类，
+ * 其中 工单/退款 归入「订单服务」（交易/售后），点分类后按 今天/昨天/更早 分组展示。 */
 @import url("./app.css");
 
 body { background: var(--color-page-bg); }
-.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
+.app { display: flex; flex-direction: column; width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
+/* 评审导航为原型工具层，真机不存在；本页隐藏（同 c-mine.html 口径） */
+.proto-bar { display: none; }
 
 /* 浅绿顶区 */
-.page-head { position: relative; padding: var(--space-md) var(--space-md) 0; background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
+.page-head { position: relative; padding: var(--space-md) var(--space-md) var(--space-lg); background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
 .head-row { display: flex; align-items: center; gap: var(--space-sm); }
 .head-title { position: relative; isolation: isolate; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
 .head-title::after { content: ""; position: absolute; left: -3px; right: -8px; bottom: 3px; height: 15px; border-radius: var(--radius-2xs); background: var(--color-title-underline); z-index: -1; }
-.head-clear { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 30px; padding: 0 var(--space-sm); flex: none; border: 0; border-radius: var(--radius-pill); background: var(--color-accent-soft); color: var(--color-accent-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.head-clear { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 30px; padding: 0 var(--space-sm); flex: none; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-muted); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 .head-manage { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
 .head-manage svg { width: 21px; height: 21px; }
 
-/* 消息分类 Tab（横向滑动） */
-.tabs { position: sticky; top: 0; z-index: var(--z-sticky); display: flex; gap: var(--space-xs); padding: var(--space-sm) var(--space-md) var(--space-sm); background: color-mix(in oklab, var(--color-page-bg) 92%, transparent); backdrop-filter: blur(8px); overflow-x: auto; scrollbar-width: none; }
-.tabs::-webkit-scrollbar { display: none; }
-.tab-btn { flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); height: 36px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; box-shadow: var(--shadow-card); transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
-.tab-btn[aria-pressed="true"] { background: var(--color-accent); color: var(--color-ink-inverse); }
-.tab-btn .tab-badge { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--color-alert-strong); color: var(--color-ink-inverse); font-family: var(--font-num); font-size: 10px; font-weight: 700; line-height: 1; }
-.tab-btn[aria-pressed="true"] .tab-badge { background: rgba(255, 255, 255, 0.35); }
-.tab-btn .tab-badge[hidden] { display: none; }
+/* 分类入口宫格（真机 message.png：白底圆角卡 + 4 个圆形图标，1 行 4 列） */
+.cat-card { margin: 0 var(--space-md); padding: var(--space-md) var(--space-sm); background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); }
+.cat { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: 0; border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); font-weight: 500; cursor: pointer; }
+.cat__disc { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; transition: box-shadow var(--dur-micro) var(--ease-out); }
+.cat__disc svg { width: 26px; height: 26px; }
+/* 圆底用既有底色令牌做柔和径向晕（真机无硬边），不新增色值 */
+.cat--order .cat__disc { background: radial-gradient(circle, var(--color-icon-green-bg) 52%, transparent 78%); color: var(--color-accent); }
+.cat--activity .cat__disc { background: radial-gradient(circle, var(--color-icon-orange-bg) 52%, transparent 78%); color: var(--color-icon-orange); }
+.cat--system .cat__disc { background: radial-gradient(circle, var(--color-icon-teal-bg) 52%, transparent 78%); color: var(--color-accent); }
+.cat--service .cat__disc { background: radial-gradient(circle, var(--color-icon-blue-bg) 52%, transparent 78%); color: var(--color-icon-blue); }
+.cat[aria-pressed="true"] .cat__disc { box-shadow: 0 0 0 2px var(--color-accent); }
 
-/* 消息列表 */
-.msg-list { padding: var(--space-sm) var(--space-md) 0; background: var(--color-paper); margin: 0 var(--space-md); border: 1px solid var(--card-border); border-radius: var(--radius-card) var(--radius-card) 0 0; box-shadow: var(--shadow-card); overflow: hidden; }
+/* 主体：默认空态（真机 message.png）；点分类入口后展示该分类的示例消息列表 */
+.msg-area { flex: 1; display: flex; flex-direction: column; margin: var(--space-md) var(--space-md) 0; }
+.msg-area.is-empty { display: grid; place-items: center; padding-bottom: 64px; }
+.msg-list { padding: var(--space-sm) var(--space-md) 0; background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; }
 .msg-group__label { font-size: var(--text-xs); font-weight: 700; color: var(--color-muted); padding: var(--space-sm) var(--space-xs) var(--space-2xs); }
 .msg-card { display: flex; align-items: flex-start; gap: var(--space-sm); width: 100%; padding: var(--space-md) var(--space-sm) var(--space-md) var(--space-xs); border: 0; border-bottom: 1px solid var(--color-rule); background: transparent; text-align: left; cursor: pointer; }
 .msg-card:last-child { border-bottom: 0; }
@@ -54,10 +64,11 @@ body { background: var(--color-page-bg); }
 .msg-card.is-read .msg-card__dot { display: none; }
 .msg-end { padding: var(--space-md) 0; text-align: center; font-size: var(--text-xs); color: var(--color-muted); }
 
-/* 空态 */
-.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-2xl) var(--space-md); text-align: center; color: var(--color-muted); }
-.empty-state svg { width: 72px; height: 72px; color: var(--color-rule); }
+/* 空态（真机：浅灰实心气泡 + 暂无消息） */
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-2xl); color: var(--color-muted); text-align: center; }
+.empty-state svg { width: 72px; height: 72px; color: var(--color-icon-blue-bg); }
 .empty-state p { font-size: var(--text-md); }
+.msg-list[hidden], .empty-state[hidden] { display: none; }
 
 /* 轻提示 toast（与首页同一套） */
 .toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, 8px); padding: 10px 16px; border-radius: var(--radius-pill); background: oklch(24% 0.02 160 / 0.92); color: oklch(99% 0 0); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -111,17 +122,35 @@ body { background: var(--color-page-bg); }
     </div>
   </header>
 
-  <!-- 5 类 Tab（M1 唯一口径：全部 + 订单服务/活动通知/系统通知/工单/退款） -->
-  <nav class="tabs" aria-label="消息分类">
-    <button class="tab-btn" type="button" data-tab="all" aria-pressed="true">全部<span class="tab-badge" id="badgeAll" hidden>0</span></button>
-    <button class="tab-btn" type="button" data-tab="order">订单服务<span class="tab-badge" id="badgeOrder" hidden>0</span></button>
-    <button class="tab-btn" type="button" data-tab="activity">活动通知<span class="tab-badge" id="badgeActivity" hidden>0</span></button>
-    <button class="tab-btn" type="button" data-tab="system">系统通知<span class="tab-badge" id="badgeSystem" hidden>0</span></button>
-    <button class="tab-btn" type="button" data-tab="ticket">工单<span class="tab-badge" id="badgeTicket" hidden>0</span></button>
-    <button class="tab-btn" type="button" data-tab="refund">退款<span class="tab-badge" id="badgeRefund" hidden>0</span></button>
-  </nav>
+  <!-- 分类入口（真机 message.png：白底圆角卡 · 1 行 4 列图标宫格） -->
+  <section class="cat-card" aria-label="消息分类">
+    <div class="cat-grid">
+      <button class="cat cat--order" type="button" data-cat="order" aria-pressed="false">
+        <span class="cat__disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 6.4V4.6a1.2 1.2 0 0 1 2.4 0v1.8M13.2 6.4V4.6a1.2 1.2 0 0 1 2.4 0v1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><rect x="5.4" y="5.8" width="13.2" height="14" rx="4.2" fill="currentColor"/><rect x="8.4" y="9.9" width="7.2" height="2.1" rx="1.05" fill="var(--color-paper)"/><circle cx="9.5" cy="15.4" r="1.15" fill="var(--color-paper)"/><circle cx="14.5" cy="15.4" r="1.15" fill="var(--color-paper)"/></svg></span>
+        订单服务
+      </button>
+      <button class="cat cat--activity" type="button" data-cat="activity" aria-pressed="false">
+        <span class="cat__disc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.2" y="5.4" width="13.6" height="4.3" rx="2.15" fill="currentColor"/><rect x="5.2" y="14.3" width="13.6" height="4.3" rx="2.15" fill="currentColor"/><rect x="8.9" y="8.6" width="6.2" height="6.8" rx="1" fill="currentColor"/><path d="M12 8.2v7.6" stroke="var(--color-paper)" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        活动通知
+      </button>
+      <button class="cat cat--system" type="button" data-cat="system" aria-pressed="false">
+        <span class="cat__disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 19.6 7.6v8.8L12 20.8 4.4 16.4V7.6L12 3.2Z" fill="currentColor"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="var(--color-paper)" stroke-width="2"/></svg></span>
+        系统通知
+      </button>
+      <button class="cat cat--service" type="button" data-cat="service" aria-pressed="false">
+        <span class="cat__disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2c-4.8 0-8.6 3.3-8.6 7.4 0 2.4 1.3 4.5 3.4 5.9L6.4 20l3.7-1.9c.6.1 1.3.2 1.9.2 4.8 0 8.6-3.3 8.6-7.4S16.8 4.2 12 4.2Z" fill="currentColor"/><path d="M8.6 11.9a4.3 4.3 0 0 0 6.8 0" stroke="var(--color-paper)" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></span>
+        在线客服
+      </button>
+    </div>
+  </section>
 
-  <div class="msg-list" id="msgList"></div>
+  <section class="msg-area is-empty" id="msgArea" aria-label="消息列表">
+    <div class="msg-list" id="msgList" hidden></div>
+    <div class="empty-state" id="emptyState">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 12c-14.4 0-26 9.6-26 21.5 0 6.7 3.8 12.7 9.7 16.7L18 60l11.6-5.1c2 .3 4.2.5 6.4.5 14.4 0 26-9.6 26-21.5S50.4 12 36 12Z" fill="currentColor"/><circle cx="27" cy="32" r="3.1" fill="var(--color-paper)"/><circle cx="36" cy="32" r="3.1" fill="var(--color-paper)"/><circle cx="45" cy="32" r="3.1" fill="var(--color-paper)"/></svg>
+      <p>暂无消息</p>
+    </div>
+  </section>
 
 </main>
 
@@ -181,7 +210,9 @@ body { background: var(--color-page-bg); }
     refund: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M19.8 2.8v4.2h-4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   var GROUP_ORDER = ['今天', '昨天', '更早'];
-  var TAB_NAMES = { all: '消息', order: '订单服务', activity: '活动通知', system: '系统通知', ticket: '工单', refund: '退款' };
+  /* 真机 4 个分类入口；订单服务含交易/售后三类（order/ticket/refund），保留 09 §6.2.7 五类数据口径 */
+  var CAT_NAMES = { order: '订单服务', activity: '活动通知', system: '系统通知', service: '在线客服' };
+  var CAT_TYPES = { order: ['order', 'ticket', 'refund'], activity: ['activity'], system: ['system'], service: [] };
 
   var messages = [
     { id: 'o1', type: 'order', title: '服务完成，待您验收', summary: '技师已完成服务，请在 24h 内确认验收（G9 双确认）', time: '今天 16:12', group: '今天', unread: true },
@@ -196,21 +227,21 @@ body { background: var(--color-page-bg); }
     { id: 'r2', type: 'refund', title: '退款申请已提交', summary: '您的退款申请已提交，预计 2 小时内完成审核', time: '3 天前', group: '更早', unread: false }
   ];
 
-  var currentTab = 'all';
+  /* null = 未选中任何分类 → 真机空态「暂无消息」 */
+  var currentCat = null;
   var elList = document.getElementById('msgList');
+  var elArea = document.getElementById('msgArea');
+  var elEmpty = document.getElementById('emptyState');
 
-  function unreadCount(type) {
-    return messages.filter(function (m) { return m.unread && (type === 'all' || m.type === type); }).length;
+  function unreadCount() {
+    return messages.filter(function (m) { return m.unread; }).length;
   }
 
-  function renderBadges() {
-    var map = { all: 'badgeAll', order: 'badgeOrder', activity: 'badgeActivity', system: 'badgeSystem', ticket: 'badgeTicket', refund: 'badgeRefund' };
-    Object.keys(map).forEach(function (t) {
-      var n = unreadCount(t);
-      var el = document.getElementById(map[t]);
-      el.textContent = n;
-      el.hidden = n === 0;
-    });
+  function showEmpty(text) {
+    elArea.classList.add('is-empty');
+    elList.hidden = true;
+    elEmpty.hidden = false;
+    elEmpty.querySelector('p').textContent = text;
   }
 
   function cardHtml(m) {
@@ -232,11 +263,10 @@ body { background: var(--color-page-bg); }
   }
 
   function renderList() {
-    var items = messages.filter(function (m) { return currentTab === 'all' || m.type === currentTab; });
-    if (items.length === 0) {
-      elList.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5a2 2 0 0 1-2 2H8l-4 3v-13a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="9" cy="11.5" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11.5" r="1.1" fill="currentColor"/><circle cx="16" cy="11.5" r="1.1" fill="currentColor"/></svg><p>暂无' + TAB_NAMES[currentTab] + '消息</p></div>';
-      return;
-    }
+    if (!currentCat) { showEmpty('暂无消息'); return; }
+    var types = CAT_TYPES[currentCat];
+    var items = messages.filter(function (m) { return types.indexOf(m.type) !== -1; });
+    if (items.length === 0) { showEmpty('暂无' + CAT_NAMES[currentCat] + '消息'); return; }
     var html = '';
     GROUP_ORDER.forEach(function (g) {
       var group = items.filter(function (m) { return m.group === g; });
@@ -246,13 +276,15 @@ body { background: var(--color-page-bg); }
     });
     html += '<p class="msg-end">没有更多了</p>';
     elList.innerHTML = html;
+    elArea.classList.remove('is-empty');
+    elEmpty.hidden = true;
+    elList.hidden = false;
 
     elList.querySelectorAll('.msg-card').forEach(function (card) {
       card.addEventListener('click', function () {
         var m = messages.filter(function (x) { return x.id === card.dataset.id; })[0];
         if (m && m.unread) {
           m.unread = false;
-          renderBadges();
           renderList();
           say('已标记为已读');
         }
@@ -260,12 +292,14 @@ body { background: var(--color-page-bg); }
     });
   }
 
-  /* Tab 切换 */
-  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+  /* 分类宫格：再次点击取消选中 → 回到真机空态；在线客服为后续版本入口 */
+  document.querySelectorAll('.cat').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      currentTab = btn.dataset.tab;
-      document.querySelectorAll('.tab-btn').forEach(function (b) {
-        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      var cat = btn.dataset.cat;
+      if (cat === 'service') { say('在线客服在后续版本开放'); return; }
+      currentCat = (currentCat === cat) ? null : cat;
+      document.querySelectorAll('.cat').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.cat === currentCat ? 'true' : 'false');
       });
       renderList();
     });
@@ -273,10 +307,9 @@ body { background: var(--color-page-bg); }
 
   /* 全部已读 */
   document.getElementById('btnClear').addEventListener('click', function () {
-    var n = unreadCount('all');
+    var n = unreadCount();
     if (n === 0) { say('暂无未读消息可清除'); return; }
     messages.forEach(function (m) { m.unread = false; });
-    renderBadges();
     renderList();
     say('已清除 ' + n + ' 条未读消息');
   });
@@ -295,7 +328,6 @@ body { background: var(--color-page-bg); }
     });
   });
 
-  renderBadges();
   renderList();
 })();
 </script>
