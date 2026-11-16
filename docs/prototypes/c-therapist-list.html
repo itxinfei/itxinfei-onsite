@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家 C 端技师列表页（搜索结果）：顶栏搜索与筛选、筛选 chip 条、技师卡列表与空态。">
+<title>心飞到家 · 技师列表</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
+<style>
+/* 心飞到家 · 技师列表页 · 心飞到家设计语言
+ * nav: 返回+搜索+筛选顶栏 · signature: 筛选 chip 条 + 技师卡列表
+ * 对齐 09 §2.5 + 37 §1 高密度布局 */
+
+body { background: var(--color-page-bg); }
+.app {
+  width: 100%; max-width: var(--mobile); margin-inline: auto;
+  background: var(--color-page-bg); padding-bottom: var(--space-xl); min-height: 100dvh;
+}
+@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
+
+/* ============ 顶栏：返回 + 搜索 + 筛选 ============ */
+.page-head {
+  position: sticky; top: 0; z-index: var(--z-sticky);
+  display: flex; align-items: center; gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-paper); border-bottom: 1px solid var(--color-rule);
+}
+.head-back { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; }
+.head-back svg { width: 22px; height: 22px; }
+
+.search-box {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-xs);
+  min-height: 36px; padding: 0 var(--space-sm); border-radius: var(--radius-pill);
+  background: var(--color-paper-3); color: var(--color-muted); text-decoration: none; font-size: var(--text-sm);
+}
+.search-box svg { flex: none; width: 16px; height: 16px; }
+.search-box__near { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-accent-ink); font-weight: 600; font-size: var(--text-xs); }
+
+.filter-btn { flex: none; position: relative; display: inline-flex; align-items: center; gap: var(--space-2xs); height: 34px; padding: 0 var(--space-sm); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.filter-btn svg { width: 16px; height: 16px; }
+.filter-btn__dot { position: absolute; top: var(--space-2xs); right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--color-alert-strong); }
+
+/* ============ 排序条 ============ */
+.sort-bar { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--space-md); overflow-x: auto; scrollbar-width: none; background: var(--color-paper); border-bottom: 1px solid var(--color-rule); }
+.sort-bar::-webkit-scrollbar { display: none; }
+.sort-item { flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); height: 30px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 500; cursor: pointer; white-space: nowrap; }
+.sort-item[aria-pressed="true"] { color: var(--color-accent-ink); font-weight: 700; }
+.sort-item[aria-pressed="true"]::after { content: ""; display: block; width: 100%; height: 2px; margin-top: 3px; border-radius: 2px; background: var(--color-accent); }
+.sort-item svg { width: 12px; height: 12px; }
+
+/* ============ 筛选 chip 条 ============ */
+.filter-chips { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-md); overflow-x: auto; scrollbar-width: none; background: var(--color-page-bg); }
+.filter-chips::-webkit-scrollbar { display: none; }
+.chip--sm { min-height: 26px; font-size: var(--text-xs); }
+
+/* ============ 技师卡列表 ============ */
+.list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) 0; }
+.therapist-card {
+  display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md);
+  background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+}
+.therapist-card__avatar { position: relative; flex: none; width: 64px; height: 64px; border-radius: var(--radius-sm); overflow: hidden; background: var(--color-accent-soft); }
+.therapist-card__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.therapist-card__online { position: absolute; right: var(--space-2xs); bottom: var(--space-2xs); width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--color-paper); background: var(--color-accent); }
+.therapist-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.tc-top { display: flex; align-items: center; gap: var(--space-xs); }
+.tc-name { font-size: var(--text-md); font-weight: 800; color: var(--color-ink-deep); }
+.tc-level { padding: 1px 6px; border-radius: var(--radius-2xs); background: var(--color-gold); color: var(--color-gold-ink); font-size: var(--text-2xs); font-weight: 600; }
+.tc-level--expert { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.tc-rating { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-3xs); font-family: var(--font-num); font-size: var(--text-sm); font-weight: 700; color: var(--color-alert-strong); }
+.tc-rating svg { width: 13px; height: 13px; color: var(--color-star); }
+
+.tc-stats { display: flex; align-items: center; gap: var(--space-xs); margin-top: 3px; font-size: var(--text-xs); color: var(--color-muted); }
+.tc-stats .dot-sep { opacity: 0.5; }
+.tc-stats b { color: var(--color-ink-2); font-weight: 600; }
+
+.tc-distance { display: inline-flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-accent-deep); }
+.tc-distance svg { width: 12px; height: 12px; }
+
+.tc-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-top: var(--space-xs); }
+.tc-skill-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-top: var(--space-2xs); }
+
+.tc-review { margin-top: 6px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.4; }
+.tc-review::before { content: "「"; color: var(--color-rule-strong); }
+.tc-review::after { content: "」"; color: var(--color-rule-strong); }
+
+.tc-slots { display: flex; align-items: center; gap: var(--space-xs); margin-top: 6px; font-size: var(--text-xs); color: var(--color-ink-2); }
+.tc-slots svg { width: 12px; height: 12px; color: var(--color-warn); }
+
+.tc-foot { display: flex; align-items: center; margin-top: auto; padding-top: var(--space-xs); }
+.tc-price { display: flex; align-items: baseline; gap: var(--space-3xs); }
+.tc-price b { font-family: var(--font-num); font-size: var(--text-lg); font-weight: 800; color: var(--color-alert-cta); }
+.tc-price small { font-size: var(--text-2xs); color: var(--color-muted); }
+.tc-foot .btn { margin-left: auto; min-height: 34px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-sm); background: var(--color-cta-grad); color: var(--color-on-accent); font-size: var(--text-sm); font-weight: 600; }
+
+/* ============ 空态 ============ */
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-3xl) var(--space-md); text-align: center; color: var(--color-muted); }
+.empty-state svg { width: 64px; height: 64px; color: var(--color-rule); }
+.empty-state p { font-size: var(--text-md); }
+.empty-state .btn { margin-top: var(--space-sm); min-height: 36px; padding: 0 var(--space-lg); }
+
+/* ============ 加载更多 ============ */
+.load-more { display: flex; justify-content: center; align-items: center; gap: var(--space-xs); padding: var(--space-md) 0; font-size: var(--text-xs); color: var(--color-muted); }
+.load-more svg { width: 14px; height: 14px; animation: spin 700ms linear infinite; }
+
+@media (prefers-reduced-motion: reduce) { .load-more svg { animation: none; } }
+
+/* 触控热区扩展锚定：chip 在本页为 static，伪元素会飞到远祖先 → 补 relative（无偏移、零视觉变化） */
+.chip { position: relative; }
+</style>
+</head>
+<body>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-35" viewBox="0 0 24 24" fill="none"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></symbol><symbol id="i-16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-03" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.3 6.6.8-4.9 4.5 1.3 6.5L12 17.8 6.1 20.6l1.3-6.5L2.5 9.6l6.6-.8L12 2.5Z"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.7"/></symbol><symbol id="i-40" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-46" viewBox="0 0 24 24" fill="none"><path d="M13 3a9 9 0 0 0-9 9H1l3.5 4L8 12a9 9 0 1 0 5-8.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol><symbol id="i-56" viewBox="0 0 24 24" fill="none"><path d="M12 5v14m-6-6 6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-65" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></symbol></svg>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
+  <a href="index.html">总览</a>
+  <details class="proto-group" name="proto-nav">
+    <summary>C 端</summary>
+    <div class="proto-menu">
+      <a href="c-home.html">C 端首页</a>
+      <a href="c-launch.html">启动页</a>
+      <a href="c-wechat-login.html">微信登录</a>
+      <a href="c-login.html">登录</a>
+      <a href="c-discover.html">发现</a>
+      <a href="c-merchants.html">商户</a>
+      <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
+      <a href="c-therapist-list.html" aria-current="page">技师列表</a>
+      <a href="c-therapist-detail.html">技师详情</a>
+      <a href="c-service-detail.html">项目详情</a>
+      <a href="c-booking.html">预约下单</a>
+      <a href="c-order-list.html">订单列表</a>
+      <a href="c-order-detail.html">订单详情</a>
+      <a href="c-review.html">评价</a>
+      <a href="c-complaint.html">投诉工单</a>
+      <a href="c-refund.html">退款申请</a>
+      <a href="c-scene.html">服务场景</a>
+      <a href="c-night-rule.html">夜间校验</a>
+      <a href="c-confirm.html">验收双确认</a>
+      <a href="c-emergency-contact.html">紧急联系人</a>
+      <a href="c-message.html">消息</a>
+      <a href="c-mine.html">我的</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>技师端</summary>
+    <div class="proto-menu">
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
+      <a href="t-schedule.html">排班日历</a>
+      <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>商户端</summary>
+    <div class="proto-menu">
+      <a href="merchant.html">商户端</a>
+      <a href="m-login.html">商户登录</a>
+      <a href="m-technician.html">技师管理</a>
+      <a href="m-orders.html">订单派单</a>
+      <a href="m-finance.html">财务报表</a>
+      <a href="m-contract.html">合同签署</a>
+      <a href="m-empower.html">商户赋能</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>运营端</summary>
+    <div class="proto-menu">
+      <a href="operator.html">运营端</a>
+      <a href="o-login.html">运营登录</a>
+      <a href="o-merchant-audit.html">商户审核</a>
+      <a href="o-dispatch.html">派单监控</a>
+      <a href="o-marketing.html">营销配置</a>
+      <a href="o-rbac.html">角色权限</a>
+      <a href="o-insurance.html">保单管理</a>
+      <a href="o-alert.html">预警队列</a>
+      <a href="o-event.html">验收事件</a>
+    </div>
+  </details>
+  <a href="states.html">状态</a>
+</nav>
+
+<main class="app" aria-label="心飞到家技师列表页">
+
+  <!-- A 顶栏：返回 + 搜索框 + 筛选入口 -->
+  <header class="page-head">
+    <button class="head-back" type="button" aria-label="返回" data-tip="返回上一页">
+      <svg class="icon" aria-hidden="true"><use href="#i-40"/></svg>
+    </button>
+    <a class="search-box" href="#search">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>搜索技师或商圈</span>
+      <span class="search-box__near">
+        <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-65"/></svg>
+        附近
+      </span>
+    </a>
+    <button class="filter-btn" type="button" data-tip="筛选：距离/评分/等级/标签，弹出筛选面板" id="filter-btn">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5.5h18M6 12h12M9.5 18.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      筛选
+      <span class="filter-btn__dot" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <!-- C 排序条 -->
+  <div class="sort-bar" aria-label="排序方式">
+    <button class="sort-item" type="button" aria-pressed="true" data-tip="综合排序：等级 + 评分 + 距离">综合</button>
+    <button class="sort-item" type="button" data-tip="按距离从近到远排序">距离
+      <svg class="icon" aria-hidden="true"><use href="#i-56"/></svg>
+    </button>
+    <button class="sort-item" type="button" data-tip="按评分从高到低排序">评分
+      <svg class="icon" aria-hidden="true"><use href="#i-56"/></svg>
+    </button>
+    <button class="sort-item" type="button" data-tip="按好评率排序">好评率</button>
+    <button class="sort-item" type="button" data-tip="按接单量从高到低排序">接单量</button>
+    <button class="sort-item" type="button" data-tip="90 天内注册且评分 4.0 以上的新人技师">新人</button>
+  </div>
+
+  <!-- D 筛选 chip 条 -->
+  <div class="filter-chips" aria-label="筛选条件">
+    <button class="chip chip--sm" type="button" aria-pressed="true" data-tip="5km 内技师">5km 内</button>
+    <button class="chip chip--sm" type="button" data-tip="评分 4.8 以上">4.8 分以上</button>
+    <button class="chip chip--sm" type="button" data-tip="今日可约">今日可约</button>
+    <button class="chip chip--sm" type="button" aria-pressed="true" data-tip="只看在线技师">只看在线</button>
+    <button class="chip chip--sm" type="button" data-tip="等级筛选：新人/资深/专家/金牌">等级 ▼</button>
+    <button class="chip chip--sm" type="button" data-tip="标签筛选：红牌/好评王/新人/超人气">标签 ▼</button>
+  </div>
+
+  <!-- 技师卡列表 -->
+  <div class="list">
+
+    <!-- 技师卡 #1 -->
+    <article class="therapist-card" data-tip="点击进入技师详情页">
+      <div class="therapist-card__avatar">
+        <img src="assets/avatars/tech-senior.jpg" alt="王师傅">
+        <span class="therapist-card__online" aria-label="在线"></span>
+      </div>
+      <div class="therapist-card__body">
+        <div class="tc-top">
+          <span class="tc-name">王师傅</span>
+          <span class="tc-level">金牌</span>
+          <span class="tc-rating">
+            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
+            4.9
+          </span>
+        </div>
+        <div class="tc-stats">
+          <span>从业 <b>8 年</b></span>
+          <span class="dot-sep">·</span>
+          <span>已接 <b>2,341 单</b></span>
+          <span class="dot-sep">·</span>
+          <span>好评 <b>98%</b></span>
+        </div>
+        <span class="tc-distance">
+          <svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>
+          距您 0.8km · 预计 12min 到达
+        </span>
+        <div class="tc-tags">
+          <span class="tag tag--alert">红牌技师</span>
+          <span class="tag tag--brand">实名认证</span>
+          <span class="tag">本月 TOP1</span>
+        </div>
+        <div class="tc-skill-tags">
+          <span class="tag">肩颈专精</span>
+          <span class="tag">女客推荐</span>
+        </div>
+        <p class="tc-review">手法专业，力道适中，推荐</p>
+        <div class="tc-slots">
+          <svg class="icon" aria-hidden="true"><use href="#i-46"/></svg>
+          今晚 19:00 / 20:30 可约
+        </div>
+        <div class="tc-foot">
+          <div class="tc-price"><b>¥168</b><small>起</small></div>
+          <button class="btn" type="button" data-tip="跳转预约下单页">立即预约</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- 技师卡 #2 -->
+    <article class="therapist-card" data-tip="点击进入技师详情页">
+      <div class="therapist-card__avatar">
+        <img src="assets/avatars/tech-expert.jpg" alt="李师傅">
+        <span class="therapist-card__online" aria-label="在线"></span>
+      </div>
+      <div class="therapist-card__body">
+        <div class="tc-top">
+          <span class="tc-name">李师傅</span>
+          <span class="tc-level tc-level--expert">专家</span>
+          <span class="tc-rating">
+            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
+            4.8
+          </span>
+        </div>
+        <div class="tc-stats">
+          <span>从业 <b>6 年</b></span>
+          <span class="dot-sep">·</span>
+          <span>已接 <b>1,856 单</b></span>
+          <span class="dot-sep">·</span>
+          <span>好评 <b>96%</b></span>
+        </div>
+        <span class="tc-distance">
+          <svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>
+          距您 1.2km · 预计 18min 到达
+        </span>
+        <div class="tc-tags">
+          <span class="tag tag--brand">实名认证</span>
+          <span class="tag">好评王</span>
+        </div>
+        <div class="tc-skill-tags">
+          <span class="tag">全身推拿</span>
+          <span class="tag">精油 SPA</span>
+        </div>
+        <p class="tc-review">手法很稳，全程很放松，会回购</p>
+        <div class="tc-slots">
+          <svg class="icon" aria-hidden="true"><use href="#i-46"/></svg>
+          今晚 20:00 / 21:30 可约
+        </div>
+        <div class="tc-foot">
+          <div class="tc-price"><b>¥198</b><small>起</small></div>
+          <button class="btn" type="button" data-tip="跳转预约下单页">立即预约</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- 技师卡 #3 -->
+    <article class="therapist-card" data-tip="点击进入技师详情页">
+      <div class="therapist-card__avatar">
+        <img src="assets/avatars/tech-care.jpg" alt="张师傅">
+        <span class="therapist-card__online" aria-label="在线"></span>
+      </div>
+      <div class="therapist-card__body">
+        <div class="tc-top">
+          <span class="tc-name">张师傅</span>
+          <span class="tc-level tc-level--expert">专家</span>
+          <span class="tc-rating">
+            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
+            4.7
+          </span>
+        </div>
+        <div class="tc-stats">
+          <span>从业 <b>5 年</b></span>
+          <span class="dot-sep">·</span>
+          <span>已接 <b>1,203 单</b></span>
+          <span class="dot-sep">·</span>
+          <span>好评 <b>95%</b></span>
+        </div>
+        <span class="tc-distance">
+          <svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>
+          距您 1.8km · 预计 22min 到达
+        </span>
+        <div class="tc-tags">
+          <span class="tag tag--brand">实名认证</span>
+        </div>
+        <div class="tc-skill-tags">
+          <span class="tag">足疗</span>
+          <span class="tag">头部减压</span>
+        </div>
+        <p class="tc-review">足底手法很好，做完很解乏</p>
+        <div class="tc-slots">
+          <svg class="icon" aria-hidden="true"><use href="#i-46"/></svg>
+          今晚 19:30 / 21:00 可约
+        </div>
+        <div class="tc-foot">
+          <div class="tc-price"><b>¥128</b><small>起</small></div>
+          <button class="btn" type="button" data-tip="跳转预约下单页">立即预约</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- 加载更多 -->
+    <div class="load-more">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      上拉加载更多 · 已加载 3 / 23 位技师
+    </div>
+  </div>
+
+  <!-- 空态（切换条件无结果时展示） -->
+  <div class="empty-state" hidden id="emptyState">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12h7M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <p>该服务 5km 内暂无技师<br>试试扩大搜索范围？</p>
+    <button class="btn btn--primary" type="button" data-tip="扩大搜索范围至 10km">扩大至 10km</button>
+  </div>
+
+</main>
+
+<script>
+(function () {
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  var timer = null;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('is-on'); }, 1900);
+  }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); say(el.dataset.tip); });
+  });
+  // 排序项切换
+  document.querySelectorAll('.sort-item').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.sort-item').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      btn.setAttribute('aria-pressed', 'true');
+    });
+  });
+  // 筛选 chip 切换
+  document.querySelectorAll('.filter-chips .chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      chip.classList.toggle('is-on');
+      chip.setAttribute('aria-pressed', chip.classList.contains('is-on') ? 'true' : 'false');
+    });
+  });
+})();
+</script>
+
+<nav class="tabbar" aria-label="底部导航">
+  <button class="tab" type="button" data-page="c-home.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-36"/></svg>
+    </span>
+    首页
+  </button>
+  <button class="tab" type="button" data-page="c-discover.html" aria-current="page">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
+    </span>
+    发现
+  </button>
+  <button class="tab__cta" type="button" data-page="c-merchants.html" aria-label="查看商户">
+    <span class="cta-disc">预约</span>
+  </button>
+  <button class="tab" type="button" data-page="c-message.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-35"/></svg>
+    </span>
+    消息
+  </button>
+  <button class="tab" type="button" data-page="c-mine.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-16"/></svg>
+    </span>
+    我的
+  </button>
+</nav>
+
+<style>/* TabBar 注入：底部预留（同 c-message 92px 口径） */
+.app { padding-bottom: 92px; }</style>
+
+<script>
+(function () {
+  document.querySelectorAll('.tabbar .tab, .tabbar .tab__cta').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var page = t.dataset.page;
+      if (page) { location.href = page; }
+    });
+  });
+})();
+</script>
+</body>
+</html>

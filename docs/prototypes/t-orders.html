@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家技师端订单中心：待处理/进行中/已完成/已取消四态切换，订单卡含状态快捷操作（38 §3）。">
+<title>心飞到家 · 技师端·订单中心</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
+<style>
+/* 心飞到家 · 技师端订单中心 · 心飞到家设计语言 v2.3
+ * 依据 docs/38 §3：顶 Tab + 订单列表；4-Tab 状态映射 25 号主态 */
+
+body { background: var(--color-page-bg); }
+.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
+@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
+
+/* 顶栏（38 §3.2：页面标题 + 搜索用户） */
+.tt-header { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md); background: var(--color-accent-gradient); color: var(--color-ink-inverse); }
+.tt-header__title { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
+.tt-header .spacer { flex: 1; }
+.tt-search { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: color-mix(in oklab, var(--color-ink-inverse) 15%, transparent); color: var(--color-ink-inverse); cursor: pointer; }
+.tt-search svg { width: 20px; height: 20px; }
+
+/* 订单 4-Tab（38 §3.1：待处理/进行中/已完成/已取消） */
+.seg { display: flex; gap: var(--space-2xs); padding: var(--space-sm) var(--space-md); background: var(--color-paper); border-bottom: 1px solid var(--color-rule); }
+.seg-tab { position: relative; flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: var(--space-3xs); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 500; cursor: pointer; }
+.seg-tab.is-on { background: var(--color-accent-soft); color: var(--color-accent-ink); font-weight: 700; }
+.seg-tab__count { min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 var(--space-3xs); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-ink-inverse); font-size: var(--text-2xs); font-weight: 700; }
+
+/* 订单卡（38 §3.4） */
+.ocard { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-card); box-shadow: var(--shadow-pin); }
+.ocard__top { display: flex; align-items: center; gap: var(--space-xs); }
+.ocard__state { flex: none; display: inline-flex; align-items: center; gap: var(--space-3xs); color: var(--color-accent-deep); font-size: var(--text-xs); font-weight: 700; }
+.ocard__state svg { width: 14px; height: 14px; }
+.ocard__price { margin-left: auto; font-family: var(--font-num); font-size: var(--text-lg); font-weight: 800; color: var(--color-alert-cta); }
+.ocard__name { margin-top: var(--space-2xs); font-size: var(--text-md); font-weight: 700; color: var(--color-ink); }
+.ocard__meta { margin-top: var(--space-3xs); display: flex; flex-direction: column; gap: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); }
+.ocard__meta span { display: inline-flex; align-items: center; gap: var(--space-3xs); }
+.ocard__meta svg { width: 13px; height: 13px; flex: none; }
+.ocard__note { margin-top: var(--space-2xs); padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-xs); background: var(--color-page-bg); font-size: var(--text-xs); color: var(--color-ink-2); }
+.ocard__acts { margin-top: var(--space-sm); display: flex; justify-content: flex-end; gap: var(--space-xs); }
+.ocard__acts .btn { min-height: 34px; padding: 0 var(--space-md); font-size: var(--text-xs); }
+.ocard__acts .btn--primary { min-height: 34px; }
+.ocard--done .ocard__state { color: var(--color-success); }
+
+/* 分节间距口径：全页 12px（§1.4.22） */
+</style>
+</head>
+<body>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
+  <a href="index.html">总览</a>
+  <details class="proto-group" name="proto-nav">
+    <summary>C 端</summary>
+    <div class="proto-menu">
+      <a href="c-home.html" aria-current="page">C 端首页</a>
+      <a href="c-launch.html">启动页</a>
+      <a href="c-wechat-login.html">微信登录</a>
+      <a href="c-login.html">登录</a>
+      <a href="c-discover.html">发现</a>
+      <a href="c-merchants.html">商户</a>
+      <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
+      <a href="c-therapist-list.html">技师列表</a>
+      <a href="c-therapist-detail.html">技师详情</a>
+      <a href="c-service-detail.html">项目详情</a>
+      <a href="c-booking.html">预约下单</a>
+      <a href="c-order-list.html">订单列表</a>
+      <a href="c-order-detail.html">订单详情</a>
+      <a href="c-review.html">评价</a>
+      <a href="c-complaint.html">投诉工单</a>
+      <a href="c-refund.html">退款申请</a>
+      <a href="c-scene.html">服务场景</a>
+      <a href="c-night-rule.html">夜间校验</a>
+      <a href="c-confirm.html">验收双确认</a>
+      <a href="c-emergency-contact.html">紧急联系人</a>
+      <a href="c-message.html">消息</a>
+      <a href="c-mine.html">我的</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>技师端</summary>
+    <div class="proto-menu">
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html" aria-current="page">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
+      <a href="t-schedule.html">排班日历</a>
+      <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>商户端</summary>
+    <div class="proto-menu">
+      <a href="merchant.html">商户端</a>
+      <a href="m-login.html">商户登录</a>
+      <a href="m-technician.html">技师管理</a>
+      <a href="m-orders.html">订单派单</a>
+      <a href="m-finance.html">财务报表</a>
+      <a href="m-contract.html">合同签署</a>
+      <a href="m-empower.html">商户赋能</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>运营端</summary>
+    <div class="proto-menu">
+      <a href="operator.html">运营端</a>
+      <a href="o-login.html">运营登录</a>
+      <a href="o-merchant-audit.html">商户审核</a>
+      <a href="o-dispatch.html">派单监控</a>
+      <a href="o-marketing.html">营销配置</a>
+      <a href="o-rbac.html">角色权限</a>
+      <a href="o-insurance.html">保单管理</a>
+      <a href="o-alert.html">预警队列</a>
+      <a href="o-event.html">验收事件</a>
+    </div>
+  </details>
+  <a href="states.html">状态</a>
+</nav>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none"><path d="M4 9.5 6 4h12l2 5.5M4 9.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9.5M4 9.5h16" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 20v-5h6v5" stroke="currentColor" stroke-width="1.6"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24" fill="none"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h13A2.5 2.5 0 0 1 21 8.5v1a2.5 2.5 0 0 0 0 5v1a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 15.5v-1a2.5 2.5 0 0 0 0-5v-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 6v12" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2.4"/></symbol><symbol id="i-47" viewBox="0 0 24 24" fill="none"><path d="M12 3.5 21 20H3L12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.3 19a2 2 0 0 0 3.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 5 5 9-11" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v6c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<div class="app">
+  <header class="tt-header">
+    <h1 class="tt-header__title">订单中心</h1>
+    <span class="spacer"></span>
+    <button class="tt-search" type="button" aria-label="搜索用户" data-tip="搜索用户（后续版本接入）"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+  </header>
+
+  <nav class="seg" aria-label="订单状态切换">
+    <button class="seg-tab is-on" type="button" aria-current="true">待处理 <span class="seg-tab__count">2</span></button>
+    <button class="seg-tab" type="button">进行中</button>
+    <button class="seg-tab" type="button">已完成</button>
+    <button class="seg-tab" type="button">已取消</button>
+  </nav>
+
+  <main>
+    <article class="ocard">
+      <div class="ocard__top">
+        <span class="ocard__state"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>待接单</span>
+        <span class="ocard__price">¥168</span>
+      </div>
+      <p class="ocard__name">全身推拿 90min · 10/27 周四 14:00</p>
+      <div class="ocard__meta">
+        <span><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>张先生 · 138****8888</span>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-36"/></svg>武汉市洪山区珞狮路 18 号</span>
+      </div>
+      <p class="ocard__note">备注：肩颈重点，力道适中</p>
+      <div class="ocard__acts">
+        <button class="btn btn--quiet" type="button" data-tip="拒绝需选择理由（路程远 / 时间冲突 / 用户要求不合理）→ reject 2→1 回待接单池，通知商户重新指派 · 25 §2.1">拒绝</button>
+        <button class="btn btn--primary" type="button" data-tip="立即接单：accept 2→2 自环确认（无应答倒计时、无超时自动转派 · 25 §2.1）· POST /therapist/order/{orderNo}/accept">立即接单</button>
+      </div>
+    </article>
+
+    <article class="ocard">
+      <div class="ocard__top">
+        <span class="ocard__state"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>服务中</span>
+        <span class="ocard__price">¥298</span>
+      </div>
+      <p class="ocard__name">肩颈推拿 60min · 10/27 周四 16:30</p>
+      <div class="ocard__meta">
+        <span><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>李女士 · 139****6666</span>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-36"/></svg>武汉市武昌区中南路 88 号</span>
+      </div>
+      <div class="ocard__acts">
+        <button class="btn btn--quiet" type="button" data-tip="到达打卡：GPS 围栏 ≤300m，未达标阻断并提示距离 · POST /therapist/order/{orderNo}/arrive">到达打卡</button>
+        <button class="btn btn--quiet" type="button" data-tip="联系用户：拉起微信虚拟号（中间号模式，08 §3.5）">联系用户</button>
+        <button class="btn btn--quiet" type="button" data-tip="加钟：发起 extend 生成补差价单，待用户 extend-confirm 支付生效（08 §3.5，无 add-time 接口）· 仅服务中态可点">加钟</button>
+        <button class="btn btn--quiet" type="button" data-tip="SOS 一键报警：长按 3s 锁定订单 + 证据快照 + 紧急联系人短信 + 运营 5min 响应 → 9 售后中（31 §4.6）">一键报警</button>
+      </div>
+    </article>
+
+    <article class="ocard ocard--done">
+      <div class="ocard__top">
+        <span class="ocard__state"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>已完成</span>
+        <span class="ocard__price">¥168</span>
+      </div>
+      <p class="ocard__name">足疗 60min · 10/26 周三 15:00</p>
+      <div class="ocard__meta">
+        <span><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>王先生 · 137****2222</span>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-36"/></svg>武汉市洪山区街道口 6 号</span>
+      </div>
+      <div class="ocard__acts">
+        <button class="btn btn--quiet" type="button" data-tip="订单详情（7→8→13 收入链路，29 号）">查看详情</button>
+      </div>
+    </article>
+  </main>
+
+  <nav class="tabbar" aria-label="底部导航">
+    <button class="tab" type="button" data-page="technician.html">
+      <span class="tab__wrap"><svg class="icon" aria-hidden="true"><use href="#i-36"/></svg></span>工作台
+    </button>
+    <button class="tab" type="button" data-page="t-orders.html" aria-current="page">
+      <span class="tab__wrap"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg></span>订单
+    </button>
+    <button class="tab" type="button" data-page="t-schedule.html">
+      <span class="tab__wrap"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>排班
+    </button>
+    <button class="tab" type="button" data-page="t-earnings.html">
+      <span class="tab__wrap"><svg class="icon" aria-hidden="true"><use href="#i-47"/></svg></span>收入
+    </button>
+    <button class="tab" type="button" data-page="t-mine.html">
+      <span class="tab__wrap"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span>我的
+    </button>
+  </nav>
+</div>
+<script>
+  document.querySelectorAll('.tabbar .tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var page = t.dataset.page;
+      if (page) { location.href = page; }
+    });
+  });
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('click', function () { say(el.dataset.tip); });
+  });
+  function say(msg) {
+    var old = document.querySelector('.toast');
+    if (old) old.remove();
+    var d = document.createElement('div');
+    d.className = 'toast';
+    d.setAttribute('role', 'status');
+    d.textContent = msg;
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 2200);
+  }
+</script>
+</body>
+</html>

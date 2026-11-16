@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家 C 端商户用户评价列表：从商户详情「用户评价」Tab 进入。">
+<title>心飞到家 · 婉娜商户用户评价</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
+<style>
+/* 心飞到家 · C 端商户用户评价 · 子页（由商户详情「用户评价」进入）
+ * nav: 吸顶页头 + 评分汇总卡 + 评价卡列表 */
+
+body { background: var(--color-page-bg); }
+.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
+@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
+
+.page-head { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); background: var(--color-paper); box-shadow: var(--shadow-card); }
+.head-back { display: grid; place-items: center; width: 38px; height: 38px; margin-left: -8px; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; }
+.head-back svg { width: 22px; height: 22px; }
+.head-title { font-size: var(--text-xl); font-weight: 800; color: var(--color-ink); }
+.head-sub { margin-left: auto; font-size: var(--text-xs); color: var(--color-muted); }
+
+/* 评分汇总卡 */
+.score-card { margin: var(--space-md) var(--space-md) 0; padding: var(--space-md) var(--space-lg); display: flex; align-items: center; gap: var(--space-lg); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.score-card__num { font-family: var(--font-num); font-size: var(--text-3xl, 34px); font-weight: 800; color: var(--color-ink); }
+.score-card__num small { font-size: var(--text-sm); color: var(--color-muted); font-weight: 400; }
+.score-card__meta { flex: 1; display: flex; flex-direction: column; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); }
+.score-card__meta b { color: var(--color-ink); font-weight: 700; }
+.stars { display: inline-flex; gap: var(--space-2xs); }
+.stars svg { width: 16px; height: 16px; color: var(--color-star); }
+
+/* 评价卡 */
+.review-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) var(--space-md) 0; }
+.review-card { padding: var(--space-md) var(--space-lg); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.review-card__head { display: flex; align-items: center; gap: var(--space-sm); }
+.review-card__avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--color-accent-mid); }
+.review-card__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.review-card__name { font-size: var(--text-md); font-weight: 700; color: var(--color-ink); }
+.review-card__time { margin-left: auto; font-size: var(--text-xs); color: var(--color-muted); }
+.review-card__stars { display: inline-flex; gap: var(--space-3xs); margin-top: var(--space-2xs); }
+.review-card__stars svg { width: 14px; height: 14px; color: var(--color-star); }
+.review-card__text { margin-top: var(--space-2xs); font-size: var(--text-md); line-height: var(--leading-body); color: var(--color-ink-2); }
+.review-card__tags { display: flex; gap: var(--space-2xs); margin-top: var(--space-2xs); }
+.review-card__tag { padding: var(--space-3xs) var(--space-2xs); border-radius: var(--radius-xs); background: var(--color-accent-soft-2); font-size: var(--text-2xs); color: var(--color-accent-ink); }
+</style>
+</head>
+<body>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-26" viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-02" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8L12 3Z"/></symbol><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-35" viewBox="0 0 24 24" fill="none"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></symbol><symbol id="i-16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol></svg>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
+  <a href="index.html">总览</a>
+  <details class="proto-group" name="proto-nav">
+    <summary>C 端</summary>
+    <div class="proto-menu">
+      <a href="c-home.html">C 端首页</a>
+      <a href="c-launch.html">启动页</a>
+      <a href="c-wechat-login.html">微信登录</a>
+      <a href="c-login.html">登录</a>
+      <a href="c-discover.html">发现</a>
+      <a href="c-merchants.html">商户</a>
+      <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html" aria-current="page">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
+      <a href="c-therapist-list.html">技师列表</a>
+      <a href="c-therapist-detail.html">技师详情</a>
+      <a href="c-service-detail.html">项目详情</a>
+      <a href="c-booking.html">预约下单</a>
+      <a href="c-order-list.html">订单列表</a>
+      <a href="c-order-detail.html">订单详情</a>
+      <a href="c-review.html">评价</a>
+      <a href="c-complaint.html">投诉工单</a>
+      <a href="c-refund.html">退款申请</a>
+      <a href="c-scene.html">服务场景</a>
+      <a href="c-night-rule.html">夜间校验</a>
+      <a href="c-confirm.html">验收双确认</a>
+      <a href="c-emergency-contact.html">紧急联系人</a>
+      <a href="c-message.html">消息</a>
+      <a href="c-mine.html">我的</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>技师端</summary>
+    <div class="proto-menu">
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
+      <a href="t-schedule.html">排班日历</a>
+      <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>商户端</summary>
+    <div class="proto-menu">
+      <a href="merchant.html">商户端</a>
+      <a href="m-login.html">商户登录</a>
+      <a href="m-technician.html">技师管理</a>
+      <a href="m-orders.html">订单派单</a>
+      <a href="m-finance.html">财务报表</a>
+      <a href="m-contract.html">合同签署</a>
+      <a href="m-empower.html">商户赋能</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>运营端</summary>
+    <div class="proto-menu">
+      <a href="operator.html">运营端</a>
+      <a href="o-login.html">运营登录</a>
+      <a href="o-merchant-audit.html">商户审核</a>
+      <a href="o-dispatch.html">派单监控</a>
+      <a href="o-marketing.html">营销配置</a>
+      <a href="o-rbac.html">角色权限</a>
+      <a href="o-insurance.html">保单管理</a>
+      <a href="o-alert.html">预警队列</a>
+      <a href="o-event.html">验收事件</a>
+    </div>
+  </details>
+  <a href="states.html">状态</a>
+</nav>
+
+<main class="app">
+  <header class="page-head">
+    <button class="head-back" type="button" data-page="c-merchant-detail.html" data-tip="返回商户详情" aria-label="返回商户详情">
+      <svg class="icon" aria-hidden="true"><use href="#i-26"/></svg>
+    </button>
+    <h1 class="head-title">用户评价</h1>
+    <span class="head-sub">婉娜健康 · 全部评价</span>
+  </header>
+
+  <section class="score-card" aria-label="评分汇总">
+    <span class="score-card__num">5.0<small> / 5</small></span>
+    <div class="score-card__meta">
+      <span class="stars" aria-hidden="true"><svg><use href="#i-02"/></svg><svg><use href="#i-02"/></svg><svg><use href="#i-02"/></svg><svg><use href="#i-02"/></svg><svg><use href="#i-02"/></svg></span>
+      <span>全部 <b>153</b> 单 · 满意度 <b>100%</b></span>
+      <span>共 <b>89</b> 条评价</span>
+    </div>
+  </section>
+
+  <section class="review-list" aria-label="评价列表">
+    <article class="review-card">
+      <div class="review-card__head">
+        <span class="review-card__avatar"><img src="assets/avatars/avatar-w1.jpg" alt="用户头像"></span>
+        <span class="review-card__name">王女士</span>
+        <span class="review-card__time">2026-11-14</span>
+      </div>
+      <span class="review-card__stars" aria-label="五星好评"><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg></span>
+      <p class="review-card__text">手法很专业，法式SPA做完整个人都放松了，技师准时到场，全程无推销，下次还约。</p>
+      <div class="review-card__tags"><span class="review-card__tag">手法专业</span><span class="review-card__tag">准时</span></div>
+    </article>
+
+    <article class="review-card">
+      <div class="review-card__head">
+        <span class="review-card__avatar"><img src="assets/avatars/avatar-w2.jpg" alt="用户头像"></span>
+        <span class="review-card__name">李先生</span>
+        <span class="review-card__time">2026-11-12</span>
+      </div>
+      <span class="review-card__stars" aria-label="五星好评"><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg></span>
+      <p class="review-card__text">泰式SPA力度到位，腰腿酸软明显缓解。到店环境干净，和服务描述一致。</p>
+      <div class="review-card__tags"><span class="review-card__tag">力度到位</span><span class="review-card__tag">环境好</span></div>
+    </article>
+
+    <article class="review-card">
+      <div class="review-card__head">
+        <span class="review-card__avatar"><img src="assets/avatars/avatar-w1.jpg" alt="用户头像"></span>
+        <span class="review-card__name">陈女士</span>
+        <span class="review-card__time">2026-11-10</span>
+      </div>
+      <span class="review-card__stars" aria-label="五星好评"><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg></span>
+      <p class="review-card__text">通络培元做完整个人都轻松了，技师人很好，全程沟通舒服，值得回购。</p>
+      <div class="review-card__tags"><span class="review-card__tag">态度好</span></div>
+    </article>
+
+    <article class="review-card">
+      <div class="review-card__head">
+        <span class="review-card__avatar"><img src="assets/avatars/avatar-w2.jpg" alt="用户头像"></span>
+        <span class="review-card__name">赵先生</span>
+        <span class="review-card__time">2026-11-08</span>
+      </div>
+      <span class="review-card__stars" aria-label="五星好评"><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg><svg aria-hidden="true"><use href="#i-02"/></svg></span>
+      <p class="review-card__text">中式推拿性价比很高，60分钟强度刚好，师傅手上有功夫，缓解了一天的疲劳。</p>
+      <div class="review-card__tags"><span class="review-card__tag">性价比高</span></div>
+    </article>
+  </section>
+</main>
+
+<script>
+(function () {
+  document.querySelectorAll('[data-page]').forEach(function (el) {
+    el.addEventListener('click', function () { location.href = el.dataset.page; });
+  });
+})();
+</script>
+
+
+<nav class="tabbar" aria-label="底部导航">
+  <button class="tab" type="button" data-page="c-home.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-36"/></svg>
+    </span>
+    首页
+  </button>
+  <button class="tab" type="button" data-page="c-discover.html" aria-current="page">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
+    </span>
+    发现
+  </button>
+  <button class="tab__cta" type="button" data-page="c-merchants.html" aria-label="查看商户">
+    <span class="cta-disc">预约</span>
+  </button>
+  <button class="tab" type="button" data-page="c-message.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-35"/></svg>
+    </span>
+    消息
+  </button>
+  <button class="tab" type="button" data-page="c-mine.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-16"/></svg>
+    </span>
+    我的
+  </button>
+</nav>
+
+<script>
+(function () {
+  document.querySelectorAll('.tabbar .tab, .tabbar .tab__cta').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var page = t.dataset.page;
+      if (page) { location.href = page; }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家商户端订单管理：筛选订单、状态切换、接单派单、改派催单、订单详情抽屉。">
+<title>心飞到家 · 商户端·订单管理</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./pc.css">
+<style>
+
+/* 筛选栏 */
+.filter-bar { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-md); padding: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); flex-wrap: wrap; }
+.filter-bar .field { display: flex; flex-direction: column; gap: var(--space-3xs); }
+.filter-bar .field label { font-size: var(--text-2xs); color: var(--color-muted); }
+.filter-bar .field input, .filter-bar .field select { width: 160px; }
+.filter-bar .actions { margin-left: auto; display: flex; gap: var(--space-xs); }
+
+/* 状态 Tab */
+.status-tabs { display: flex; gap: var(--space-2xs); margin-top: var(--space-md); padding: var(--space-2xs); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow-x: auto; }
+.status-tabs button { flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 34px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 500; cursor: pointer; white-space: nowrap; }
+.status-tabs button:hover { background: var(--color-paper-2); }
+.status-tabs button.is-on { background: var(--color-accent-soft); color: var(--color-accent-ink); font-weight: 600; }
+.status-tabs .count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-paper-3); color: var(--color-ink-2); font-size: var(--text-2xs); font-weight: 600; }
+.status-tabs button.is-on .count { background: var(--color-accent); color: var(--color-on-accent); }
+
+/* 订单表格 */
+.table-wrap { margin-top: var(--space-md); }
+.table .td-index { font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--color-muted); width: 48px; }
+.table .order-no { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-ink); }
+.table .td-amount { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-ink); }
+
+/* 状态标签配色 */
+.tag--pending { background: var(--color-warn-soft); color: var(--color-warn-text); }
+.tag--dispatch { background: var(--color-alert-soft); color: var(--color-alert-text); }
+.tag--service { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.tag--confirm { background: var(--color-accent-mid); color: var(--color-accent-ink); }
+.tag--done { background: var(--color-success-soft); color: var(--color-success-text); }
+.tag--refund { background: var(--color-alert-soft); color: var(--color-alert-text); }
+
+/* 分页 */
+.pagination { display: flex; align-items: center; justify-content: space-between; padding: var(--space-sm) var(--space-md); font-size: var(--text-xs); color: var(--color-muted); }
+.pagination .pages { display: flex; gap: var(--space-2xs); }
+.pagination .pages a, .pagination .pages span { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 var(--space-2xs); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-xs); font-size: var(--text-xs); color: var(--color-ink-2); text-decoration: none; }
+.pagination .pages a:hover { background: var(--color-paper-2); }
+.pagination .pages .is-on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
+
+/* 侧滑抽屉 */
+.drawer-mask { position: fixed; inset: 0; z-index: var(--z-modal); background: oklch(20% 0.02 30 / 0.4); opacity: 0; pointer-events: none; transition: opacity var(--dur-short) var(--ease-out); }
+.drawer-mask.is-on { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-modal); width: 560px; max-width: 92vw; display: flex; flex-direction: column; background: var(--color-paper); box-shadow: var(--shadow-lift); transform: translateX(100%); transition: transform var(--dur-long) var(--ease-out); }
+.drawer.is-on { transform: translateX(0); }
+.drawer__head { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-rule); }
+.drawer__head h2 { font-size: var(--text-lg); font-weight: 600; }
+.drawer__close { margin-left: auto; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-ink-2); cursor: pointer; }
+.drawer__close:hover { background: var(--color-paper-2); }
+.drawer__body { flex: 1; overflow-y: auto; padding: var(--space-md) var(--space-lg); }
+.drawer__foot { display: flex; gap: var(--space-xs); padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--color-rule); }
+.drawer__foot .btn { flex: 1; }
+
+.detail-block { margin-bottom: var(--space-md); }
+.detail-block h3 { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); margin-bottom: var(--space-xs); }
+.detail-row { display: flex; gap: var(--space-sm); padding: var(--space-xs) 0; font-size: var(--text-sm); }
+.detail-row .k { flex: none; width: 72px; color: var(--color-muted); }
+.detail-row .v { color: var(--color-ink-2); }
+.detail-row .v.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* 派单区 */
+.dispatch-area { margin-top: var(--space-sm); padding: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-sm); background: var(--color-paper-2); }
+.dispatch-area h3 { margin-bottom: var(--space-sm); }
+.tech-pick { display: flex; flex-direction: column; gap: var(--space-xs); }
+.tech-pick__row { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-xs); cursor: pointer; }
+.tech-pick__row:hover { border-color: var(--color-accent-deep); background: var(--color-accent-soft); }
+.tech-pick__row.is-on { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.tech-pick__row .dot { font-size: var(--text-2xs); }
+.tech-pick__row .meta { margin-left: auto; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-xs); color: var(--color-muted); }
+.notify-row { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
+.notify-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--color-accent); }
+
+/* 履约时间轴 */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.timeline__item { display: flex; gap: var(--space-xs); padding-bottom: var(--space-sm); position: relative; }
+.timeline__item:not(:last-child)::before { content: ""; position: absolute; left: 7px; top: 18px; bottom: 0; width: 1px; background: var(--color-rule); }
+.timeline__dot { flex: none; width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--color-rule-strong); background: var(--color-paper); margin-top: var(--space-3xs); }
+.timeline__item.is-done .timeline__dot { border-color: var(--color-accent); background: var(--color-accent); }
+.timeline__item.is-current .timeline__dot { border-color: var(--color-accent); background: var(--color-paper); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.timeline__text { font-size: var(--text-sm); color: var(--color-ink-2); }
+.timeline__text b { color: var(--color-ink); font-weight: 600; }
+.timeline__time { font-size: var(--text-2xs); color: var(--color-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.toast { bottom: 32px; }
+</style>
+</head>
+<body>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-06" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-settings" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-chart-bar" viewBox="0 0 24 24" fill="none"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-card-short" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18M8 15h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-12" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/></symbol><symbol id="i-list-text" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.3 19a2 2 0 0 0 3.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-25" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-28" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 19c0-2.8 2.5-4.5 5.5-4.5s5.5 1.7 5.5 4.5M16 4.5a3 3 0 0 1 0 6M17.5 14.8c1.8.6 3 2 3 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none"><path d="M6 8h12l-1 11a2 2 0 0 1-2 1.8H9A2 2 0 0 1 7 19L6 8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8a3 3 0 0 1 6 0" stroke="currentColor" stroke-width="1.6"/></symbol></svg>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
+  <a href="index.html">总览</a>
+  <details class="proto-group" name="proto-nav">
+    <summary>C 端</summary>
+    <div class="proto-menu">
+      <a href="c-home.html">C 端首页</a>
+      <a href="c-launch.html">启动页</a>
+      <a href="c-wechat-login.html">微信登录</a>
+      <a href="c-login.html">登录</a>
+      <a href="c-discover.html">发现</a>
+      <a href="c-merchants.html">商户</a>
+      <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
+      <a href="c-therapist-list.html">技师列表</a>
+      <a href="c-therapist-detail.html">技师详情</a>
+      <a href="c-service-detail.html">项目详情</a>
+      <a href="c-booking.html">预约下单</a>
+      <a href="c-order-list.html">订单列表</a>
+      <a href="c-order-detail.html">订单详情</a>
+      <a href="c-review.html">评价</a>
+      <a href="c-complaint.html">投诉工单</a>
+      <a href="c-refund.html">退款申请</a>
+      <a href="c-scene.html">服务场景</a>
+      <a href="c-night-rule.html">夜间校验</a>
+      <a href="c-confirm.html">验收双确认</a>
+      <a href="c-emergency-contact.html">紧急联系人</a>
+      <a href="c-message.html">消息</a>
+      <a href="c-mine.html">我的</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>技师端</summary>
+    <div class="proto-menu">
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
+      <a href="t-schedule.html">排班日历</a>
+      <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>商户端</summary>
+    <div class="proto-menu">
+      <a href="merchant.html">商户端</a>
+      <a href="m-login.html">商户登录</a>
+      <a href="m-technician.html">技师管理</a>
+      <a href="m-orders.html" aria-current="page">订单派单</a>
+      <a href="m-finance.html">财务报表</a>
+      <a href="m-contract.html">合同签署</a>
+      <a href="m-empower.html">商户赋能</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>运营端</summary>
+    <div class="proto-menu">
+      <a href="operator.html">运营端</a>
+      <a href="o-login.html">运营登录</a>
+      <a href="o-merchant-audit.html">商户审核</a>
+      <a href="o-dispatch.html">派单监控</a>
+      <a href="o-marketing.html">营销配置</a>
+      <a href="o-rbac.html">角色权限</a>
+      <a href="o-insurance.html">保单管理</a>
+      <a href="o-alert.html">预警队列</a>
+      <a href="o-event.html">验收事件</a>
+    </div>
+  </details>
+  <a href="states.html">状态</a>
+</nav>
+
+<header class="topbar">
+  <a class="brand" href="#">
+    <img src="../logo/README配图/图形标-满版方.png" alt="心飞到家">
+    <span class="brand__name">心飞到家</span>
+    <span class="brand__role">商户后台</span>
+  </a>
+  <div class="topbar__search" role="search">
+    <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-search"/></svg>
+    搜索订单号、技师或用户
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topbar__actions">
+    <button class="icon-btn" type="button" aria-label="通知，3 条未读">
+      <svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-bell"/></svg>
+      <span class="badge">3</span>
+    </button>
+    <button class="topbar__user" type="button">
+      <span class="avatar avatar--sm" aria-hidden="true">张</span>
+      <span>张先生<small>老板 · 主账号</small></span>
+      <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-06"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="主导航">
+    <nav class="nav">
+      <p class="nav__label">经营</p>
+      <a href="merchant.html">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-12"/></svg>
+        <span>工作台</span>
+      </a>
+      <a href="m-orders.html" aria-current="page">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-list-text"/></svg>
+        <span>订单管理</span>
+        <span class="nav__count">3</span>
+      </a>
+      <a href="m-technician.html">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-user"/></svg>
+        <span>技师管理</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-trash"/></svg>
+        <span>服务管理</span>
+      </a>
+      <a href="m-finance.html">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-card-short"/></svg>
+        <span>财务对账</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-chart-bar"/></svg>
+        <span>数据报表</span>
+      </a>
+      <p class="nav__label">设置</p>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-28"/></svg>
+        <span>子账号</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-settings"/></svg>
+        <span>设置</span>
+      </a>
+    </nav>
+    <div class="sidebar__foot">
+      <p>营业状态</p>
+      <div class="sidebar__state"><i></i>营业中 · 至 24:00</div>
+      <a href="#hours">调整营业时间</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="main__inner">
+      <div class="crumbs">
+        <span>首页</span>
+        <svg class="icon" width="11" height="11" aria-hidden="true"><use href="#i-25"/></svg>
+        <span>订单管理</span>
+      </div>
+      <div class="page-head">
+        <div>
+          <h1>订单管理</h1>
+          <p>接单派单 · 改派催单 · 退款审批，全链路在此操作</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn--sm" type="button" data-tip="导出当前筛选结果为 Excel">
+            <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-download"/></svg>
+            导出
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="field">
+          <label for="f-order">订单号</label>
+          <input class="input" type="text" id="f-order" placeholder="输入订单号">
+        </div>
+        <div class="field">
+          <label for="f-phone">用户手机</label>
+          <input class="input" type="text" id="f-phone" placeholder="138****">
+        </div>
+        <div class="field">
+          <label for="f-tech">技师</label>
+          <select class="input" id="f-tech"><option>全部技师</option><option>王师傅</option><option>李师傅</option></select>
+        </div>
+        <div class="field">
+          <label for="f-service">服务类型</label>
+          <select class="input" id="f-service"><option>全部服务</option><option>全身推拿</option><option>肩颈推拿</option><option>足疗</option></select>
+        </div>
+        <div class="field">
+          <label for="f-date">日期</label>
+          <input class="input" type="date" id="f-date">
+        </div>
+        <div class="actions">
+          <button class="btn btn--sm" type="button" data-tip="重置筛选条件">重置</button>
+          <button class="btn btn--primary btn--sm" type="button" data-tip="按筛选条件查询订单">查询</button>
+        </div>
+      </div>
+
+      <div class="status-tabs" role="tablist" aria-label="订单状态">
+        <button class="is-on" type="button" role="tab" aria-selected="true">全部 <span class="count">128</span></button>
+        <button type="button" role="tab" aria-selected="false">待付款 <span class="count">2</span></button>
+        <button type="button" role="tab" aria-selected="false">待派单 <span class="count">3</span></button>
+        <button type="button" role="tab" aria-selected="false">待服务 <span class="count">8</span></button>
+        <button type="button" role="tab" aria-selected="false">服务中 <span class="count">2</span></button>
+        <button type="button" role="tab" aria-selected="false">待用户确认 <span class="count">1</span></button>
+        <button type="button" role="tab" aria-selected="false">已完成 <span class="count">105</span></button>
+        <button type="button" role="tab" aria-selected="false">退款/售后 <span class="count">10</span></button>
+      </div>
+
+      <div class="panel table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">序号</th>
+              <th scope="col">订单号</th>
+              <th scope="col">用户</th>
+              <th scope="col">服务</th>
+              <th scope="col">技师</th>
+              <th scope="col">金额</th>
+              <th scope="col">状态</th>
+              <th scope="col">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-index">1</td>
+              <td><span class="order-no">XF202611090001</span></td>
+              <td>张先生</td>
+              <td>全身推拿 90min</td>
+              <td>未派单</td>
+              <td class="td-amount">¥248</td>
+              <td><span class="tag tag--dispatch">待派单</span></td>
+              <td><div class="td-actions"><button class="btn btn--sm btn--primary" type="button" data-tip="打开订单详情抽屉，选择技师派单">派单</button></div></td>
+            </tr>
+            <tr>
+              <td class="td-index">2</td>
+              <td><span class="order-no">XF202611090002</span></td>
+              <td>李女士</td>
+              <td>肩颈推拿 60min</td>
+              <td>王师傅</td>
+              <td class="td-amount">¥168</td>
+              <td><span class="tag tag--dispatch">待派单</span></td>
+              <td><div class="td-actions"><button class="btn btn--sm btn--primary" type="button" data-tip="打开订单详情抽屉，选择技师派单">派单</button></div></td>
+            </tr>
+            <tr>
+              <td class="td-index">3</td>
+              <td><span class="order-no">XF202611090003</span></td>
+              <td>王先生</td>
+              <td>足疗 45min</td>
+              <td>李师傅</td>
+              <td class="td-amount">¥128</td>
+              <td><span class="tag tag--service">已派单</span></td>
+              <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="催促技师尽快出发">催单</button><button class="btn btn--sm" type="button" data-tip="打开订单详情抽屉">详情</button></div></td>
+            </tr>
+            <tr>
+              <td class="td-index">4</td>
+              <td><span class="order-no">XF202611090004</span></td>
+              <td>赵女士</td>
+              <td>全身推拿 90min</td>
+              <td>王师傅</td>
+              <td class="td-amount">¥248</td>
+              <td><span class="tag tag--service">技师出发</span></td>
+              <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="催促技师尽快到达">催单</button><button class="btn btn--sm" type="button" data-tip="打开订单详情抽屉">详情</button></div></td>
+            </tr>
+            <tr>
+              <td class="td-index">5</td>
+              <td><span class="order-no">XF202611090005</span></td>
+              <td>陈先生</td>
+              <td>肩颈推拿 60min</td>
+              <td>赵师傅</td>
+              <td class="td-amount">¥168</td>
+              <td><span class="tag tag--service">服务中</span></td>
+              <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="打开订单详情抽屉，查看技师位置">详情</button></div></td>
+            </tr>
+            <tr>
+              <td class="td-index">6</td>
+              <td><span class="order-no">XF202611090006</span></td>
+              <td>刘女士</td>
+              <td>全身推拿 90min</td>
+              <td>李师傅</td>
+              <td class="td-amount">¥248</td>
+              <td><span class="tag tag--confirm">待用户确认</span></td>
+              <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="打开订单详情抽屉，查看待确认状态">详情</button></div></td>
+            </tr>
+            <tr>
+              <td class="td-index">7</td>
+              <td><span class="order-no">XF202611090007</span></td>
+              <td>孙先生</td>
+              <td>足疗 45min</td>
+              <td>王师傅</td>
+              <td class="td-amount">¥128</td>
+              <td><span class="tag tag--done">已完成</span></td>
+              <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="打开订单详情抽屉">详情</button></div></td>
+            </tr>
+            <tr>
+              <td class="td-index">8</td>
+              <td><span class="order-no">XF202611090008</span></td>
+              <td>周女士</td>
+              <td>肩颈推拿 60min</td>
+              <td>—</td>
+              <td class="td-amount">¥168</td>
+              <td><span class="tag tag--refund">退款中</span></td>
+              <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="打开退款审批弹窗">审批</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pagination">
+          <span>共 128 条</span>
+          <div class="pages">
+            <a href="#" data-tip="已在第 1 页">上一页</a>
+            <span class="is-on">1</span>
+            <a href="#" data-tip="下一页">2</a>
+            <a href="#" data-tip="下一页">3</a>
+            <a href="#" data-tip="下一页">4</a>
+            <a href="#" data-tip="下一页">5</a>
+            <a href="#" data-tip="下一页">下一页</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 订单详情抽屉 -->
+<div class="drawer-mask" id="drawerMask" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-labelledby="drawer-title" aria-modal="true">
+  <div class="drawer__head">
+    <h2 id="drawer-title">XF202611090001</h2>
+    <span class="tag tag--dispatch">待派单</span>
+    <button class="drawer__close" type="button" onclick="closeDrawer()" aria-label="关闭抽屉">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="drawer__body">
+    <div class="detail-block">
+      <h3>服务信息</h3>
+      <div class="detail-row"><span class="k">服务项目</span><span class="v">全身推拿 90min</span></div>
+      <div class="detail-row"><span class="k">服务金额</span><span class="v num">¥248</span></div>
+      <div class="detail-row"><span class="k">服务时段</span><span class="v">11/09 14:00-15:30</span></div>
+      <div class="detail-row"><span class="k">用户地址</span><span class="v">武汉市洪山区珞喻路 18 号（虚构）</span></div>
+      <div class="detail-row"><span class="k">联系手机</span><span class="v">138****8888（虚拟号）</span></div>
+      <div class="detail-row"><span class="k">订单备注</span><span class="v">"肩颈重点，力道适中"</span></div>
+      <div class="detail-row"><span class="k">下单时间</span><span class="v">11/09 13:45</span></div>
+    </div>
+
+    <div class="detail-block">
+      <h3>用户信息</h3>
+      <div class="detail-row"><span class="k">用户</span><span class="v">张先生（匿名保护）</span></div>
+      <div class="detail-row"><span class="k">历史回购</span><span class="v">2 次</span></div>
+    </div>
+
+    <div class="detail-block">
+      <h3>派单操作</h3>
+      <div class="dispatch-area">
+        <h3 style="font-size: var(--text-sm); font-weight: 600;">选择技师</h3>
+        <div class="tech-pick">
+          <div class="tech-pick__row is-on" onclick="pickTech(this)" data-tip="王师傅，距用户 0.8km，当日单量 2/3">
+            <span class="avatar avatar--sm" aria-hidden="true">王</span>
+            <span>王师傅</span>
+            <span class="dot is-on"><i></i>在线</span>
+            <span class="meta">0.8 km</span>
+          </div>
+          <div class="tech-pick__row" onclick="pickTech(this)" data-tip="李师傅，距用户 1.2km，当日单量 1/2">
+            <span class="avatar avatar--sm" aria-hidden="true">李</span>
+            <span>李师傅</span>
+            <span class="dot is-on"><i></i>在线</span>
+            <span class="meta">1.2 km</span>
+          </div>
+          <div class="tech-pick__row" onclick="pickTech(this)" data-tip="赵师傅，距用户 2.5km，当日单量 0/3">
+            <span class="avatar avatar--sm" aria-hidden="true">赵</span>
+            <span>赵师傅</span>
+            <span class="dot is-on"><i></i>在线</span>
+            <span class="meta">2.5 km</span>
+          </div>
+          <div class="tech-pick__row" onclick="pickTech(this)" data-tip="张师傅当前休息，不参与派单">
+            <span class="avatar avatar--sm" aria-hidden="true">张</span>
+            <span>张师傅</span>
+            <span class="dot is-rest"><i></i>休息</span>
+            <span class="meta">2.1 km</span>
+          </div>
+        </div>
+        <div class="notify-row">
+          <input type="checkbox" checked> 微信语音推送
+        </div>
+        <div class="notify-row">
+          <input type="checkbox" checked> 短信提醒
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-block">
+      <h3>履约时间轴</h3>
+      <div class="timeline">
+        <div class="timeline__item is-done">
+          <span class="timeline__dot"></span>
+          <div><p class="timeline__text"><b>订单创建</b></p><p class="timeline__time">13:45</p></div>
+        </div>
+        <div class="timeline__item is-done">
+          <span class="timeline__dot"></span>
+          <div><p class="timeline__text"><b>支付成功</b></p><p class="timeline__time">13:47</p></div>
+        </div>
+        <div class="timeline__item is-current">
+          <span class="timeline__dot"></span>
+          <div><p class="timeline__text"><b>待派单</b> · 当前节点</p><p class="timeline__time">进行中</p></div>
+        </div>
+        <div class="timeline__item">
+          <span class="timeline__dot"></span>
+          <div><p class="timeline__text">待履约</p></div>
+        </div>
+        <div class="timeline__item">
+          <span class="timeline__dot"></span>
+          <div><p class="timeline__text">服务中</p></div>
+        </div>
+        <div class="timeline__item">
+          <span class="timeline__dot"></span>
+          <div><p class="timeline__text">已完成</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="drawer__foot">
+    <button class="btn" type="button" data-tip="取消订单将触发退款流程">取消订单</button>
+    <button class="btn btn--primary" type="button" data-tip="确认派单给所选技师，状态流转至「已派单」">确认派单</button>
+  </div>
+</aside>
+
+<script>
+(function () {
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  var timer = null;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('is-on'); }, 1900);
+  }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('.tech-pick__row')) { return; }
+      e.preventDefault();
+      say(el.dataset.tip);
+    });
+  });
+  window.say = say;
+
+  document.querySelectorAll('.status-tabs button').forEach(function (el) {
+    el.addEventListener('click', function () {
+      document.querySelectorAll('.status-tabs button').forEach(function (b) {
+        b.classList.remove('is-on');
+        b.setAttribute('aria-selected', 'false');
+      });
+      el.classList.add('is-on');
+      el.setAttribute('aria-selected', 'true');
+      say('已切换至「' + el.textContent.trim() + '」');
+    });
+  });
+
+  // 打开抽屉
+  document.querySelectorAll('.td-actions .btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var tip = btn.getAttribute('data-tip') || '';
+      if (tip.indexOf('抽屉') >= 0 || tip.indexOf('派单') >= 0) {
+        openDrawer();
+      }
+    });
+  });
+})();
+
+function openDrawer() {
+  document.getElementById('drawer').classList.add('is-on');
+  document.getElementById('drawerMask').classList.add('is-on');
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('is-on');
+  document.getElementById('drawerMask').classList.remove('is-on');
+}
+function pickTech(el) {
+  document.querySelectorAll('.tech-pick__row').forEach(function (r) { r.classList.remove('is-on'); });
+  el.classList.add('is-on');
+}
+</script>
+</body>
+</html>

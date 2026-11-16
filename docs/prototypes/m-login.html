@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家商户端登录：账号密码登录，进入商户后台管理。">
+<title>心飞到家 · 商户端·登录</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./pc.css">
+<style>
+
+/* 登录页：居中宽版表单，品牌头 + 表单卡 */
+.login-shell { display: grid; place-items: center; min-height: calc(100dvh - 34px); padding: var(--space-2xl) var(--space-lg); background: var(--color-login-bg); }
+.login-card { width: 100%; max-width: 420px; padding: var(--space-xl) var(--space-xl) var(--space-lg); border: 1px solid var(--color-rule); border-radius: var(--radius-lg); background: var(--color-paper); box-shadow: var(--shadow-lift); }
+.login-brand { display: flex; align-items: center; gap: var(--space-sm); }
+.login-brand img { width: 44px; height: 44px; border-radius: var(--radius-sm); }
+.login-brand__name { font-size: var(--text-xl); font-weight: 600; color: var(--color-ink); }
+.login-brand__sub { font-size: var(--text-xs); color: var(--color-muted); }
+.login-title { margin-top: var(--space-lg); font-size: var(--text-2xl); font-weight: 600; }
+.login-sub { margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
+.login-form { margin-top: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-md); }
+.field { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.field label { font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
+.field .input-wrap { position: relative; display: flex; align-items: center; }
+.field .input-wrap svg { position: absolute; left: var(--space-sm); color: var(--color-muted); pointer-events: none; }
+.field .input { padding-left: 40px; }
+.login-actions { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-2xs); }
+.login-actions .remember { display: flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); color: var(--color-ink-2); cursor: pointer; }
+.login-actions a { margin-left: auto; font-size: var(--text-sm); color: var(--color-accent-deep); text-decoration: none; }
+.login-actions a:hover { text-decoration: underline; }
+.login-submit { width: 100%; margin-top: var(--space-xs); min-height: 42px; }
+.login-foot { margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); text-align: center; font-size: var(--text-xs); color: var(--color-muted); }
+.login-foot a { color: var(--color-accent-deep); text-decoration: none; }
+.login-foot a:hover { text-decoration: underline; }
+
+.toast { bottom: 32px; }
+</style>
+</head>
+<body>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
+  <a href="index.html">总览</a>
+  <details class="proto-group" name="proto-nav">
+    <summary>C 端</summary>
+    <div class="proto-menu">
+      <a href="c-home.html">C 端首页</a>
+      <a href="c-launch.html">启动页</a>
+      <a href="c-wechat-login.html">微信登录</a>
+      <a href="c-login.html">登录</a>
+      <a href="c-discover.html">发现</a>
+      <a href="c-merchants.html">商户</a>
+      <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
+      <a href="c-therapist-list.html">技师列表</a>
+      <a href="c-therapist-detail.html">技师详情</a>
+      <a href="c-service-detail.html">项目详情</a>
+      <a href="c-booking.html">预约下单</a>
+      <a href="c-order-list.html">订单列表</a>
+      <a href="c-order-detail.html">订单详情</a>
+      <a href="c-review.html">评价</a>
+      <a href="c-complaint.html">投诉工单</a>
+      <a href="c-refund.html">退款申请</a>
+      <a href="c-scene.html">服务场景</a>
+      <a href="c-night-rule.html">夜间校验</a>
+      <a href="c-confirm.html">验收双确认</a>
+      <a href="c-emergency-contact.html">紧急联系人</a>
+      <a href="c-message.html">消息</a>
+      <a href="c-mine.html">我的</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>技师端</summary>
+    <div class="proto-menu">
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
+      <a href="t-schedule.html">排班日历</a>
+      <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>商户端</summary>
+    <div class="proto-menu">
+      <a href="merchant.html">商户端</a>
+      <a href="m-login.html" aria-current="page">商户登录</a>
+      <a href="m-technician.html">技师管理</a>
+      <a href="m-orders.html">订单派单</a>
+      <a href="m-finance.html">财务报表</a>
+      <a href="m-contract.html">合同签署</a>
+      <a href="m-empower.html">商户赋能</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>运营端</summary>
+    <div class="proto-menu">
+      <a href="operator.html">运营端</a>
+      <a href="o-login.html">运营登录</a>
+      <a href="o-merchant-audit.html">商户审核</a>
+      <a href="o-dispatch.html">派单监控</a>
+      <a href="o-marketing.html">营销配置</a>
+      <a href="o-rbac.html">角色权限</a>
+      <a href="o-insurance.html">保单管理</a>
+      <a href="o-alert.html">预警队列</a>
+      <a href="o-event.html">验收事件</a>
+    </div>
+  </details>
+  <a href="states.html">状态</a>
+</nav>
+
+<main class="login-shell">
+  <section class="login-card" aria-labelledby="login-title">
+    <div class="login-brand">
+      <img src="../logo/README配图/图形标-满版方.png" alt="心飞到家">
+      <div>
+        <p class="login-brand__name">心飞到家</p>
+        <p class="login-brand__sub">商户管理后台</p>
+      </div>
+    </div>
+    <h1 class="login-title" id="login-title">商户登录</h1>
+    <p class="login-sub">使用账号密码登录后台，管理订单、技师与经营数据</p>
+
+    <form class="login-form" onsubmit="return false">
+      <div class="field">
+        <label for="m-account">账号</label>
+        <div class="input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input class="input" type="text" id="m-account" placeholder="手机号或商户账号" autocomplete="username">
+        </div>
+      </div>
+      <div class="field">
+        <label for="m-password">密码</label>
+        <div class="input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg>
+          <input class="input" type="password" id="m-password" placeholder="请输入登录密码" autocomplete="current-password">
+        </div>
+      </div>
+      <div class="login-actions">
+        <label class="remember"><input type="checkbox"> 记住账号</label>
+        <a href="#" data-tip="请联系平台运营重置密码">忘记密码？</a>
+      </div>
+      <button class="btn btn--primary login-submit" type="button" data-tip="登录功能为原型演示，正式环境对接 Sa-Token 鉴权">登 录</button>
+    </form>
+
+    <p class="login-foot">还没有商户账号？<a href="#" data-tip="商户入驻走 C 端注册流程，审核通过后自动开通后台账号">申请入驻</a></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  var timer = null;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('is-on'); }, 1900);
+  }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); say(el.dataset.tip); });
+  });
+})();
+</script>
+</body>
+</html>

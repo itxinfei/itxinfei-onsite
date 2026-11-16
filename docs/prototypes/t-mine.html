@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家技师端我的：身份卡/资质审核/服务设置/通知中心/安全中心/退出登录六区（38 §6）。">
+<title>心飞到家 · 技师端·我的</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
+<style>
+/* 心飞到家 · 技师端我的 · 心飞到家设计语言 v2.3
+ * 依据 docs/38 §6：6 区纵向 */
+
+body { background: var(--color-page-bg); }
+.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
+@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
+
+/* 顶栏（38 §6.1：我的 + 评级） */
+.tt-header { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md); background: var(--color-accent-gradient); color: var(--color-ink-inverse); }
+.tt-header__title { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
+.tt-header .spacer { flex: 1; }
+.tt-header__rate { display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); font-weight: 700; }
+.tt-header__rate svg { width: 14px; height: 14px; }
+
+/* 通用卡 */
+.tcard { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-card); box-shadow: var(--shadow-pin); }
+.tcard__title { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink-2); letter-spacing: 0.02em; }
+
+/* ① 身份卡 */
+.idcard { display: flex; align-items: center; gap: var(--space-sm); }
+.idcard__avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--color-accent-soft); display: grid; place-items: center; color: var(--color-accent-deep); overflow: hidden; }
+.idcard__avatar svg { width: 26px; height: 26px; }
+.idcard__name { font-size: var(--text-md); font-weight: 800; color: var(--color-ink); }
+.idcard__tag { margin-left: var(--space-3xs); padding: 1px var(--space-3xs); border-radius: var(--radius-xs); background: var(--color-accent-soft); color: var(--color-accent-ink); font-size: var(--text-2xs); font-weight: 600; }
+.idcard__id { margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); font-family: var(--font-num); }
+.idcard__stats { margin-top: var(--space-2xs); display: flex; gap: var(--space-md); font-size: var(--text-xs); color: var(--color-ink-2); }
+.idcard__stats b { font-family: var(--font-num); color: var(--color-ink); }
+.idcard__acts { margin-top: var(--space-sm); display: flex; gap: var(--space-xs); }
+.idcard__acts .btn { min-height: 34px; padding: 0 var(--space-md); font-size: var(--text-xs); }
+
+/* ② 资质状态 */
+.qual-row { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); margin-top: var(--space-sm); }
+.qual-item { display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-xs); color: var(--color-ink-2); }
+.qual-item svg { width: 14px; height: 14px; color: var(--color-success); }
+.qual-item--wait svg { color: var(--color-warn); }
+.tcard__more { margin-top: var(--space-sm); }
+
+/* ③ 服务设置 / ④ 通知中心 / ⑤ 安全中心 */
+.set-row { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-2xs) 0; font-size: var(--text-xs); color: var(--color-ink-2); }
+.set-row + .set-row { border-top: 1px dashed var(--color-rule); }
+.set-row__k { flex: none; width: 72px; color: var(--color-muted); }
+.set-row__v { flex: 1; color: var(--color-ink-2); }
+.set-row svg.icon { flex: none; width: 16px; height: 16px; color: var(--color-success); }
+.set-row .switch { margin-left: auto; }
+
+/* ⑥ 退出 */
+.logout { margin: var(--space-sm) var(--space-md) 0; }
+.logout .btn { width: 100%; min-height: 44px; }
+
+/* 证件到期预警（08 §5.4 B12 五档 30/15/7/3/0 契约基线） */
+.qual-alert { display: flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-sm); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); background: var(--color-alert-soft); font-size: var(--text-xs); color: var(--color-alert-text); }
+.qual-alert svg { width: 14px; height: 14px; flex: none; }
+.qual-alert b { font-weight: 700; }
+
+/* 服务区域地图占位（38 §6.3 P1：可视化占位，地图接入后替换） */
+.area-map { margin-top: var(--space-sm); border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--color-rule); }
+.area-map__canvas { position: relative; height: 110px; background: linear-gradient(160deg, var(--color-hero-bg), var(--color-paper-3)); display: grid; place-items: center; }
+.area-map__canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.6; }
+.area-map__hint { position: relative; font-size: var(--text-2xs); color: var(--color-accent-ink); background: color-mix(in oklab, var(--color-paper) 85%, transparent); padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-pill); }
+</style>
+</head>
+<body>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
+  <a href="index.html">总览</a>
+  <details class="proto-group" name="proto-nav">
+    <summary>C 端</summary>
+    <div class="proto-menu">
+      <a href="c-home.html" aria-current="page">C 端首页</a>
+      <a href="c-launch.html">启动页</a>
+      <a href="c-wechat-login.html">微信登录</a>
+      <a href="c-login.html">登录</a>
+      <a href="c-discover.html">发现</a>
+      <a href="c-merchants.html">商户</a>
+      <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
+      <a href="c-therapist-list.html">技师列表</a>
+      <a href="c-therapist-detail.html">技师详情</a>
+      <a href="c-service-detail.html">项目详情</a>
+      <a href="c-booking.html">预约下单</a>
+      <a href="c-order-list.html">订单列表</a>
+      <a href="c-order-detail.html">订单详情</a>
+      <a href="c-review.html">评价</a>
+      <a href="c-complaint.html">投诉工单</a>
+      <a href="c-refund.html">退款申请</a>
+      <a href="c-scene.html">服务场景</a>
+      <a href="c-night-rule.html">夜间校验</a>
+      <a href="c-confirm.html">验收双确认</a>
+      <a href="c-emergency-contact.html">紧急联系人</a>
+      <a href="c-message.html">消息</a>
+      <a href="c-mine.html">我的</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>技师端</summary>
+    <div class="proto-menu">
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
+      <a href="t-schedule.html">排班日历</a>
+      <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html" aria-current="page">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>商户端</summary>
+    <div class="proto-menu">
+      <a href="merchant.html">商户端</a>
+      <a href="m-login.html">商户登录</a>
+      <a href="m-technician.html">技师管理</a>
+      <a href="m-orders.html">订单派单</a>
+      <a href="m-finance.html">财务报表</a>
+      <a href="m-contract.html">合同签署</a>
+      <a href="m-empower.html">商户赋能</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>运营端</summary>
+    <div class="proto-menu">
+      <a href="operator.html">运营端</a>
+      <a href="o-login.html">运营登录</a>
+      <a href="o-merchant-audit.html">商户审核</a>
+      <a href="o-dispatch.html">派单监控</a>
+      <a href="o-marketing.html">营销配置</a>
+      <a href="o-rbac.html">角色权限</a>
+      <a href="o-insurance.html">保单管理</a>
+      <a href="o-alert.html">预警队列</a>
+      <a href="o-event.html">验收事件</a>
+    </div>
+  </details>
+  <a href="states.html">状态</a>
+</nav>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none"><path d="M4 9.5 6 4h12l2 5.5M4 9.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9.5M4 9.5h16" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 20v-5h6v5" stroke="currentColor" stroke-width="1.6"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24" fill="none"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h13A2.5 2.5 0 0 1 21 8.5v1a2.5 2.5 0 0 0 0 5v1a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 15.5v-1a2.5 2.5 0 0 0 0-5v-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 6v12" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2.4"/></symbol><symbol id="i-47" viewBox="0 0 24 24" fill="none"><path d="M12 3.5 21 20H3L12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.3 19a2 2 0 0 0 3.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 5 5 9-11" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v6c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-31" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol></svg>
+<div class="app">
+  <header class="tt-header">
+    <h1 class="tt-header__title">我的</h1>
+    <span class="spacer"></span>
+    <span class="tt-header__rate"><svg class="icon" aria-hidden="true"><use href="#i-47"/></svg>4.9</span>
+  </header>
+
+  <main>
+    <!-- ① 个人身份证卡片 -->
+    <section class="tcard">
+      <div class="idcard">
+        <span class="idcard__avatar"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span>
+        <div>
+          <p class="idcard__name">王师傅<span class="idcard__tag">高级技师</span></p>
+          <p class="idcard__id">ID: T20260001</p>
+        </div>
+      </div>
+      <p class="idcard__stats"><span>已入驻 <b>47</b> 天</span><span>服务 <b>312</b> 单</span><span>好评 <b>98%</b></span></p>
+      <div class="idcard__acts">
+        <button class="btn btn--quiet" type="button" data-tip="编辑资料（后续版本接入）">编辑资料</button>
+        <a class="btn btn--primary" href="c-therapist-detail.html" aria-label="我的主页（用户视角，跳转技师详情页）">我的主页</a>
+      </div>
+    </section>
+
+    <!-- ② 资质审核状态 -->
+    <section class="tcard">
+      <p class="tcard__title">资质审核状态</p>
+      <div class="qual-row">
+        <span class="qual-item"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>实名认证</span>
+        <span class="qual-item"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>健康证</span>
+        <span class="qual-item"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>人脸识别</span>
+        <span class="qual-item"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>培训结业</span>
+        <span class="qual-item qual-item--wait"><svg class="icon" aria-hidden="true"><use href="#i-47"/></svg>脊柱侧弯推拿认证（审核中）</span>
+      </div>
+      <p class="qual-alert">
+        <svg class="icon" aria-hidden="true"><use href="#i-31"/></svg>
+        证件到期预警：健康证 <b>T-30</b>（08 §5.4 B12 五档 30/15/7/3/0，档位走 sys_config 可运营调整）
+      </p>
+      <div class="tcard__more">
+        <button class="btn btn--quiet" type="button" data-tip="资质预警队列见运营端（09 §6.2.6）">查看审核详情</button>
+      </div>
+    </section>
+
+    <!-- ③ 服务设置 -->
+    <section class="tcard">
+      <p class="tcard__title">服务设置</p>
+      <div class="set-row"><span class="set-row__k">服务区域</span><span class="set-row__v">武汉市洪山区 20km 半径</span></div>
+      <div class="area-map" data-tip="服务区域可视化（38 §6.3 P1 选做）：地图接入后可拖拽调整半径与圆心">
+        <div class="area-map__canvas" aria-hidden="true">
+          <svg viewBox="0 0 360 110" fill="none" preserveAspectRatio="xMidYMid slice">
+            <path d="M0 40 H120 V70 H240 V30 H360" stroke="var(--color-rule-strong)" stroke-width="1.2" fill="none"/>
+            <path d="M0 80 H90 V95 H280 V60 H360" stroke="var(--color-rule-strong)" stroke-width="1.2" fill="none"/>
+            <circle cx="180" cy="58" r="42" fill="var(--color-accent)" opacity="0.14"/>
+            <circle cx="180" cy="58" r="42" stroke="var(--color-accent)" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+            <circle cx="180" cy="58" r="5" fill="var(--color-accent)"/>
+          </svg>
+          <span class="area-map__hint">洪山区 · 20km 半径（38 §6.3 占位演示）</span>
+        </div>
+      </div>
+      <div class="set-row"><span class="set-row__k">服务项</span><span class="set-row__v">肩颈推拿 ✓ · 全身推拿 ✓ · 足疗 ✗</span></div>
+      <div class="set-row"><span class="set-row__k">加钟参考价</span><span class="set-row__v">¥288 / 30min（区间由运营后台设置）</span></div>
+      <div class="set-row"><span class="set-row__k">接单偏好</span><span class="set-row__v">不接深夜(00-06) ✓ · 不接 &gt;5km 远距离 ✓</span></div>
+      <div class="tcard__more">
+        <button class="btn btn--quiet" type="button" data-tip="修改服务设置（后续版本接入）">修改</button>
+      </div>
+    </section>
+
+    <!-- ④ 消息通知中心 -->
+    <section class="tcard">
+      <p class="tcard__title">消息通知中心</p>
+      <div class="set-row"><span class="set-row__k">消息中心</span><span class="set-row__v">强提醒 / 履约 / 收入合规</span><a class="btn btn--quiet" href="t-message.html" aria-label="进入消息中心">进入</a></div>
+      <div class="set-row"><span class="set-row__k">订单通知</span><span class="set-row__v">派单/接单提醒</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="订单通知开关"></button></div>
+      <div class="set-row"><span class="set-row__k">培训通知</span><span class="set-row__v">课程与考核提醒</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="培训通知开关"></button></div>
+      <div class="set-row"><span class="set-row__k">评价通知</span><span class="set-row__v">新评价与回复</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="评价通知开关"></button></div>
+      <div class="set-row"><span class="set-row__k">客诉通知</span><span class="set-row__v">工单进度提醒</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="客诉通知开关"></button></div>
+      <div class="set-row"><span class="set-row__k">系统公告</span><span class="set-row__v">平台公告</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="系统公告开关"></button></div>
+      <div class="set-row"><span class="set-row__k">短信通知</span><span class="set-row__v">重要事项短信兜底</span><button class="switch" type="button" role="switch" aria-checked="false" aria-label="短信通知开关"></button></div>
+    </section>
+
+    <!-- ⑤ 安全中心 -->
+    <section class="tcard">
+      <p class="tcard__title">安全中心</p>
+      <div class="set-row"><span class="set-row__k">虚拟号码</span><span class="set-row__v">隐私号保护已开启</span><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div>
+      <div class="set-row"><span class="set-row__k">一键呼救</span><span class="set-row__v">同步平台与紧急联系人</span><button class="btn btn--quiet" type="button" data-tip="一键呼救（38 §6 ⑤）">呼救</button></div>
+      <div class="set-row"><span class="set-row__k">修改密码</span><span class="set-row__v">每 90 天更换</span><button class="btn btn--quiet" type="button" data-tip="修改密码（后续版本接入）">修改</button></div>
+      <div class="set-row"><span class="set-row__k">关于</span><span class="set-row__v">清除缓存 · 版本 v1.0.31</span></div>
+    </section>
+
+    <!-- ⑥ 退出登录 -->
+    <div class="logout">
+      <button class="btn btn--quiet" type="button" data-tip="退出登录（清除本地会话）">退出登录</button>
+    </div>
+  </main>
+
+  <nav class="tabbar" aria-label="底部导航">
+    <button class="tab" type="button" data-page="technician.html">
+      <span class="tab__wrap"><svg class="icon" aria-hidden="true"><use href="#i-36"/></svg></span>工作台
+    </button>
+    <button class="tab" type="button" data-page="t-orders.html">
+      <span class="tab__wrap"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg></span>订单
+    </button>
+    <button class="tab" type="button" data-page="t-schedule.html">
+      <span class="tab__wrap"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>排班
+    </button>
+    <button class="tab" type="button" data-page="t-earnings.html">
+      <span class="tab__wrap"><svg class="icon" aria-hidden="true"><use href="#i-47"/></svg></span>收入
+    </button>
+    <button class="tab" type="button" data-page="t-mine.html" aria-current="page">
+      <span class="tab__wrap"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span>我的
+    </button>
+  </nav>
+</div>
+<script>
+  document.querySelectorAll('.tabbar .tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var page = t.dataset.page;
+      if (page) { location.href = page; }
+    });
+  });
+  document.querySelectorAll('.switch').forEach(function (s) {
+    s.addEventListener('click', function () {
+      var on = s.getAttribute('aria-checked') === 'true';
+      s.setAttribute('aria-checked', String(!on));
+    });
+  });
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('click', function () { say(el.dataset.tip); });
+  });
+  function say(msg) {
+    var old = document.querySelector('.toast');
+    if (old) old.remove();
+    var d = document.createElement('div');
+    d.className = 'toast';
+    d.setAttribute('role', 'status');
+    d.textContent = msg;
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 2200);
+  }
+</script>
+</body>
+</html>

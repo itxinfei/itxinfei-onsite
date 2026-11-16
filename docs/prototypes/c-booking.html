@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家 C 端预约下单页：服务信息、联系信息、预约时间、备注、优惠券与费用明细，底部立即支付。">
+<title>心飞到家 · 预约下单</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
+<style>
+/* 心飞到家 · 预约下单页（下单确认） · 心飞到家设计语言
+ * nav: 返回顶栏 + Stepper · signature: 服务信息卡 + 联系信息 + 费用明细 + 底悬浮支付
+ * 对齐 09 §2.8 + 37 §3 Step 3 确认支付 */
+
+body { background: var(--color-page-bg); }
+.app {
+  width: 100%; max-width: var(--mobile); margin-inline: auto;
+  background: var(--color-page-bg); padding-bottom: 167px; min-height: 100dvh;
+}
+@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
+
+/* ============ 顶栏：返回 + 确认订单 ============ */
+.page-head {
+  position: sticky; top: 0; z-index: var(--z-sticky);
+  display: flex; align-items: center; gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-paper); border-bottom: 1px solid var(--color-rule);
+}
+.head-back { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; }
+.head-back svg { width: 22px; height: 22px; }
+.head-title { font-size: var(--text-xl); font-weight: 700; color: var(--color-ink); }
+
+/* ============ Stepper 步骤指示器 ============ */
+.stepper { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-md) var(--space-md) 0; }
+.step { display: flex; align-items: center; gap: var(--space-2xs); flex: 1; }
+.step__dot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--color-rule-strong); background: var(--color-paper); color: var(--color-muted); font-size: var(--text-2xs); font-weight: 700; flex: none; }
+.step.is-done .step__dot { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+.step.is-current .step__dot { border-color: var(--color-accent); color: var(--color-accent-ink); }
+.step__label { font-size: var(--text-xs); color: var(--color-muted); font-weight: 500; }
+.step.is-current .step__label { color: var(--color-ink); font-weight: 700; }
+.step__line { flex: 1; height: 2px; border-radius: 2px; background: var(--color-rule-strong); margin: 0 var(--space-3xs); }
+.step__line.is-done { background: var(--color-accent); }
+
+/* ============ 区块通用 ============ */
+.block { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.block__title { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); margin-bottom: var(--space-sm); }
+.block__title::before { content: ""; display: block; width: 3px; height: 14px; border-radius: 2px; background: var(--color-accent); }
+
+/* ============ 服务信息卡 ============ */
+.service-info { display: flex; gap: var(--space-sm); align-items: center; }
+.service-info__cover { flex: none; width: 56px; height: 56px; border-radius: var(--radius-sm); overflow: hidden; background: var(--color-accent-soft); }
+.service-info__cover img { width: 100%; height: 100%; object-fit: cover; }
+.service-info__body { flex: 1; min-width: 0; }
+.service-info__name { font-size: var(--text-md); font-weight: 700; color: var(--color-ink-deep); }
+.service-info__meta { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); }
+.service-info__tech { display: flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+.service-info__tech svg { width: 14px; height: 14px; color: var(--color-accent-deep); }
+.service-info__qty { flex: none; text-align: center; }
+.service-info__qty b { font-family: var(--font-num); font-size: var(--text-lg); font-weight: 800; color: var(--color-alert-cta); }
+.service-info__qty small { display: block; font-size: var(--text-xs); color: var(--color-muted); }
+
+/* ============ 联系信息 ============ */
+.contact-row { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) 0; }
+.contact-row + .contact-row { border-top: 1px solid var(--color-rule); }
+.contact-row__icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-2xs); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.contact-row__icon svg { width: 16px; height: 16px; }
+.contact-row__label { font-size: var(--text-sm); color: var(--color-muted); flex: none; width: 56px; }
+.contact-row__value { flex: 1; font-size: var(--text-sm); color: var(--color-ink); font-weight: 500; }
+.contact-row__change { flex: none; display: inline-flex; align-items: center; gap: var(--space-3xs); min-height: 40px; font-size: var(--text-xs); color: var(--color-accent-deep); cursor: pointer; }
+.contact-row__change svg { width: 14px; height: 14px; }
+
+/* ============ 预约时间 ============ */
+.time-display { display: flex; align-items: center; gap: var(--space-sm); }
+.time-display__date { font-size: var(--text-md); font-weight: 700; color: var(--color-ink); }
+.time-display__time { font-size: var(--text-sm); color: var(--color-accent-deep); font-weight: 600; }
+.time-display__change { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-3xs); min-height: 40px; font-size: var(--text-xs); color: var(--color-accent-deep); cursor: pointer; }
+.time-display__change svg { width: 14px; height: 14px; }
+
+/* ============ 备注输入 ============ */
+.remark-input { width: 100%; min-height: 72px; padding: var(--space-sm); border-radius: var(--radius-sm); border: 1px solid var(--color-rule-strong); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-sm); line-height: var(--leading-body); resize: none; }
+.remark-input::placeholder { color: var(--color-muted); }
+.remark-input:focus { outline: none; border-color: var(--color-accent-deep); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 28%, transparent); }
+.remark-foot { display: flex; justify-content: flex-end; margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
+
+/* ============ 优惠券 ============ */
+.coupon-row { display: flex; align-items: center; gap: var(--space-sm); }
+.coupon-row__icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-2xs); background: var(--color-alert-soft); color: var(--color-alert-text); }
+.coupon-row__icon svg { width: 16px; height: 16px; }
+.coupon-row__body { flex: 1; }
+.coupon-row__title { font-size: var(--text-sm); color: var(--color-ink); font-weight: 500; }
+.coupon-row__desc { font-size: var(--text-xs); color: var(--color-muted); margin-top: 1px; }
+.coupon-row__amount { flex: none; font-family: var(--font-num); font-size: var(--text-md); font-weight: 700; color: var(--color-alert-strong); }
+.coupon-row__arrow { flex: none; color: var(--color-rule-strong); }
+.coupon-row__arrow svg { width: 16px; height: 16px; }
+
+/* ============ 费用明细 ============ */
+.cost-list { display: flex; flex-direction: column; }
+.cost-item { display: flex; align-items: center; padding: var(--space-xs) 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+.cost-item + .cost-item { border-top: 1px solid var(--color-rule); }
+.cost-item span:first-child { flex: 1; }
+.cost-item__val { font-family: var(--font-num); font-weight: 600; }
+.cost-item__val--discount { color: var(--color-alert-strong); }
+.cost-item--total { padding-top: var(--space-sm); border-top: 1px solid var(--color-rule-strong); margin-top: var(--space-2xs); }
+.cost-item--total span:first-child { font-size: var(--text-md); font-weight: 700; color: var(--color-ink); }
+.cost-item--total .cost-item__val { font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); }
+
+/* ============ 服务承诺 ============ */
+.promise-row { display: flex; align-items: center; gap: var(--space-2xs); min-height: 40px; padding: var(--space-2xs) 0; font-size: var(--text-xs); color: var(--color-ink-2); line-height: var(--leading-body); }
+.promise-row__box { flex: none; margin-top: 1px; display: grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid var(--color-rule-strong); border-radius: var(--radius-2xs); background: var(--color-paper); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.promise-row__box svg { width: 11px; height: 11px; color: var(--color-on-accent); opacity: 0; transition: opacity var(--dur-micro) var(--ease-out); }
+.promise-row.is-on .promise-row__box { background: var(--color-accent); border-color: var(--color-accent); }
+.promise-row.is-on .promise-row__box svg { opacity: 1; }
+.promise-row a { color: var(--color-accent-deep); text-decoration: none; }
+
+/* ============ 底悬浮支付 ============ */
+.bottom-bar {
+  position: fixed; left: 50%; bottom: var(--tabbar-h); z-index: var(--z-sticky-nav);
+  transform: translateX(-50%); width: 100%; max-width: var(--mobile);
+  padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom));
+  background: var(--color-paper); border-top: 1px solid var(--color-rule); box-shadow: var(--shadow-pin);
+}
+.pay-row { display: flex; align-items: center; gap: var(--space-sm); }
+.pay-amount { display: flex; flex-direction: column; gap: 1px; }
+.pay-amount__label { font-size: var(--text-xs); color: var(--color-muted); }
+.pay-amount__val { font-family: var(--font-num); font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); line-height: 1; }
+.pay-btn { margin-left: auto; min-height: 46px; padding: 0 var(--space-xl); border: 0; border-radius: var(--radius-pill); background: var(--color-cta-grad); color: var(--color-on-accent); font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5); transition: opacity var(--dur-micro) var(--ease-out); }
+.pay-btn[disabled], .pay-btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) { .toast { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-35" viewBox="0 0 24 24" fill="none"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.7"/></symbol><symbol id="i-16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 5 5 9-11" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-40" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-58" viewBox="0 0 24 24" fill="none"><path d="M5 4h3l2 5-2.5 1.5a12 12 0 0 0 6 6L15 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-67" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 5 5 9-11" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
+  <a href="index.html">总览</a>
+  <details class="proto-group" name="proto-nav">
+    <summary>C 端</summary>
+    <div class="proto-menu">
+      <a href="c-home.html">C 端首页</a>
+      <a href="c-launch.html">启动页</a>
+      <a href="c-wechat-login.html">微信登录</a>
+      <a href="c-login.html">登录</a>
+      <a href="c-discover.html">发现</a>
+      <a href="c-merchants.html">商户</a>
+      <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
+      <a href="c-therapist-list.html">技师列表</a>
+      <a href="c-therapist-detail.html">技师详情</a>
+      <a href="c-service-detail.html">项目详情</a>
+      <a href="c-booking.html" aria-current="page">预约下单</a>
+      <a href="c-order-list.html">订单列表</a>
+      <a href="c-order-detail.html">订单详情</a>
+      <a href="c-review.html">评价</a>
+      <a href="c-complaint.html">投诉工单</a>
+      <a href="c-refund.html">退款申请</a>
+      <a href="c-scene.html">服务场景</a>
+      <a href="c-night-rule.html">夜间校验</a>
+      <a href="c-confirm.html">验收双确认</a>
+      <a href="c-emergency-contact.html">紧急联系人</a>
+      <a href="c-message.html">消息</a>
+      <a href="c-mine.html">我的</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>技师端</summary>
+    <div class="proto-menu">
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
+      <a href="t-schedule.html">排班日历</a>
+      <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>商户端</summary>
+    <div class="proto-menu">
+      <a href="merchant.html">商户端</a>
+      <a href="m-login.html">商户登录</a>
+      <a href="m-technician.html">技师管理</a>
+      <a href="m-orders.html">订单派单</a>
+      <a href="m-finance.html">财务报表</a>
+      <a href="m-contract.html">合同签署</a>
+      <a href="m-empower.html">商户赋能</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>运营端</summary>
+    <div class="proto-menu">
+      <a href="operator.html">运营端</a>
+      <a href="o-login.html">运营登录</a>
+      <a href="o-merchant-audit.html">商户审核</a>
+      <a href="o-dispatch.html">派单监控</a>
+      <a href="o-marketing.html">营销配置</a>
+      <a href="o-rbac.html">角色权限</a>
+      <a href="o-insurance.html">保单管理</a>
+      <a href="o-alert.html">预警队列</a>
+      <a href="o-event.html">验收事件</a>
+    </div>
+  </details>
+  <a href="states.html">状态</a>
+</nav>
+
+<main class="app" aria-label="心飞到家预约下单页">
+
+  <!-- A 顶栏：返回 + 确认订单 -->
+  <header class="page-head">
+    <button class="head-back" type="button" aria-label="返回" data-tip="返回修改上一步">
+      <svg class="icon" aria-hidden="true"><use href="#i-40"/></svg>
+    </button>
+    <h1 class="head-title">确认订单</h1>
+  </header>
+
+  <!-- Stepper：选人 → 选时 → 确认（当前 Step 3） -->
+  <div class="stepper" aria-label="下单步骤">
+    <div class="step is-done">
+      <span class="step__dot">
+        <svg class="icon" width="13" height="13" aria-hidden="true"><use href="#i-67"/></svg>
+      </span>
+      <span class="step__label">选人</span>
+    </div>
+    <span class="step__line is-done"></span>
+    <div class="step is-done">
+      <span class="step__dot">
+        <svg class="icon" width="13" height="13" aria-hidden="true"><use href="#i-67"/></svg>
+      </span>
+      <span class="step__label">选时</span>
+    </div>
+    <span class="step__line is-done"></span>
+    <div class="step is-current">
+      <span class="step__dot">3</span>
+      <span class="step__label">确认</span>
+    </div>
+  </div>
+
+  <!-- 服务信息卡 -->
+  <section class="block">
+    <p class="block__title">服务信息</p>
+    <div class="service-info">
+      <div class="service-info__cover"><img src="assets/deals/deal-tuina.jpg" alt="中式全身推拿"></div>
+      <div class="service-info__body">
+        <p class="service-info__name">中式全身推拿</p>
+        <p class="service-info__meta">60 分钟 · 肩颈重点</p>
+        <div class="service-info__tech">
+          <svg class="icon" aria-hidden="true"><use href="#i-16"/></svg>
+          技师：王师傅
+        </div>
+      </div>
+      <div class="service-info__qty">
+        <b>×1</b>
+        <small>共 60 分钟</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- 联系信息 -->
+  <section class="block">
+    <p class="block__title">联系信息</p>
+    <div class="contact-row" data-tip="点击修改联系电话">
+      <span class="contact-row__icon">
+        <svg class="icon" aria-hidden="true"><use href="#i-58"/></svg>
+      </span>
+      <span class="contact-row__label">电话</span>
+      <span class="contact-row__value">138****0000</span>
+      <span class="contact-row__change">修改 <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+    </div>
+    <div class="contact-row" data-tip="点击修改服务地址">
+      <span class="contact-row__icon">
+        <svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>
+      </span>
+      <span class="contact-row__label">地址</span>
+      <span class="contact-row__value">武汉市江汉区青年路 88 号 3 栋 16-2</span>
+      <span class="contact-row__change">修改 <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+    </div>
+    <div class="contact-row" data-tip="点击修改联系人姓名">
+      <span class="contact-row__icon">
+        <svg class="icon" aria-hidden="true"><use href="#i-16"/></svg>
+      </span>
+      <span class="contact-row__label">联系人</span>
+      <span class="contact-row__value">王先生</span>
+      <span class="contact-row__change">修改 <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+    </div>
+  </section>
+
+  <!-- 预约时间 -->
+  <section class="block">
+    <p class="block__title">预约时间</p>
+    <div class="time-display">
+      <span class="time-display__date">2026-11-16</span>
+      <span class="time-display__time">周一 14:30</span>
+      <span class="time-display__change" data-tip="点击重新选择预约时间">修改 <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+    </div>
+  </section>
+
+  <!-- 备注 -->
+  <section class="block">
+    <p class="block__title">备注</p>
+    <textarea class="remark-input" placeholder="输入特殊要求，如重点按摩部位、力度偏好等（最多 100 字）" maxlength="100" aria-label="订单备注"></textarea>
+    <p class="remark-foot"><span id="remarkCount">0</span>/100</p>
+  </section>
+
+  <!-- 使用优惠券 -->
+  <section class="block">
+    <div class="coupon-row" data-tip="M1 无券体系，优惠券入口为占位，营销功能 M3 开放">
+      <span class="coupon-row__icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 6v12" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/></svg>
+      </span>
+      <div class="coupon-row__body">
+        <p class="coupon-row__title">使用优惠券</p>
+        <p class="coupon-row__desc">M1 无券体系，可选最优券</p>
+      </div>
+      <span class="coupon-row__amount">-¥0</span>
+      <span class="coupon-row__arrow"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+    </div>
+  </section>
+
+  <!-- 费用明细 -->
+  <section class="block">
+    <p class="block__title">费用明细</p>
+    <div class="cost-list">
+      <div class="cost-item"><span>项目费</span><span class="cost-item__val">¥218</span></div>
+      <div class="cost-item"><span data-tip="出行费规则按项目配置（07 service.travel_fee_type / travel_fee_rule JSON，运营后台可改）">出行费（预估 0.8km × 10 元/km）</span><span class="cost-item__val">¥8</span></div>
+      <div class="cost-item"><span>优惠券</span><span class="cost-item__val cost-item__val--discount">-¥0</span></div>
+      <div class="cost-item cost-item--total"><span>实付</span><span class="cost-item__val">¥226</span></div>
+    </div>
+  </section>
+
+  <!-- 服务承诺/保障 -->
+  <section class="block">
+    <p class="block__title">服务承诺</p>
+    <div class="promise-row is-on" id="promise1" role="checkbox" aria-checked="true" tabindex="0">
+      <span class="promise-row__box" aria-hidden="true">
+        <svg class="icon"><use href="#i-check"/></svg>
+      </span>
+      <span>爽约包退 · 个人信息加密 · 出行轨迹追踪</span>
+    </div>
+    <div class="promise-row" id="promise2" role="checkbox" aria-checked="false" tabindex="0">
+      <span class="promise-row__box" aria-hidden="true">
+        <svg class="icon"><use href="#i-check"/></svg>
+      </span>
+      <span>我已阅读并同意 <a href="#">《用户服务协议》</a> <a href="#">《隐私政策》</a></span>
+    </div>
+  </section>
+
+</main>
+
+<!-- 底悬浮：立即支付 -->
+<nav class="bottom-bar" aria-label="预约操作">
+  <div class="pay-row">
+    <div class="pay-amount">
+      <span class="pay-amount__label">实付金额</span>
+      <span class="pay-amount__val">¥226</span>
+    </div>
+    <button class="pay-btn" type="button" id="payBtn" aria-disabled="true" data-tip="协议勾选后激活支付，点击调起微信支付">立即支付</button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  var timer = null;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('is-on'); }, 1900);
+  }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); say(el.dataset.tip); });
+  });
+  // 备注字数统计
+  var remark = document.querySelector('.remark-input');
+  var count = document.getElementById('remarkCount');
+  remark.addEventListener('input', function () { count.textContent = remark.value.length; });
+  // 协议勾选
+  var promise2 = document.getElementById('promise2');
+  var payBtn = document.getElementById('payBtn');
+  function checkAgree() {
+    var on = promise2.classList.contains('is-on');
+    promise2.setAttribute('aria-checked', on ? 'true' : 'false');
+    payBtn.disabled = !on;
+    payBtn.setAttribute('aria-disabled', on ? 'false' : 'true');
+  }
+  promise2.addEventListener('click', function (e) { e.preventDefault(); promise2.classList.toggle('is-on'); checkAgree(); });
+  promise2.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); promise2.classList.toggle('is-on'); checkAgree(); } });
+  // 支付按钮
+  payBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (payBtn.disabled) { say('请先勾选同意用户服务协议与隐私政策'); return; }
+    say('调起微信支付，支付成功后跳转订单详情页');
+  });
+})();
+</script>
+<nav class="tabbar" aria-label="底部导航">
+  <button class="tab" type="button" data-page="c-home.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-36"/></svg>
+    </span>
+    首页
+  </button>
+  <button class="tab" type="button" data-page="c-discover.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
+    </span>
+    发现
+  </button>
+  <button class="tab__cta" type="button" data-page="c-merchants.html" aria-label="查看商户" aria-current="page">
+    <span class="cta-disc">预约</span>
+  </button>
+  <button class="tab" type="button" data-page="c-message.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-35"/></svg>
+    </span>
+    消息
+  </button>
+  <button class="tab" type="button" data-page="c-mine.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-16"/></svg>
+    </span>
+    我的
+  </button>
+</nav>
+<script>
+  document.querySelectorAll('.tabbar .tab, .tabbar .tab__cta').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var page = t.dataset.page;
+      if (page) { location.href = page; }
+    });
+  });
+</script>
+</body>
+</html>
