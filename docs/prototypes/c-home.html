@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="心飞到家 C 端小程序首页：到达时段优先的到家服务入口，含服务分类、就近技师、套餐与真实评价。">
 <title>心飞到家 · C 端首页</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
 <style>
 /* 心飞到家 · C 端首页 · 心飞到家设计语言 v2.4
  * nav: 顶部城市/搜索 + 四入口底栏 · signature: 通栏绿头 + 服务金刚 + 分类头像行 + 双栏推荐
  * 动效：首屏入场一次，时段轨切换过渡，禁用 reduced-motion；App 端无 hover 悬停特效，仅 :active 按压反馈 */
-@import url("./app.css");
 
 body { background: var(--color-page-bg); }
 /* 首页绿头入场：app.css 的 [data-enter] 用 translateY(10px)→0，刷新重播时绿头连同内容整体上移，
@@ -128,8 +130,8 @@ body { background: var(--color-page-bg); }
 .gift__icon { display: inline-flex; width: 20px; height: 20px; }
 .gift__icon svg { width: 100%; height: 100%; }
 .gift__title { font-size: var(--text-base); font-weight: 800; color: var(--color-ink); }
-.gift__title b { color: var(--color-alert-cta); font-weight: 800; }
-.gift__more { margin-left: auto; font-size: var(--text-sm); font-weight: 600; color: var(--color-alert-cta); text-decoration: none; white-space: nowrap; }
+.gift__title b { color: var(--color-alert-strong); font-weight: 800; }
+.gift__more { margin-left: auto; font-size: var(--text-sm); font-weight: 600; color: var(--color-alert-strong); text-decoration: none; white-space: nowrap; }
 .gift__coupons { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); }
 .coupon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 70px; justify-self: start; padding: var(--space-2xs); border-radius: var(--radius-xs); background: var(--color-coupon-inner); box-shadow: 0 0 0 1px #FFFFFF; }
 .coupon::before, .coupon::after { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: var(--color-coupon-bg); transform: translateY(-50%); }
@@ -236,6 +238,9 @@ body { background: var(--color-page-bg); }
       <a href="c-discover.html">发现</a>
       <a href="c-merchants.html">商户</a>
       <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
       <a href="c-therapist-list.html">技师列表</a>
       <a href="c-therapist-detail.html">技师详情</a>
       <a href="c-service-detail.html">项目详情</a>
@@ -256,12 +261,16 @@ body { background: var(--color-page-bg); }
   <details class="proto-group" name="proto-nav">
     <summary>技师端</summary>
     <div class="proto-menu">
-      <a href="technician.html">技师端</a>
-      <a href="t-login.html">技师登录</a>
-      <a href="t-grab.html">抢单池</a>
-      <a href="t-order-detail.html">技师订单</a>
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
       <a href="t-schedule.html">排班日历</a>
       <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
     </div>
   </details>
   <details class="proto-group" name="proto-nav">
@@ -301,9 +310,9 @@ body { background: var(--color-page-bg); }
       <button class="city" type="button">武汉
         <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-06"/></svg>
       </button>
-      <span class="brand">
-        <img src="../logo/图形标/app-icon-rounded-216.png" alt="">
-        <span class="wordmark">心飞到家</span>
+<span class="brand">
+<img src="../logo/README配图/图形标-白负形.png" alt="">
+<span class="wordmark">心飞到家</span>
       </span>
       <div class="top__actions">
         <button class="icon-btn" type="button" aria-label="消息，3 条未读">
@@ -668,7 +677,7 @@ body { background: var(--color-page-bg); }
       });
     } else if (t.hasAttribute('data-confirm')) {
       sheet.querySelector('.sheet__done p').innerHTML = '技师 <b>' + state.name + '</b> 已接单，' +
-        state.time + ' 上门提供 <b>' + state.item + ' ' + state.dur + ' 分钟</b><br>合计 ¥' + money() + '，到店后支付';
+        state.time + ' 上门提供 <b>' + state.item + ' ' + state.dur + ' 分钟</b><br>合计 ¥' + money() + '，下单预付';
       sheet.classList.add('is-done');
       setTimeout(function () { sheet.querySelector('[data-finish]').focus(); }, 60);
     }

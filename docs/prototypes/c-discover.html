@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="心飞到家 C 端发现页：横排分类 Tab + 双列瀑布流图文卡（人物帖/视频卡/课堂公益帖）。">
 <title>心飞到家 · C 端发现</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
 <style>
 /* 心飞到家 · C 端发现 · 心飞到家设计语言
  * nav: 分类横滑 Tab + 双列瀑布流 · signature: 白卡封面 + 标题两行 + 作者行
  * 动效：仅 :active 按压反馈，App 端无 hover 悬停特效 */
-@import url("./app.css");
 
 body { background: var(--color-page-bg); }
 .app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
@@ -25,7 +27,7 @@ body { background: var(--color-page-bg); }
 
 /* 双列瀑布流 */
 .feed { columns: 2; column-gap: var(--space-sm); padding: 0 var(--space-sm); }
-.card { break-inside: avoid; margin-bottom: var(--space-sm); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-card); }
+.card--feed { break-inside: avoid; margin-bottom: var(--space-sm); overflow: hidden; }
 /* 六卡等宽等高：封面统一引用原型现有几何令牌 --geo-discover-cover（175px），标题固定两行高、作者行固定高，消除一行标题 / 不同封面造成的塌高 */
 .card__cover { position: relative; width: 100%; height: var(--geo-discover-cover); display: grid; place-items: center; }
 .card__cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -62,6 +64,9 @@ body { background: var(--color-page-bg); }
       <a href="c-discover.html" aria-current="page">发现</a>
       <a href="c-merchants.html">商户</a>
       <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
       <a href="c-therapist-list.html">技师列表</a>
       <a href="c-therapist-detail.html">技师详情</a>
       <a href="c-service-detail.html">项目详情</a>
@@ -82,12 +87,16 @@ body { background: var(--color-page-bg); }
   <details class="proto-group" name="proto-nav">
     <summary>技师端</summary>
     <div class="proto-menu">
-      <a href="technician.html">技师端</a>
-      <a href="t-login.html">技师登录</a>
-      <a href="t-grab.html">抢单池</a>
-      <a href="t-order-detail.html">技师订单</a>
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
       <a href="t-schedule.html">排班日历</a>
       <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
     </div>
   </details>
   <details class="proto-group" name="proto-nav">
@@ -131,7 +140,7 @@ body { background: var(--color-page-bg); }
   </header>
 
   <section class="feed" aria-label="发现图文流">
-    <article class="card" data-tip="文章详情在后续版本开放">
+    <article class="card card--feed" data-tip="文章详情在后续版本开放">
       <div class="card__cover">
         <img src="assets/discover/cover-a.jpg" alt="" loading="lazy">
       </div>
@@ -146,7 +155,7 @@ body { background: var(--color-page-bg); }
       </div>
     </article>
 
-    <article class="card" data-tip="文章详情在后续版本开放">
+    <article class="card card--feed" data-tip="文章详情在后续版本开放">
       <div class="card__cover">
         <img src="assets/discover/cover-b.jpg" alt="" loading="lazy">
       </div>
@@ -161,7 +170,7 @@ body { background: var(--color-page-bg); }
       </div>
     </article>
 
-    <article class="card" data-tip="视频详情在后续版本开放">
+    <article class="card card--feed" data-tip="视频详情在后续版本开放">
       <div class="card__cover">
         <span class="card__badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7-11-7Z"/></svg>视频</span>
         <img src="assets/discover/cover-c.jpg" alt="" loading="lazy">
@@ -175,7 +184,7 @@ body { background: var(--color-page-bg); }
       </div>
     </article>
 
-    <article class="card" data-tip="文章详情在后续版本开放">
+    <article class="card card--feed" data-tip="文章详情在后续版本开放">
       <div class="card__cover">
         <img src="assets/discover/cover-d.jpg" alt="" loading="lazy">
       </div>
@@ -190,7 +199,7 @@ body { background: var(--color-page-bg); }
       </div>
     </article>
 
-    <article class="card" data-tip="公益详情在后续版本开放">
+    <article class="card card--feed" data-tip="公益详情在后续版本开放">
       <div class="card__cover">
         <img src="assets/discover/cover-e.jpg" alt="" loading="lazy">
       </div>
@@ -203,7 +212,7 @@ body { background: var(--color-page-bg); }
       </div>
     </article>
 
-    <article class="card" data-tip="文章详情在后续版本开放">
+    <article class="card card--feed" data-tip="文章详情在后续版本开放">
       <div class="card__cover">
         <img src="assets/discover/cover-f.jpg" alt="" loading="lazy">
       </div>

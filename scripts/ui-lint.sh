@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# UI 静态断言（客观规则，替代人工看图）：
+#   1) 工程代码：只扫暂存新增行（硬编码 px/色值）
+#   2) 原型样式：基线检查（存量登记不阻断，新增散乱阻断）
+# 与 pre-commit 的机密扫描互补；规则与口径见 .impeccable.md「UI 事实源与冻结规则」。
+#
+# 退出码：0 通过；1 命中违规。由 pre-commit 捕获输出统一阻断。
+set -uo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# 探测可用 Python：避开 WindowsApps 的 python stub（运行返回 49 且无输出，致断言空转）。
+detect_py() {
+  for c in python3.12 python3 python; do
+    if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys' >/dev/null 2>&1; then
+      command -v "$c"; return 0
+    fi
+  done
+  for p in "$HOME/.local/bin/python3.12" "/usr/bin/python3"; do
+    [ -x "$p" ] && "$p" -c 'import sys' >/dev/null 2>&1 && { echo "$p"; return 0; }
+  done
+  return 1
+}
+PY="$(detect_py)" || { echo "无可用 Python，跳过 UI 断言"; exit 0; }
+
+rc=0
+# 1) 工程代码：暂存新增行
+"$PY" "$root/scripts/ui-check.py" assert --staged || rc=1
+# 2) 原型样式：基线检查
+"$PY" "$root/scripts/ui-check.py" assert "$root/docs/prototypes" --baseline || rc=1
+exit $rc

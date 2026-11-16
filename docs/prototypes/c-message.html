@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="心飞到家 C 端消息中心：按真机 message.png 对齐的 4 个分类图标入口（订单服务/活动通知/系统通知/在线客服）与「暂无消息」空态；点分类可查看该类示例消息，支持标记已读与清除未读。">
 <title>心飞到家 · 消息中心</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
 <style>
 /* 心飞到家 · C 端消息中心 · 心飞到家设计语言
  * 布局基准：reference/screenshots/message.png（09 v1.32 · 第 91 批「也对齐」拍板）
  * nav: 顶栏「消息通知」+ 清除未读/消息管理 · signature: 1 行 4 列分类图标宫格 + 默认空态
  * 数据口径仍为 09 §6.2.7 + 30 §9.9 + 14-初始化数据.sql id120-124 五类，
  * 其中 工单/退款 归入「订单服务」（交易/售后），点分类后按 今天/昨天/更早 分组展示。 */
-@import url("./app.css");
 
 body { background: var(--color-page-bg); }
 .app { display: flex; flex-direction: column; width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
@@ -86,6 +88,9 @@ body { background: var(--color-page-bg); }
       <a href="c-discover.html">发现</a>
       <a href="c-merchants.html">商户</a>
       <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
       <a href="c-therapist-list.html">技师列表</a>
       <a href="c-therapist-detail.html">技师详情</a>
       <a href="c-service-detail.html">项目详情</a>
@@ -106,12 +111,16 @@ body { background: var(--color-page-bg); }
   <details class="proto-group" name="proto-nav">
     <summary>技师端</summary>
     <div class="proto-menu">
-      <a href="technician.html">技师端</a>
-      <a href="t-login.html">技师登录</a>
-      <a href="t-grab.html">抢单池</a>
-      <a href="t-order-detail.html">技师订单</a>
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
       <a href="t-schedule.html">排班日历</a>
       <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
     </div>
   </details>
   <details class="proto-group" name="proto-nav">

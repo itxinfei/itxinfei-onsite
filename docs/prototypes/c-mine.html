@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="心飞到家 C 端我的页：游客态资料头、优惠券/心飞卡双卡、订单四态空态、收藏足迹投诉、城市快讯与服务保障背书。">
 <title>心飞到家 · C 端我的</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
 <style>
 /* 心飞到家 · C 端我的 · 心飞到家设计语言
  * nav: 资料头 + 资产双卡 + 订单 + 功能三栏 + 快讯 + 背书 · signature: 浅绿顶区 + 白卡分组
  * 动效：仅 :active 按压反馈，App 端无 hover 悬停特效 */
-@import url("./app.css");
 
 body { background: var(--color-page-bg); }
 .app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
@@ -23,7 +25,7 @@ body { background: var(--color-page-bg); }
 .head-id { min-width: 0; flex: 1; }
 .head-name { font-size: var(--text-title-xl); font-weight: 800; color: var(--color-ink); letter-spacing: -0.01em; }
 .head-level { display: inline-flex; align-items: center; margin-top: var(--space-2xs); padding: var(--space-3xs) var(--space-sm); border: 1px solid var(--color-accent-mid); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-ink); font-size: var(--text-xs); font-weight: 600; }
-.head-actions { flex: none; display: flex; gap: var(--space-sm); }
+.head-actions { flex: none; display: flex; align-items: center; gap: var(--space-sm); }
 .head-action { display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-2xs); cursor: pointer; }
 .head-action svg { width: 26px; height: 26px; }
 
@@ -46,7 +48,7 @@ body { background: var(--color-page-bg); }
 .asset-balance svg { width: 18px; height: 18px; vertical-align: -3px; color: var(--color-muted); }
 .asset-cta { margin-top: var(--space-xs); }
 .btn--coupon { background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark)); border-color: transparent; color: var(--color-ink-inverse); font-weight: 600; }
-.btn--topup { background: var(--color-accent); border-color: transparent; color: var(--color-ink-inverse); font-weight: 600; white-space: nowrap; }
+.btn--topup { background: var(--color-accent); border-color: transparent; color: var(--color-on-accent); font-weight: 600; white-space: nowrap; }
 
 /* 订单卡 */
 .order-card { margin: var(--space-xs) var(--space-md) 0; padding: var(--space-sm); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -111,6 +113,9 @@ body { background: var(--color-page-bg); }
       <a href="c-discover.html">发现</a>
       <a href="c-merchants.html">商户</a>
       <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
       <a href="c-therapist-list.html">技师列表</a>
       <a href="c-therapist-detail.html">技师详情</a>
       <a href="c-service-detail.html">项目详情</a>
@@ -131,12 +136,16 @@ body { background: var(--color-page-bg); }
   <details class="proto-group" name="proto-nav">
     <summary>技师端</summary>
     <div class="proto-menu">
-      <a href="technician.html">技师端</a>
-      <a href="t-login.html">技师登录</a>
-      <a href="t-grab.html">抢单池</a>
-      <a href="t-order-detail.html">技师订单</a>
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
       <a href="t-schedule.html">排班日历</a>
       <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
     </div>
   </details>
   <details class="proto-group" name="proto-nav">

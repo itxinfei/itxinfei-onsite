@@ -281,7 +281,7 @@ def _iter_assert_lines(pairs):
                 continue
             if name == "硬编码间距字号px":
                 # 仅拦刻度内值（有令牌可换）；不在刻度的无令牌可用，豁免保留。
-                is_font = bool(re.search(r"font-size\s*:", text))
+                is_font = bool(re.search(r"font-size\s*:\s*\d+(?:\.\d+)?px", text))
                 pxs = re.findall(r"(\d+(?:\.\d+)?)px", text)
                 wl = FONT_WHITELIST if is_font else SPACING_WHITELIST
                 if any(float(p) in wl for p in pxs):
@@ -641,7 +641,8 @@ def a11y() -> None:
                       "demo-btn", "tab-btn", "stage__link", "sort-item", "month-bar__btn",
                       "month-bar__today", "switch", "head-share", "profile__follow", "cta-btn",
                       "search-box", "filter-btn", "tt-header__filter", "tt-refresh",
-                      "day-detail__edit", "tt-rest", "proj-more__link", "grab-card__cta", "tt-search"})
+                      "day-detail__edit", "tt-rest", "proj-more__link", "grab-card__cta", "tt-search",
+                      "msg__act", "tt-header__mark", "onboard-entry__link"})
     mobile_re = re.compile(r"^(c-|t-|index|technician|merchant)")
     js = """([flagSmall, extList])=>{
       const inProto = el => el.closest('.proto-bar');
@@ -695,6 +696,56 @@ def a11y() -> None:
     return 1 if no_label or small or errors else 0
 
 
+# ---------- cardpad：卡片贴边硬闸门 ----------
+def cardpad() -> None:
+    """卡片内边距硬闸门（09 §1.4.14 卡片基准 / .impeccable.md 卡片基准）。
+
+    .card / .panel 默认 16px 内边距（--space-md）；铺满卡面的媒体 / 通栏内容
+    必须显式使用 .card--flush / .panel--flush。计算 padding 四边全 0 且未挂
+    --flush 的卡片即报违规——states 的 .panel.card 漏修饰类贴边即此命令防。
+    """
+    from playwright.sync_api import sync_playwright
+    files = sorted(ROOT.glob("*.html"))
+    js = r"""()=>{
+      const bad=[];
+      document.querySelectorAll('.card,.panel').forEach(el=>{
+        if(el.closest('.proto-bar'))return;
+        const cs=getComputedStyle(el);
+        const p=[cs.paddingTop,cs.paddingRight,cs.paddingBottom,cs.paddingLeft];
+        if(!p.every(x=>x==='0px'))return;
+        const cls=(typeof el.className==='string'?el.className:'').trim();
+        if(/\b(card--flush|panel--flush)\b/.test(cls))return;
+        bad.push(el.tagName.toLowerCase()+'.'+cls.split(/\s+/).join('.'));
+      });
+      return bad;}"""
+    bad, errors = [], []
+    with sync_playwright() as p:
+        b = browser(p)
+        for f in files:
+            pg = b.new_page(viewport={"width": 390, "height": 844})
+            try:
+                pg.goto(f.as_uri(), wait_until="load")
+                pg.wait_for_timeout(60)
+                for sel in pg.evaluate(js):
+                    bad.append((f.name, sel))
+            except Exception as e:
+                errors.append((f.name, str(e)[:80]))
+            pg.close()
+        b.close()
+    if bad:
+        print("卡片贴边（padding 0 且未挂 --flush，需补修饰类或显式 --flush）：")
+        for name, sel in bad[:20]:
+            print(f"  {name}: {sel}")
+        if len(bad) > 20:
+            print(f"  ... 其余 {len(bad) - 20} 处")
+    if errors:
+        print("页面检查失败（计为违规，不静默跳过）：")
+        for name, e in errors:
+            print(f"  {name}: {e}")
+    print(f"检查 {len(files)} 页，贴边 {len(bad)} 处，失败 {len(errors)} 页（0/0 为合规）")
+    return 1 if bad or errors else 0
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="心飞到家 · 静态原型 UI 验收工具")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -707,6 +758,7 @@ def main() -> None:
     sub.add_parser("regress", help="全站 JS 异常回归")
     sub.add_parser("measure", help="详情页卡片左右边距实测")
     sub.add_parser("edges", help="全站 page-head 横向边距一致性检查（16px 口径）")
+    sub.add_parser("cardpad", help="卡片贴边硬闸门（.card/.panel 计算 padding 0 且未挂 --flush）")
     sub.add_parser("type", help="字号体系合规（禁硬编码 px / 废弃别名）")
     sub.add_parser("icon", help="图标规范合规（禁重复 SVG / 悬空 use 引用）")
     sub.add_parser("a11y", help="可访问性与触控热区合规（aria-label / ≥44px 命中区）")
@@ -726,7 +778,7 @@ def main() -> None:
     args = ap.parse_args()
     dispatch = {
         "audit": audit, "snapshot": lambda: snapshot(args.tag), "diff": lambda: diff(args.a, args.b),
-        "regress": regress, "measure": measure, "edges": edges,
+        "regress": regress, "measure": measure, "edges": edges, "cardpad": cardpad,
         "type": typecheck, "icon": iconcheck, "a11y": a11y, "shot": lambda: shot(args.names),
         "assert": lambda: cmd_assert(args.targets, args.staged, args.baseline),
         "baseline": lambda: cmd_baseline(args.action, args.url, args.name, args.width, args.height, args.threshold),

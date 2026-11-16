@@ -45,6 +45,14 @@ if [ -f scripts/check-secrets.sh ]; then
   fi
 fi
 
+# 4. UI 静态断言（客观规则：禁硬编码 px / 硬编码色值，只查暂存新增行）
+if [ -f scripts/ui-lint.sh ]; then
+  ui_out=$(bash scripts/ui-lint.sh 2>&1 || true)
+  if printf '%s\n' "$ui_out" | grep -q '断言未通过'; then
+    violations+="[UI 静态断言·硬编码 px/色值]\n$ui_out\n\n"
+  fi
+fi
+
 if [ -n "$violations" ]; then
   printf '==============================================\n'
   printf 'pre-commit 自检未通过，已阻断提交（AGENTS.md §8.1）\n'

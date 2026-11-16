@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="心飞到家 C 端登录：欢迎语与线稿插画、手机号、验证码+重发倒计时、登录钮、协议勾选。">
 <title>心飞到家 · C 端登录</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
 <style>
 /* 心飞到家 · C 端登录 · 心飞到家设计语言
  * 动效：仅 :active 按压反馈，App 端无 hover 悬停特效 */
-@import url("./app.css");
 
 body { background: var(--color-login-bg); }
 .app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-login-bg); min-height: 100dvh; }
@@ -60,6 +62,9 @@ body { background: var(--color-login-bg); }
       <a href="c-discover.html">发现</a>
       <a href="c-merchants.html">商户</a>
       <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
       <a href="c-therapist-list.html">技师列表</a>
       <a href="c-therapist-detail.html">技师详情</a>
       <a href="c-service-detail.html">项目详情</a>
@@ -80,12 +85,16 @@ body { background: var(--color-login-bg); }
   <details class="proto-group" name="proto-nav">
     <summary>技师端</summary>
     <div class="proto-menu">
-      <a href="technician.html">技师端</a>
-      <a href="t-login.html">技师登录</a>
-      <a href="t-grab.html">抢单池</a>
-      <a href="t-order-detail.html">技师订单</a>
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
       <a href="t-schedule.html">排班日历</a>
       <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
     </div>
   </details>
   <details class="proto-group" name="proto-nav">
@@ -144,7 +153,7 @@ body { background: var(--color-login-bg); }
       <button class="field__resend" type="button" data-tip="重新发送验证码（倒计时占位）">重新发送(54s)</button>
     </label>
 
-    <button class="login-btn" type="button" data-tip="登录在后续版本接入（城市未开通占位）" disabled>登录</button>
+    <button class="login-btn" type="button" data-tip="登录在后续版本接入（城市未开通占位）" aria-disabled="true">登录</button>
 
     <div class="agreement">
       <span class="agreement__check">

@@ -32,6 +32,7 @@
    * 第 85 批（09 v1.26）用户拍板：唯一绿取 index.html 品牌色板首块「翠绿」--color-accent，
    * 不另设计色板、不新增色值；同义主绿一律 alias 到它，深浅/浅底沿用原型色板既有 -ink/-mid/-soft。 */
   --color-accent: oklch(72.5% 0.169 155);   /* #27C475 翠绿 · 全站唯一主绿（index.html 品牌色板首块） */
+  --color-on-accent: var(--color-ink);      /* 绿底文字：深墨字，对比度 7.64（白字仅 2.21，a11y 不达标） */
   --color-accent-ink: oklch(47% 0.092 167); /* #0C6B50 深墨绿，浅绿底文字/深色外壳/焦点环（色板第二块） */
   --color-accent-deep: var(--color-accent-ink); /* 收敛：白底可点文字/链接 → 深墨绿 accent-ink（原 #16A96B） */
   --color-accent-soft: var(--color-accent-mid); /* 收敛：选中/提示/悬停底 → 浅绿底（原 #EFFFFB） */
@@ -50,11 +51,11 @@
   --color-coupon-bg: #FFF8F7;    /* 券条底 真机(255,248,247) */
   --color-cat-green: var(--color-accent-mid);    /* 收敛：分类卡绿底 → 浅绿底（原 #F3FFF9） */
   --color-cat-pink: #FFF0EC;     /* 分类卡粉底 */
-  --color-alert-cta: #FF502D;    /* 橙红 CTA 统一值（价格/券金额/按钮，真机主橙红） */
+  --color-alert-cta: #FF502D;    /* 橙红 CTA 统一值（价格/券金额/按钮，真机主橙红）——白底仅 3.26，达大字(≥18px)3:1；正文级(<18px)一律用 --color-alert-strong(5.34) */
   --color-page-bg: #F3F6F8;      /* 页面底色（真机(243,246,248)） */
   --color-ink-deep: #192422;     /* 深墨绿主文字色 */
   --color-coupon-inner: #FFF1EF; /* 券块内底 */
-  --color-coupon-name: #FF7A5E;  /* 券名文字 */
+  --color-coupon-name: var(--color-alert-strong);  /* 券名文字（深珊瑚：券底 4.55 / 白底 5.34 达标；原 #FF7A5E 仅 2.34） */
   --color-coupon-cta-light: #FF8A55; /* 券「去使用」渐变顶浅橙 */
   --color-tag-brand: var(--color-accent-ink); /* 原 #06B886 青绿文字 → 深墨绿（白底可读） */
   --color-soft-pink: #FCEEEA;    /* 粉底软色（tagline 等） */
@@ -68,7 +69,7 @@
   --color-orange-deep: #FF6239;    /* 深橙（券 tag） */
   --color-orange-dark: #FF512E;    /* 更深橙 */
   --color-gold: #F6D9A0;           /* 金底（优角标） */
-  --color-gold-ink: #8A5A12;       /* 金字 */
+  --color-gold-ink: oklch(48% 0.104 75); /* 金字：加深至金底 5.59 达标（原 54% 仅 4.32） */
   --color-banner-grad: linear-gradient(120deg, var(--color-accent-mid) 0%, var(--color-accent-mid) 100%); /* 收敛：APP banner → 浅绿底 */
   --color-coupon-strip: #FFF2F0;   /* 券条 strip 底 */
   --color-hero-bg: #F2F3F8;        /* 详情页 hero 背景底 */
@@ -84,8 +85,8 @@
   --color-login-btn: #EDF1F3;      /* 登录按钮灰底 */
 
   /* functional signals — 价格珊瑚红（09 §1.4.1 #FF7358 系），文本色加深保 4.5:1 */
-  --color-alert: oklch(71.9% 0.176 33);     /* #FF7358 价格珊瑚红 */
-  --color-alert-strong: oklch(64.4% 0.178 33); /* #E55A3F 深珊瑚，白字红底条 */
+  --color-alert: #D43D1F;     /* 价格珊瑚红（加深：白底 4.68 / 红底白字 4.68 达标；原 #FF7358 仅 2.68） */
+  --color-alert-strong: #C23B1A; /* 深珊瑚，白字红底条（白字 4.88 达标；原 #E55A3F 仅 3.3） */
   --color-alert-text: oklch(54% 0.19 33);   /* 白底错误文字 */
   --color-alert-soft: oklch(96.5% 0.04 37);
   --color-warn: oklch(69.6% 0.201 40);      /* #FF6525 秒杀橙 */
