@@ -22,7 +22,7 @@ body { background: var(--color-page-bg); }
 /* 浅绿顶区 */
 .page-head { position: relative; padding: var(--space-md) var(--space-md) var(--space-lg); background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
 .head-row { display: flex; align-items: center; gap: var(--space-sm); }
-.head-title { position: relative; isolation: isolate; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
+.head-title { position: relative; isolation: isolate; font-size: var(--text-xl); font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
 .head-title::after { content: ""; position: absolute; left: -3px; right: -8px; bottom: 3px; height: 15px; border-radius: var(--radius-2xs); background: var(--color-title-underline); z-index: -1; }
 .head-clear { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 30px; padding: 0 var(--space-sm); flex: none; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-muted); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 .head-manage { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
@@ -58,9 +58,9 @@ body { background: var(--color-page-bg); }
 .msg-card__body { flex: 1; min-width: 0; }
 .msg-card__title { font-size: var(--text-md); font-weight: 700; color: var(--color-ink-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .msg-card.is-read .msg-card__title { color: var(--color-ink-2); font-weight: 600; }
-.msg-card__summary { margin-top: 2px; font-size: var(--text-sm); color: var(--color-muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.msg-card__summary { margin-top: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .msg-card__time { margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
-.msg-card__dot { flex: none; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-alert); }
+.msg-card__dot { flex: none; margin-top: var(--space-xs); width: 8px; height: 8px; border-radius: 50%; background: var(--color-alert); }
 .msg-card.is-read .msg-card__dot { display: none; }
 .msg-end { padding: var(--space-md) 0; text-align: center; font-size: var(--text-xs); color: var(--color-muted); }
 
