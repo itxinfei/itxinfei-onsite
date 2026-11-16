@@ -46,7 +46,13 @@ if [ -f scripts/check-secrets.sh ]; then
 fi
 
 # 4. UI 静态断言（客观规则：禁硬编码 px / 硬编码色值，只查暂存新增行）
-if [ -f scripts/ui-lint.sh ]; then
+#    发布快照构建（orphan 分支：HEAD 无提交，或分支名为 publish）跳过——
+#    该场景 git add -A 使全仓库均为“新增行”，会扫出 frontend 存量违规而阻断发布；
+#    本地 main 提交仍受此闸门约束。
+is_publish_snapshot=0
+if ! git rev-parse --verify HEAD >/dev/null 2>&1; then is_publish_snapshot=1; fi
+if [ "$(git branch --show-current)" = "publish" ]; then is_publish_snapshot=1; fi
+if [ "$is_publish_snapshot" = "0" ] && [ -f scripts/ui-lint.sh ]; then
   ui_out=$(bash scripts/ui-lint.sh 2>&1 || true)
   if printf '%s\n' "$ui_out" | grep -q '断言未通过'; then
     violations+="[UI 静态断言·硬编码 px/色值]\n$ui_out\n\n"
