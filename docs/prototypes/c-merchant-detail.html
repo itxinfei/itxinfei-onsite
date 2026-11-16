@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="心飞到家 C 端商户详情：背景大图+资料头、资料卡、简介、服务保障、项目 Tab 与项目横卡列表。">
 <title>心飞到家 · C 端商户详情</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
 <style>
 /* 心飞到家 · C 端商户详情 · 心飞到家设计语言
  * nav: 背景大图 + 叠压资料卡 + 资料网格 + 简介 + 保障 + 项目 Tab/横卡
  * 动效：仅 :active 按压反馈，App 端无 hover 悬停特效 */
-@import url("./app.css");
 
 body { background: var(--color-page-bg); }
 .app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); min-height: 100dvh; }
@@ -20,8 +22,8 @@ body { background: var(--color-page-bg); }
 .hero__img { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; max-width: 62%; object-fit: cover; object-position: top center; }
 .hero__back { position: absolute; left: var(--space-md); top: var(--space-lg); width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; }
 .hero__back svg { width: 22px; height: 22px; }
-.hero__date { position: absolute; left: var(--space-md); bottom: 64px; padding: 5px var(--space-sm); border-radius: var(--radius-pill); background: oklch(30% 0.02 60 / 0.5); color: oklch(99% 0 0); font-size: var(--text-xs); }
-.hero__feed { position: absolute; right: var(--space-md); bottom: 64px; display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 7px 14px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.hero__date { position: absolute; left: var(--space-md); bottom: var(--space-3xl); padding: 5px var(--space-sm); border-radius: var(--radius-pill); background: oklch(30% 0.02 60 / 0.5); color: var(--color-ink-inverse); font-size: var(--text-xs); }
+.hero__feed { position: absolute; right: var(--space-md); bottom: var(--space-3xl); display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 7px 14px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
 /* 资料主卡，向上叠压背景 */
 .profile { position: relative; margin: var(--geo-profile-offset) var(--space-md) 0; padding: var(--geo-card-pad); background: var(--color-cat-green); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
@@ -70,7 +72,7 @@ body { background: var(--color-page-bg); }
 .proj-row { display: flex; gap: var(--space-sm); padding: var(--geo-proj-row-pad); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .proj-row__cover { position: relative; flex: none; width: var(--geo-proj-cover); height: var(--geo-proj-cover); border-radius: var(--radius-xs); overflow: hidden; background: var(--color-accent-soft); }
 .proj-row__cover img { width: 100%; height: 100%; object-fit: cover; }
-.proj-row__dur { position: absolute; left: 6px; bottom: 6px; writing-mode: vertical-rl; padding: 3px var(--space-3xs); border-radius: var(--radius-2xs); background: var(--color-accent); color: oklch(100% 0 0 / 0.95); font-size: var(--text-xs); line-height: 1.2; }
+.proj-row__dur { position: absolute; left: 6px; bottom: 6px; writing-mode: vertical-rl; padding: 3px var(--space-3xs); border-radius: var(--radius-2xs); background: var(--color-accent); color: var(--color-on-accent); font-size: var(--text-xs); line-height: 1.2; }
 .proj-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .proj-row__top { display: flex; align-items: center; gap: var(--space-2xs); }
 .proj-row__name { font-size: var(--text-base); font-weight: 800; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -80,7 +82,7 @@ body { background: var(--color-page-bg); }
 .proj-row__price { display: flex; align-items: baseline; gap: var(--space-2xs); }
 .proj-row__price b { font-family: var(--font-num); font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); }
 .proj-row__price s { font-size: var(--text-sm); color: var(--color-muted); }
-.proj-row__cta { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 27px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-kk-top); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
+.proj-row__cta { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 27px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-kk-top); color: var(--color-on-accent); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
 
 /* 上滑吸顶导航（真机 merchant-detail-scroll.png：返回 + 姓名 + 收藏，白底）。
    sticky 高度用等量负 margin 抵消，不占文档流，避免推移已收敛的 .hero/.profile 几何。 */
@@ -136,12 +138,16 @@ body { background: var(--color-page-bg); }
   <details class="proto-group" name="proto-nav">
     <summary>技师端</summary>
     <div class="proto-menu">
-      <a href="technician.html">技师端</a>
-      <a href="t-login.html">技师登录</a>
-      <a href="t-grab.html">抢单池</a>
-      <a href="t-order-detail.html">技师订单</a>
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
       <a href="t-schedule.html">排班日历</a>
       <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
     </div>
   </details>
   <details class="proto-group" name="proto-nav">
@@ -195,7 +201,7 @@ body { background: var(--color-page-bg); }
       <span class="profile__avatar"><img src="assets/avatars/tech-senior.jpg" alt="商户婉娜"></span>
       <div class="profile__id">
         <div class="profile__name">婉娜</div>
-        <div class="profile__sub">商家：<b>婉娜健康</b>　地址：<b>上海市</b></div>
+        <div class="profile__sub">商家：<b>婉娜健康</b>　地址：<b>武汉市</b></div>
       </div>
       <button class="profile__fav" type="button" data-tip="收藏在后续版本接入">收藏</button>
     </div>
@@ -213,16 +219,12 @@ body { background: var(--color-page-bg); }
 
   <section class="facts" aria-label="商户资料">
     <div class="facts__grid">
-      <div class="fact">入驻 <b>5月</b></div>
-      <div class="fact">品控 <b>优</b></div>
-      <div class="fact">回头率 <b>高</b></div>
-      <div class="fact">满意度 <b>100%</b></div>
-      <div class="fact">籍贯 <b>贵州</b></div>
-      <div class="fact">民族 <b>汉</b></div>
-      <div class="fact">星座 <b>射手座</b></div>
-      <div class="fact">学历 <b>大专</b></div>
-      <div class="fact">身高 <b>165cm</b></div>
-      <div class="fact">体重 <b>54kg</b></div>
+      <div class="fact">综合评分 <b>4.8</b></div>
+      <div class="fact">入驻 <b>2026-05</b></div>
+      <div class="fact">营业时间 <b>09:00-23:00</b></div>
+      <div class="fact">所在区域 <b>洪山区</b></div>
+      <div class="fact">门店类型 <b>企业</b></div>
+      <div class="fact">资质认证 <b>齐全</b></div>
     </div>
   </section>
 

@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家运营中台：P0 报警值守条、平台关键指标、工单队列与派单水位。">
+<title>心飞到家 · 运营中台</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./pc.css">
+<style>
+/* 心飞到家 · 运营中台 · 心飞到家设计语言 v2.3
+ * nav: 56px 顶栏 + 232px 侧栏（11 个入口、值班状态）· signature: P0 值守条（5 分钟 SLA 熔断）
+ * states: full, loading, empty (队列清空), error (见 states.html) · 动效：仅悬停反馈，P0 点为静态实心，禁用 reduced-motion */
+
+/* signature: P0 watch strip */
+.p0 { position: sticky; top: var(--topbar); z-index: var(--z-sticky); display: flex; align-items: center; gap: var(--space-md); min-height: 48px; padding: var(--space-2xs) var(--space-lg); background: var(--color-alert-strong); color: var(--color-ink-inverse); }
+.p0__tag { display: flex; align-items: center; gap: var(--space-xs); flex: none; font-size: var(--text-sm); font-weight: 700; }
+.p0__tag-text { font: inherit; letter-spacing: 0; }
+.p0__tag i { width: 9px; height: 9px; border-radius: 50%; background: var(--color-ink-inverse); }
+@media (prefers-reduced-motion: reduce) { .p0__tag i { animation: none; } }
+.p0__text { display: flex; align-items: baseline; gap: var(--space-md); min-width: 0; font-size: var(--text-sm); color: color-mix(in oklab, var(--color-ink-inverse) 88%, transparent); }
+.p0__text b { font-weight: 600; color: var(--color-ink-inverse); }
+.p0__sla { margin-left: auto; display: flex; align-items: center; gap: var(--space-sm); flex: none; font-size: var(--text-xs); }
+.p0__fuse { display: flex; gap: var(--space-2xs); }
+.p0__fuse i { width: 22px; height: 6px; border-radius: 2px; background: color-mix(in oklab, var(--color-ink-inverse) 26%, transparent); }
+.p0__fuse i.is-on { background: var(--color-ink-inverse); }
+.p0__sla b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
+.btn--on-alert { flex: none; background: transparent; border-color: color-mix(in oklab, var(--color-ink-inverse) 55%, transparent); color: var(--color-ink-inverse); }
+.btn--on-alert:hover { background: color-mix(in oklab, var(--color-ink-inverse) 12%, transparent); border-color: var(--color-ink-inverse); }
+
+/* four figures, one ruled tape */
+.kpi-tape { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
+.kpi { padding: var(--space-sm) var(--space-lg); border-left: 1px solid var(--color-rule); }
+.kpi:first-child { border-left: 0; }
+
+/* charts */
+.charts--ops { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: var(--space-md); margin-top: var(--space-md); }
+.chart { padding: var(--space-md) var(--space-lg) var(--space-lg); }
+.chart h2 { font-size: var(--text-md); font-weight: 600; }
+.chart svg { width: 100%; height: auto; margin-top: var(--space-xs); }
+.chart__axis { font-size: var(--text-xs); fill: var(--color-muted); }
+.donut { display: flex; align-items: center; gap: var(--space-lg); }
+.donut__chart { position: relative; flex: none; width: 148px; }
+.donut__chart svg { display: block; width: 148px; height: 148px; }
+.donut__center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.donut__center b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-2xl); font-weight: 600; line-height: 1; }
+.donut__center span { margin-top: var(--space-3xs); font-size: var(--text-2xs); color: var(--color-muted); }
+.donut__legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.donut__row { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); }
+.donut__row i { flex: none; width: 8px; height: 8px; border-radius: 2px; }
+.donut__row span { color: var(--color-ink-2); }
+.donut__row b { margin-left: auto; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* tickets + rails */
+.grid-main { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); gap: var(--space-md); margin-top: var(--space-md); align-items: start; }
+.tickets { padding: var(--space-md) var(--space-lg) var(--space-sm); }
+.table-wrap { margin-top: var(--space-xs); overflow-x: auto; }
+.queue { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.queue th { padding: var(--space-xs) var(--space-sm); text-align: left; font-size: var(--text-2xs); font-weight: 500; color: var(--color-muted); border-bottom: 1px solid var(--color-rule); white-space: nowrap; }
+.queue td { padding: var(--space-sm); border-bottom: 1px solid var(--color-rule); vertical-align: middle; white-space: nowrap; }
+.queue tr:last-child td { border-bottom: 0; }
+.queue td.num, .queue th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.queue__id { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-ink); text-decoration: none; }
+.queue__id:hover { color: var(--color-accent-deep); text-decoration: underline; }
+.queue__type { display: block; margin-top: var(--space-3xs); font-size: var(--text-2xs); color: var(--color-muted); white-space: normal; }
+.sla { font-variant-numeric: tabular-nums; color: var(--color-ink-2); }
+.sla.is-late { color: var(--color-alert-text); font-weight: 600; }
+
+.rail { display: flex; flex-direction: column; gap: var(--space-md); }
+.dispatch { padding: var(--space-md) var(--space-lg); }
+.dispatch__v { display: flex; align-items: baseline; gap: var(--space-xs); margin-top: var(--space-2xs); }
+.dispatch__v b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-3xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+.dispatch__v span { font-size: var(--text-sm); color: var(--color-muted); }
+.dispatch__late { display: flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-xs); font-size: var(--text-xs); color: var(--color-alert-text); font-weight: 600; }
+.fuse { height: 6px; margin-top: var(--space-sm); border-radius: var(--radius-pill); background: var(--color-paper-3); overflow: hidden; }
+.fuse i { display: block; width: 82%; height: 100%; border-radius: inherit; background: var(--color-alert); }
+.dispatch__note { margin-top: var(--space-xs); font-size: var(--text-2xs); color: var(--color-muted); }
+.dispatch .btn { width: 100%; margin-top: var(--space-sm); }
+
+.feed { padding: var(--space-md) var(--space-lg); }
+.feed__row { display: flex; gap: var(--space-xs); padding: var(--space-xs) 0; border-top: 1px solid var(--color-rule); font-size: var(--text-xs); }
+.feed__row:first-of-type { border-top: 0; }
+.feed__time { flex: none; width: 42px; font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--color-muted); }
+.feed__text { color: var(--color-ink-2); }
+.feed__text b { color: var(--color-ink); font-weight: 600; }
+.feed__text .tag { margin-right: var(--space-2xs); }
+
+@media (max-width: 1180px) {
+  .kpi-tape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi:nth-child(odd) { border-left: 0; }
+  .charts--ops { grid-template-columns: minmax(0, 1fr); }
+  .grid-main { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .p0__text { display: none; }
+}
+@media (max-width: 620px) {
+  .kpi-tape { grid-template-columns: 1fr; }
+  .kpi { border-left: 0; border-top: 1px solid var(--color-rule); }
+  .kpi:first-child { border-top: 0; }
+  .p0 { flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); padding-block: var(--space-xs); }
+  .p0__sla { margin-left: 0; }
+  .donut { flex-direction: column; align-items: flex-start; }
+}
+
+/* 触控热区扩展锚定：chip 在本页为 static，伪元素会飞到远祖先 → 补 relative（无偏移、零视觉变化） */
+.chip { position: relative; }
+</style>
+</head>
+<body>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-06" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-settings" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-chart-bar" viewBox="0 0 24 24" fill="none"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-card-short" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18M8 15h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-12" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/></symbol><symbol id="i-list-text" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.3 19a2 2 0 0 0 3.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-18" viewBox="0 0 24 24" fill="none"><path d="M12 21c4 0 7-3.4 7-7.6C19 8.6 12 3 12 3S5 8.6 5 13.4C5 17.6 8 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="2.4" stroke="currentColor" stroke-width="1.6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v6c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24" fill="none"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h13A2.5 2.5 0 0 1 21 8.5v1a2.5 2.5 0 0 0 0 5v1a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 15.5v-1a2.5 2.5 0 0 0 0-5v-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 6v12" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2.4"/></symbol><symbol id="i-megaphone" viewBox="0 0 24 24" fill="none"><path d="M4 10v4l4 1 8 4V5L8 9l-4 1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 15v3.5M18 9.5a3 3 0 0 1 0 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none"><path d="M4 9.5 6 4h12l2 5.5M4 9.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9.5M4 9.5h16" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 20v-5h6v5" stroke="currentColor" stroke-width="1.6"/></symbol><symbol id="i-38" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-69" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><path d="M17 14v6M14 17h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol></svg>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
+  <a href="index.html">总览</a>
+  <details class="proto-group" name="proto-nav">
+    <summary>C 端</summary>
+    <div class="proto-menu">
+      <a href="c-home.html">C 端首页</a>
+      <a href="c-launch.html">启动页</a>
+      <a href="c-wechat-login.html">微信登录</a>
+      <a href="c-login.html">登录</a>
+      <a href="c-discover.html">发现</a>
+      <a href="c-merchants.html">商户</a>
+      <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
+      <a href="c-therapist-list.html">技师列表</a>
+      <a href="c-therapist-detail.html">技师详情</a>
+      <a href="c-service-detail.html">项目详情</a>
+      <a href="c-booking.html">预约下单</a>
+      <a href="c-order-list.html">订单列表</a>
+      <a href="c-order-detail.html">订单详情</a>
+      <a href="c-review.html">评价</a>
+      <a href="c-complaint.html">投诉工单</a>
+      <a href="c-refund.html">退款申请</a>
+      <a href="c-scene.html">服务场景</a>
+      <a href="c-night-rule.html">夜间校验</a>
+      <a href="c-confirm.html">验收双确认</a>
+      <a href="c-emergency-contact.html">紧急联系人</a>
+      <a href="c-message.html">消息</a>
+      <a href="c-mine.html">我的</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>技师端</summary>
+    <div class="proto-menu">
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
+      <a href="t-schedule.html">排班日历</a>
+      <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>商户端</summary>
+    <div class="proto-menu">
+      <a href="merchant.html">商户端</a>
+      <a href="m-login.html">商户登录</a>
+      <a href="m-technician.html">技师管理</a>
+      <a href="m-orders.html">订单派单</a>
+      <a href="m-finance.html">财务报表</a>
+      <a href="m-contract.html">合同签署</a>
+      <a href="m-empower.html">商户赋能</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>运营端</summary>
+    <div class="proto-menu">
+      <a href="operator.html" aria-current="page">运营端</a>
+      <a href="o-login.html">运营登录</a>
+      <a href="o-merchant-audit.html">商户审核</a>
+      <a href="o-dispatch.html">派单监控</a>
+      <a href="o-marketing.html">营销配置</a>
+      <a href="o-rbac.html">角色权限</a>
+      <a href="o-insurance.html">保单管理</a>
+      <a href="o-alert.html">预警队列</a>
+      <a href="o-event.html">验收事件</a>
+    </div>
+  </details>
+  <a href="states.html">状态</a>
+</nav>
+
+<header class="topbar">
+  <a class="brand" href="#">
+    <img src="../logo/README配图/图形标-满版方.png" alt="心飞到家">
+    <span class="brand__name">心飞到家</span>
+    <span class="brand__role">运营中台</span>
+  </a>
+  <div class="topbar__search" role="search">
+    <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-search"/></svg>
+    搜索商户、技师、订单或工单
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="topbar__actions">
+    <button class="icon-btn" type="button" aria-label="通知，5 条未读" data-tip="通知中心在后续版本接入">
+      <svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-bell"/></svg>
+      <span class="badge">5</span>
+    </button>
+    <button class="chip chip--static" type="button" aria-label="P0 报警 1 条" data-tip="P0 报警处置在后续版本接入">
+      <span class="tag tag--alert">P0</span>1
+    </button>
+    <button class="topbar__user" type="button" data-tip="账号/退出在后续版本接入">
+      <span class="avatar avatar--sm" aria-hidden="true">王</span>
+      <span>王**<small>运营总监 · 主账号</small></span>
+      <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-06"/></svg>
+    </button>
+  </div>
+</header>
+
+<section class="p0" aria-labelledby="p0-title">
+  <div class="p0__tag" id="p0-title"><i aria-hidden="true"></i><span class="p0__tag-text">P0 报警</span></div>
+  <p class="p0__text">
+    <b>订单 #10042</b>
+    <span>用户 张* 138****7788</span>
+    <span>技师 李师傅</span>
+    <span>触发于 14:32</span>
+  </p>
+  <div class="p0__sla">
+    <span>SLA 5 分钟</span>
+    <span class="p0__fuse" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i></i><i></i></span>
+    <b>01:38</b>
+  </div>
+  <a class="btn btn--on-alert btn--sm" href="#">进入处置台</a>
+</section>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="主导航">
+    <nav class="nav">
+      <p class="nav__label">平台</p>
+      <a href="#" aria-current="page">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-12"/></svg>
+        <span>工作台</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-package"/></svg>
+        <span>商户管理</span>
+        <span class="nav__count">8</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-user"/></svg>
+        <span>技师管理</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-list-text"/></svg>
+        <span>订单调度</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-18"/></svg>
+        <span>派单监控</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-calendar"/></svg>
+        <span>工单中心</span>
+        <span class="nav__count">16</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-card-short"/></svg>
+        <span>财务对账</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-megaphone"/></svg>
+        <span>营销运营</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-shield"/></svg>
+        <span>风控合规</span>
+      </a>
+
+      <p class="nav__label">系统</p>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-settings"/></svg>
+        <span>系统配置</span>
+      </a>
+      <a href="#">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-chart-bar"/></svg>
+        <span>数据报表</span>
+      </a>
+    </nav>
+    <div class="sidebar__foot">
+      <p>今日值班</p>
+      <div class="sidebar__state"><i aria-hidden="true"></i>王** 值班中</div>
+      <a href="#">切换角色视图</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="main__inner">
+      <nav class="crumbs" aria-label="面包屑">
+        <span>工作台</span>
+        <span aria-hidden="true">/</span>
+        <span>平台总览</span>
+      </nav>
+      <div class="page-head">
+        <div>
+          <h1>平台总览</h1>
+          <p>2026 年 11 月 9 日 星期日，数据更新于 14:35:22</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn--sm" type="button" data-tip="数据为演示快照，刷新在后续版本接入">
+            <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-38"/></svg>
+            刷新
+          </button>
+          <button class="btn btn--sm" type="button" data-tip="布局设置在后续版本接入">
+            <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-69"/></svg>
+            布局设置
+          </button>
+        </div>
+      </div>
+
+      <section class="kpi-tape" aria-label="今日平台关键指标">
+        <div class="kpi">
+          <p class="kpi__k">今日 GMV</p>
+          <p class="kpi__v">¥86,420</p>
+          <p class="kpi__d up">▲ 12.3% 较昨日</p>
+        </div>
+        <div class="kpi kpi--alert">
+          <p class="kpi__k">待处理</p>
+          <p class="kpi__v">7<small> 件</small></p>
+          <p class="kpi__d down">含 P0 报警 1 件</p>
+        </div>
+        <div class="kpi">
+          <p class="kpi__k">客诉率</p>
+          <p class="kpi__v">1.2<small>%</small></p>
+          <p class="kpi__d up">▼ 较昨日下降</p>
+        </div>
+        <div class="kpi">
+          <p class="kpi__k">城市 TOP</p>
+          <p class="kpi__v">武汉</p>
+          <p class="kpi__d">洪山区第 2 · 江汉区第 3</p>
+        </div>
+      </section>
+
+      <div class="charts--ops">
+        <section class="panel chart" aria-labelledby="gmv-title">
+          <div class="panel-head">
+            <h2 id="gmv-title">近 7 日 GMV 趋势</h2>
+            <span>单位：元</span>
+            <a href="#">数据报表</a>
+          </div>
+          <svg viewBox="0 0 520 180" role="img" aria-label="近 7 日平台 GMV 折线，周一到周日依次为 62180、71540、68320、79960、83210、91480、86420 元">
+            <g stroke="var(--color-rule)" stroke-width="1">
+              <line x1="36" y1="30" x2="500" y2="30"/>
+              <line x1="36" y1="60" x2="500" y2="60"/>
+              <line x1="36" y1="90" x2="500" y2="90"/>
+              <line x1="36" y1="120" x2="500" y2="120"/>
+              <line x1="36" y1="150" x2="500" y2="150"/>
+            </g>
+            <g class="chart__axis" text-anchor="end">
+              <text x="30" y="34">100k</text>
+              <text x="30" y="64">75k</text>
+              <text x="30" y="94">50k</text>
+              <text x="30" y="124">25k</text>
+              <text x="30" y="154">0</text>
+            </g>
+            <path d="M56 75.4 L126 64.2 L196 68 L266 54 L336 50.1 L406 40.2 L476 46.3 L476 150 L56 150 Z" fill="var(--color-accent-soft)"/>
+            <path d="M56 75.4 L126 64.2 L196 68 L266 54 L336 50.1 L406 40.2 L476 46.3" fill="none" stroke="var(--color-accent-deep)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="var(--color-accent-deep)">
+              <circle cx="56" cy="75.4" r="3"/><circle cx="126" cy="64.2" r="3"/><circle cx="196" cy="68" r="3"/><circle cx="266" cy="54" r="3"/><circle cx="336" cy="50.1" r="3"/><circle cx="406" cy="40.2" r="3"/><circle cx="476" cy="46.3" r="3"/>
+            </g>
+            <circle cx="476" cy="46.3" r="6" fill="var(--color-paper)" stroke="var(--color-accent-deep)" stroke-width="2.4"/>
+            <g class="chart__axis" text-anchor="middle">
+              <text x="56" y="170">一</text><text x="126" y="170">二</text><text x="196" y="170">三</text><text x="266" y="170">四</text><text x="336" y="170">五</text><text x="406" y="170">六</text><text x="476" y="170">日</text>
+            </g>
+          </svg>
+        </section>
+
+        <section class="panel chart" aria-labelledby="ticket-title">
+          <div class="panel-head">
+            <h2 id="ticket-title">未结工单</h2>
+            <span>16 件</span>
+          </div>
+          <div class="donut">
+            <div class="donut__chart">
+              <svg viewBox="0 0 180 180" role="img" aria-label="未结工单构成：待处理 8 件、处理中 5 件、举证期 2 件、待裁决 1 件">
+                <circle cx="90" cy="90" r="62" fill="none" stroke="var(--color-paper-3)" stroke-width="16"/>
+                <g transform="rotate(-90 90 90)" fill="none" stroke-width="16">
+                  <circle cx="90" cy="90" r="62" stroke="var(--color-accent-deep)" stroke-dasharray="191.8 389.6" stroke-dashoffset="0"/>
+                  <circle cx="90" cy="90" r="62" stroke="var(--color-accent)" stroke-dasharray="118.7 389.6" stroke-dashoffset="-194.8"/>
+                  <circle cx="90" cy="90" r="62" stroke="var(--color-warn)" stroke-dasharray="45.7 389.6" stroke-dashoffset="-316.5"/>
+                  <circle cx="90" cy="90" r="62" stroke="var(--color-alert-strong)" stroke-dasharray="21.4 389.6" stroke-dashoffset="-365.2"/>
+                </g>
+              </svg>
+              <div class="donut__center"><b>16</b><span>未结工单</span></div>
+            </div>
+            <div class="donut__legend">
+              <div class="donut__row"><i style="background: var(--color-accent-deep)"></i><span>待处理</span><b>8</b></div>
+              <div class="donut__row"><i style="background: var(--color-accent)"></i><span>处理中</span><b>5</b></div>
+              <div class="donut__row"><i style="background: var(--color-warn)"></i><span>举证期</span><b>2</b></div>
+              <div class="donut__row"><i style="background: var(--color-alert-strong)"></i><span>待裁决</span><b>1</b></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="grid-main">
+        <section class="panel tickets" aria-labelledby="queue-title">
+          <div class="panel-head">
+            <h2 id="queue-title">工单队列</h2>
+            <span>按 SLA 剩余时间排序</span>
+            <a href="#">全部工单</a>
+          </div>
+          <div class="table-wrap">
+            <table class="queue">
+              <thead>
+                <tr>
+                  <th scope="col">工单</th>
+                  <th scope="col">类型</th>
+                  <th scope="col" class="num">金额</th>
+                  <th scope="col">当前状态</th>
+                  <th scope="col">SLA</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a class="queue__id" href="#">#7732</a><span class="queue__type">用户 136****2233，技师 王师傅</span></td>
+                  <td>投诉（服务态度）</td>
+                  <td class="num">无</td>
+                  <td><span class="tag tag--warn">待受理</span></td>
+                  <td><span class="sla">剩 59 分钟</span></td>
+                  <td><button class="btn btn--sm" type="button" data-tip="在后续版本接入">去受理</button></td>
+                </tr>
+                <tr>
+                  <td><a class="queue__id" href="#">#7731</a><span class="queue__type">类型：迟到退款，一级审批</span></td>
+                  <td>退款</td>
+                  <td class="num">¥168</td>
+                  <td><span class="tag tag--brand">举证中</span></td>
+                  <td><span class="sla">剩 1 小时 02 分</span></td>
+                  <td><button class="btn btn--sm" type="button" data-tip="在后续版本接入">查看</button></td>
+                </tr>
+                <tr>
+                  <td><a class="queue__id" href="#">#7721</a><span class="queue__type">二级超时，已推送值班主管</span></td>
+                  <td>技师申诉</td>
+                  <td class="num">无</td>
+                  <td><span class="tag">待裁决</span></td>
+                  <td><span class="sla is-late">超时 12 分钟</span></td>
+                  <td><button class="btn btn--sm" type="button" data-tip="在后续版本接入">升级督办</button></td>
+                </tr>
+                <tr>
+                  <td><a class="queue__id" href="#">#7728</a><span class="queue__type">退款二级，需照片与文本举证</span></td>
+                  <td>退款</td>
+                  <td class="num">¥2,680</td>
+                  <td><span class="tag">待裁决</span></td>
+                  <td><span class="sla">剩 3 小时 40 分</span></td>
+                  <td><button class="btn btn--sm" type="button" data-tip="在后续版本接入">去裁决</button></td>
+                </tr>
+                <tr>
+                  <td><a class="queue__id" href="#">#7724</a><span class="queue__type">用户反馈技师未按时到达</span></td>
+                  <td>投诉（爽约）</td>
+                  <td class="num">无</td>
+                  <td><span class="tag tag--brand">处理中</span></td>
+                  <td><span class="sla">剩 4 小时 12 分</span></td>
+                  <td><button class="btn btn--sm" type="button" data-tip="在后续版本接入">查看</button></td>
+                </tr>
+              </tbody>
+            </table>
+
+      <div class="statebox" data-empty hidden>
+        <p>暂无工单</p>
+        <span>当前筛选下没有数据，切换条件或稍后再试</span>
+      </div>
+
+          </div>
+        </section>
+
+        <div class="rail">
+          <section class="panel dispatch" aria-labelledby="dispatch-title">
+            <div class="panel-head">
+              <h2 id="dispatch-title" style="font-size: var(--text-md)">派单水位</h2>
+              <span>武汉</span>
+            </div>
+            <p class="dispatch__v"><b>15</b><span>单待派</span></p>
+            <p class="dispatch__late">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              2 单已超时
+            </p>
+            <div class="fuse" role="img" aria-label="最近一单距离自动取消还有 42 秒"><i></i></div>
+            <p class="dispatch__note">#10052 距自动取消 00:42，10 分钟未接单将全款退并补 ¥20 券</p>
+            <button class="btn" type="button" data-tip="派单面板在后续版本接入">一键派单</button>
+          </section>
+
+          <section class="panel feed" aria-labelledby="feed-title">
+            <div class="panel-head">
+              <h2 id="feed-title" style="font-size: var(--text-md)">实时消息</h2>
+              <span>30 秒刷新</span>
+            </div>
+            <div class="feed__row"><span class="feed__time">14:35</span><span class="feed__text"><span class="tag tag--alert">升级</span>工单 <b>#7721</b> 已推送值班主管</span></div>
+            <div class="feed__row"><span class="feed__time">14:32</span><span class="feed__text"><span class="tag tag--alert">P0</span>报警触发，订单 <b>#10042</b></span></div>
+            <div class="feed__row"><span class="feed__time">14:28</span><span class="feed__text">商户 <b>XX 推拿馆</b> 提交入驻审核</span></div>
+            <div class="feed__row"><span class="feed__time">14:15</span><span class="feed__text">分账批次 <b>#1109-02</b> 成功，238 单</span></div>
+            <div class="feed__row"><span class="feed__time">14:02</span><span class="feed__text">风控规则 <b>#12</b> 更新上线</span></div>
+          </section>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script>
+(function () {
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  var timer = null;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('is-on'); }, 1900);
+  }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); say(el.dataset.tip); });
+  });
+})();
+</script>
+<script>
+(function () {
+  var e = document.querySelector('[data-empty]');
+  if (e && !document.querySelectorAll('tbody tr').length) e.hidden = false;
+})();
+</script>
+</body>
+</html>
