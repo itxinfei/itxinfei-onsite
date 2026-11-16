@@ -6,7 +6,13 @@
 :root {
   /* scale: fixed app steps, ratio 1.125–1.2 */
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px; --space-3xl: 64px; --space-4xl: 96px;
-  --text-2xs: 0.6875rem; --text-xs: 0.75rem; --text-sm: 0.8125rem; --text-md: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 1.75rem; --text-display-s: 1.5rem; --text-display: 1.75rem; --text-section: 1.125rem; --text-title: 1rem; --text-lead: 1rem;
+  /* 字号唯一来源：9 级固定步长（真机对齐东郊，勿再加密）；语义角色见 09 §1.4.16。
+     辅助 2xs/xs · 正文 sm/md/base · 标题 lg/xl/2xl/3xl —— 同名不再另起别名。 */
+  --text-2xs: 0.6875rem; --text-xs: 0.75rem; --text-sm: 0.8125rem; --text-md: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 1.75rem;
+  /* 语义扩展：仅承接真机特例，等像素值，禁止再新增同类 */
+  --text-display-xl: 2.5rem;  /* 40px 大展示数字 / 登录问候 */
+  --text-title-xl: 1.375rem;  /* 22px 页面主标题 */
+  --text-control: 0.9375rem;  /* 15px 按钮文字 */
   --leading-tight: 1.18; --leading-snug: 1.35; --leading-body: 1.6;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
@@ -27,14 +33,14 @@
    * 不另设计色板、不新增色值；同义主绿一律 alias 到它，深浅/浅底沿用原型色板既有 -ink/-mid/-soft。 */
   --color-accent: oklch(72.5% 0.169 155);   /* #27C475 翠绿 · 全站唯一主绿（index.html 品牌色板首块） */
   --color-accent-ink: oklch(47% 0.092 167); /* #0C6B50 深墨绿，浅绿底文字/深色外壳/焦点环（色板第二块） */
-  --color-accent-deep: oklch(64.9% 0.147 158); /* #16A96B，白底可点文字/链接 */
-  --color-accent-soft: oklch(98.7% 0.018 179); /* #EFFFFB，选中/提示/悬停底 */
+  --color-accent-deep: var(--color-accent-ink); /* 收敛：白底可点文字/链接 → 深墨绿 accent-ink（原 #16A96B） */
+  --color-accent-soft: var(--color-accent-mid); /* 收敛：选中/提示/悬停底 → 浅绿底（原 #EFFFFB） */
   --color-accent-mid: oklch(94.4% 0.037 168);  /* #D6F5E8 浅绿底（色板第三块） */
   --color-accent-gradient: linear-gradient(180deg, var(--color-accent) 0%, var(--color-accent) 100%); /* 头部：翠绿同色（原三段采样 #2CC578→#36C686→#3BCA8A 收敛） */
   /* 细节层色值：2026-11-15 真机同坐标取样，见 measurements.md §4.4。头部主绿 #27C475 不变。 */
   --color-accent-mint: var(--color-accent);  /* 原 #18C183 青绿 → 唯一翠绿 */
   --color-coupon-cta: #FF7948;       /* 券「去使用」按钮浅橙（真机 255,121,72），区别于 #FF502D */
-  --color-focus: oklch(47% 0.092 167);
+  --color-focus: var(--color-accent-ink); /* 收敛：焦点环 → 深墨绿（原同值） */
   --color-toast-bg: oklch(24% 0.02 160 / 0.92); /* 轻提示 toast 底（多页共用，原各页内联收敛） */
 
   /* ── 真机采样色值令牌（2026-11-15 canvas 采样，对齐东郊真机）──
@@ -42,7 +48,7 @@
   --color-kk-top: var(--color-accent);     /* 原 #1FC277 → 唯一翠绿 */
   --color-kk-bottom: var(--color-accent);  /* 原 #15C17F → 唯一翠绿 */
   --color-coupon-bg: #FFF8F7;    /* 券条底 真机(255,248,247) */
-  --color-cat-green: #F3FFF9;    /* 分类卡绿底 真机(243,255,249) */
+  --color-cat-green: var(--color-accent-mid);    /* 收敛：分类卡绿底 → 浅绿底（原 #F3FFF9） */
   --color-cat-pink: #FFF0EC;     /* 分类卡粉底 */
   --color-alert-cta: #FF502D;    /* 橙红 CTA 统一值（价格/券金额/按钮，真机主橙红） */
   --color-page-bg: #F3F6F8;      /* 页面底色（真机(243,246,248)） */
@@ -55,34 +61,34 @@
   --color-cta-grad: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent) 100%); /* 原 #1FC277→#09C08A 双绿 → 翠绿同色 */
 
   /* ── 次级表面色（多页面共用，对齐东郊真机） ── */
-  --color-head-mint: #DDFBF0;      /* 浅绿顶区（mine/discover/message/merchants） */
-  --color-accent-soft-2: #E8FCF4;  /* 绿软底（多页面） */
+  --color-head-mint: var(--color-accent-mid);      /* 收敛：浅绿顶区 → 浅绿底（原 #DDFBF0） */
+  --color-accent-soft-2: var(--color-accent-mid);  /* 收敛：绿软底 → 浅绿底（原 #E8FCF4） */
   --color-coupon-card: #FDF3EE;    /* 券卡底 */
-  --color-card-green: #F0FBF6;     /* 绿卡底 */
+  --color-card-green: var(--color-accent-mid);     /* 收敛：绿卡底 → 浅绿底（原 #F0FBF6） */
   --color-orange-deep: #FF6239;    /* 深橙（券 tag） */
   --color-orange-dark: #FF512E;    /* 更深橙 */
   --color-gold: #F6D9A0;           /* 金底（优角标） */
   --color-gold-ink: #8A5A12;       /* 金字 */
-  --color-banner-grad: linear-gradient(120deg, #E6F8EE 0%, #DDF3E7 100%); /* APP banner */
+  --color-banner-grad: linear-gradient(120deg, var(--color-accent-mid) 0%, var(--color-accent-mid) 100%); /* 收敛：APP banner → 浅绿底 */
   --color-coupon-strip: #FFF2F0;   /* 券条 strip 底 */
   --color-hero-bg: #F2F3F8;        /* 详情页 hero 背景底 */
-  --color-title-underline: #D6F2E6; /* 标题下划线底 */
-  --color-icon-green-bg: #E8F8F0;  /* 消息图标绿底 */
+  --color-title-underline: var(--color-accent-mid); /* 收敛：标题下划线 → 浅绿底（原 #D6F2E6） */
+  --color-icon-green-bg: var(--color-accent-mid);  /* 收敛：消息图标绿底 → 浅绿底（原 #E8F8F0） */
   --color-icon-orange-bg: #FCEEE6; /* 消息图标橙底 */
   --color-icon-orange: #FF8A4C;    /* 消息图标橙 */
-  --color-icon-teal-bg: #EAF7E9;   /* 消息图标青底 */
+  --color-icon-teal-bg: var(--color-accent-mid);   /* 收敛：消息图标青底 → 浅绿底（原 #EAF7E9） */
   --color-icon-blue-bg: #E8F2FC;   /* 消息图标蓝底 */
   --color-icon-blue: #3B9DFF;      /* 消息图标蓝 */
   /* 发现页瀑布流封面占位渐变（六卡各异） */
   --color-cover-a: linear-gradient(160deg, #FBE3D8, #F6C9C0);
   --color-cover-b: linear-gradient(160deg, #BFD9F2, #E8C9A8);
   --color-cover-c: linear-gradient(160deg, #2E3A5E, #4E6A8F);
-  --color-cover-d: linear-gradient(160deg, #D8EEDD, #A9D8BE);
+  --color-cover-d: linear-gradient(160deg, var(--color-accent-mid), var(--color-accent-mid)); /* 收敛：封面占位 → 浅绿底 */
   --color-cover-e: linear-gradient(160deg, #F6D9C9, #EDB4A0);
   --color-cover-f: linear-gradient(160deg, #E7DCEF, #C9B6DE);
   /* 登录页 */
   --color-login-bg: #F0F0F3;       /* 登录页底色 */
-  --color-login-grad: linear-gradient(165deg, #CFFCEF 0%, #E4FCF4 55%, #F1FFF8 100%); /* 登录页 hero 渐变 */
+  --color-login-grad: linear-gradient(165deg, var(--color-accent-mid) 0%, var(--color-accent-mid) 100%); /* 收敛：登录 hero → 浅绿底 */
   --color-login-btn: #EDF1F3;      /* 登录按钮灰底 */
 
   /* functional signals — 价格珊瑚红（09 §1.4.1 #FF7358 系），文本色加深保 4.5:1 */
@@ -94,8 +100,8 @@
   --color-warn-text: oklch(50% 0.12 70);
   --color-warn-soft: oklch(97% 0.03 80);
   --color-success: oklch(72.5% 0.169 155);  /* 主绿同族 #27C475 */
-  --color-success-text: oklch(47% 0.092 167);
-  --color-success-soft: oklch(96% 0.03 148);
+  --color-success-text: var(--color-accent-ink); /* 收敛：完成态文字 → 深墨绿（原同值） */
+  --color-success-soft: var(--color-accent-mid); /* 收敛：完成态软底 → 浅绿底（原 96% 0.03 148） */
   --color-star: oklch(85% 0.155 88);
   --color-ink-inverse: oklch(99% 0 0);
   --color-shade: oklch(4% 0.02 40);
@@ -115,8 +121,8 @@
   --radius-2xs: 6px; --radius-xs: 8px; --radius-sm: 12px; --radius-card: 12px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
   /* 卡片层次（统一规矩，所有实体内容卡复用，苹果扁平口径）：页面灰底托底 → 1px 主绿相浅描边 → 卡面填充 → --shadow-card 轻浮影。
      描边/圆角/阴影一律引用本令牌，禁止各页内联散写色值；浅彩软底条（券条/保障条/banner）不走描边。 */
-  --card-border: oklch(93.5% 0.022 155 / 1);
-  --avatar-ring: #C2E2D2;          /* 分类卡头像单层浅灰绿细环（真机采样 194,226,210） */
+  --card-border: var(--color-accent-mid); /* 收敛：卡片浅绿描边 → 浅绿底（原 93.5% 0.022 155） */
+  --avatar-ring: var(--color-accent-mid);          /* 收敛：头像浅绿细环 → 浅绿底（原 #C2E2D2） */
   /* 阴影叠加：扁平口径，不做顶部白内高光；仅近距柔影 + 轻扩散柔光，中性灰相与页面底同族，不做零偏移彩色光晕，描边与阴影不叠出幽灵卡 */
   --shadow-card: 0 1px 2px oklch(40% 0.005 260 / 0.06), 0 4px 12px -8px oklch(40% 0.005 260 / 0.10);
   --shadow-lift: 0 2px 6px oklch(40% 0.005 260 / 0.08), 0 18px 36px -18px oklch(40% 0.01 260 / 0.22);

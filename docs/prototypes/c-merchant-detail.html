@@ -29,7 +29,7 @@ body { background: var(--color-page-bg); }
 .profile__avatar { flex: none; width: var(--geo-profile-avatar); height: var(--geo-profile-avatar); border-radius: 50%; overflow: hidden; background: var(--color-accent-mid); border: 3px solid var(--color-paper); }
 .profile__avatar img { width: 100%; height: 100%; object-fit: cover; }
 .profile__id { min-width: 0; flex: 1; }
-.profile__name { font-size: 22px; font-weight: 800; color: var(--color-ink); }
+.profile__name { font-size: var(--text-title-xl); font-weight: 800; color: var(--color-ink); }
 .profile__sub { margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
 .profile__sub b { color: var(--color-ink-2); font-weight: 500; }
 .profile__fav { position: absolute; right: var(--space-md); top: var(--space-md); display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 34px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark)); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
@@ -95,6 +95,7 @@ body { background: var(--color-page-bg); }
 </style>
 </head>
 <body>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-26" viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-43" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m8.5 12.2 2.3 2.3 4.7-4.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 <nav class="proto-bar" aria-label="页面导航">
   <span class="proto-brand">心飞到家</span>
   <a href="index.html">总览</a>
@@ -148,7 +149,7 @@ body { background: var(--color-page-bg); }
 <main class="app">
   <div class="detail-nav" id="detailNav" aria-hidden="true">
     <button class="detail-nav__back" type="button" data-tip="返回上一页" aria-label="返回">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-26"/></svg>
     </button>
     <span class="detail-nav__name">婉娜</span>
     <button class="detail-nav__fav" type="button" data-tip="收藏在后续版本接入">收藏</button>
@@ -156,7 +157,7 @@ body { background: var(--color-page-bg); }
   <header class="hero">
     <img class="hero__img" src="assets/hero/detail-hero.jpg" alt="商户形象照">
     <button class="hero__back" type="button" data-tip="返回上一页" aria-label="返回">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-26"/></svg>
     </button>
     <span class="hero__date">2026.10.01上传</span>
     <button class="hero__feed" type="button" data-tip="商户动态在后续版本开放">商户动态 ›</button>
@@ -203,11 +204,11 @@ body { background: var(--color-page-bg); }
   <section class="guarantee" aria-label="服务保障">
     <span class="guarantee__title">服务保障</span>
     <div class="guarantee__items">
-      <span class="guarantee__item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m8.5 12.2 2.3 2.3 4.7-4.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>爽约包退</span>
+      <span class="guarantee__item"><svg class="icon" aria-hidden="true"><use href="#i-43"/></svg>爽约包退</span>
       <span class="guarantee__div"></span>
-      <span class="guarantee__item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m8.5 12.2 2.3 2.3 4.7-4.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>实名认证</span>
+      <span class="guarantee__item"><svg class="icon" aria-hidden="true"><use href="#i-43"/></svg>实名认证</span>
       <span class="guarantee__div"></span>
-      <span class="guarantee__item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m8.5 12.2 2.3 2.3 4.7-4.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>资质证书</span>
+      <span class="guarantee__item"><svg class="icon" aria-hidden="true"><use href="#i-43"/></svg>资质证书</span>
     </div>
   </section>
 

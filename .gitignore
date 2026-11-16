@@ -93,5 +93,9 @@ deploy/tempo/
 xfdj-server/run-dev.bat
 xfdj-server/start-dev-bg.bat
 
+# --- UI 验收工具产物（快照/截图/样式基线，本地验证用，不入库） ---
+scripts/.ui-check/
+.ui-style-baseline
+
 # --- Windows 保留名文件（git 无法索引） ---
 /nul

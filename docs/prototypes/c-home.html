@@ -199,14 +199,14 @@ body { background: var(--color-page-bg); }
 .sheet__sum { display: flex; flex-direction: column; gap: 1px; }
 .sheet__sum span { font-size: var(--text-xs); color: var(--color-muted); }
 .sheet__sum b { font-family: var(--font-num); font-size: var(--text-xl); line-height: 1; color: var(--color-alert); }
-.sheet__foot .btn { margin-left: auto; min-height: 42px; padding: 0 22px; font-size: 15px; font-weight: 700; }
+.sheet__foot .btn { margin-left: auto; min-height: 42px; padding: 0 22px; font-size: var(--text-control); font-weight: 700; }
 /* 预约成功态 */
 .sheet__done { display: none; flex-direction: column; align-items: center; gap: 10px; padding: 18px var(--space-lg) 26px; text-align: center; }
 .sheet.is-done .sheet__body, .sheet.is-done .sheet__foot { display: none; }
 .sheet.is-done .sheet__done { display: flex; }
 .sheet__tick { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent-ink); animation: tickPop 420ms cubic-bezier(0.16, 1, 0.3, 1); }
 .sheet__done h3 { margin: 0; font-size: var(--text-lg); font-weight: 800; color: var(--color-ink); }
-.sheet__done p { margin: 0; font-size: var(--text-sm); line-height: 1.6; color: var(--color-ink-2); }
+.sheet__done p { margin: 0; font-size: var(--text-sm); line-height: var(--leading-body); color: var(--color-ink-2); }
 .sheet__done .btn { margin-top: 6px; min-height: 42px; padding: 0 28px; }
 @keyframes tickPop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
 
@@ -224,6 +224,7 @@ body { background: var(--color-page-bg); }
 </style>
 </head>
 <body>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-06" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-35" viewBox="0 0 24 24" fill="none"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></symbol><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-65" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></symbol><symbol id="i-68" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol></svg>
 <nav class="proto-bar" aria-label="页面导航">
   <span class="proto-brand">心飞到家</span>
   <a href="index.html">总览</a>
@@ -280,7 +281,7 @@ body { background: var(--color-page-bg); }
   <header class="hero" data-enter>
     <div class="top__bar hero__aux">
       <button class="city" type="button">武汉
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-06"/></svg>
       </button>
       <span class="brand">
         <img src="../logo/图形标/app-icon-rounded-216.png" alt="">
@@ -302,13 +303,13 @@ body { background: var(--color-page-bg); }
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span>搜索技师、肩颈推拿或商圈</span>
       <span class="search__near">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>
+        <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-65"/></svg>
         附近
       </span>
     </a>
 
     <div class="hero__intro">
-      <svg class="hero__city" viewBox="0 0 138 46" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><defs><linearGradient id="xfCityFade" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E9F8F0" stop-opacity="0.62"/><stop offset="0.55" stop-color="#E9F8F0" stop-opacity="0.34"/><stop offset="1" stop-color="#E9F8F0" stop-opacity="0.12"/></linearGradient></defs><g fill="url(#xfCityFade)"><rect x="0" y="27" width="17" height="19"/><rect x="18" y="34" width="10" height="12"/><rect x="29" y="19" width="15" height="27"/><polygon points="34,19 36.5,7 39,19"/><rect x="45" y="31" width="9" height="15"/><rect x="55" y="11" width="19" height="35"/><rect x="75" y="25" width="11" height="21"/><rect x="87" y="17" width="15" height="29"/><rect x="103" y="29" width="9" height="17"/><rect x="113" y="9" width="16" height="37"/><polygon points="131,26 133.5,17 136,26"/><rect x="129" y="24" width="9" height="22"/></g></svg>
+      <svg class="hero__city" viewBox="0 0 138 46" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><defs><linearGradient id="xfCityFade" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--color-accent-mid)" stop-opacity="0.62"/><stop offset="0.55" stop-color="var(--color-accent-mid)" stop-opacity="0.34"/><stop offset="1" stop-color="var(--color-accent-mid)" stop-opacity="0.12"/></linearGradient></defs><g fill="url(#xfCityFade)"><rect x="0" y="27" width="17" height="19"/><rect x="18" y="34" width="10" height="12"/><rect x="29" y="19" width="15" height="27"/><polygon points="34,19 36.5,7 39,19"/><rect x="45" y="31" width="9" height="15"/><rect x="55" y="11" width="19" height="35"/><rect x="75" y="25" width="11" height="21"/><rect x="87" y="17" width="15" height="29"/><rect x="103" y="29" width="9" height="17"/><rect x="113" y="9" width="16" height="37"/><polygon points="131,26 133.5,17 136,26"/><rect x="129" y="24" width="9" height="22"/></g></svg>
       <div class="hero__spokes">
         <span class="avatar" aria-hidden="true"><img src="assets/avatars/spokesperson.png" alt="品牌代言人"></span>
         <span class="spokes-text">漂亮姑娘·为自己代言</span>
@@ -501,13 +502,13 @@ body { background: var(--color-page-bg); }
 <nav class="tabbar" aria-label="底部导航">
   <button class="tab" type="button" aria-label="心飞到家" aria-current="page">
     <span class="tab__wrap">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-36"/></svg>
     </span>
     首页
   </button>
   <button class="tab" type="button" data-page="c-discover.html">
     <span class="tab__wrap">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
     </span>
     发现
   </button>
@@ -516,13 +517,13 @@ body { background: var(--color-page-bg); }
   </button>
   <button class="tab" type="button" data-page="c-message.html">
     <span class="tab__wrap">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-35"/></svg>
     </span>
     消息
   </button>
   <button class="tab" type="button" data-page="c-mine.html">
     <span class="tab__wrap">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-16"/></svg>
     </span>
     我的
   </button>
@@ -544,7 +545,7 @@ body { background: var(--color-page-bg); }
     '  <span class="avatar"><img alt="" src="assets/avatars/tech-senior.jpg"></span>',
     '  <div class="sheet__who"><p></p><span></span></div>',
     '  <button class="sheet__close" type="button" aria-label="关闭">',
-    '    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    '    <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-68"/></svg>',
     '  </button>',
     '</div>',
     '<div class="sheet__body">',

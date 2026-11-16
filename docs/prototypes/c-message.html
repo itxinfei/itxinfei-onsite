@@ -74,6 +74,7 @@ body { background: var(--color-page-bg); }
 </style>
 </head>
 <body>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-35" viewBox="0 0 24 24" fill="none"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></symbol><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol></svg>
 <nav class="proto-bar" aria-label="页面导航">
   <span class="proto-brand">心飞到家</span>
   <a href="index.html">总览</a>
@@ -155,13 +156,13 @@ body { background: var(--color-page-bg); }
 <nav class="tabbar" aria-label="底部导航">
   <button class="tab" type="button" data-page="c-home.html">
     <span class="tab__wrap">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-36"/></svg>
     </span>
     首页
   </button>
   <button class="tab" type="button" data-page="c-discover.html">
     <span class="tab__wrap">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
     </span>
     发现
   </button>
@@ -170,13 +171,13 @@ body { background: var(--color-page-bg); }
   </button>
   <button class="tab" type="button" aria-current="page">
     <span class="tab__wrap">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-35"/></svg>
     </span>
     消息
   </button>
   <button class="tab" type="button" data-page="c-mine.html">
     <span class="tab__wrap">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-16"/></svg>
     </span>
     我的
   </button>

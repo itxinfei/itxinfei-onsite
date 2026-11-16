@@ -1,0 +1,643 @@
+#!/usr/bin/env python3
+"""心飞到家 · 静态原型 UI 验收工具
+
+把过去散落在 Temp 的临时脚本固化为一条命令，减少每次改 UI 重复造验证脚手架。
+用法见 `python scripts/ui-check.py --help`；设计口径见项目根 `.impeccable.md`。
+
+命令分组：
+  原型侧 —— audit / snapshot / diff / regress / measure / shot
+  工程侧 —— assert（禁硬编码 px/色值，可 --staged 只查新增行）
+  视觉回归 —— baseline capture / compare / list（截图基线 + 像素 diff）
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+# 路径：本文件在 <repo>/scripts/ 下，原型在 <repo>/docs/prototypes/
+REPO = pathlib.Path(__file__).resolve().parent.parent
+ROOT = REPO / "docs" / "prototypes"
+TMP = pathlib.Path(__file__).resolve().parent / ".ui-check"
+TMP.mkdir(exist_ok=True)
+
+
+def chrome_path() -> str | None:
+    """自动探测 Chrome，避免在每个子脚本里硬编码同一路径。"""
+    candidates = [
+        "C:/Program Files/Google/Chrome/Application/chrome.exe",
+        "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+        "/usr/bin/google-chrome",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    ]
+    return next((p for p in candidates if pathlib.Path(p).exists()), None)
+
+
+def browser(playwright, headless=True):
+    exe = chrome_path()
+    kw = {"headless": headless}
+    if exe:
+        kw["executable_path"] = exe
+    return playwright.chromium.launch(**kw)
+
+
+# ---------- audit：硬编码 / 同名不同值 ----------
+SCALE = {2, 4, 8, 12, 16, 24, 32, 48, 64, 96}
+TSCALE = {11, 12, 13, 14, 16, 18, 20, 24, 28}
+SP = r"(?:padding|margin|gap|row-gap|column-gap|padding-\w+|margin-\w+)"
+
+
+def audit() -> None:
+    off = collections.Counter()
+    off_ex = {}
+    for f in sorted(ROOT.glob("*.html")):
+        src = f.read_text(encoding="utf-8")
+        for m in re.finditer(rf"({SP})\s*:\s*([^;{{}}]+)", src):
+            prop, val = m.group(1), m.group(2)
+            for pm in re.finditer(r"(?<![-\w.])(\d+)px(?![.\w])", val):
+                n = int(pm.group(1))
+                if n not in SCALE:
+                    off[n] += 1
+                    off_ex.setdefault(n, f"{f.name}:{prop}={val.strip()}")
+    print("=== 离刻度间距 px（gap/padding/margin）===")
+    for n, c in off.most_common():
+        print(f"  {n}px x{c}  例如 {off_ex[n]}")
+
+    print("\n=== 离刻度字号 px ===")
+    offf = collections.Counter()
+    for f in sorted(ROOT.glob("*.html")):
+        for m in re.finditer(r"font-size\s*:\s*(\d+)px", f.read_text(encoding="utf-8")):
+            n = int(m.group(1))
+            if n not in TSCALE:
+                offf[n] += 1
+    for n, c in offf.most_common():
+        print(f"  {n}px x{c}")
+
+    print("\n=== 同名 class 跨页不同间距值（潜在不一致）===")
+    cls = collections.defaultdict(lambda: collections.defaultdict(set))
+    for f in sorted(ROOT.glob("*.html")):
+        for m in re.finditer(r"(\.[\w-]+)\s*\{([^}]*)\}", f.read_text(encoding="utf-8")):
+            sel, body = m.group(1), m.group(2)
+            dm = re.search(rf"({SP})\s*:\s*([^;]+)", body)
+            if dm:
+                cls[sel][dm.group(1)].add(dm.group(2).strip())
+    shown = 0
+    for sel, props in sorted(cls.items()):
+        for prop, vals in props.items():
+            if 1 < len(vals) <= 8:
+                print(f"  {sel} {prop}: {sorted(vals)}")
+                shown += 1
+                if shown > 40:
+                    return
+    if shown == 0:
+        print("  无")
+
+
+# ---------- snapshot / diff：计算样式 ----------
+PROPS = ["font-size", "gap", "row-gap", "column-gap", "padding-top", "padding-right",
+         "padding-bottom", "padding-left", "margin-top", "margin-right", "margin-bottom", "margin-left",
+         # 颜色字段：改色任务也需前后断言（原工具只采尺寸，改色时会误报 0 差异）
+         "color", "background-color", "border-top-color", "border-left-color", "fill", "stroke"]
+SNAP_FILES = ["c-home.html", "c-confirm.html", "c-discover.html", "c-emergency-contact.html",
+              "c-merchant-detail.html", "c-merchants.html", "c-message.html", "c-mine.html",
+              "c-scene.html", "m-orders.html", "o-login.html",
+              # 页面主标题一致性高频改动页（head-title 14px->20px 那类修复需被 diff 捕获）
+              "c-booking.html", "c-order-list.html"]
+
+
+def snapshot(tag: str) -> None:
+    from playwright.sync_api import sync_playwright
+    data = {}
+    with sync_playwright() as p:
+        b = browser(p)
+        for name in SNAP_FILES:
+            if not (ROOT / name).exists():
+                continue
+            pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto((ROOT / name).as_uri(), wait_until="load")
+            pg.wait_for_timeout(300)
+            rec = pg.evaluate("""(props)=>{
+              const out=[];
+              document.querySelectorAll('*').forEach((el,i)=>{
+                const cs=getComputedStyle(el);const vals={};
+                props.forEach(pr=>vals[pr]=cs.getPropertyValue(pr));
+                out.push([el.tagName+'.'+[...el.classList].join('.')+'#'+i, vals]);
+              });return out;}""", PROPS)
+            data[name] = {"styles": rec, "errors": errs}
+            pg.close()
+        b.close()
+    out = TMP / f"snap_{tag}.json"
+    out.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    print(f"已存 {out}  文件={len(data)}  元素={sum(len(v['styles']) for v in data.values())}")
+
+
+def diff(a: str, b: str) -> None:
+    pa, pb = TMP / f"snap_{a}.json", TMP / f"snap_{b}.json"
+    for p in (pa, pb):
+        if not p.exists():
+            print(f"缺少快照 {p}，请先 snapshot {a} / {b}")
+            return
+    before = json.loads(pa.read_text(encoding="utf-8"))
+    after = json.loads(pb.read_text(encoding="utf-8"))
+    n = 0
+    for f in before:
+        bs, aas = before[f]["styles"], after.get(f, {}).get("styles", [])
+        if len(bs) != len(aas):
+            print(f"[{f}] 元素数 {len(bs)} -> {len(aas)}")
+            n += 1
+        for (kb, vb), (ka, va) in zip(bs, aas):
+            if kb != ka or vb != va:
+                changed = {k: (vb[k], va[k]) for k in vb if vb.get(k) != va.get(k)}
+                print(f"[{f}] {kb}: {changed}")
+                n += 1
+        if before[f]["errors"] != after.get(f, {}).get("errors"):
+            print(f"[{f}] JS 异常变化")
+            n += 1
+    print(f"\n样式差异 = {n}（0 表示无回归）")
+
+
+# ---------- regress：全站 JS 异常 ----------
+def regress() -> None:
+    from playwright.sync_api import sync_playwright
+    files = sorted(ROOT.glob("*.html"))
+    total = 0
+    with sync_playwright() as p:
+        b = browser(p)
+        for f in files:
+            pg = b.new_page(viewport={"width": 390, "height": 844})
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(f.as_uri(), wait_until="load")
+            pg.wait_for_timeout(120)
+            if errs:
+                total += len(errs)
+                print(f"[ERR] {f.name}: {errs}")
+            pg.close()
+        b.close()
+    print(f"回归 {len(files)} 页，JS 异常总数 = {total}")
+
+
+# ---------- measure：详情页卡片边距 ----------
+MEASURE_CASES = {
+    "c-service-detail.html": [".cover", ".info", ".section-block", ".entry-row", ".bottom-bar"],
+    "c-order-detail.html": [".page-head", ".state-head", ".fulfill-card", ".fee-card", ".action-card"],
+}
+
+
+def measure() -> None:
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = browser(p)
+        for name, sels in MEASURE_CASES.items():
+            if not (ROOT / name).exists():
+                continue
+            pg = b.new_page(viewport={"width": 390, "height": 900}, device_scale_factor=2)
+            pg.goto((ROOT / name).as_uri(), wait_until="load")
+            pg.wait_for_timeout(300)
+            print(f"\n=== {name} (viewport 390) ===")
+            for s in sels:
+                r = pg.evaluate("""(s)=>{const e=document.querySelector(s);if(!e)return null;
+                    const r=e.getBoundingClientRect(),cs=getComputedStyle(e);
+                    return {left:Math.round(r.left),right:Math.round(390-r.right),
+                            w:Math.round(r.width),ml:cs.marginLeft,mr:cs.marginRight,radius:cs.borderRadius};}""", s)
+                print(f"  {s:18s} {r}")
+            pg.close()
+        b.close()
+
+
+# ---------- assert：工程代码客观断言（静态扫描，替代人工看图） ----------
+
+# 共享层公共原语清单（app.css / pc.css 定义，页面只引用不重定义；重定义即散乱之源）。
+SHARED_CLASSES = [
+    "toast", "tag", "btn", "card", "chip", "input", "badge", "avatar",
+    "panel", "rule", "muted", "small", "xs", "strong", "stack", "row", "spacer",
+]
+
+# 共享层文件：原语定义处，px/色值属合法定义，不纳入散写扫描。
+SHARED_LAYER = {"app.css", "base.css", "pc.css", "tokens.css"}
+
+ASSERT_RULES = [
+    ("硬编码px", re.compile(r"(?<![\w.-])(\d+(?:\.\d+)?)px(?![\w.])"),
+     "尺寸走令牌/rpx，禁止硬编码 px（0px 除外）"),
+    ("硬编码色值", re.compile(r"#[0-9a-fA-F]{3,8}\b"),
+     "颜色走设计令牌 var(--*)，禁止散写语义色"),
+    # 函数色值（oklch/rgb/rgba）：原型主用 oklch，原规则只匹配 #hex 致裸值全漏。
+    # 捕获组 1=函数名、2=参数，供中性色豁免判断。
+    ("硬编码函数色值", re.compile(r"(?<![\w.-])(oklch|rgb|rgba)\s*\(([^)]*)\)", re.IGNORECASE),
+     "颜色走设计令牌 var(--*)，禁止散写 oklch/rgb 函数色值（纯白/纯黑叠层除外）"),
+    # 共享层已有原语：页面内重定义即「一个页面几种样式」的根因，只引用不重定义。
+    ("重复定义共享类", re.compile(r"^\.(" + "|".join(SHARED_CLASSES) + r")[ ,{]"),
+     "该类为共享层原语，页面内只引用不重定义，删除页内重复定义"),
+]
+
+# 中性灰/黑白：存量极多且无品牌语义，暂不拦截（语义色仍拦）。
+NEUTRAL_COLORS = {
+    "#fff", "#ffffff", "#000", "#000000",
+    "#333", "#333333", "#666", "#666666", "#888", "#888888",
+    "#999", "#999999", "#bbb", "#bbbbbb", "#ccc", "#cccccc",
+    "#eee", "#eeeeee", "#f5f5f5", "#f5f6f8", "#f9f9f9",
+}
+
+
+def _is_neutral_func_color(func: str, args: str) -> bool:
+    """纯白/纯黑函数色值豁免（无品牌语义，仅透明度叠层，不属散写语义色）。"""
+    f = func.lower()
+    a = args.strip().lower()
+    if f == "oklch":
+        # oklch(100% 0 0 / x) 纯白、oklch(0% 0 0 / x) 纯黑
+        return a.startswith("100% 0 0") or a.startswith("0% 0 0")
+    if f in ("rgb", "rgba"):
+        compact = a.replace(" ", "")
+        return compact.startswith("255,255,255") or compact.startswith("0,0,0")
+    return False
+
+
+def _iter_assert_lines(pairs):
+    for path, ln, text in pairs:
+        if ln == 1 and text.startswith("#!"):
+            continue
+        # 共享层是原语定义处，px/色值属合法定义，不纳入散写扫描。
+        if path.rsplit("/", 1)[-1] in SHARED_LAYER:
+            continue
+        # CSS 变量定义行视为令牌定义，不算散写 px/色值
+        if re.match(r"\s*--[\w-]+\s*:", text):
+            continue
+        for name, rx, hint in ASSERT_RULES:
+            if name == "硬编码px" and re.search(r"(?<![\w.-])0px(?![\w.])", text):
+                continue
+            if name == "硬编码函数色值":
+                for m in rx.finditer(text):
+                    if _is_neutral_func_color(m.group(1), m.group(2)):
+                        continue
+                    yield path, ln, name, m.group(0), hint
+                continue
+            if name == "重复定义共享类":
+                # 仅对 HTML 页内 <style> 生效；CSS 文件定义共享类合法。
+                if not path.endswith(".html"):
+                    continue
+                m = rx.match(text)
+                if m:
+                    yield path, ln, name, m.group(0).strip(), hint
+                continue
+            m = rx.search(text)
+            if m:
+                if name == "硬编码色值" and m.group(0).lower() in NEUTRAL_COLORS:
+                    continue
+                yield path, ln, name, m.group(0), hint
+
+
+def staged_added_lines():
+    """取 git 暂存区的新增行（-U0），供 pre-commit 只查本次引入的违规。"""
+    out = subprocess.run(
+        ["git", "diff", "--cached", "-U0", "--no-color", "--diff-filter=ACM"],
+        cwd=str(REPO), capture_output=True, text=True, errors="replace",
+    ).stdout
+    cur, ln, res = None, 0, []
+    for line in out.splitlines():
+        if line.startswith("+++ b/"):
+            cur = line[6:]
+        elif line.startswith("@@"):
+            m = re.search(r"\+(\d+)(?:,(\d+))?", line)
+            if m:
+                ln = int(m.group(1))
+        elif cur and line.startswith("+") and not line.startswith("+++"):
+            res.append((cur, ln, line[1:]))
+            ln += 1
+    return res
+
+
+# ---------- baseline 检查：原型样式散乱（存量登记不阻断，新增阻断） ----------
+BASELINE_FILE = REPO / ".ui-style-baseline"
+
+
+def _scan_all(targets):
+    """全量扫描目标文件，返回违规列表 [(path, ln, name, val, hint)]。"""
+    pairs = []
+    for t in targets:
+        p = pathlib.Path(t).resolve()
+        if not p.exists():
+            continue
+        files = [p] if p.is_file() else sorted(p.rglob("*"))
+        for f in files:
+            if f.suffix not in {".vue", ".scss", ".css", ".html"}:
+                continue
+            if any(part in {".workbuddy", ".hallmark", "node_modules", "unpackage", "dist"}
+                   for part in f.parts):
+                continue
+            for i, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                pairs.append((str(f.relative_to(REPO)).replace("\\", "/"), i, line))
+    return list(_iter_assert_lines(pairs))
+
+
+def _cmd_assert_baseline(targets):
+    """原型样式基线检查：签名 path|rule|value（不带行号，避免行号漂移误报）。
+
+    存量已登记到 .ui-style-baseline 的不阻断；不在基线的新增散乱阻断提交。
+    首次运行登记基线，不阻断。
+    """
+    hits = _scan_all(targets)
+    sigs = sorted({f"{h[0]}|{h[2]}|{h[3]}" for h in hits})
+    if BASELINE_FILE.exists():
+        old = {s.strip() for s in BASELINE_FILE.read_text(encoding="utf-8").splitlines() if s.strip()}
+        new = [s for s in sigs if s not in old]
+        if new:
+            new_set = set(new)
+            print(f"=== 原型样式基线检查：新增 {len(new)} 条散乱（存量已登记 {len(old)} 条）===")
+            for h in hits:
+                sig = f"{h[0]}|{h[2]}|{h[3]}"
+                if sig in new_set:
+                    print(f"  {h[0]}:{h[1]} | {h[2]} | {h[3]!r} | {h[4]}")
+            print("\n断言未通过：新增散乱样式，请改用令牌/共享原语后重新提交。")
+            return 1
+        print(f"原型样式基线检查通过（无新增散乱，存量 {len(old)} 条已登记）。")
+        return 0
+    BASELINE_FILE.write_text("\n".join(sigs) + ("\n" if sigs else ""), encoding="utf-8")
+    print(f"首次运行：已登记 {len(sigs)} 条存量散乱到 .ui-style-baseline，后续新增散乱将被拦截。")
+    return 0
+
+
+def cmd_assert(targets, staged=False, baseline=False):
+    if baseline:
+        return _cmd_assert_baseline(targets)
+    pairs = []
+    if staged:
+        # 设计本意（ui-lint.sh 注释）：staged 只查「工程代码」新增硬编码；
+        # 原型样式由 --baseline 单独管。故这里按工程边界过滤，避免把
+        # ① docs/ 下的叙述性 .md 与原型 .html（含存量被重写行）
+        # ② scripts/ 下工具自身内嵌的「检测规则样本」字面量（如 '14px'）
+        # 误判为散写硬编码。工程代码仅认 .vue/.scss/.css/.html 且不在 docs/scripts 下。
+        ENGINE_SUFFIX = {"vue", "scss", "css", "html"}
+        pairs = [(p, ln, t) for p, ln, t in staged_added_lines()
+                 if not (p.startswith("docs/") or p.startswith("scripts/"))
+                 and p.rsplit(".", 1)[-1].lower() in ENGINE_SUFFIX]
+    else:
+        for t in targets:
+            p = pathlib.Path(t).resolve()
+            if not p.exists():
+                print(f"跳过不存在的路径 {t}")
+                continue
+            files = [p] if p.is_file() else sorted(p.rglob("*"))
+            for f in files:
+                if f.suffix not in {".vue", ".scss", ".css", ".html"}:
+                    continue
+                if any(part in {".workbuddy", ".hallmark", "node_modules", "unpackage", "dist"}
+                       for part in f.parts):
+                    continue
+                for i, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                    pairs.append((str(f.relative_to(REPO)).replace("\\", "/"), i, line))
+    hits = list(_iter_assert_lines(pairs))
+    scope = "暂存新增行" if staged else f"{len(targets)} 个目标（全量存量，非本次引入不阻断）"
+    print(f"=== 客观断言（{scope}）：命中 {len(hits)} 条 ===")
+    for path, ln, name, val, hint in hits:
+        print(f"  {path}:{ln} | {name} | {val!r} | {hint}")
+    if hits:
+        if staged:
+            print("\n断言未通过：本次新增行含硬编码 px/色值，请改用令牌后重新提交。")
+            return 1
+        print("\n存量问题（非本次引入）：建议随页面重构逐步收敛，不阻断提交。")
+        return 0
+    print("断言通过。")
+    return None
+
+
+# ---------- baseline：截图基线（视觉回归） ----------
+BASELINE = TMP / "baseline"
+
+
+def _slug(url: str) -> str:
+    from urllib.parse import urlparse
+    p = urlparse(url).path.strip("/").replace("/", "_")
+    return re.sub(r"[^\w.-]", "_", p) or "page"
+
+
+def _pixel_diff_ratio(a: pathlib.Path, b: pathlib.Path):
+    try:
+        from PIL import Image, ImageChops
+    except ImportError:
+        return None
+    ia, ib = Image.open(a).convert("RGB"), Image.open(b).convert("RGB")
+    if ia.size != ib.size:
+        return None
+    diff = ImageChops.difference(ia, ib)
+    h = diff.histogram()
+    total = ia.size[0] * ia.size[1] * 3
+    zeros = h[0] + h[256] + h[512]
+    return (total - zeros) / total if total else 0.0
+
+
+def _open_page(p, url, width, height):
+    b = browser(p)
+    pg = b.new_page(viewport={"width": width, "height": height}, device_scale_factor=2)
+    pg.goto(url, wait_until="load")
+    pg.wait_for_timeout(400)
+    return b, pg
+
+
+def cmd_baseline(action, url=None, name=None, width=390, height=844, threshold=0.01):
+    BASELINE.mkdir(exist_ok=True)
+    if action == "list":
+        for f in sorted(BASELINE.glob("*.png")):
+            print(f"  {f.name}  {f.stat().st_size} bytes")
+        return 0
+    if action not in {"capture", "compare"}:
+        print("baseline 子命令：capture | compare | list")
+        return 2
+    if not url:
+        print(f"baseline {action} 需要 url")
+        return 2
+    from playwright.sync_api import sync_playwright
+    name = name or _slug(url)
+    base = BASELINE / f"{name}.png"
+    with sync_playwright() as p:
+        b, pg = _open_page(p, url, width, height)
+        if action == "capture":
+            pg.screenshot(path=str(base), full_page=True)
+            pg.close(); b.close()
+            print(f"基线已保存 {base}")
+            return 0
+        if not base.exists():
+            pg.close(); b.close()
+            print(f"缺少基线 {base}，请先 baseline capture --name {name}")
+            return 2
+        now = TMP / f"baseline-now-{name}.png"
+        pg.screenshot(path=str(now), full_page=True)
+        pg.close(); b.close()
+    ratio = _pixel_diff_ratio(base, now)
+    if ratio is None:
+        same = base.read_bytes() == now.read_bytes()
+        print("PIL 不可用，退化为字节比较：" + ("相同" if same else "不同"))
+        print(f"  基线 {base}\n  当前 {now}")
+        return 0 if same else 1
+    print(f"像素差异率 = {ratio:.4%}（阈值 {threshold:.2%}）")
+    print(f"  基线 {base}\n  当前 {now}")
+    return 0 if ratio <= threshold else 1
+
+
+# ---------- shot：全页截图 ----------
+def shot(names: list[str]) -> None:
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = browser(p)
+        for name in names:
+            f = ROOT / (name if name.endswith(".html") else name + ".html")
+            if not f.exists():
+                print(f"跳过不存在的文件 {f}")
+                continue
+            pg = b.new_page(viewport={"width": 390, "height": 1500}, device_scale_factor=2)
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(f.as_uri(), wait_until="load")
+            pg.wait_for_timeout(400)
+            out = TMP / ("shot-" + f.stem + ".png")
+            pg.screenshot(path=str(out), full_page=True)
+            print(f"{f.name}: {out}  errors={errs}")
+            pg.close()
+        b.close()
+
+
+# ---------- edges：全站 page-head 横向边距一致性（16px 口径） ----------
+def edges() -> None:
+    """实测每页 .page-head 的左右计算内边距，标出偏离 16px 的页面。
+
+    口径依据 09 §1.4.14：通用页面横向边距 16px（--space-md），
+    改前 c-discover 曾为 12px，靠人眼才发现；此命令使其可自动发现。
+    """
+    from playwright.sync_api import sync_playwright
+    # 口径仅适用 C 端 app 页面（c-*.html）；m/o/merchant/operator/states 是
+    # 技师端 / 运营后台 / PC 布局，page-head 为通栏容器（padding 0）属合理分层。
+    files = sorted(ROOT.glob("c-*.html"))
+    bad = []
+    with sync_playwright() as p:
+        b = browser(p)
+        for f in files:
+            pg = b.new_page(viewport={"width": 390, "height": 844})
+            try:
+                pg.goto(f.as_uri(), wait_until="load")
+                pg.wait_for_timeout(80)
+                r = pg.evaluate("""()=>{const e=document.querySelector('.page-head');
+                    if(!e)return null;const cs=getComputedStyle(e);
+                    return {l:cs.paddingLeft,r:cs.paddingRight};}""")
+                if r and (r["l"] != "16px" or r["r"] != "16px"):
+                    bad.append((f.name, r["l"], r["r"]))
+            except Exception:
+                pass
+            pg.close()
+        b.close()
+    if bad:
+        print("偏离 16px 口径的 page-head：")
+        for name, l, r in bad:
+            print(f"  {name:32s} 左={l:7s} 右={r}")
+    print(f"检查 {len(files)} 页，偏离 {len(bad)} 页（0 为全站一致）")
+
+
+def typecheck() -> None:
+    """字号体系合规（09 §1.4.16）：页面禁止硬编码 font-size px，禁止已废弃语义别名。
+
+    字号唯一来源 tokens.css 的 --text-* 9 级步长 + 3 个真机语义扩展。
+    发现硬编码即报错；存量 SVG 的 line-height 特例不在此检查范围。
+    """
+    dead = ("text-display", "text-display-s", "text-section", "text-title", "text-lead")
+    file_hits = []
+    for f in sorted(ROOT.glob("*.html")):
+        s = f.read_text(encoding="utf-8")
+        hard = re.findall(r"font-size:\s*([0-9.]+px)", s)
+        alias = [a for a in dead if f"var(--{a})" in s]
+        if hard or alias:
+            file_hits.append((f.name, hard, alias))
+    if file_hits:
+        print("字号违规（硬编码 px / 废弃别名）：")
+        for name, hard, alias in file_hits:
+            print(f"  {name:30s} 硬编码={hard or '-'} 废弃别名={alias or '-'}")
+    print(f"检查 {len(list(ROOT.glob('*.html')))} 页，违规 {len(file_hits)} 页（0 为合规）")
+    return 1 if file_hits else 0
+
+
+def iconcheck() -> None:
+    """图标规范合规（09 §1.4.17）：高频重复 SVG 必须走 sprite 的 <use> 引用。
+
+    检查两类回退：①出现新的重复 SVG 块（同样图形抄 ≥2 份）；②<use> 的 href
+    指向的 symbol 在权威库 icons-sprite.inc 中不存在（悬空引用）。
+    """
+    inc = ROOT / "icons-sprite.inc"
+    if not inc.exists():
+        print("缺少权威图标库 icons-sprite.inc，无法校验")
+        return 1
+    symbol_ids = set(re.findall(r'<symbol id="([^"]+)"', inc.read_text(encoding="utf-8")))
+    norms = collections.defaultdict(list)
+    dangling = []
+    for f in sorted(ROOT.glob("*.html")):
+        s = f.read_text(encoding="utf-8")
+        for m in re.finditer(r"<svg\b[^>]*>.*?</svg>", s, re.S):
+            block = re.sub(r"\s+", " ", m.group(0)).strip()
+            if "<use " in block or 'class="sprite-defs"' in block:  # use 引用与注入的 symbol 库都不算重复 SVG
+                continue
+            norms[block].append(f.name)
+        for href in re.findall(r'<use href="#([^"]+)"', s):
+            if href not in symbol_ids:
+                dangling.append((f.name, href))
+    repeats = [(len(v), k) for k, v in norms.items() if len(v) >= 2]
+    if repeats:
+        print("发现重复 SVG（应转为 sprite 引用）：")
+        for n, k in sorted(repeats, reverse=True)[:10]:
+            d = re.search(r'd="([^"]{0,40})', k)
+            print(f"  x{n:3d} {(d.group(1) if d else k[:40])}")
+    if dangling:
+        print("悬空 use 引用（权威库无此 symbol）：")
+        for name, href in dangling[:10]:
+            print(f"  {name}: #{href}")
+    print(f"权威 symbol {len(symbol_ids)} 个，重复图形 {len(repeats)} 种，悬空引用 {len(dangling)} 处（0/0 为合规）")
+    return 1 if repeats or dangling else 0
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="心飞到家 · 静态原型 UI 验收工具")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("audit", help="硬编码 / 同名不同值审查")
+    s_snap = sub.add_parser("snapshot", help="计算样式快照")
+    s_snap.add_argument("tag", help="标签，如 before / after")
+    s_diff = sub.add_parser("diff", help="对比两个快照")
+    s_diff.add_argument("a")
+    s_diff.add_argument("b")
+    sub.add_parser("regress", help="全站 JS 异常回归")
+    sub.add_parser("measure", help="详情页卡片左右边距实测")
+    sub.add_parser("edges", help="全站 page-head 横向边距一致性检查（16px 口径）")
+    sub.add_parser("type", help="字号体系合规（禁硬编码 px / 废弃别名）")
+    sub.add_parser("icon", help="图标规范合规（禁重复 SVG / 悬空 use 引用）")
+    s_shot = sub.add_parser("shot", help="全页截图")
+    s_shot.add_argument("names", nargs="+")
+    s_assert = sub.add_parser("assert", help="工程代码客观断言（禁硬编码 px/色值）")
+    s_assert.add_argument("targets", nargs="*", help="文件或目录；空 + --staged 扫暂存新增行")
+    s_assert.add_argument("--staged", action="store_true", help="只扫 git 暂存新增行（pre-commit 用）")
+    s_assert.add_argument("--baseline", action="store_true", help="原型样式基线检查（存量登记不阻断，新增散乱阻断）")
+    s_bl = sub.add_parser("baseline", help="截图基线（视觉回归）")
+    s_bl.add_argument("action", choices=["capture", "compare", "list"])
+    s_bl.add_argument("url", nargs="?")
+    s_bl.add_argument("--name", help="基线名（默认取 URL 路径）")
+    s_bl.add_argument("--width", type=int, default=390)
+    s_bl.add_argument("--height", type=int, default=844)
+    s_bl.add_argument("--threshold", type=float, default=0.01, help="像素差异率阈值，默认 1%%")
+    args = ap.parse_args()
+    dispatch = {
+        "audit": audit, "snapshot": lambda: snapshot(args.tag), "diff": lambda: diff(args.a, args.b),
+        "regress": regress, "measure": measure, "edges": edges,
+        "type": typecheck, "icon": iconcheck, "shot": lambda: shot(args.names),
+        "assert": lambda: cmd_assert(args.targets, args.staged, args.baseline),
+        "baseline": lambda: cmd_baseline(args.action, args.url, args.name, args.width, args.height, args.threshold),
+    }
+    rc = dispatch[args.cmd]()
+    if rc:
+        sys.exit(rc)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except ImportError as e:
+        print(f"缺少依赖：{e}；请先 pip install playwright 并安装 Chrome", file=sys.stderr)
+        sys.exit(2)
