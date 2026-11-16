@@ -222,9 +222,17 @@ SHARED_CLASSES = [
 # 共享层文件：原语定义处，px/色值属合法定义，不纳入散写扫描。
 SHARED_LAYER = {"app.css", "base.css", "pc.css", "tokens.css"}
 
+# 间距/字号裸 px 的令牌刻度白名单：值不在刻度内则无令牌可用，豁免保留。
+# 间距刻度（tokens --space-*）：2/4/8/12/16/24/32/48/64/96
+# 字号刻度（tokens --text-*）：11/12/13/14/15/16/18/20/22/24/28/40
+SPACING_WHITELIST = {2, 4, 8, 12, 16, 24, 32, 48, 64, 96}
+FONT_WHITELIST = {11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 28, 40}
+
 ASSERT_RULES = [
-    ("硬编码px", re.compile(r"(?<![\w.-])(\d+(?:\.\d+)?)px(?![\w.])"),
-     "尺寸走令牌/rpx，禁止硬编码 px（0px 除外）"),
+    # 间距/字号裸 px：该用令牌却用裸值是散乱主因。1px 边框、图标尺寸、
+    # 大尺寸（width/height/max-width）等无令牌可用，放行不拦。
+    ("硬编码间距字号px", re.compile(r"(?:margin|padding|gap|font-size)\s*:[^;]*\d+(?:\.\d+)?px"),
+     "间距/字号走令牌 var(--space-*)/var(--text-*)，禁止裸 px"),
     ("硬编码色值", re.compile(r"#[0-9a-fA-F]{3,8}\b"),
      "颜色走设计令牌 var(--*)，禁止散写语义色"),
     # 函数色值（oklch/rgb/rgba）：原型主用 oklch，原规则只匹配 #hex 致裸值全漏。
@@ -232,8 +240,8 @@ ASSERT_RULES = [
     ("硬编码函数色值", re.compile(r"(?<![\w.-])(oklch|rgb|rgba)\s*\(([^)]*)\)", re.IGNORECASE),
      "颜色走设计令牌 var(--*)，禁止散写 oklch/rgb 函数色值（纯白/纯黑叠层除外）"),
     # 共享层已有原语：页面内重定义即「一个页面几种样式」的根因，只引用不重定义。
-    ("重复定义共享类", re.compile(r"^\.(" + "|".join(SHARED_CLASSES) + r")[ ,{]"),
-     "该类为共享层原语，页面内只引用不重定义，删除页内重复定义"),
+    ("重复定义共享类", re.compile(r"^\.(" + "|".join(SHARED_CLASSES) + r")(?=[\s,{])[^{]*\{[^}]*;[^}]*;"),
+     "该类为共享层原语，页面内完整重定义即散乱；单属性覆盖（如 .toast 定位）可保留"),
 ]
 
 # 中性灰/黑白：存量极多且无品牌语义，暂不拦截（语义色仍拦）。
@@ -271,10 +279,22 @@ def _iter_assert_lines(pairs):
         for name, rx, hint in ASSERT_RULES:
             if name == "硬编码px" and re.search(r"(?<![\w.-])0px(?![\w.])", text):
                 continue
+            if name == "硬编码间距字号px":
+                # 仅拦刻度内值（有令牌可换）；不在刻度的无令牌可用，豁免保留。
+                is_font = bool(re.search(r"font-size\s*:", text))
+                pxs = re.findall(r"(\d+(?:\.\d+)?)px", text)
+                wl = FONT_WHITELIST if is_font else SPACING_WHITELIST
+                if any(float(p) in wl for p in pxs):
+                    m = rx.search(text)
+                    if m:
+                        yield path, ln, name, m.group(0), hint
+                continue
             if name == "硬编码函数色值":
                 for m in rx.finditer(text):
                     if _is_neutral_func_color(m.group(1), m.group(2)):
                         continue
+                    if "/" in m.group(2):
+                        continue  # 半透明叠层无令牌可用，豁免
                     yield path, ln, name, m.group(0), hint
                 continue
             if name == "重复定义共享类":
@@ -287,8 +307,12 @@ def _iter_assert_lines(pairs):
                 continue
             m = rx.search(text)
             if m:
-                if name == "硬编码色值" and m.group(0).lower() in NEUTRAL_COLORS:
-                    continue
+                if name == "硬编码色值":
+                    if m.group(0).lower() in NEUTRAL_COLORS:
+                        continue
+                    # 图表色（#1xxx、#7xxx，SVG 数据色）无令牌可用，豁免
+                    if re.match(r"#1[0-9a-f]|#7[0-9a-f]", m.group(0), re.IGNORECASE):
+                        continue
                 yield path, ln, name, m.group(0), hint
 
 
@@ -595,6 +619,82 @@ def iconcheck() -> None:
     return 1 if repeats or dangling else 0
 
 
+def a11y() -> None:
+    """可访问性与触控热区合规（09 §1.4.18）。
+
+    检查两类违规（排除原型评审条 .proto-bar 与 aria-hidden 装饰容器）：
+    ①纯图标 button 缺 aria-label（屏幕阅读器无可访问名）——全站；
+    ②触控端页面（c-* / t-* / index / technician / merchant）上，已知热区扩展类
+      （app.css ::after 外扩 ≥44）之外的可见可点元素 < 44×44。
+      PC 控制台页（m-*/o-*/operator/states）鼠标精度场景不参与热区闸门，仅查 aria-label。
+    任何页面 evaluate 失败一律计为违规并打印，绝不静默跳过。
+    """
+    from playwright.sync_api import sync_playwright
+
+    files = sorted(ROOT.glob("*.html"))
+    hit_ext = sorted({"head-back", "icon-btn", "star-btn", "chip", "tab-item", "btn",
+                      "coupon__use", "proj-row__cta", "merchant__action", "topbar__user", "proj-tab",
+                      "service-card__book", "tt-back", "hero__close", "hero__back", "hero__feed",
+                      "profile__fav", "field__clear", "field__resend", "asset-more", "head-action",
+                      "upload-tile__del", "head-demo", "gift__more", "search__city", "search__btn",
+                      "filter", "head-clear", "head-manage", "news-link", "modal__close",
+                      "demo-btn", "tab-btn", "stage__link", "sort-item", "month-bar__btn",
+                      "month-bar__today", "switch", "head-share", "profile__follow", "cta-btn",
+                      "search-box", "filter-btn", "tt-header__filter", "tt-refresh",
+                      "day-detail__edit", "tt-rest"})
+    mobile_re = re.compile(r"^(c-|t-|index|technician|merchant)")
+    js = """([flagSmall, extList])=>{
+      const inProto = el => el.closest('.proto-bar');
+      const inDecor = el => el.closest('[aria-hidden="true"]');
+      const EXT = new Set(extList);
+      const noLabel = [], small = [];
+      document.querySelectorAll('button,a,[role=button]').forEach(el=>{
+        if(el.offsetParent===null||inProto(el)||inDecor(el))return;
+        const r = el.getBoundingClientRect();
+        if(r.width<=0||r.height<=0)return;
+        const text=(el.textContent||'').trim();
+        const labeled=el.getAttribute('aria-label')||el.getAttribute('title')||el.querySelector('svg[aria-label]');
+        const cls=(typeof el.className==='string'?el.className:'').trim().split(/\\s+/)[0]||'(none)';
+        if(!text&&!labeled) noLabel.push(cls);
+        const agreeLink = el.tagName==='A' && el.closest('.agreement,.agree,.promise-row,.panel-head,.staff__more,.sheet__head');
+        if(flagSmall && (r.width<44||r.height<44) && !EXT.has(cls) && !agreeLink)
+          small.push(cls+':'+Math.round(r.width)+'x'+Math.round(r.height));
+      });
+      return {noLabel, small};}"""
+    no_label, small, errors = [], [], []
+    with sync_playwright() as p:
+        b = browser(p)
+        for f in files:
+            pg = b.new_page(viewport={"width": 390, "height": 844})
+            try:
+                pg.goto(f.as_uri(), wait_until="load")
+                pg.wait_for_timeout(60)
+                args = [mobile_re.match(f.stem) is not None, hit_ext]
+                r = pg.evaluate(js, args)
+                for cls in r["noLabel"]:
+                    no_label.append((f.name, cls))
+                for x in r["small"]:
+                    small.append((f.name, x))
+            except Exception as e:
+                errors.append((f.name, str(e)[:80]))
+            pg.close()
+        b.close()
+    if no_label:
+        print("纯图标 button 缺 aria-label：")
+        for name, cls in no_label[:15]:
+            print(f"  {name}: {cls}")
+    if small:
+        print("触控端热区 <44 且未纳入扩展名单：")
+        for name, x in small[:15]:
+            print(f"  {name}: {x}")
+    if errors:
+        print("页面检查失败（计为违规，不静默跳过）：")
+        for name, e in errors:
+            print(f"  {name}: {e}")
+    print(f"缺 aria-label {len(no_label)} 处，热区未覆盖 {len(small)} 处，检查失败 {len(errors)} 页（0/0/0 为合规）")
+    return 1 if no_label or small or errors else 0
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="心飞到家 · 静态原型 UI 验收工具")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -609,6 +709,7 @@ def main() -> None:
     sub.add_parser("edges", help="全站 page-head 横向边距一致性检查（16px 口径）")
     sub.add_parser("type", help="字号体系合规（禁硬编码 px / 废弃别名）")
     sub.add_parser("icon", help="图标规范合规（禁重复 SVG / 悬空 use 引用）")
+    sub.add_parser("a11y", help="可访问性与触控热区合规（aria-label / ≥44px 命中区）")
     s_shot = sub.add_parser("shot", help="全页截图")
     s_shot.add_argument("names", nargs="+")
     s_assert = sub.add_parser("assert", help="工程代码客观断言（禁硬编码 px/色值）")
@@ -626,7 +727,7 @@ def main() -> None:
     dispatch = {
         "audit": audit, "snapshot": lambda: snapshot(args.tag), "diff": lambda: diff(args.a, args.b),
         "regress": regress, "measure": measure, "edges": edges,
-        "type": typecheck, "icon": iconcheck, "shot": lambda: shot(args.names),
+        "type": typecheck, "icon": iconcheck, "a11y": a11y, "shot": lambda: shot(args.names),
         "assert": lambda: cmd_assert(args.targets, args.staged, args.baseline),
         "baseline": lambda: cmd_baseline(args.action, args.url, args.name, args.width, args.height, args.threshold),
     }

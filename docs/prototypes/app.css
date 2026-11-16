@@ -141,3 +141,79 @@ strong, b { font-weight: 600; }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* ============ 触控热区扩展（a11y，§1.4.18） ============
+ * 视觉零变化：用透明 ::after 把命中区外扩至 ≥44×44（iOS HIG 44pt / WCAG 2.5.8）。
+ * icon-btn / chip / tab-item 各页已带定位（relative/absolute），不重复设 position；
+ * 其余类统一 relative 以承载伪元素。星级行间距 4px，横向外扩会与相邻星重叠 → 仅纵向扩展。 */
+.head-back, .star-btn, .btn, .coupon__use, .proj-row__cta, .merchant__action, .topbar__user, .proj-tab { position: relative; }
+.head-back::after, .icon-btn::after, .star-btn::after, .chip::after, .tab-item::after, .btn::after,
+.coupon__use::after, .proj-row__cta::after, .merchant__action::after, .topbar__user::after, .proj-tab::after { content: ""; position: absolute; border-radius: inherit; }
+.head-back::after { inset: -5px; }
+.icon-btn::after { inset: -4px; }
+.star-btn::after { inset: -9px 0; }
+.chip::after { inset: -8px -1px; }
+.tab-item::after, .proj-tab::after { inset: -3px 0; }
+.btn::after { inset: -7px -3px; }
+.coupon__use::after { inset: -12px 0; }
+.proj-row__cta::after { inset: -9px 0; }
+.merchant__action::after { inset: -2px 0; }
+.topbar__user::after { inset: -4px 0; }
+/* 扩展名单（第二批，a11y 全量扫描补充）：覆盖登录/商详/消息/列表页的小热区控件 */
+.service-card__book, .tt-back, .field__clear, .field__resend, .asset-more, .head-action,
+.head-demo, .gift__more, .search__city, .search__btn, .filter, .head-clear, .head-manage,
+.news-link, .modal__close, .demo-btn { position: relative; }
+.service-card__book::after, .tt-back::after, .field__clear::after, .field__resend::after,
+.asset-more::after, .head-action::after, .head-demo::after, .gift__more::after,
+.search__city::after, .search__btn::after, .filter::after, .head-clear::after,
+.head-manage::after, .news-link::after, .modal__close::after, .demo-btn::after,
+.tab-btn::after, .upload-tile__del::after, .hero__close::after, .hero__back::after,
+.hero__feed::after, .profile__fav::after, .agreement a::after, .agree a::after { content: ""; position: absolute; border-radius: inherit; }
+.service-card__book::after { inset: -6px; }
+.tt-back::after, .hero__close::after { inset: -4px; }
+.hero__back::after { inset: -3px; }
+.hero__feed::after, .profile__fav::after { inset: -5px 0; }
+.field__clear::after { inset: -9px; }
+.field__resend::after { inset: -11px 0; }
+.asset-more::after { inset: -12px -7px; }
+.head-action::after { inset: -6px -3px; }
+.upload-tile__del::after { inset: -11px; }
+.head-demo::after, .head-clear::after { inset: -8px 0; }
+.gift__more::after { inset: -12px 0; }
+.search__city::after, .head-manage::after { inset: -10px 0; }
+.search__btn::after { inset: -10px -2px; }
+.filter::after { inset: -6px -1px; }
+.news-link::after { inset: -8px 0; }
+.modal__close::after { inset: -7px; }
+.demo-btn::after { inset: -7px; }
+.tab-btn::after { inset: -5px 0; }
+.agreement a, .agree a { position: relative; }
+.agreement a::after, .agree a::after { inset: -13px 0; }
+/* 扩展名单（第三批）：列表排序/排班/技师工作台/预约页承诺条款 */
+.stage__link, .sort-item, .month-bar__btn, .month-bar__today, .head-share,
+.profile__follow, .cta-btn, .search-box, .tt-header__filter, .tt-refresh,
+.day-detail__edit, .tt-rest { position: relative; }
+.stage__link::after, .sort-item::after, .month-bar__btn::after, .month-bar__today::after,
+.head-share::after, .profile__follow::after, .cta-btn::after, .search-box::after,
+.filter-btn::after, .tt-header__filter::after, .tt-refresh::after,
+.day-detail__edit::after, .tt-rest::after { content: ""; position: absolute; border-radius: inherit; }
+.stage__link::after { inset: -13px 0; }
+.sort-item::after { inset: -7px; }
+.month-bar__btn::after { inset: -6px; }
+.month-bar__today::after { inset: -7px 0; }
+.head-share::after { inset: -5px; }
+.profile__follow::after, .cta-btn::after { inset: -2px; }
+.search-box::after { inset: -2px 0; }
+.filter-btn::after { inset: -5px 0; }
+.tt-header__filter::after { inset: -6px; }
+.tt-refresh::after { inset: -5px 0; }
+.day-detail__edit::after { inset: -12px 0; }
+.tt-rest::after { inset: -8px; }
+/* switch 已用 ::after 作滑块旋钮 → 热区扩展走 ::before */
+.switch::before { content: ""; position: absolute; inset: -8px 0; }
+/* c-booking 承诺条款协议链接（容器 .promise-row） */
+.promise-row a { position: relative; }
+.promise-row a::after { content: ""; position: absolute; inset: -13px 0; }
+/* 扩展名单（第四批/收尾）：区头"查看全部"类锚点链接（merchant/technician） */
+.panel-head a, .staff__more a, .sheet__head a { position: relative; }
+.panel-head a::after, .staff__more a::after, .sheet__head a::after { content: ""; position: absolute; inset: -12px 0; }

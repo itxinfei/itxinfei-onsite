@@ -34,11 +34,11 @@ body { background: var(--color-page-bg); }
 .cat { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: 0; border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); font-weight: 500; cursor: pointer; }
 .cat__disc { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; transition: box-shadow var(--dur-micro) var(--ease-out); }
 .cat__disc svg { width: 26px; height: 26px; }
-/* 圆底用既有底色令牌做柔和径向晕（真机无硬边），不新增色值 */
+/* 四宫格统一翠绿体系（§1.4.7：图标不得各配一色）；圆底用既有底色令牌做柔和径向晕（真机无硬边），不新增色值 */
 .cat--order .cat__disc { background: radial-gradient(circle, var(--color-icon-green-bg) 52%, transparent 78%); color: var(--color-accent); }
-.cat--activity .cat__disc { background: radial-gradient(circle, var(--color-icon-orange-bg) 52%, transparent 78%); color: var(--color-icon-orange); }
-.cat--system .cat__disc { background: radial-gradient(circle, var(--color-icon-teal-bg) 52%, transparent 78%); color: var(--color-accent); }
-.cat--service .cat__disc { background: radial-gradient(circle, var(--color-icon-blue-bg) 52%, transparent 78%); color: var(--color-icon-blue); }
+.cat--activity .cat__disc { background: radial-gradient(circle, var(--color-icon-green-bg) 52%, transparent 78%); color: var(--color-accent); }
+.cat--system .cat__disc { background: radial-gradient(circle, var(--color-icon-green-bg) 52%, transparent 78%); color: var(--color-accent); }
+.cat--service .cat__disc { background: radial-gradient(circle, var(--color-icon-green-bg) 52%, transparent 78%); color: var(--color-accent); }
 .cat[aria-pressed="true"] .cat__disc { box-shadow: 0 0 0 2px var(--color-accent); }
 
 /* 主体：默认空态（真机 message.png）；点分类入口后展示该分类的示例消息列表 */
@@ -50,10 +50,10 @@ body { background: var(--color-page-bg); }
 .msg-card:last-child { border-bottom: 0; }
 .msg-card__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
 .msg-card__icon svg { width: 21px; height: 21px; }
-.msg-card__icon--green { background: var(--color-icon-green-bg); color: var(--color-kk-top); }
-.msg-card__icon--orange { background: var(--color-icon-orange-bg); color: var(--color-icon-orange); }
-.msg-card__icon--teal { background: var(--color-icon-teal-bg); color: var(--color-accent); }
-.msg-card__icon--blue { background: var(--color-icon-blue-bg); color: var(--color-icon-blue); }
+.msg-card__icon--green { background: var(--color-icon-green-bg); color: var(--color-accent); }
+.msg-card__icon--orange { background: var(--color-icon-green-bg); color: var(--color-accent); }
+.msg-card__icon--teal { background: var(--color-icon-green-bg); color: var(--color-accent); }
+.msg-card__icon--blue { background: var(--color-icon-green-bg); color: var(--color-accent); }
 .msg-card__icon--alert { background: var(--color-alert-soft); color: var(--color-alert-text); }
 .msg-card__body { flex: 1; min-width: 0; }
 .msg-card__title { font-size: var(--text-md); font-weight: 700; color: var(--color-ink-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -66,7 +66,7 @@ body { background: var(--color-page-bg); }
 
 /* 空态（真机：浅灰实心气泡 + 暂无消息） */
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-2xl); color: var(--color-muted); text-align: center; }
-.empty-state svg { width: 72px; height: 72px; color: var(--color-icon-blue-bg); }
+.empty-state svg { width: 72px; height: 72px; color: var(--color-icon-green-bg); }
 .empty-state p { font-size: var(--text-md); }
 .msg-list[hidden], .empty-state[hidden] { display: none; }
 

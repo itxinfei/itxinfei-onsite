@@ -74,11 +74,8 @@
   --color-hero-bg: #F2F3F8;        /* 详情页 hero 背景底 */
   --color-title-underline: var(--color-accent-mid); /* 收敛：标题下划线 → 浅绿底（原 #D6F2E6） */
   --color-icon-green-bg: var(--color-accent-mid);  /* 收敛：消息图标绿底 → 浅绿底（原 #E8F8F0） */
-  --color-icon-orange-bg: #FCEEE6; /* 消息图标橙底 */
-  --color-icon-orange: #FF8A4C;    /* 消息图标橙 */
-  --color-icon-teal-bg: var(--color-accent-mid);   /* 收敛：消息图标青底 → 浅绿底（原 #EAF7E9） */
-  --color-icon-blue-bg: #E8F2FC;   /* 消息图标蓝底 */
-  --color-icon-blue: #3B9DFF;      /* 消息图标蓝 */
+  --color-icon-blue-bg: #E8F2FC;   /* 语义状态色：订单"进行中"标签底（c-order-list） */
+  --color-icon-blue: #3B9DFF;      /* 语义状态色：地图定位点（c-order-detail） */
   /* 发现页瀑布流封面占位渐变（六卡各异） */
   --color-cover-a: linear-gradient(160deg, #FBE3D8, #F6C9C0);
   --color-cover-b: linear-gradient(160deg, #BFD9F2, #E8C9A8);
