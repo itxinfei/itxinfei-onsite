@@ -133,4 +133,11 @@ strong, b { font-weight: 600; }
 .empty svg { color: var(--color-rule-strong); }
 .error-box { display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); background: var(--color-alert-soft); color: var(--color-alert-text); font-size: var(--text-md); }
 
+/* toast 轻提示 · 共享原语（原 40 页重复定义收敛于此，各页只引用不重定义）*/
+.toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, var(--space-xs)); padding: 10px var(--space-md); border-radius: var(--radius-pill); background: var(--color-toast-bg); color: var(--color-ink-inverse); font-size: var(--text-sm); opacity: 0; pointer-events: none; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+/* 运营端深壳 toast 变体（深色控制台：壳底 + 壳内文字，bottom 抬至 --space-xl）*/
+.toast--shell { bottom: var(--space-xl); background: var(--color-shell); color: var(--color-shell-ink); padding: var(--space-xs) var(--space-md); }
+/* toast 显示态（原 41 页重复定义收敛于此）*/
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

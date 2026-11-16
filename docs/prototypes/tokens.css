@@ -20,6 +20,7 @@
   --color-muted: oklch(52% 0.018 65);
   --color-rule: oklch(93% 0.012 60);
   --color-rule-strong: oklch(87% 0.014 60);
+  --color-control-bg: oklch(82% 0.01 60); /* 中性控件底（输入框清除钮等小控件圆底，多页共用） */
 
   /* brand green family — 翠绿（09 §1.4 v1.15，真机实测）：填充、主操作、关键数字、成功态
    * 第 85 批（09 v1.26）用户拍板：唯一绿取 index.html 品牌色板首块「翠绿」--color-accent，
@@ -34,6 +35,7 @@
   --color-accent-mint: var(--color-accent);  /* 原 #18C183 青绿 → 唯一翠绿 */
   --color-coupon-cta: #FF7948;       /* 券「去使用」按钮浅橙（真机 255,121,72），区别于 #FF502D */
   --color-focus: oklch(47% 0.092 167);
+  --color-toast-bg: oklch(24% 0.02 160 / 0.92); /* 轻提示 toast 底（多页共用，原各页内联收敛） */
 
   /* ── 真机采样色值令牌（2026-11-15 canvas 采样，对齐东郊真机）──
    * 金刚条深绿 / 券条底 / 分类卡底 / 橙红 CTA，统一各页写法，消除同语义色多值。 */

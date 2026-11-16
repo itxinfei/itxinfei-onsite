@@ -21,7 +21,7 @@ body { background: var(--color-page-bg); }
 .hero__back { position: absolute; left: var(--space-md); top: var(--space-lg); width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; }
 .hero__back svg { width: 22px; height: 22px; }
 .hero__date { position: absolute; left: var(--space-md); bottom: 64px; padding: 5px 12px; border-radius: var(--radius-pill); background: oklch(30% 0.02 60 / 0.5); color: oklch(99% 0 0); font-size: var(--text-xs); }
-.hero__feed { position: absolute; right: var(--space-md); bottom: 64px; display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 7px 14px; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.hero__feed { position: absolute; right: var(--space-md); bottom: 64px; display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 7px 14px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
 /* 资料主卡，向上叠压背景 */
 .profile { position: relative; margin: var(--geo-profile-offset) var(--space-md) 0; padding: var(--geo-card-pad); background: var(--color-cat-green); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
@@ -33,11 +33,11 @@ body { background: var(--color-page-bg); }
 .profile__sub { margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
 .profile__sub b { color: var(--color-ink-2); font-weight: 500; }
 .profile__fav { position: absolute; right: var(--space-md); top: var(--space-md); display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 34px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark)); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
-.profile__name { padding-right: 64px; }
+.profile__name { padding-right: var(--space-3xl); }
 .profile__stats { display: flex; align-items: center; gap: var(--space-md); margin-top: 6px; font-size: var(--text-sm); color: var(--color-muted); }
 .profile__stats b { color: var(--color-ink); font-weight: 700; }
 .profile__stats .spacer { flex: 1; }
-.profile__meta { display: flex; align-items: center; margin-top: 4px; }
+.profile__meta { display: flex; align-items: center; margin-top: var(--space-2xs); }
 .profile__badge { flex: none; padding: 2px var(--space-2xs); border-radius: var(--radius-xs); background: var(--color-gold); color: var(--color-gold-ink); font-size: var(--text-2xs); font-weight: 700; }
 .profile__eta { margin-left: auto; padding: 4px 12px; border-radius: var(--radius-pill); background: var(--color-accent-soft-2); font-size: var(--text-sm); color: var(--color-accent-deep); font-weight: 500; }
 .profile__eta b { color: var(--color-accent-ink); font-weight: 700; }
@@ -76,7 +76,7 @@ body { background: var(--color-page-bg); }
 .proj-row__name { font-size: 16px; font-weight: 800; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .proj-row__line { margin-top: 2px; font-size: 12px; color: var(--color-muted); white-space: nowrap; }
 .proj-row__line span + span::before { content: "|"; margin: 0 var(--space-2xs); }
-.proj-row__foot { display: flex; align-items: center; margin-top: auto; padding-top: 2px; }
+.proj-row__foot { display: flex; align-items: center; margin-top: auto; padding-top: var(--space-3xs); }
 .proj-row__price { display: flex; align-items: baseline; gap: var(--space-2xs); }
 .proj-row__price b { font-family: var(--font-num); font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); }
 .proj-row__price s { font-size: var(--text-sm); color: var(--color-muted); }
@@ -92,8 +92,6 @@ body { background: var(--color-page-bg); }
 .detail-nav__fav { flex: none; margin-left: auto; min-height: 30px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark)); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
 /* 轻提示 toast（与首页同一套） */
-.toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, 8px); padding: 10px 16px; border-radius: var(--radius-pill); background: oklch(24% 0.02 160 / 0.92); color: oklch(99% 0 0); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
-.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>

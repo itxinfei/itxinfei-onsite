@@ -43,7 +43,7 @@ body { background: var(--color-page-bg); }
 
 /* 主体：默认空态（真机 message.png）；点分类入口后展示该分类的示例消息列表 */
 .msg-area { flex: 1; display: flex; flex-direction: column; margin: var(--space-md) var(--space-md) 0; }
-.msg-area.is-empty { display: grid; place-items: center; padding-bottom: 64px; }
+.msg-area.is-empty { display: grid; place-items: center; padding-bottom: var(--space-3xl); }
 .msg-list { padding: var(--space-sm) var(--space-md) 0; background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; }
 .msg-group__label { font-size: var(--text-xs); font-weight: 700; color: var(--color-muted); padding: var(--space-sm) var(--space-xs) var(--space-2xs); }
 .msg-card { display: flex; align-items: flex-start; gap: var(--space-sm); width: 100%; padding: var(--space-md) var(--space-sm) var(--space-md) var(--space-xs); border: 0; border-bottom: 1px solid var(--color-rule); background: transparent; text-align: left; cursor: pointer; }
@@ -71,8 +71,6 @@ body { background: var(--color-page-bg); }
 .msg-list[hidden], .empty-state[hidden] { display: none; }
 
 /* 轻提示 toast（与首页同一套） */
-.toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, 8px); padding: 10px 16px; border-radius: var(--radius-pill); background: oklch(24% 0.02 160 / 0.92); color: oklch(99% 0 0); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
-.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
