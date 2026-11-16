@@ -12,7 +12,7 @@
 
 ## 目录
 
-- [项目简介](#项目简介)　·　[系统架构](#系统架构)　·　[订单主链路](#订单主链路)　·　[当前进度](#当前进度)
+- [项目简介](#项目简介)　·　[界面预览](#界面预览)　·　[系统架构](#系统架构)　·　[订单主链路](#订单主链路)　·　[当前进度](#当前进度)
 - [端与工程](#端与工程)　·　[技术栈](#技术栈)　·　[仓库结构](#仓库结构)　·　[本地运行](#本地运行)
 - [接口与数据约定](#接口与数据约定)　·　[工程约定](#工程约定)　·　[品牌资产](#品牌资产)　·　[已知限制](#已知限制)
 - [开源边界](#开源边界)　·　[许可与致谢](#许可与致谢)
@@ -34,6 +34,39 @@
 开发方式也说一句。需求合同先定稿，再让 AI 工具链照合同写代码。省事是真的，费劲也是真的，最花时间的部分不在写页面，在划边界：哪些进这个仓库、哪些只能留在本地，得一条条定死，靠 `.gitignore` 和提交前的自检去挡。
 
 对标的是东郊到家那套模式。他们的单量我们短期追不上，但工程上该有的规矩没打算省：订单每次状态迁移都留痕、金额只用分、日志里不出现手机号。这三件事看着笨，真出问题时就是它们救场。
+
+## 界面预览
+
+下面八张取自本地静态原型（`docs/prototypes/`，内部资料不随开源版发布），导出为公开预览图放在 [`assets/screenshots`](assets/screenshots)。页面里的姓名、电话、地址、订单号均为脱敏占位。
+
+**用户端（小程序 / H5）**
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="assets/screenshots/c-home.png" width="220" /><br /><sub>首页 · 分类与推荐项目</sub></td>
+<td align="center" width="25%"><img src="assets/screenshots/c-therapist-detail.png" width="220" /><br /><sub>技师详情 · 资质与评价</sub></td>
+<td align="center" width="25%"><img src="assets/screenshots/c-booking.png" width="220" /><br /><sub>确认订单 · 选人选时</sub></td>
+<td align="center" width="25%"><img src="assets/screenshots/c-order-list.png" width="220" /><br /><sub>我的订单 · 履约与支付</sub></td>
+</tr>
+</table>
+
+**技师端（独立 App，M2 启用；M1 履约由商户后台代操作）**
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="assets/screenshots/t-grab.png" width="220" /><br /><sub>抢单池 · 距离与预计到手</sub></td>
+<td align="center" width="50%"><img src="assets/screenshots/t-earnings.png" width="220" /><br /><sub>收入明细 · 阶梯抽佣</sub></td>
+</tr>
+</table>
+
+**商户端与运营后台（PC）**
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="assets/screenshots/m-dashboard.png" width="420" /><br /><sub>商户工作台 · 经营指标与订单流转</sub></td>
+<td align="center" width="50%"><img src="assets/screenshots/o-dispatch.png" width="420" /><br /><sub>运营中台 · P0 报警与工单队列</sub></td>
+</tr>
+</table>
 
 ## 系统架构
 
@@ -131,7 +164,9 @@ xfdj/
 │   ├── xfdj-starter/               #   技术组件薄封装（MyBatis-Plus / Redisson / Sa-Token / springdoc）
 │   └── xfdj-modules/               #   业务模块聚合（auth / user 已挂载，其余按周次推进）
 ├── deploy/                         # 开发环境编排：docker-compose.dev.yml + mysql/ + rocketmq/
-├── assets/diagrams/                # README 配图：架构图、主链路图（SVG + PNG + 生成脚本）
+├── assets/                         # README 配图：架构图、主链路图、界面预览截图与生成脚本
+│   ├── diagrams/                   #   架构图、订单主链路图（SVG + PNG + 生成脚本）
+│   └── screenshots/                #   四端核心页面预览截图（PNG）与 shoot.mjs 导出脚本
 ├── docs/logo/README配图/          # 品牌展示图（27 件，随仓库发布；其余 docs 不入开源版）
 └── .gitignore                      # 开源发布边界的唯一执行点
 ```
@@ -334,8 +369,8 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 这条线比一般开源项目画得狠，因为 `docs/` 里装的是商业规则，不是产品说明书。
 
 - `docs/` 下的需求规格、接口契约、决策记录、初始化业务数据属于内部资料，不随开源版发布；这条边界由根目录 `.gitignore` 与提交前自检固定住。
-- 发布内容限定为：业务代码、工程配置与锁文件、Flyway 结构与脱敏种子、脱敏测试数据、`docs/logo/README配图/` 品牌展示图、`assets/` 下的架构与链路配图。
-- 架构图与链路图只画公开的分层、技术与业务流程，不含接口清单、表结构、业务参数与资金规则。
+- 发布内容限定为：业务代码、工程配置与锁文件、Flyway 结构与脱敏种子、脱敏测试数据、`docs/logo/README配图/` 品牌展示图、`assets/` 下的架构图、链路图与界面预览截图。
+- 架构图、链路图与界面预览只呈现公开的分层、技术、业务流程与脱敏占位数据，不含接口清单、表结构、真实业务参数与资金规则。
 - 凭据只走环境变量或本地 `.env`，`.env` 系列文件不入库；示例口令一律改掉再用。
 - 许可性质：根目录 [`LICENSE`](LICENSE) 采用 Apache-2.0（OSI 认证）；这里说的「开源版」指按发布白名单过滤后对外公开的代码快照，内部需求文档与业务数据不在其中。
 
