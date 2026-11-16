@@ -817,22 +817,22 @@ CREATE TABLE `deletion_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='PIPL删除权审计（30天软删→物理删；不影响已进行订单的法律保留）';
 
 -- ------------------------------------------------------------
--- 38c. audit_queue（PIPL 更正权人工审核队列 · 08 §2.9 profile-edit-request · 19 §7 · 3工作日）
+-- 38c. audit_queue（PIPL 人工审核/数据导出队列 · 08 §2.9 profile-edit-request · data-export · 19 §7 · 3工作日）
 -- ------------------------------------------------------------
 CREATE TABLE `audit_queue` (
     `id`            BIGINT UNSIGNED  NOT NULL COMMENT '雪花ID(应用侧生成)',
     `user_id`       BIGINT UNSIGNED  NOT NULL COMMENT '用户ID',
-    `request_type`  TINYINT          NOT NULL COMMENT '更正类型：1=手机号 2=姓名 3=其他资料',
-    `request_body`  JSON             DEFAULT NULL COMMENT '更正请求内容(原值/新值；手机号/姓名变更需重新人脸核)',
-    `status`        TINYINT          NOT NULL DEFAULT 0 COMMENT '审核状态：0=待审核 1=通过 2=驳回',
-    `reviewer_id`   BIGINT UNSIGNED  DEFAULT NULL COMMENT '审核运营ID(关联 sys_user)',
+    `request_type`  TINYINT          NOT NULL COMMENT '请求类型：1=手机号 2=姓名 3=其他资料 4=数据导出(08 v1.20 data-export·限7天/次)',
+    `request_body`  JSON             DEFAULT NULL COMMENT '请求内容(更正：原值/新值，手机号/姓名变更需重新人脸核；导出：scope/format)',
+    `status`        TINYINT          NOT NULL DEFAULT 0 COMMENT '审核/导出状态：0=待审核或处理中 1=通过或可下载 2=驳回或过期(19 §7 L293)',
+    `reviewer_id`   BIGINT UNSIGNED  DEFAULT NULL COMMENT '审核运营ID(关联 sys_user；数据导出无审核置NULL)',
     `review_at`     DATETIME(6)      DEFAULT NULL COMMENT '审核时间',
-    `sla_deadline`  DATETIME(6)      DEFAULT NULL COMMENT 'SLA截止(提交后3工作日，19 §5.1)',
+    `sla_deadline`  DATETIME(6)      DEFAULT NULL COMMENT 'SLA截止(更正：提交后3工作日19 §5.1；导出：链接24h过期点08 §2.9)',
     `created_at`    DATETIME(6)      NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     PRIMARY KEY (`id`),
     KEY `idx_user_status` (`user_id`, `status`),
     KEY `idx_status_sla` (`status`, `sla_deadline`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='PIPL更正权人工审核队列（3工作日处置，运营后台审核）';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='PIPL人工审核/数据导出队列（更正3工作日处置·导出限7天/次，运营后台审核）';
 
 -- ------------------------------------------------------------
 -- 39. im_session

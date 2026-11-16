@@ -8,19 +8,24 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
+import com.xinfei.xfdj.modules.user.dto.AccountDeactivateResp;
 import com.xinfei.xfdj.modules.user.dto.ConsentRevokeReq;
 import com.xinfei.xfdj.modules.user.dto.ConsentStatusResp;
+import com.xinfei.xfdj.modules.user.dto.DataExportResp;
+import com.xinfei.xfdj.modules.user.dto.DataSummaryResp;
 import com.xinfei.xfdj.modules.user.dto.DeleteDataResp;
 import com.xinfei.xfdj.modules.user.dto.ProfileEditReq;
 import com.xinfei.xfdj.modules.user.dto.ProfileEditResp;
 import com.xinfei.xfdj.modules.user.entity.AuditQueue;
 import com.xinfei.xfdj.modules.user.entity.ConsentLog;
 import com.xinfei.xfdj.modules.user.entity.DeletionLog;
+import com.xinfei.xfdj.modules.user.entity.Notification;
 import com.xinfei.xfdj.modules.user.entity.User;
 import com.xinfei.xfdj.modules.user.entity.UserAddress;
 import com.xinfei.xfdj.modules.user.entity.UserFootprint;
@@ -28,15 +33,17 @@ import com.xinfei.xfdj.modules.user.error.UserErrorCode;
 import com.xinfei.xfdj.modules.user.mapper.AuditQueueMapper;
 import com.xinfei.xfdj.modules.user.mapper.ConsentLogMapper;
 import com.xinfei.xfdj.modules.user.mapper.DeletionLogMapper;
+import com.xinfei.xfdj.modules.user.mapper.NotificationMapper;
 import com.xinfei.xfdj.modules.user.mapper.UserAddressMapper;
 import com.xinfei.xfdj.modules.user.mapper.UserFootprintMapper;
 import com.xinfei.xfdj.modules.user.mapper.UserMapper;
+import com.xinfei.xfdj.modules.user.port.OrderStatsPort;
 import com.xinfei.xfdj.modules.user.service.UserPrivacyService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * PIPL 隐私权利服务实现（08 §2.9 privacy · 19 §7，O-65 M1 先行三接口）。
+ * PIPL 隐私权利服务实现（08 §2.9 privacy · 19 §7，O-65 M1 全六接口）。
  *
  * <p>M1 简化决策留痕：
  * <ul>
@@ -47,6 +54,13 @@ import org.springframework.transaction.annotation.Transactional;
  *       人脸核 M1 Mock 通道，faceVerifyToken 非空即放行。</li>
  *   <li>consent-revoke：consent_status JSON 以 String 承载（同 Order.addressSnapshot 模式），
  *       NULL 视为全部授予（默认态）。</li>
+ *   <li>data-summary：实名/手机脱敏返回（30 §9.7 惯例）；IM 会话数 M1 无 IM 模块恒 0，M2 补。</li>
+ *   <li>data-export：M1 Mock 通道——受理即生成 Mock 下载链接推送消息中心（notification type=2 系统），
+ *       audit_queue.status 置 1 可下载；真实 ZIP 打包/对象存储 M2 补。限频 7 天/次走条件插入原子仲裁
+ *       （INSERT...SELECT WHERE NOT EXISTS，见 AuditQueueMapper）；链接 24h 过期翻 status=2 的定时任务
+ *       M1 无、M2 待补（sla_deadline 已落过期点，M1 Mock 链接在定时任务落地前实际有效）。</li>
+ *   <li>account-deactivate：无余额校验——平台无钱包体系（05 §1.3），user 表无 balance 列，M1 天然满足；
+ *       冷静期内登录恢复逻辑归 auth 模块（M2 补登录侧 cancel_status=1 拦截+恢复）。</li>
  * </ul>
  *
  * @author xfdj
@@ -62,12 +76,41 @@ public class UserPrivacyServiceImpl implements UserPrivacyService {
     /** 更正权 SLA 天数（19 §5.1：3 工作日；M1 按自然日计算，工作日 M2 补）。 */
     private static final int PROFILE_EDIT_SLA_DAYS = 3;
 
+    /** audit_queue.request_type=4 数据导出（08 v1.20：data-export 写 audit_queue；07 v1.24 扩枚举）。 */
+    private static final int REQUEST_TYPE_DATA_EXPORT = 4;
+
+    /** 导出状态：1=可下载（19 §7 L293；M1 Mock 受理即完成置此值；0 处理中由条件插入 SQL 落库）。 */
+    private static final int EXPORT_STATUS_DOWNLOADABLE = 1;
+
+    /** 数据导出限频间隔天数（19 §7 L293：限 7 天/次）。 */
+    private static final int EXPORT_INTERVAL_DAYS = 7;
+
+    /** 导出链接有效时长小时数（08 §2.9：24h 内有效）。 */
+    private static final int EXPORT_LINK_TTL_HOURS = 24;
+
+    /** 注销冷静期天数（19 §7：14 天冷静期，期内登录即恢复）。 */
+    private static final int COOLING_PERIOD_DAYS = 14;
+
+    /** user.cancel_status=1 冷静期（07 v1.24：0 正常/1 冷静期/2 已注销）。 */
+    private static final int CANCEL_STATUS_COOLING = 1;
+
+    /** user.cancel_status=2 已注销（07 v1.24）。 */
+    private static final int CANCEL_STATUS_DEACTIVATED = 2;
+
+    /** notification.recipient_type=1 用户（07 行898）。 */
+    private static final int RECIPIENT_TYPE_USER = 1;
+
+    /** notification.type=2 系统（G14 五类：1 售后/2 系统/3 活动/4 工单/5 退款）。 */
+    private static final int NOTIFICATION_TYPE_SYSTEM = 2;
+
     private final UserMapper userMapper;
     private final ConsentLogMapper consentLogMapper;
     private final DeletionLogMapper deletionLogMapper;
     private final AuditQueueMapper auditQueueMapper;
     private final UserFootprintMapper userFootprintMapper;
     private final UserAddressMapper userAddressMapper;
+    private final NotificationMapper notificationMapper;
+    private final OrderStatsPort orderStatsPort;
     private final ObjectMapper objectMapper;
 
     public UserPrivacyServiceImpl(UserMapper userMapper,
@@ -76,6 +119,8 @@ public class UserPrivacyServiceImpl implements UserPrivacyService {
                                   AuditQueueMapper auditQueueMapper,
                                   UserFootprintMapper userFootprintMapper,
                                   UserAddressMapper userAddressMapper,
+                                  NotificationMapper notificationMapper,
+                                  OrderStatsPort orderStatsPort,
                                   ObjectMapper objectMapper) {
         this.userMapper = userMapper;
         this.consentLogMapper = consentLogMapper;
@@ -83,6 +128,8 @@ public class UserPrivacyServiceImpl implements UserPrivacyService {
         this.auditQueueMapper = auditQueueMapper;
         this.userFootprintMapper = userFootprintMapper;
         this.userAddressMapper = userAddressMapper;
+        this.notificationMapper = notificationMapper;
+        this.orderStatsPort = orderStatsPort;
         this.objectMapper = objectMapper;
     }
 
@@ -162,6 +209,98 @@ public class UserPrivacyServiceImpl implements UserPrivacyService {
         return new ProfileEditResp(String.valueOf(audit.getId()), audit.getSlaDeadline());
     }
 
+    @Override
+    public DataSummaryResp dataSummary(Long userId) {
+        User user = requireUser(userId);
+        long addressCount = userAddressMapper.selectCount(new LambdaQueryWrapper<UserAddress>()
+                .eq(UserAddress::getUserId, userId));
+        long orderCount = orderStatsPort.countByUserId(userId);
+        long footprintCount = userFootprintMapper.selectCount(new LambdaQueryWrapper<UserFootprint>()
+                .eq(UserFootprint::getUserId, userId));
+        // IM 会话数：M1 无 IM 模块恒 0，M2 IM 接入后补（19 §7 L292 摘要含 IM 会话数）
+        return new DataSummaryResp(
+                maskName(user.getRealName()),
+                maskMobile(user.getMobile()),
+                addressCount,
+                orderCount,
+                footprintCount,
+                0L);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public DataExportResp dataExport(Long userId) {
+        requireUser(userId);
+        LocalDateTime now = LocalDateTime.now();
+        // 写 audit_queue（request_type=4 数据导出，08 v1.20；status=0 处理中，sla_deadline 承载链接 24h 过期点）
+        // 限频 7 天/次（19 §7 L293）：条件插入原子仲裁，避免 check-then-insert 并发竞态
+        long auditId = IdWorker.getId();
+        int inserted = auditQueueMapper.insertExportIfNotRateLimited(auditId, userId,
+                toJson(Map.of("scope", "all", "format", "zip")),
+                now.plusHours(EXPORT_LINK_TTL_HOURS), now.minusDays(EXPORT_INTERVAL_DAYS));
+        if (inserted == 0) {
+            AuditQueue last = auditQueueMapper.selectOne(new LambdaQueryWrapper<AuditQueue>()
+                    .eq(AuditQueue::getUserId, userId)
+                    .eq(AuditQueue::getRequestType, REQUEST_TYPE_DATA_EXPORT)
+                    .orderByDesc(AuditQueue::getCreatedAt)
+                    .last("LIMIT 1"));
+            throw new ParamException("数据导出限 " + EXPORT_INTERVAL_DAYS + " 天 1 次，上次申请时间："
+                    + (last != null && last.getCreatedAt() != null ? last.getCreatedAt() : now));
+        }
+        // M1 Mock 通道：受理即生成 Mock 下载链接推送消息中心（notification type=2 系统，08 §2.9）
+        String downloadUrl = "https://mss.xfdj.local/export/" + auditId + ".zip";
+        Notification notification = new Notification();
+        notification.setRecipientType(RECIPIENT_TYPE_USER);
+        notification.setRecipientId(userId);
+        notification.setType(NOTIFICATION_TYPE_SYSTEM);
+        notification.setTitle("个人信息导出包已生成");
+        notification.setBody("您的全量数据导出包已生成，下载链接 " + EXPORT_LINK_TTL_HOURS
+                + " 小时内有效：" + downloadUrl);
+        notification.setLink(downloadUrl);
+        notification.setIsRead(0);
+        notificationMapper.insert(notification);
+        // M1 Mock：受理即完成，状态置 1 可下载（19 §7 L293；真实 ZIP 打包 M2 补）
+        AuditQueue update = new AuditQueue();
+        update.setId(auditId);
+        update.setStatus(EXPORT_STATUS_DOWNLOADABLE);
+        auditQueueMapper.updateById(update);
+        return new DataExportResp(String.valueOf(auditId), EXPORT_STATUS_DOWNLOADABLE);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public AccountDeactivateResp accountDeactivate(Long userId) {
+        User user = requireUser(userId);
+        // 终态守卫：已注销（cancel_status=2）拒绝重复申请，防止旧 token 未失效时反复调用
+        // 后推 deactivate_at、拖延 14 天冷静期后的 30 天物理删除窗口（PIPL §47，O-65 审查 W1）
+        if (user.getCancelStatus() != null && user.getCancelStatus() == CANCEL_STATUS_DEACTIVATED) {
+            throw new ParamException("账户已注销，无需重复申请");
+        }
+        // 幂等：已在冷静期直接返回当前冷静期信息（重复点击不重置起点）
+        if (user.getCancelStatus() != null && user.getCancelStatus() == CANCEL_STATUS_COOLING
+                && user.getDeactivateAt() != null) {
+            return new AccountDeactivateResp(CANCEL_STATUS_COOLING,
+                    user.getDeactivateAt(),
+                    user.getDeactivateAt().plusDays(COOLING_PERIOD_DAYS));
+        }
+        // 校验：无进行中订单（含待支付，OrderStatsPort.hasActiveByUserId，19 §7 L297）
+        if (orderStatsPort.hasActiveByUserId(userId)) {
+            throw new ParamException("存在进行中的订单，无法注销（请先完成或取消所有订单）");
+        }
+        // 校验：无进行中售后/退款（OrderStatsPort.hasProcessingRefundByUserId）
+        if (orderStatsPort.hasProcessingRefundByUserId(userId)) {
+            throw new ParamException("存在进行中的售后/退款，无法注销（请先处理完毕）");
+        }
+        // 校验：无余额——平台无钱包体系（05 §1.3），user 表无 balance 列，M1 天然满足
+        LocalDateTime now = LocalDateTime.now();
+        User update = new User();
+        update.setId(userId);
+        update.setCancelStatus(CANCEL_STATUS_COOLING);
+        update.setDeactivateAt(now);
+        userMapper.updateById(update);
+        return new AccountDeactivateResp(CANCEL_STATUS_COOLING, now, now.plusDays(COOLING_PERIOD_DAYS));
+    }
+
     // ===== 内部方法 =====
 
     /** 写删除审计日志（M1：物理删除即完成，status=2）。 */
@@ -211,5 +350,33 @@ public class UserPrivacyServiceImpl implements UserPrivacyService {
         } catch (JacksonException e) {
             throw new IllegalStateException("JSON 序列化失败", e);
         }
+    }
+
+    /**
+     * 实名脱敏（30 §9.7 惯例：李*明）。
+     *
+     * <p>两字保留姓 + *；三字及以上保留首尾，中间以 * 代替；空/单字返回原值。
+     */
+    private String maskName(String name) {
+        if (name == null || name.length() <= 1) {
+            return name;
+        }
+        if (name.length() == 2) {
+            return name.charAt(0) + "*";
+        }
+        return name.charAt(0) + "*".repeat(name.length() - 2) + name.charAt(name.length() - 1);
+    }
+
+    /**
+     * 手机号脱敏（13 安全惯例：138****1234）。
+     *
+     * <p>保留前 3 后 4，中间以 * 代替；不足 8 位无法保留首尾而不泄露全号，
+     * 按位全掩（防脏数据/短号场景 PII 泄露，O-65 审查 S3）；null 返回 null。
+     */
+    private String maskMobile(String mobile) {
+        if (mobile == null || mobile.length() < 8) {
+            return mobile == null ? null : "*".repeat(mobile.length());
+        }
+        return mobile.substring(0, 3) + "****" + mobile.substring(mobile.length() - 4);
     }
 }

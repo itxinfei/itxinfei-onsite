@@ -5,8 +5,11 @@ import java.util.List;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
 import com.xinfei.xfdj.common.web.R;
+import com.xinfei.xfdj.modules.user.dto.AccountDeactivateResp;
 import com.xinfei.xfdj.modules.user.dto.ConsentRevokeReq;
 import com.xinfei.xfdj.modules.user.dto.ConsentStatusResp;
+import com.xinfei.xfdj.modules.user.dto.DataExportResp;
+import com.xinfei.xfdj.modules.user.dto.DataSummaryResp;
 import com.xinfei.xfdj.modules.user.dto.DeleteDataResp;
 import com.xinfei.xfdj.modules.user.dto.ProfileEditReq;
 import com.xinfei.xfdj.modules.user.dto.ProfileEditResp;
@@ -15,6 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,10 +27,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * C 端隐私权利接口（08 §2.9 privacy · 19 §7 PIPL 六权利，O-65 M1 先行三接口）。
+ * C 端隐私权利接口（08 §2.9 privacy · 19 §7 PIPL 六权利，O-65 M1 全六接口）。
  *
  * <p>M1 先行：consent-revoke / delete-data / profile-edit-request（仅依赖 user 域）；
- * 后行（待 OrderApi/IM api 就绪）：data-summary / data-export / account-deactivate。
+ * M1 后行（OrderStatsPort 端口反转就绪）：data-summary / data-export / account-deactivate。
  * 均需登录态（@SaCheckLogin）。
  *
  * @author xfdj
@@ -66,6 +70,30 @@ public class UserPrivacyController {
     public R<ProfileEditResp> profileEditRequest(@Valid @RequestBody ProfileEditReq req) {
         long userId = StpUtil.getLoginIdAsLong();
         return R.ok(userPrivacyService.profileEditRequest(userId, req));
+    }
+
+    /** 查阅个人信息摘要（PIPL 查阅权，脱敏实名/手机+各类数据计数，08 §2.9 · 19 §7）。 */
+    @GetMapping("/data-summary")
+    @SaCheckLogin
+    public R<DataSummaryResp> dataSummary() {
+        long userId = StpUtil.getLoginIdAsLong();
+        return R.ok(userPrivacyService.dataSummary(userId));
+    }
+
+    /** 申请导出全量数据包（PIPL 数据可携权，ZIP 链接推送消息中心·24h 有效·限 7天/次，08 §2.9）。 */
+    @PostMapping("/data-export")
+    @SaCheckLogin
+    public R<DataExportResp> dataExport() {
+        long userId = StpUtil.getLoginIdAsLong();
+        return R.ok(userPrivacyService.dataExport(userId));
+    }
+
+    /** 申请注销账户（PIPL 注销权，校验无进行中订单/售后→14 天冷静期，期内登录即恢复，08 §2.9）。 */
+    @PostMapping("/account-deactivate")
+    @SaCheckLogin
+    public R<AccountDeactivateResp> accountDeactivate() {
+        long userId = StpUtil.getLoginIdAsLong();
+        return R.ok(userPrivacyService.accountDeactivate(userId));
     }
 
     /** 取客户端 IP（优先 X-Forwarded-For 首段，兜底 remoteAddr）。 */

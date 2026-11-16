@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -22,29 +23,37 @@ import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import tools.jackson.databind.ObjectMapper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
+import com.xinfei.xfdj.modules.user.dto.AccountDeactivateResp;
 import com.xinfei.xfdj.modules.user.dto.ConsentRevokeReq;
 import com.xinfei.xfdj.modules.user.dto.ConsentStatusResp;
+import com.xinfei.xfdj.modules.user.dto.DataExportResp;
+import com.xinfei.xfdj.modules.user.dto.DataSummaryResp;
 import com.xinfei.xfdj.modules.user.dto.DeleteDataResp;
 import com.xinfei.xfdj.modules.user.dto.ProfileEditReq;
 import com.xinfei.xfdj.modules.user.dto.ProfileEditResp;
 import com.xinfei.xfdj.modules.user.entity.AuditQueue;
 import com.xinfei.xfdj.modules.user.entity.ConsentLog;
 import com.xinfei.xfdj.modules.user.entity.DeletionLog;
+import com.xinfei.xfdj.modules.user.entity.Notification;
 import com.xinfei.xfdj.modules.user.entity.User;
 import com.xinfei.xfdj.modules.user.error.UserErrorCode;
 import com.xinfei.xfdj.modules.user.mapper.AuditQueueMapper;
 import com.xinfei.xfdj.modules.user.mapper.ConsentLogMapper;
 import com.xinfei.xfdj.modules.user.mapper.DeletionLogMapper;
+import com.xinfei.xfdj.modules.user.mapper.NotificationMapper;
 import com.xinfei.xfdj.modules.user.mapper.UserAddressMapper;
 import com.xinfei.xfdj.modules.user.mapper.UserFootprintMapper;
 import com.xinfei.xfdj.modules.user.mapper.UserMapper;
+import com.xinfei.xfdj.modules.user.port.OrderStatsPort;
 
 /**
- * PIPL 隐私权利单测（08 §2.9 privacy · 19 §7）。
+ * PIPL 隐私权利单测（08 §2.9 privacy · 19 §7，O-65 M1 全六接口）。
  *
  * <p>覆盖：撤回同意（JSON 状态读写 + 审计日志）、删除权
  * （浏览/地址物理删除 + 审计、IM 跳过、非法 scope）、更正权
- * （人脸核校验 + SLA 截止 + 审核队列入队）。
+ * （人脸核校验 + SLA 截止 + 审核队列入队）、查阅权（脱敏 + 计数）、
+ * 数据可携权（限频 7 天/次 + audit_queue + 消息中心推送）、
+ * 注销权（冷静期幂等 + 进行中订单/售后拦截）。
  *
  * @author xfdj
  * @since 1.0.0
@@ -59,6 +68,8 @@ class UserPrivacyServiceImplTest {
     private AuditQueueMapper auditQueueMapper;
     private UserFootprintMapper userFootprintMapper;
     private UserAddressMapper userAddressMapper;
+    private NotificationMapper notificationMapper;
+    private OrderStatsPort orderStatsPort;
     private UserPrivacyServiceImpl service;
 
     @BeforeEach
@@ -69,9 +80,12 @@ class UserPrivacyServiceImplTest {
         auditQueueMapper = mock(AuditQueueMapper.class);
         userFootprintMapper = mock(UserFootprintMapper.class);
         userAddressMapper = mock(UserAddressMapper.class);
+        notificationMapper = mock(NotificationMapper.class);
+        orderStatsPort = mock(OrderStatsPort.class);
         service = new UserPrivacyServiceImpl(userMapper, consentLogMapper,
                 deletionLogMapper, auditQueueMapper, userFootprintMapper,
-                userAddressMapper, new ObjectMapper());
+                userAddressMapper, notificationMapper, orderStatsPort,
+                new ObjectMapper());
     }
 
     @BeforeAll
@@ -81,6 +95,7 @@ class UserPrivacyServiceImplTest {
         TableInfoHelper.initTableInfo(assistant, ConsentLog.class);
         TableInfoHelper.initTableInfo(assistant, DeletionLog.class);
         TableInfoHelper.initTableInfo(assistant, AuditQueue.class);
+        TableInfoHelper.initTableInfo(assistant, Notification.class);
     }
 
     private User sampleUser() {
@@ -261,5 +276,223 @@ class UserPrivacyServiceImplTest {
 
         assertThat(resp.requestId()).isEqualTo("7002");
         verify(auditQueueMapper).insert(any(AuditQueue.class));
+    }
+
+    // --- dataSummary ---
+
+    @Test
+    void dataSummaryReturnsMaskedInfoAndCounts() {
+        User user = sampleUser();
+        user.setRealName("张三丰");
+        user.setMobile("13812341234");
+        when(userMapper.selectById(USER_A)).thenReturn(user);
+        when(userAddressMapper.selectCount(any())).thenReturn(3L);
+        when(orderStatsPort.countByUserId(USER_A)).thenReturn(12L);
+        when(userFootprintMapper.selectCount(any())).thenReturn(45L);
+
+        DataSummaryResp resp = service.dataSummary(USER_A);
+
+        // 实名脱敏（张*丰）、手机脱敏（138****1234），30 §9.7 惯例
+        assertThat(resp.realName()).isEqualTo("张*丰");
+        assertThat(resp.mobile()).isEqualTo("138****1234");
+        assertThat(resp.addressCount()).isEqualTo(3L);
+        assertThat(resp.orderCount()).isEqualTo(12L);
+        assertThat(resp.footprintCount()).isEqualTo(45L);
+        // IM 会话数 M1 无 IM 模块恒 0（19 §7 L292）
+        assertThat(resp.imSessionCount()).isEqualTo(0L);
+    }
+
+    @Test
+    void dataSummaryMasksTwoCharName() {
+        User user = sampleUser();
+        user.setRealName("李明");
+        user.setMobile("13800000000");
+        when(userMapper.selectById(USER_A)).thenReturn(user);
+
+        DataSummaryResp resp = service.dataSummary(USER_A);
+
+        // 两字姓名保留姓 + *（李*）；11 位手机 138****0000
+        assertThat(resp.realName()).isEqualTo("李*");
+        assertThat(resp.mobile()).isEqualTo("138****0000");
+    }
+
+    @Test
+    void dataSummaryRejectsMissingUser() {
+        when(userMapper.selectById(USER_A)).thenReturn(null);
+
+        assertThatThrownBy(() -> service.dataSummary(USER_A))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
+                        .isEqualTo(UserErrorCode.TOKEN_INVALID));
+    }
+
+    @Test
+    void dataSummaryMasksShortMobileNumber() {
+        User user = sampleUser();
+        user.setMobile("123456"); // 脏数据/短号不足 8 位，按位全掩防全号暴露（O-65 审查 S3）
+        when(userMapper.selectById(USER_A)).thenReturn(user);
+
+        DataSummaryResp resp = service.dataSummary(USER_A);
+
+        assertThat(resp.mobile()).isEqualTo("******");
+    }
+
+    // --- dataExport ---
+
+    @Test
+    void dataExportWritesAuditAndPushesNotification() {
+        when(userMapper.selectById(USER_A)).thenReturn(sampleUser());
+        when(auditQueueMapper.insertExportIfNotRateLimited(any(), any(), any(), any(), any()))
+                .thenReturn(1); // 条件插入成功（7 天内无记录）
+
+        DataExportResp resp = service.dataExport(USER_A);
+
+        // 条件插入参数：request_type=4 由 SQL 落库；sla_deadline=24h 过期点、cutoff=7 天窗口起点
+        ArgumentCaptor<Long> idCaptor = ArgumentCaptor.forClass(Long.class);
+        ArgumentCaptor<String> bodyCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<LocalDateTime> slaCaptor = ArgumentCaptor.forClass(LocalDateTime.class);
+        ArgumentCaptor<LocalDateTime> cutoffCaptor = ArgumentCaptor.forClass(LocalDateTime.class);
+        verify(auditQueueMapper).insertExportIfNotRateLimited(idCaptor.capture(),
+                org.mockito.ArgumentMatchers.eq(USER_A), bodyCaptor.capture(),
+                slaCaptor.capture(), cutoffCaptor.capture());
+        Long auditId = idCaptor.getValue();
+        assertThat(auditId).isNotNull();
+        assertThat(bodyCaptor.getValue()).contains("scope").contains("zip");
+        assertThat(slaCaptor.getValue()).isAfter(LocalDateTime.now().plusHours(23)); // 链接 24h 过期点
+        assertThat(cutoffCaptor.getValue()).isBefore(LocalDateTime.now().minusDays(6)); // 限频窗口 7 天
+        // M1 Mock：受理即完成，status=1 可下载（19 §7 L293）
+        assertThat(resp.requestId()).isEqualTo(String.valueOf(auditId));
+        assertThat(resp.status()).isEqualTo(1);
+        // 推送消息中心（type=2 系统，recipient_type=1 用户）
+        ArgumentCaptor<Notification> notifCaptor = ArgumentCaptor.forClass(Notification.class);
+        verify(notificationMapper).insert(notifCaptor.capture());
+        Notification notification = notifCaptor.getValue();
+        assertThat(notification.getRecipientType()).isEqualTo(1);
+        assertThat(notification.getRecipientId()).isEqualTo(USER_A);
+        assertThat(notification.getType()).isEqualTo(2);
+        assertThat(notification.getLink()).contains(String.valueOf(auditId));
+        assertThat(notification.getIsRead()).isEqualTo(0);
+        // 状态更新为可下载（O-65 审查 S2：断言真实落库值）
+        ArgumentCaptor<AuditQueue> updateCaptor = ArgumentCaptor.forClass(AuditQueue.class);
+        verify(auditQueueMapper).updateById(updateCaptor.capture());
+        assertThat(updateCaptor.getValue().getId()).isEqualTo(auditId);
+        assertThat(updateCaptor.getValue().getStatus()).isEqualTo(1);
+    }
+
+    @Test
+    void dataExportRejectsWhenWithinInterval() {
+        when(userMapper.selectById(USER_A)).thenReturn(sampleUser());
+        // 条件插入返回 0 = 限频命中（7 天内已有导出记录，原子仲裁）
+        when(auditQueueMapper.insertExportIfNotRateLimited(any(), any(), any(), any(), any()))
+                .thenReturn(0);
+        AuditQueue last = new AuditQueue();
+        last.setUserId(USER_A);
+        last.setRequestType(4);
+        last.setCreatedAt(LocalDateTime.now().minusDays(3)); // 3 天前 < 7 天间隔
+        when(auditQueueMapper.selectOne(any())).thenReturn(last);
+
+        assertThatThrownBy(() -> service.dataExport(USER_A))
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("数据导出限 7 天 1 次")
+                .hasMessageContaining(last.getCreatedAt().toString());
+        verify(notificationMapper, never()).insert(any(Notification.class));
+    }
+
+    @Test
+    void dataExportAllowsWhenIntervalElapsed() {
+        when(userMapper.selectById(USER_A)).thenReturn(sampleUser());
+        when(auditQueueMapper.insertExportIfNotRateLimited(any(), any(), any(), any(), any()))
+                .thenReturn(1); // 7 天窗口外，条件插入成功
+
+        DataExportResp resp = service.dataExport(USER_A);
+
+        assertThat(resp.status()).isEqualTo(1);
+        verify(auditQueueMapper).insertExportIfNotRateLimited(any(), any(), any(), any(), any());
+        verify(notificationMapper).insert(any(Notification.class));
+    }
+
+    // --- accountDeactivate ---
+
+    @Test
+    void accountDeactivateEntersCoolingPeriod() {
+        when(userMapper.selectById(USER_A)).thenReturn(sampleUser());
+        when(orderStatsPort.hasActiveByUserId(USER_A)).thenReturn(false);
+        when(orderStatsPort.hasProcessingRefundByUserId(USER_A)).thenReturn(false);
+
+        AccountDeactivateResp resp = service.accountDeactivate(USER_A);
+
+        assertThat(resp.cancelStatus()).isEqualTo(1); // 冷静期
+        assertThat(resp.deactivateAt()).isNotNull();
+        // 冷静期截止 = 起点 + 14 天（19 §7）
+        assertThat(resp.coolingDeadline()).isEqualTo(resp.deactivateAt().plusDays(14));
+        // 写 user.cancel_status=1 + deactivate_at
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userMapper).updateById(captor.capture());
+        assertThat(captor.getValue().getCancelStatus()).isEqualTo(1);
+        assertThat(captor.getValue().getDeactivateAt()).isNotNull();
+    }
+
+    @Test
+    void accountDeactivateIdempotentWhenAlreadyCooling() {
+        User user = sampleUser();
+        user.setCancelStatus(1);
+        LocalDateTime existingDeactivateAt = LocalDateTime.now().minusDays(5);
+        user.setDeactivateAt(existingDeactivateAt);
+        when(userMapper.selectById(USER_A)).thenReturn(user);
+
+        AccountDeactivateResp resp = service.accountDeactivate(USER_A);
+
+        // 幂等：返回既有冷静期信息，不重置起点、不重复写库
+        assertThat(resp.cancelStatus()).isEqualTo(1);
+        assertThat(resp.deactivateAt()).isEqualTo(existingDeactivateAt);
+        assertThat(resp.coolingDeadline()).isEqualTo(existingDeactivateAt.plusDays(14));
+        verify(userMapper, never()).updateById(any(User.class));
+        verify(orderStatsPort, never()).hasActiveByUserId(USER_A);
+    }
+
+    @Test
+    void accountDeactivateRejectsActiveOrder() {
+        when(userMapper.selectById(USER_A)).thenReturn(sampleUser());
+        when(orderStatsPort.hasActiveByUserId(USER_A)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.accountDeactivate(USER_A))
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("存在进行中的订单");
+        verify(userMapper, never()).updateById(any(User.class));
+    }
+
+    @Test
+    void accountDeactivateRejectsProcessingRefund() {
+        when(userMapper.selectById(USER_A)).thenReturn(sampleUser());
+        when(orderStatsPort.hasActiveByUserId(USER_A)).thenReturn(false);
+        when(orderStatsPort.hasProcessingRefundByUserId(USER_A)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.accountDeactivate(USER_A))
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("存在进行中的售后");
+        verify(userMapper, never()).updateById(any(User.class));
+    }
+
+    @Test
+    void accountDeactivateRejectsMissingUser() {
+        when(userMapper.selectById(USER_A)).thenReturn(null);
+
+        assertThatThrownBy(() -> service.accountDeactivate(USER_A))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
+                        .isEqualTo(UserErrorCode.TOKEN_INVALID));
+    }
+
+    @Test
+    void accountDeactivateRejectsWhenAlreadyDeactivated() {
+        User user = sampleUser();
+        user.setCancelStatus(2); // 已注销终态：拒绝重复申请，防删除时钟后推（O-65 审查 W1）
+        when(userMapper.selectById(USER_A)).thenReturn(user);
+
+        assertThatThrownBy(() -> service.accountDeactivate(USER_A))
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("账户已注销");
+        verify(userMapper, never()).updateById(any(User.class));
+        verify(orderStatsPort, never()).hasActiveByUserId(USER_A);
     }
 }

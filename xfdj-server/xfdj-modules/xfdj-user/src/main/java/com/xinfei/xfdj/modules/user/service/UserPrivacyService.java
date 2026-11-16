@@ -2,17 +2,20 @@ package com.xinfei.xfdj.modules.user.service;
 
 import java.util.List;
 
+import com.xinfei.xfdj.modules.user.dto.AccountDeactivateResp;
 import com.xinfei.xfdj.modules.user.dto.ConsentRevokeReq;
 import com.xinfei.xfdj.modules.user.dto.ConsentStatusResp;
+import com.xinfei.xfdj.modules.user.dto.DataExportResp;
+import com.xinfei.xfdj.modules.user.dto.DataSummaryResp;
 import com.xinfei.xfdj.modules.user.dto.DeleteDataResp;
 import com.xinfei.xfdj.modules.user.dto.ProfileEditReq;
 import com.xinfei.xfdj.modules.user.dto.ProfileEditResp;
 
 /**
- * PIPL 隐私权利服务（08 §2.9 privacy · 19 §7 六权利，O-65 M1 先行三接口）。
+ * PIPL 隐私权利服务（08 §2.9 privacy · 19 §7 六权利，O-65 M1 全六接口）。
  *
  * <p>M1 先行（仅依赖 user 域）：consent-revoke / profile-edit-request / delete-data；
- * 后行（依赖 OrderApi/IM api，O-65 裁决）：data-summary / data-export / account-deactivate。
+ * M1 后行（O-65 裁决，OrderStatsPort 端口反转就绪）：data-summary / data-export / account-deactivate。
  *
  * @author xfdj
  * @since 1.0.0
@@ -56,4 +59,39 @@ public interface UserPrivacyService {
      * @return 审核请求 ID + SLA 截止时间
      */
     ProfileEditResp profileEditRequest(Long userId, ProfileEditReq req);
+
+    /**
+     * 个人信息查阅权（08 §2.9 data-summary · 19 §7 查阅权）。
+     *
+     * <p>返回用户持有的全部个人信息摘要（实名+手机+地址数+订单数+浏览记录数+IM 会话数），
+     * 可查阅副本、非批量导出（19 §7 L292）；实名/手机按 C 端脱敏惯例返回（30 §9.7）。
+     *
+     * @param userId 用户 ID
+     * @return 个人信息摘要（脱敏实名/手机 + 各类数据计数）
+     */
+    DataSummaryResp dataSummary(Long userId);
+
+    /**
+     * 数据可携权（08 §2.9 data-export · 19 §7 数据可携权）。
+     *
+     * <p>异步导出全量数据包（订单+地址+浏览+IM 快照）→ ZIP 加密链接推送至用户消息中心，
+     * 24h 内有效、限 7 天/次（19 §7 L293）；写 {@code audit_queue}（request_type=4 数据导出，
+     * 08 v1.20 · 07 v1.24）。M1 Mock 通道：受理即生成 Mock 链接推送通知、状态置 1 可下载。
+     *
+     * @param userId 用户 ID
+     * @return 导出请求 ID + 状态（0 处理中 / 1 可下载 / 2 过期）
+     */
+    DataExportResp dataExport(Long userId);
+
+    /**
+     * 账户注销权（08 §2.9 account-deactivate · 19 §7 注销权）。
+     *
+     * <p>校验无进行中订单/无售后/无余额 → 进入 14 天冷静期（期内登录即恢复），
+     * 期满后 30 天内完成全量物理删除或匿名化（个保法 §47）；写 {@code user.deactivate_at}/
+     * {@code cancel_status}（19 §7 L297 · 07 v1.24）。已在冷静期则幂等返回当前冷静期信息。
+     *
+     * @param userId 用户 ID
+     * @return 注销状态 + 冷静期起点 + 截止时间
+     */
+    AccountDeactivateResp accountDeactivate(Long userId);
 }
