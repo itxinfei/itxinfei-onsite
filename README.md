@@ -37,25 +37,25 @@
 
 ## 界面预览
 
-下面八张取自本地静态原型（`docs/prototypes/`，内部资料不随开源版发布），导出为公开预览图放在 [`assets/screenshots`](assets/screenshots)。页面里的姓名、电话、地址、订单号均为脱敏占位。
+八张图取自本地静态原型（`docs/prototypes/`，属内部资料，不随开源版发布），导出为公开预览图放在 [`assets/screenshots`](assets/screenshots)。图中姓名、电话、地址、订单号均为脱敏占位，不对应真实用户。
 
 **用户端（小程序 / H5）**
 
 <table>
 <tr>
-<td align="center" width="25%"><img src="assets/screenshots/c-home.png" width="220" /><br /><sub>首页 · 分类与推荐项目</sub></td>
-<td align="center" width="25%"><img src="assets/screenshots/c-therapist-detail.png" width="220" /><br /><sub>技师详情 · 资质与评价</sub></td>
-<td align="center" width="25%"><img src="assets/screenshots/c-booking.png" width="220" /><br /><sub>确认订单 · 选人选时</sub></td>
-<td align="center" width="25%"><img src="assets/screenshots/c-order-list.png" width="220" /><br /><sub>我的订单 · 履约与支付</sub></td>
+<td align="center" width="25%"><img src="assets/screenshots/c-home.png" width="220" /><br /><sub>首页 · 服务分类与推荐项目</sub></td>
+<td align="center" width="25%"><img src="assets/screenshots/c-therapist-detail.png" width="220" /><br /><sub>技师详情 · 资质认证与用户评价</sub></td>
+<td align="center" width="25%"><img src="assets/screenshots/c-booking.png" width="220" /><br /><sub>确认订单 · 联系信息与预约时间</sub></td>
+<td align="center" width="25%"><img src="assets/screenshots/c-order-list.png" width="220" /><br /><sub>我的订单 · 履约进度与支付状态</sub></td>
 </tr>
 </table>
 
-**技师端（独立 App，M2 启用；M1 履约由商户后台代操作）**
+**技师端（独立 App，M2 启用；M1 履约节点由商户后台代操作）**
 
 <table>
 <tr>
-<td align="center" width="50%"><img src="assets/screenshots/t-grab.png" width="220" /><br /><sub>抢单池 · 距离与预计到手</sub></td>
-<td align="center" width="50%"><img src="assets/screenshots/t-earnings.png" width="220" /><br /><sub>收入明细 · 阶梯抽佣</sub></td>
+<td align="center" width="50%"><img src="assets/screenshots/t-grab.png" width="220" /><br /><sub>抢单池 · 订单距离与预计到手金额</sub></td>
+<td align="center" width="50%"><img src="assets/screenshots/t-earnings.png" width="220" /><br /><sub>收入明细 · 阶梯抽佣与今日流水</sub></td>
 </tr>
 </table>
 
@@ -64,7 +64,7 @@
 <table>
 <tr>
 <td align="center" width="50%"><img src="assets/screenshots/m-dashboard.png" width="420" /><br /><sub>商户工作台 · 经营指标与订单流转</sub></td>
-<td align="center" width="50%"><img src="assets/screenshots/o-dispatch.png" width="420" /><br /><sub>运营中台 · P0 报警与工单队列</sub></td>
+<td align="center" width="50%"><img src="assets/screenshots/o-dispatch.png" width="420" /><br /><sub>运营中台 · P0 报警值守与工单队列</sub></td>
 </tr>
 </table>
 
