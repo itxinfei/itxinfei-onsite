@@ -158,9 +158,9 @@ strong, b { font-weight: 600; }
  * 视觉零变化：用透明 ::after 把命中区外扩至 ≥44×44（iOS HIG 44pt / WCAG 2.5.8）。
  * icon-btn / chip / tab-item 各页已带定位（relative/absolute），不重复设 position；
  * 其余类统一 relative 以承载伪元素。星级行间距 4px，横向外扩会与相邻星重叠 → 仅纵向扩展。 */
-.head-back, .star-btn, .btn, .coupon__use, .proj-row__cta, .merchant__action, .topbar__user, .proj-tab { position: relative; }
+.head-back, .star-btn, .btn, .coupon__use, .proj-row__cta, .merchant__action, .topbar__user, .proj-tab, .proj-more__link { position: relative; }
 .head-back::after, .icon-btn::after, .star-btn::after, .chip::after, .tab-item::after, .btn::after,
-.coupon__use::after, .proj-row__cta::after, .merchant__action::after, .topbar__user::after, .proj-tab::after { content: ""; position: absolute; border-radius: inherit; }
+.coupon__use::after, .proj-row__cta::after, .merchant__action::after, .topbar__user::after, .proj-tab::after, .proj-more__link::after { content: ""; position: absolute; border-radius: inherit; }
 .head-back::after { inset: -5px; }
 .icon-btn::after { inset: -4px; }
 .star-btn::after { inset: -9px 0; }
@@ -170,6 +170,7 @@ strong, b { font-weight: 600; }
 .coupon__use::after { inset: -12px 0; }
 .proj-row__cta::after { inset: -9px 0; }
 .merchant__action::after { inset: -2px 0; }
+.proj-more__link::after { inset: -3px -5px; }
 .topbar__user::after { inset: -4px 0; }
 /* 扩展名单（第二批，a11y 全量扫描补充）：覆盖登录/商详/消息/列表页的小热区控件 */
 .service-card__book, .tt-back, .field__clear, .field__resend, .asset-more, .head-action,

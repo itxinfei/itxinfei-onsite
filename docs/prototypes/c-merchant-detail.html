@@ -91,11 +91,15 @@ body { background: var(--color-page-bg); }
 .detail-nav__name { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font-size: var(--text-md); font-weight: 700; color: var(--color-ink); }
 .detail-nav__fav { flex: none; margin-left: auto; min-height: 30px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark)); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
+/* 查看全部入口（热区由 app.css 全局扩展名单统一外扩） */
+.proj-more { display: flex; justify-content: center; padding: var(--space-sm) 0 0; }
+.proj-more__link { border: 0; background: transparent; color: var(--color-accent-deep); font: inherit; font-size: var(--text-md); font-weight: 600; padding: var(--space-xs) var(--space-lg); cursor: pointer; }
+
 /* 轻提示 toast（与首页同一套） */
 </style>
 </head>
 <body>
-<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-26" viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-43" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m8.5 12.2 2.3 2.3 4.7-4.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-35" viewBox="0 0 24 24" fill="none"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></symbol><symbol id="i-16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-26" viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-43" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m8.5 12.2 2.3 2.3 4.7-4.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 <nav class="proto-bar" aria-label="页面导航">
   <span class="proto-brand">心飞到家</span>
   <a href="index.html">总览</a>
@@ -109,6 +113,9 @@ body { background: var(--color-page-bg); }
       <a href="c-discover.html">发现</a>
       <a href="c-merchants.html">商户</a>
       <a href="c-merchant-detail.html" aria-current="page">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
       <a href="c-therapist-list.html">技师列表</a>
       <a href="c-therapist-detail.html">技师详情</a>
       <a href="c-service-detail.html">项目详情</a>
@@ -180,7 +187,7 @@ body { background: var(--color-page-bg); }
       <svg class="icon" aria-hidden="true"><use href="#i-26"/></svg>
     </button>
     <span class="hero__date">2026.10.01上传</span>
-    <button class="hero__feed" type="button" data-tip="商户动态在后续版本开放">商户动态 ›</button>
+    <button class="hero__feed" type="button" data-page="c-merchant-feed.html">商户动态 ›</button>
   </header>
 
   <section class="profile">
@@ -234,13 +241,13 @@ body { background: var(--color-page-bg); }
 
   <nav class="proj-tabs" role="tablist" aria-label="商户内容">
     <button class="proj-tab is-on" type="button" data-tip="当前选中：推荐项目">推荐项目</button>
-    <button class="proj-tab" type="button" data-tip="全部项目在后续版本开放">全部项目</button>
-    <button class="proj-tab" type="button" data-tip="用户评价在后续版本开放">用户评价</button>
-    <button class="proj-tab" type="button" data-tip="商户动态在后续版本开放">商户动态</button>
+    <button class="proj-tab" type="button" data-page="c-merchant-projects.html">全部项目</button>
+    <button class="proj-tab" type="button" data-page="c-merchant-reviews.html">用户评价</button>
+    <button class="proj-tab" type="button" data-page="c-merchant-feed.html">商户动态</button>
   </nav>
 
   <section class="proj-list" aria-label="推荐项目">
-    <article class="proj-row" data-tip="项目详情在后续版本开放">
+    <article class="proj-row">
       <div class="proj-row__cover">
         <img src="assets/deals/deal-shoulder.jpg" alt="法式SPA">
         <span class="proj-row__dur">120 分钟</span>
@@ -253,12 +260,12 @@ body { background: var(--color-page-bg); }
         <div class="proj-row__line"><span>120分钟</span><span>释放压力 舒缓疲劳</span></div>
         <div class="proj-row__foot">
           <div class="proj-row__price"><b>¥498</b><s>¥598</s></div>
-          <button class="proj-row__cta" type="button" data-tip="去预约跳转下单（城市未开通占位）">去预约</button>
+          <button class="proj-row__cta" type="button" data-page="c-service-detail.html">去预约</button>
         </div>
       </div>
     </article>
 
-    <article class="proj-row" data-tip="项目详情在后续版本开放">
+    <article class="proj-row">
       <div class="proj-row__cover">
         <img src="assets/deals/deal-thai.jpg" alt="泰式SPA">
         <span class="proj-row__dur">120 分钟</span>
@@ -271,46 +278,14 @@ body { background: var(--color-page-bg); }
         <div class="proj-row__line"><span>120分钟</span><span>缺乏运动 腰腿酸软</span></div>
         <div class="proj-row__foot">
           <div class="proj-row__price"><b>¥398</b><s>¥498</s></div>
-          <button class="proj-row__cta" type="button" data-tip="去预约跳转下单（城市未开通占位）">去预约</button>
+          <button class="proj-row__cta" type="button" data-page="c-service-detail.html">去预约</button>
         </div>
       </div>
     </article>
 
-    <article class="proj-row" data-tip="项目详情在后续版本开放">
-      <div class="proj-row__cover">
-        <img src="assets/deals/deal-spine.jpg" alt="通络培元">
-        <span class="proj-row__dur">80 分钟</span>
-      </div>
-      <div class="proj-row__body">
-        <div class="proj-row__top">
-          <p class="proj-row__name">通络培元</p>
-          <span class="tag tag--brand">保健</span>
-        </div>
-        <div class="proj-row__line"><span>80分钟</span><span>祛湿通络 激活能量</span></div>
-        <div class="proj-row__foot">
-          <div class="proj-row__price"><b>¥298</b><s>¥398</s></div>
-          <button class="proj-row__cta" type="button" data-tip="去预约跳转下单（城市未开通占位）">去预约</button>
-        </div>
-      </div>
-    </article>
-
-    <article class="proj-row" data-tip="项目详情在后续版本开放">
-      <div class="proj-row__cover">
-        <img src="assets/deals/deal-tuina.jpg" alt="中式推拿">
-        <span class="proj-row__dur">60 分钟</span>
-      </div>
-      <div class="proj-row__body">
-        <div class="proj-row__top">
-          <p class="proj-row__name">中式推拿</p>
-          <span class="tag tag--brand">保健</span>
-        </div>
-        <div class="proj-row__line"><span>60分钟</span><span>放松身心 缓解疲劳</span></div>
-        <div class="proj-row__foot">
-          <div class="proj-row__price"><b>¥218</b><s>¥318</s></div>
-          <button class="proj-row__cta" type="button" data-tip="去预约跳转下单（城市未开通占位）">去预约</button>
-        </div>
-      </div>
-    </article>
+    <nav class="proj-more" aria-label="查看更多项目">
+      <button class="proj-more__link" type="button" data-page="c-merchant-projects.html">查看全部项目 ›</button>
+    </nav>
   </section>
 
 </main>
@@ -332,6 +307,11 @@ body { background: var(--color-page-bg); }
     el.addEventListener('click', function () { say(el.dataset.tip); });
   });
 
+  /* 页面跳转（拆页后：全部项目/用户评价/商户动态/去预约 为真实导航） */
+  document.querySelectorAll('[data-page]').forEach(function (el) {
+    el.addEventListener('click', function () { location.href = el.dataset.page; });
+  });
+
   // 背景图滚出视口后显示吸顶导航；阈值由 hero 实际高度算出，避免写死滚动距离。
   var detailNav = document.getElementById('detailNav');
   var hero = document.querySelector('.hero');
@@ -342,6 +322,50 @@ body { background: var(--color-page-bg); }
   }
   window.addEventListener('scroll', syncDetailNav, { passive: true });
   syncDetailNav();
+})();
+</script>
+
+<nav class="tabbar" aria-label="底部导航">
+  <button class="tab" type="button" data-page="c-home.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-36"/></svg>
+    </span>
+    首页
+  </button>
+  <button class="tab" type="button" data-page="c-discover.html" aria-current="page">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
+    </span>
+    发现
+  </button>
+  <button class="tab__cta" type="button" data-page="c-merchants.html" aria-label="查看商户">
+    <span class="cta-disc">预约</span>
+  </button>
+  <button class="tab" type="button" data-page="c-message.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-35"/></svg>
+    </span>
+    消息
+  </button>
+  <button class="tab" type="button" data-page="c-mine.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-16"/></svg>
+    </span>
+    我的
+  </button>
+</nav>
+
+<style>/* TabBar 注入：底部预留（同 c-message 92px 口径） */
+.app { padding-bottom: 92px; }</style>
+
+<script>
+(function () {
+  document.querySelectorAll('.tabbar .tab, .tabbar .tab__cta').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var page = t.dataset.page;
+      if (page) { location.href = page; }
+    });
+  });
 })();
 </script>
 </body>
