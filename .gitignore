@@ -93,6 +93,12 @@ deploy/tempo/
 xfdj-server/run-dev.bat
 xfdj-server/start-dev-bg.bat
 
+# --- AI 技能上下文 / 引用内部文档编号的工具（见 AGENTS §8.1/§8.2，不进公开快照） ---
+/.impeccable.md
+/scripts/ui-check.py
+/scripts/ui-lint.sh
+/scripts/doc-link.py
+
 # --- UI 验收工具产物（快照/截图/样式基线，本地验证用，不入库） ---
 scripts/.ui-check/
 .ui-style-baseline
