@@ -76,13 +76,8 @@
   --color-icon-green-bg: var(--color-accent-mid);  /* 收敛：消息图标绿底 → 浅绿底（原 #E8F8F0） */
   --color-icon-blue-bg: #E8F2FC;   /* 语义状态色：订单"进行中"标签底（c-order-list） */
   --color-icon-blue: #3B9DFF;      /* 语义状态色：地图定位点（c-order-detail） */
-  /* 发现页瀑布流封面占位渐变（六卡各异） */
-  --color-cover-a: linear-gradient(160deg, #FBE3D8, #F6C9C0);
-  --color-cover-b: linear-gradient(160deg, #BFD9F2, #E8C9A8);
-  --color-cover-c: linear-gradient(160deg, #2E3A5E, #4E6A8F);
-  --color-cover-d: linear-gradient(160deg, var(--color-accent-mid), var(--color-accent-mid)); /* 收敛：封面占位 → 浅绿底 */
-  --color-cover-e: linear-gradient(160deg, #F6D9C9, #EDB4A0);
-  --color-cover-f: linear-gradient(160deg, #E7DCEF, #C9B6DE);
+  /* 封面占位：全站统一浅绿底（2026-11-16 拍板 A 方案，原 a-f 多彩渐变废弃） */
+  --color-cover: linear-gradient(160deg, var(--color-accent-mid), var(--color-accent-mid));
   /* 登录页 */
   --color-login-bg: #F0F0F3;       /* 登录页底色 */
   --color-login-grad: linear-gradient(165deg, var(--color-accent-mid) 0%, var(--color-accent-mid) 100%); /* 收敛：登录 hero → 浅绿底 */

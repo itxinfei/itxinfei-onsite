@@ -210,9 +210,7 @@ body { background: var(--color-page-bg); }
 .sheet__done .btn { margin-top: 6px; min-height: 42px; padding: 0 28px; }
 @keyframes tickPop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
 
-/* 轻提示 */
-.toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, 8px); padding: 10px var(--space-md); border-radius: var(--radius-pill); background: oklch(24% 0.02 160 / 0.92); color: oklch(99% 0 0); font-size: var(--text-sm); opacity: 0; pointer-events: none; transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
-.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+/* 轻提示：复用 app.css 共享 .toast / .toast.is-on 原语 */
 
 /* 键盘可达：只在键盘导航时出现焦点环 */
 .cat-card:focus-visible, .hkk:focus-visible, .tab:focus-visible, .tab__cta:focus-visible,
@@ -228,50 +226,70 @@ body { background: var(--color-page-bg); }
 <nav class="proto-bar" aria-label="页面导航">
   <span class="proto-brand">心飞到家</span>
   <a href="index.html">总览</a>
-  <a href="c-home.html" aria-current="page">C 端首页</a>
-  <a href="c-launch.html">启动页</a>
-  <a href="c-wechat-login.html">微信登录</a>
-  <a href="c-login.html">登录</a>
-  <a href="c-discover.html">发现</a>
-  <a href="c-merchants.html">商户</a>
-  <a href="c-merchant-detail.html">商户详情</a>
-  <a href="c-therapist-list.html">技师列表</a>
-  <a href="c-therapist-detail.html">技师详情</a>
-  <a href="c-service-detail.html">项目详情</a>
-  <a href="c-booking.html">预约下单</a>
-  <a href="c-order-list.html">订单列表</a>
-  <a href="c-order-detail.html">订单详情</a>
-  <a href="c-review.html">评价</a>
-  <a href="c-complaint.html">投诉工单</a>
-  <a href="c-refund.html">退款申请</a>
-  <a href="c-scene.html">服务场景</a>
-  <a href="c-night-rule.html">夜间校验</a>
-  <a href="c-confirm.html">验收双确认</a>
-  <a href="c-emergency-contact.html">紧急联系人</a>
-  <a href="c-message.html">消息</a>
-  <a href="c-mine.html">我的</a>
-  <a href="technician.html">技师端</a>
-  <a href="t-login.html">技师登录</a>
-  <a href="t-grab.html">抢单池</a>
-  <a href="t-order-detail.html">技师订单</a>
-  <a href="t-schedule.html">排班日历</a>
-  <a href="t-earnings.html">收入明细</a>
-  <a href="merchant.html">商户端</a>
-  <a href="m-login.html">商户登录</a>
-  <a href="m-technician.html">技师管理</a>
-  <a href="m-orders.html">订单派单</a>
-  <a href="m-finance.html">财务报表</a>
-  <a href="m-contract.html">合同签署</a>
-  <a href="m-empower.html">商户赋能</a>
-  <a href="operator.html">运营端</a>
-  <a href="o-login.html">运营登录</a>
-  <a href="o-merchant-audit.html">商户审核</a>
-  <a href="o-dispatch.html">派单监控</a>
-  <a href="o-marketing.html">营销配置</a>
-  <a href="o-rbac.html">角色权限</a>
-  <a href="o-insurance.html">保单管理</a>
-  <a href="o-alert.html">预警队列</a>
-  <a href="o-event.html">验收事件</a>
+  <details class="proto-group" name="proto-nav">
+    <summary>C 端</summary>
+    <div class="proto-menu">
+      <a href="c-home.html" aria-current="page">C 端首页</a>
+      <a href="c-launch.html">启动页</a>
+      <a href="c-wechat-login.html">微信登录</a>
+      <a href="c-login.html">登录</a>
+      <a href="c-discover.html">发现</a>
+      <a href="c-merchants.html">商户</a>
+      <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-therapist-list.html">技师列表</a>
+      <a href="c-therapist-detail.html">技师详情</a>
+      <a href="c-service-detail.html">项目详情</a>
+      <a href="c-booking.html">预约下单</a>
+      <a href="c-order-list.html">订单列表</a>
+      <a href="c-order-detail.html">订单详情</a>
+      <a href="c-review.html">评价</a>
+      <a href="c-complaint.html">投诉工单</a>
+      <a href="c-refund.html">退款申请</a>
+      <a href="c-scene.html">服务场景</a>
+      <a href="c-night-rule.html">夜间校验</a>
+      <a href="c-confirm.html">验收双确认</a>
+      <a href="c-emergency-contact.html">紧急联系人</a>
+      <a href="c-message.html">消息</a>
+      <a href="c-mine.html">我的</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>技师端</summary>
+    <div class="proto-menu">
+      <a href="technician.html">技师端</a>
+      <a href="t-login.html">技师登录</a>
+      <a href="t-grab.html">抢单池</a>
+      <a href="t-order-detail.html">技师订单</a>
+      <a href="t-schedule.html">排班日历</a>
+      <a href="t-earnings.html">收入明细</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>商户端</summary>
+    <div class="proto-menu">
+      <a href="merchant.html">商户端</a>
+      <a href="m-login.html">商户登录</a>
+      <a href="m-technician.html">技师管理</a>
+      <a href="m-orders.html">订单派单</a>
+      <a href="m-finance.html">财务报表</a>
+      <a href="m-contract.html">合同签署</a>
+      <a href="m-empower.html">商户赋能</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>运营端</summary>
+    <div class="proto-menu">
+      <a href="operator.html">运营端</a>
+      <a href="o-login.html">运营登录</a>
+      <a href="o-merchant-audit.html">商户审核</a>
+      <a href="o-dispatch.html">派单监控</a>
+      <a href="o-marketing.html">营销配置</a>
+      <a href="o-rbac.html">角色权限</a>
+      <a href="o-insurance.html">保单管理</a>
+      <a href="o-alert.html">预警队列</a>
+      <a href="o-event.html">验收事件</a>
+    </div>
+  </details>
   <a href="states.html">状态</a>
 </nav>
 
@@ -369,7 +387,7 @@ body { background: var(--color-page-bg); }
   <section class="gift" aria-label="新人专享大礼包">
     <div class="gift__head">
       <span class="gift__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="4" fill="#FF502D"/><path d="M3 9.5h18" stroke="#fff" stroke-width="1.6"/><circle cx="9" cy="13.5" r="1.3" fill="#fff"/><circle cx="15" cy="13.5" r="1.3" fill="#fff"/><path d="M9.5 16.2q2.5 2 5 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="4" style="fill: var(--color-alert-cta)"/><path d="M3 9.5h18" stroke="#fff" stroke-width="1.6"/><circle cx="9" cy="13.5" r="1.3" fill="#fff"/><circle cx="15" cy="13.5" r="1.3" fill="#fff"/><path d="M9.5 16.2q2.5 2 5 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
       </span>
       <p class="gift__title">新人专享 <b>· 大礼包</b></p>
       <a class="gift__more" href="#coupon">更多优惠券 ›</a>

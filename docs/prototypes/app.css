@@ -109,12 +109,24 @@ strong, b { font-weight: 600; }
 .tab__cta .cta-disc { display: grid; place-items: center; width: 56px; height: 56px; margin: 0; border-radius: 50%; background: var(--color-accent); color: var(--color-ink-inverse); border: 0; box-shadow: 0 6px 18px -6px oklch(45% 0.16 155 / 0.6); font-size: var(--text-md); font-weight: 700; }
 
 /* prototype chrome — review navigation, never part of the product UI */
-.proto-bar { position: relative; z-index: 600; display: flex; align-items: center; gap: var(--space-md); min-height: 34px; padding: 0 var(--space-md); background: var(--color-shell); color: var(--color-shell-ink); font-size: var(--text-xs); overflow-x: auto; scrollbar-width: none; }
-.proto-bar::-webkit-scrollbar { display: none; }
+/* 分组下拉：details/summary 纯 CSS 折叠，46 个页面链接分组可达，收起时单行不再横向裁切（2026-11-16）。
+   注：display:contents + flex-basis 在 Chromium 下不解析（实测菜单塌缩 82px），故菜单走绝对定位浮层。 */
+.proto-bar { position: relative; z-index: 600; display: flex; align-items: center; gap: var(--space-md); min-height: 34px; padding: 0 var(--space-md); background: var(--color-shell); color: var(--color-shell-ink); font-size: var(--text-xs); }
 .proto-brand { flex: none; font-weight: 600; letter-spacing: 0.02em; }
-.proto-bar a { flex: none; color: var(--color-shell-ink-2); text-decoration: none; padding: var(--space-xs) var(--space-3xs); border-bottom: 1px solid transparent; }
-.proto-bar a:hover { color: var(--color-ink-inverse); }
-.proto-bar a[aria-current="page"] { color: var(--color-ink-inverse); border-bottom-color: var(--color-accent); }
+.proto-bar > a { flex: none; color: var(--color-shell-ink-2); text-decoration: none; padding: var(--space-xs) var(--space-3xs); border-bottom: 1px solid transparent; }
+.proto-bar > a:hover { color: var(--color-ink-inverse); }
+.proto-bar > a[aria-current="page"] { color: var(--color-ink-inverse); border-bottom-color: var(--color-accent); }
+.proto-group { position: relative; }
+.proto-group summary { display: inline-flex; align-items: center; gap: var(--space-3xs); color: var(--color-shell-ink-2); padding: var(--space-xs) var(--space-3xs); border-bottom: 1px solid transparent; cursor: pointer; list-style: none; white-space: nowrap; }
+.proto-group summary::-webkit-details-marker { display: none; }
+.proto-group summary::after { content: ""; width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid currentColor; opacity: 0.6; transition: rotate var(--dur-short) var(--ease-out); }
+.proto-group[open] summary::after { rotate: 180deg; }
+.proto-group summary:hover { color: var(--color-ink-inverse); }
+.proto-group:has(a[aria-current="page"]) summary { color: var(--color-ink-inverse); border-bottom-color: var(--color-accent); }
+.proto-group .proto-menu { position: absolute; top: calc(100% + var(--space-3xs)); left: calc(-1 * var(--space-3xs)); z-index: 700; display: grid; grid-template-columns: repeat(auto-fill, minmax(7em, 1fr)); gap: var(--space-2xs) var(--space-lg); width: max-content; max-width: min(30em, calc(100vw - 16px)); max-height: 70vh; overflow: auto; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--color-shell); box-shadow: var(--shadow-card); }
+.proto-menu a { color: var(--color-shell-ink-2); text-decoration: none; padding: var(--space-2xs) 0; white-space: nowrap; }
+.proto-menu a:hover { color: var(--color-ink-inverse); }
+.proto-menu a[aria-current="page"] { color: var(--color-ink-inverse); font-weight: 600; }
 @media (max-width: 480px) {
   .proto-bar { gap: var(--space-sm); padding-block: var(--space-2xs); }
   .proto-brand { display: none; }
