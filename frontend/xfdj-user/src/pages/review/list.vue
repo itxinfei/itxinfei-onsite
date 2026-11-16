@@ -4,6 +4,7 @@ import { onPullDownRefresh } from '@dcloudio/uni-app'
 import { getMyReviews } from '@/api/review'
 import type { IReviewListItem } from '@/api/review'
 import { useTokenStore } from '@/stores/token'
+import EmptyState from '@/components/empty-state.vue'
 
 defineOptions({ name: 'ReviewList' })
 
@@ -20,8 +21,10 @@ const loading = ref(false)
 const reviews = ref<IReviewListItem[]>([])
 
 async function loadData() {
-  if (!tokenStore.hasLogin) return
-  if (loading.value) return
+  if (!tokenStore.hasLogin)
+    return
+  if (loading.value)
+    return
   loading.value = true
   try {
     reviews.value = await getMyReviews()
@@ -48,7 +51,8 @@ function formatStars(rating: number) {
 }
 
 function formatTime(dateStr: string) {
-  if (!dateStr) return ''
+  if (!dateStr)
+    return ''
   return dateStr.replace('T', ' ').slice(0, 16)
 }
 </script>
@@ -56,16 +60,10 @@ function formatTime(dateStr: string) {
 <template>
   <view class="review-list-page">
     <!-- 未登录 -->
-    <view v-if="!tokenStore.hasLogin" class="empty-state">
-      <text class="empty-icon">🔒</text>
-      <text class="empty-text">登录后查看我的评价</text>
-    </view>
+    <EmptyState v-if="!tokenStore.hasLogin" icon="🔒" text="登录后查看我的评价" />
 
     <!-- 空状态 -->
-    <view v-else-if="!loading && reviews.length === 0" class="empty-state">
-      <text class="empty-icon">📝</text>
-      <text class="empty-text">暂无评价，完成服务后可以评价哦</text>
-    </view>
+    <EmptyState v-else-if="!loading && reviews.length === 0" icon="📝" text="暂无评价，完成服务后可以评价哦" />
 
     <!-- 评价列表 -->
     <view v-else class="review-list">
@@ -112,23 +110,6 @@ function formatTime(dateStr: string) {
   min-height: 100vh;
   padding: 24rpx 32rpx;
   background: #f5f6f8;
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 200rpx;
-
-  .empty-icon {
-    font-size: 80rpx;
-  }
-
-  .empty-text {
-    margin-top: 24rpx;
-    font-size: 28rpx;
-    color: #999;
-  }
 }
 
 .review-list {

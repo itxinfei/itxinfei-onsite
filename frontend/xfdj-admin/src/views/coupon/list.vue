@@ -4,6 +4,9 @@ import { ElMessage } from 'element-plus'
 import { getCouponTemplates, createCouponTemplate, updateCouponTemplate } from '@/api/admin'
 import type { ICouponTemplateResp, ICouponTemplateReq } from '@/api/admin'
 import { fenToYuan, yuanToFen, formatTime } from '@/utils/format'
+import CrudPage from '@/components/crud-page.vue'
+
+defineOptions({ name: 'CouponList' })
 
 const loading = ref(false)
 const list = ref<ICouponTemplateResp[]>([])
@@ -128,13 +131,30 @@ async function handleSubmit() {
   }
 }
 
+function onPageChange(p: number) {
+  query.page = p
+  loadData()
+}
+
+function onPageSizeChange(size: number) {
+  query.pageSize = size
+  loadData()
+}
+
 onMounted(loadData)
 </script>
 
 <template>
   <div>
-    <el-card shadow="never" class="filter-bar">
-      <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">
+    <CrudPage
+      :page="query.page"
+      :page-size="query.pageSize"
+      :total="total"
+      @update:page="onPageChange"
+      @update:page-size="onPageSizeChange"
+    >
+      <template #filter>
+        <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">
         <el-form-item label="状态">
           <el-select v-model="query.status" placeholder="全部" clearable style="width: 120px">
             <el-option label="上架" :value="1" />
@@ -150,10 +170,10 @@ onMounted(loadData)
           </el-button>
         </el-form-item>
       </el-form>
-    </el-card>
+      </template>
 
-    <el-card shadow="never">
-      <el-table v-loading="loading" :data="list" stripe>
+      <template #table>
+        <el-table v-loading="loading" :data="list" stripe>
         <el-table-column prop="name" label="券名称" min-width="160" show-overflow-tooltip />
         <el-table-column prop="type" label="类型" width="90">
           <template #default="{ row }">
@@ -206,18 +226,9 @@ onMounted(loadData)
             </el-button>
           </template>
         </el-table-column>
-      </el-table>
-      <el-pagination
-        v-model:current-page="query.page"
-        v-model:page-size="query.pageSize"
-        :total="total"
-        :page-sizes="[10, 20, 50]"
-        layout="total, sizes, prev, pager, next, jumper"
-        class="page-bar"
-        @size-change="loadData"
-        @current-change="loadData"
-      />
-    </el-card>
+        </el-table>
+      </template>
+    </CrudPage>
 
     <!-- 创建/编辑弹窗 -->
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="560px">
@@ -296,16 +307,5 @@ onMounted(loadData)
 </template>
 
 <style scoped>
-.filter-bar {
-  margin-bottom: 12px;
-}
-
-.filter-bar :deep(.el-form-item) {
-  margin-bottom: 0;
-}
-
-.page-bar {
-  margin-top: 12px;
-  justify-content: flex-end;
-}
+/* 筛选栏 / 表格卡 / 分页样式已收敛到 components/crud-page.vue */
 </style>
