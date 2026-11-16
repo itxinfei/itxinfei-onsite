@@ -20,7 +20,7 @@ strong, b { font-weight: 600; }
 }
 .btn:active { background: var(--color-paper-3); transform: scale(0.98); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
-.btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-ink-inverse); font-weight: 600; box-shadow: 0 4px 12px -6px oklch(55% 0.16 155 / 0.5); }
+.btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); font-weight: 600; box-shadow: 0 4px 12px -6px oklch(55% 0.16 155 / 0.5); }
 .btn--primary:active { background: color-mix(in oklab, var(--color-accent-deep) 85%, var(--color-ink)); }
 .btn--dark { background: transparent; border-color: var(--color-shell-rule); color: var(--color-shell-ink); }
 .btn--quiet { border-color: transparent; background: var(--color-paper-3); color: var(--color-accent-ink); }
@@ -33,7 +33,7 @@ strong, b { font-weight: 600; }
   border: 2px solid currentColor; border-right-color: transparent; border-top-color: transparent;
   color: var(--color-accent-ink); animation: spin 700ms linear infinite;
 }
-.btn--primary[aria-busy="true"]::after { color: var(--color-ink-inverse); }
+.btn--primary[aria-busy="true"]::after { color: var(--color-on-accent); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .btn[aria-busy="true"]::after { animation-duration: 1.6s !important; } }
 
@@ -106,7 +106,7 @@ strong, b { font-weight: 600; }
 
 /* 中置凸起预约钮：翠绿底白字，凸起于 TabBar 顶缘，对齐东郊 */
 .tab__cta { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; background: transparent; font: inherit; cursor: pointer; }
-.tab__cta .cta-disc { display: grid; place-items: center; width: 56px; height: 56px; margin: 0; border-radius: 50%; background: var(--color-accent); color: var(--color-ink-inverse); border: 0; box-shadow: 0 6px 18px -6px oklch(45% 0.16 155 / 0.6); font-size: var(--text-md); font-weight: 700; }
+.tab__cta .cta-disc { display: grid; place-items: center; width: 56px; height: 56px; margin: 0; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); border: 0; box-shadow: 0 6px 18px -6px oklch(45% 0.16 155 / 0.6); font-size: var(--text-md); font-weight: 700; }
 .tab__cta[aria-current="page"] .cta-disc { box-shadow: 0 6px 18px -6px oklch(45% 0.16 155 / 0.6), 0 0 0 2px var(--color-paper), 0 0 0 3.5px var(--color-accent); }
 
 /* prototype chrome — review navigation, never part of the product UI */
@@ -174,17 +174,17 @@ strong, b { font-weight: 600; }
 .proj-more__link::after { inset: -3px -5px; }
 .topbar__user::after { inset: -4px 0; }
 /* 扩展名单（第二批，a11y 全量扫描补充）：覆盖登录/商详/消息/列表页的小热区控件 */
-.service-card__book, .tt-back, .field__clear, .field__resend, .asset-more, .head-action,
+.service-card__book, .tt-back, .tt-search, .field__clear, .field__resend, .asset-more, .head-action,
 .head-demo, .gift__more, .search__city, .search__btn, .filter, .head-clear, .head-manage,
 .news-link, .modal__close, .demo-btn { position: relative; }
-.service-card__book::after, .tt-back::after, .field__clear::after, .field__resend::after,
+.service-card__book::after, .tt-back::after, .tt-search::after, .field__clear::after, .field__resend::after,
 .asset-more::after, .head-action::after, .head-demo::after, .gift__more::after,
 .search__city::after, .search__btn::after, .filter::after, .head-clear::after,
 .head-manage::after, .news-link::after, .modal__close::after, .demo-btn::after,
 .tab-btn::after, .upload-tile__del::after, .hero__close::after, .hero__back::after,
 .hero__feed::after, .profile__fav::after, .agreement a::after, .agree a::after { content: ""; position: absolute; border-radius: inherit; }
 .service-card__book::after { inset: -6px; }
-.tt-back::after, .hero__close::after { inset: -4px; }
+.tt-back::after, .tt-search::after, .hero__close::after { inset: -4px; }
 .hero__back::after { inset: -3px; }
 .hero__feed::after, .profile__fav::after { inset: -5px 0; }
 .field__clear::after { inset: -9px; }

@@ -641,7 +641,7 @@ def a11y() -> None:
                       "demo-btn", "tab-btn", "stage__link", "sort-item", "month-bar__btn",
                       "month-bar__today", "switch", "head-share", "profile__follow", "cta-btn",
                       "search-box", "filter-btn", "tt-header__filter", "tt-refresh",
-                      "day-detail__edit", "tt-rest", "proj-more__link", "grab-card__cta"})
+                      "day-detail__edit", "tt-rest", "proj-more__link", "grab-card__cta", "tt-search"})
     mobile_re = re.compile(r"^(c-|t-|index|technician|merchant)")
     js = """([flagSmall, extList])=>{
       const inProto = el => el.closest('.proto-bar');
