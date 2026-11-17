@@ -16,7 +16,7 @@
 body { background: var(--color-page-bg); }
 
 /* 顶部浅绿渐变 + 分类横滑 Tab */
-.page-head { padding: var(--space-md) var(--page-gutter) var(--space-sm); background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
+
 .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: auto; scrollbar-width: none; isolation: isolate; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab-item { position: relative; border: 0; background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-md); font-weight: 500; padding: var(--space-xs) 0; text-align: center; white-space: nowrap; cursor: pointer; }
@@ -127,7 +127,7 @@ body { background: var(--color-page-bg); }
 </nav>
 
 <main class="app">
-  <header class="page-head">
+  <header class="page-head page-head--soft">
     <div class="tabs" role="tablist" aria-label="发现分类">
       <button class="tab-item is-on" type="button" data-tip="当前选中：推荐">推荐</button>
       <button class="tab-item" type="button" data-tip="同城商户在后续版本开放">同城商户</button>

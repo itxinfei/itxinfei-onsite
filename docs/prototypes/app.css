@@ -214,6 +214,47 @@ strong, b { font-weight: 600; }
 /* 技师端页头（.tt-header）· 共享组件
  * 2026-11-17 收敛：8 个 t-* 页逐字相同；technician.html 的落地页头（padding 多一档 + relative + 裁切）
  * 用 .tt-header--hero 修饰类承载，不再整页覆盖。 */
+/* ---- 页头容器 .page-head（第 135 批收敛：原 20 页各写一遍、9 种写法 → 1 基类 + 8 修饰类）
+   选择器带 .app 前缀：pc.css 也有 .page-head（PC 后台 flex 版），17 个 PC 页同时引 app.css，
+   不带前缀会把 mint 渐变页头泄漏到 PC 后台。基类 = 8 页的 mint 渐变静态页头；
+   修饰类按原页逐项还原，视觉零变化。 ---- */
+.app .page-head {
+  position: relative;
+  padding: var(--space-md) var(--page-gutter) 0;
+  background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%);
+}
+/* 无定位上下文 + 底部留白收入 sm（发现 / 商户列表；原页无 position，显式 static 还原） */
+.app .page-head--soft { position: static; padding-bottom: var(--space-sm); }
+/* 无色页头（夜间规则） */
+.app .page-head--bare { background: none; }
+/* 底部留白 lg（消息） */
+.app .page-head--tall { padding-bottom: var(--space-lg); }
+/* 固定高度页头（我的） */
+.app .page-head--fixed {
+  height: var(--geo-page-head-h);
+  padding-top: var(--space-sm);
+  padding-bottom: var(--space-md);
+}
+/* 横向页头栏：返回 + 标题 + 操作（预约 / 技师列表） */
+.app .page-head--bar {
+  position: sticky; top: 0; z-index: var(--z-sticky);
+  display: flex; align-items: center; gap: var(--space-sm);
+  padding: var(--space-sm) var(--page-gutter);
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-rule);
+}
+/* 无下边框 + 卡片阴影 + 更高层级（商户动态 / 商户项目 / 商户评价） */
+.app .page-head--float { z-index: var(--z-sticky-nav); border-bottom: 0; box-shadow: var(--shadow-card); }
+/* 两端对齐（技师详情；原页无 gap） */
+.app .page-head--split { justify-content: space-between; gap: 0; }
+/* 绝对定位覆盖 hero（服务详情） */
+.app .page-head--overlay {
+  position: absolute; top: 0; left: 0; right: 0; z-index: var(--z-sticky);
+  display: flex; align-items: center; gap: var(--space-sm);
+  padding: var(--space-sm) var(--page-gutter);
+  background: none;
+}
+
 .tt-header { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md) var(--page-gutter); background: var(--color-accent-gradient); color: var(--color-ink-inverse); }
 .tt-header--hero { position: relative; padding: var(--space-md) var(--space-md) var(--space-xl); overflow: hidden; }
 /* 2026-11-17 收敛：技师端页头标题（7 页）与返回按钮（3 页）原先逐页各写一份，逐字相同，统一到此处 */

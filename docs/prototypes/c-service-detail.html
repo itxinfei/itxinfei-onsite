@@ -16,10 +16,6 @@
 body { background: var(--color-page-bg); }
 
 /* ============ 顶栏：返回 ============ */
-.page-head {
-  position: absolute; top: 0; left: 0; right: 0; z-index: var(--z-sticky);
-  display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter);
-}
 
 /* ============ 项目封面图 ============ */
 .cover {
@@ -184,7 +180,7 @@ body { background: var(--color-page-bg); }
   </div>
 
   <!-- 顶栏（浮于封面上） -->
-  <header class="page-head">
+  <header class="page-head page-head--overlay">
     <button class="head-back head-back--glass" type="button" aria-label="返回" data-tip="返回上一页">
       <svg class="icon" aria-hidden="true"><use href="#i-40"/></svg>
     </button>

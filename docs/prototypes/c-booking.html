@@ -16,11 +16,6 @@
 body { background: var(--color-page-bg); }
 
 /* ============ 顶栏：返回 + 确认订单 ============ */
-.page-head {
-  position: sticky; top: 0; z-index: var(--z-sticky);
-  display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter);
-  background: var(--color-paper); border-bottom: 1px solid var(--color-rule);
-}
 
 /* ============ Stepper 步骤指示器 ============ */
 .stepper { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-md) var(--space-md) 0; }
@@ -202,7 +197,7 @@ body { background: var(--color-page-bg); }
 <main class="app" aria-label="心飞到家预约下单页">
 
   <!-- A 顶栏：返回 + 确认订单 -->
-  <header class="page-head">
+  <header class="page-head page-head--bar">
     <button class="head-back" type="button" aria-label="返回" data-tip="返回修改上一步">
       <svg class="icon" aria-hidden="true"><use href="#i-40"/></svg>
     </button>

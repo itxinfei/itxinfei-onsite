@@ -16,7 +16,7 @@
 body { background: var(--color-page-bg); }
 
 /* 浅绿顶区（与消息/发现/我的一致：淡绿向下过渡到页面灰底） */
-.page-head { position: relative; height: var(--geo-page-head-h); padding: var(--space-sm) var(--page-gutter) var(--space-md); background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
+
 .head-top { display: flex; align-items: center; gap: var(--space-md); }
 .head-avatar { flex: none; width: 72px; height: 72px; border-radius: 50%; background: var(--color-accent-mid); display: grid; place-items: center; overflow: hidden; }
 .head-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -176,7 +176,7 @@ body { background: var(--color-page-bg); }
 </nav>
 
 <main class="app">
-  <header class="page-head">
+  <header class="page-head page-head--fixed">
     <div class="head-top">
       <span class="head-avatar" aria-hidden="true">
         <img class="head-avatar__img" src="assets/avatars/mine-avatar.jpg" alt="用户头像">

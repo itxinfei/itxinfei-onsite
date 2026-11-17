@@ -16,11 +16,6 @@
 body { background: var(--color-page-bg); }
 
 /* ============ 顶栏：返回 + 搜索 + 筛选 ============ */
-.page-head {
-  position: sticky; top: 0; z-index: var(--z-sticky);
-  display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter);
-  background: var(--color-paper); border-bottom: 1px solid var(--color-rule);
-}
 
 .search-box {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-xs);
@@ -184,7 +179,7 @@ body { background: var(--color-page-bg); }
 <main class="app app--bottom-lg" aria-label="心飞到家技师列表页">
 
   <!-- A 顶栏：返回 + 搜索框 + 筛选入口 -->
-  <header class="page-head">
+  <header class="page-head page-head--bar">
     <button class="head-back" type="button" aria-label="返回" data-tip="返回上一页">
       <svg class="icon" aria-hidden="true"><use href="#i-40"/></svg>
     </button>

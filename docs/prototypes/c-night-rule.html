@@ -18,8 +18,6 @@ body { background: var(--color-page-bg); }
 /* ============ 背景：下单页缩略示意（被遮罩压暗，非交互区） ============ */
 .bg-book { padding-bottom: var(--space-xl); }
 
-.page-head { position: relative; padding: var(--space-md) var(--page-gutter) 0; }
-
 /* 技师行 */
 .bg-tech { display: flex; align-items: center; gap: var(--space-sm); margin: var(--space-md) var(--page-gutter) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .bg-tech .avatar { width: 44px; height: 44px; overflow: hidden; }
@@ -150,7 +148,7 @@ hr.modal__div { margin: var(--space-sm) 0; border: 0; height: 1px; background: v
 
   <!-- 背景：预约下单页缩略示意（被遮罩压暗） -->
   <div class="bg-book" aria-hidden="true">
-    <header class="page-head">
+    <header class="page-head page-head--bare">
       <div class="head-row">
         <span class="head-back head-back--raised"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m14 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <h1 class="head-title">预约下单</h1>
