@@ -93,8 +93,52 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 
 ## 8. 现有共享组件清单（新增时先查是否已有）
 
-`app.css`：`.head-row`、`.head-back`（`--raised` / `--glass` / `--flush`）、`.head-title`（`--nowrap`）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`、`.proj-list` 系列、触控热区 `.head-back::after` 等。
+`app.css`：`.head-row`、`.head-back`（`--raised` / `--glass` / `--flush`）、`.head-title`（`--nowrap`）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`、`.proj-list` 系列（`--bleed` / `--flush` / `--tabbed`）、触控热区 `.head-back::after` 等。
 
 `pc.css`：`.page-head`、`.kpi`、`.kpi-tape`（`--6` + 四档响应式）、`.table` / `.table-wrap`、`.panel` / `.panel__body` / `.panel-head`、`.toast`、`.topbar`、`.nav`、`.statebox`。
 
 新增组件前先在这里登记，避免第二个来源。
+
+## 9. 尺寸刻度（全站唯一，页面禁止写绝对值）
+
+页面出现「这个按钮 34、那个 40，这个圆角 8、那个 10」的根因，是每个页面各自决定数值。下表是全站唯一刻度，超出即视为缺陷。
+
+| 类别 | 允许值 | 令牌 |
+|---|---|---|
+| 间距 / gap / padding / margin | 2 · 4 · 6 · 8 · 10 · 12 · 16 · 24 · 32 | `--space-3xs` 2 · `--space-2xs` 4 · `--space-tight` 6 · `--space-xs` 8 · `--space-snug` 10 · `--space-sm` 12 · `--space-md` 16 · `--space-lg` 24 · `--space-xl` 32 |
+| 字号 | 11 · 12 · 13 · 14 · 16 · 18 · 20 · 24 | `--text-2xs` 11 · `--text-xs` 12 · `--text-sm` 13 · `--text-md` 14 · `--text-base` 16 · `--text-lg` 18 · `--text-xl` 20 · `--text-2xl` 24 |
+| 圆角 | 6 · 8 · 12 · 20 · 999 | `--radius-2xs` 6 · `--radius-xs` 8 · `--radius-sm` 12 · `--radius-lg` 20 · `--radius-pill` 999 |
+| 控件高度 | 34 · 40 · 46 | `--control-h-sm` 34（卡内 CTA）· `--control-h` 40（标准按钮）· `--control-h-lg` 46（submit-bar / action-bar） |
+| 图标边长 | 16 · 20 · 24 | `--icon-sm` 16（正文内嵌）· `--icon-md` 20（列表项 / 输入框前）· `--icon-lg` 24（TabBar / 空态） |
+| 媒体块（封面 / 头像） | 36 · 40 · 44 · 56 · 64 · 72 · 90 | 按组件立 `--geo-*`，如 `--geo-proj-cover` 64 · `--geo-deal-cover` 90 · `--geo-profile-avatar` 56 |
+
+三条判定：
+
+1. **同类元素只允许一个值**。按钮高只在 34 / 40 / 46 里选，圆角只在 6 / 8 / 12 / 20 / 999 里选；同一页面同一类元素出现两个值 = 缺陷。
+2. **刻度不够用先在 `tokens.css` 立令牌**，再在共享层引用；禁止页面内直接写数值。立令牌要注明用途与来源，不做一页一个的一次性值。
+3. **单页专属几何**（逐像素对齐真机的一次性值）只能进 `--geo-<组件>-<部件>`，并在注释写明「对齐哪张真机图、原来是多少」。页面 `<style>` 里不许出现。
+
+## 10. 硬编码尺寸闸门（基线冻结，只降不升）
+
+审计第 4 项检查扫描页面 `<style>` 的 `font-size / width / height / min-* / max-* / padding* / margin* / gap* / border-radius / flex-basis`：
+
+- 值必须是 `var(...)`；放行 `0`、`1px` / `2px` 描边、`auto`、`100%`、`inherit`。
+- 与 `scripts/style-baseline.json` 的存量指纹比对，**新增一条即 ERROR**，报错行给出文件、行号、选择器与新值。
+- 共享层 `.css` 不参与——令牌本身就要写具体值。
+
+当前基线：**833 条 / 53 页**（2026-11-17 冻结）。清理掉一部分后刷新基线：
+
+```bash
+node scripts/audit-prototype-layout.mjs docs/prototypes --update-baseline
+```
+
+基线只许变小。数字变大 = 新增债务，必须回退，不许「先记上以后再说」。
+
+## 11. 交付前自查（改完 UI 逐条过，缺一条就不算完成）
+
+1. 本次新增/修改的尺寸，是不是全部 `var(--...)`？
+2. 同类元素是否与已有页面同尺寸、同圆角、同字号？（拿上一张卡、上一个按钮对照）
+3. 改共享组件时，是不是只动了共享文件，页面里没有同名覆盖？
+4. 有没有给 `getBoundingClientRect()` / `getComputedStyle()` 实测值，响应式是否测了断点两侧？
+5. 审计是否 `ERROR 0`？
+6. 有没有制造第二个来源——同一组件在别的页面又写了一份？

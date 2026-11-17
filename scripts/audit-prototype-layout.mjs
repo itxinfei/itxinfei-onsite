@@ -18,7 +18,7 @@
  *
  * 退出码：0 = 通过或有 WARN；1 = 有 ERROR（可接 CI / pre-commit）
  */
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { join, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -311,6 +311,57 @@ for (const rule of allRules) {
   const fx = (rule.decls.get('flex') ?? '').trim();
   if (/^(none|0|0\s+0|0\s+0\s+auto|0\s+0\s+[^ ]+)$/.test(fx)) continue;
   warns.push(`${rule.file}:${rule.line}  ${normAll} { flex } 缺 min-width:0：窄屏长文案会把兄弟按钮挤出容器`);
+}
+
+// D. 反魔法数字：页面 <style> 里的尺寸必须走 tokens.css 令牌
+//    存量一次性冻结在 scripts/style-baseline.json，之后「新增」一条即 ERROR。
+//    共享层（.css）不在此列——令牌定义本身就要写具体值。
+const SIZE_PROPS = /^(font-size|width|height|min-width|min-height|max-width|max-height|padding|padding-(top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end)|margin|margin-(top|right|bottom|left|inline|block)|gap|row-gap|column-gap|border-radius|flex-basis)$/;
+const SIZE_OK = new Set(['0', '0px', '1px', '2px', 'auto', '100%', 'inherit', 'initial', 'unset', 'none', 'fit-content', 'max-content', 'min-content']);
+const magicSigs = new Map(); // 指纹 -> {file,line,sel,prop,value}
+const magicByFile = new Map(); // file -> 条数
+for (const rule of allRules) {
+  if (!rule.file.endsWith('.html')) continue;
+  for (const [prop, value] of rule.decls) {
+    if (!SIZE_PROPS.test(prop)) continue;
+    if (!/\d(px|rem)/.test(value) || value.includes('var(')) continue;
+    if (SIZE_OK.has(value)) continue;
+    const px = value.match(/^(-?[0-9.]+)px$/);
+    if (px && Math.abs(parseFloat(px[1])) <= 2) continue; // 1–2px 描边/发丝线放行
+    for (const sel of rule.selectors) {
+      const sig = `${rule.file}~${sel.replace(/\s+/g, ' ').trim()}~${prop}~${value}`;
+      if (!magicSigs.has(sig)) magicSigs.set(sig, { file: rule.file, line: rule.line, sel: sel.trim(), prop, value });
+    }
+  }
+}
+// 按文件计数
+for (const info of magicSigs.values()) magicByFile.set(info.file, (magicByFile.get(info.file) ?? 0) + 1);
+const totalMagic = magicSigs.size;
+
+const BASELINE_PATH = join(SCRIPT_DIR, 'style-baseline.json');
+const updateBaseline = process.argv.includes('--update-baseline');
+let baselineSigs = null;
+if (existsSync(BASELINE_PATH)) {
+  baselineSigs = new Set(JSON.parse(readFileSync(BASELINE_PATH, 'utf8')).signatures ?? []);
+}
+if (updateBaseline) {
+  const payload = {
+    note: '页面硬编码尺寸基线：只许下降，不许上升。清理后运行 node scripts/audit-prototype-layout.mjs docs/prototypes --update-baseline 刷新。',
+    total: totalMagic,
+    perFile: Object.fromEntries([...magicByFile.entries()].sort((a, b) => b[1] - a[1])),
+    signatures: [...magicSigs.keys()],
+  };
+  writeFileSync(BASELINE_PATH, JSON.stringify(payload, null, 1) + '\n', 'utf8');
+  console.log(`已写入基线：${totalMagic} 条硬编码尺寸（${magicByFile.size} 个页面）→ ${relative(REPO_ROOT, BASELINE_PATH)}`);
+} else if (baselineSigs) {
+  const added = [...magicSigs.keys()].filter((s) => !baselineSigs.has(s));
+  for (const sig of added.slice(0, 20)) {
+    const i = magicSigs.get(sig);
+    errors.push(`${i.file}:${i.line}  ${i.sel} { ${i.prop}: ${i.value} }：新增硬编码尺寸，必须改用 tokens.css 令牌（间距 --space-* / 字号 --text-* / 圆角 --radius-* / 几何 --geo-*）`);
+  }
+  if (added.length > 20) errors.push(`……另有 ${added.length - 20} 条新增硬编码尺寸未列出`);
+} else {
+  warns.push('未找到 scripts/style-baseline.json：本次不校验硬编码尺寸，请先运行 --update-baseline 生成基线');
 }
 
 // ---------- 输出 ----------
