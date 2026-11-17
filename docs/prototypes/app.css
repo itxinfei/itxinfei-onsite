@@ -228,13 +228,14 @@ strong, b { font-weight: 600; }
  * 口径（对齐 09 §1.4.22 v1.47 拍板）：主/次按钮并排等宽各半；两侧 padding 一致 = --space-sm，
  * 否则 flex 等分后视觉仍不等宽；次按钮 8 字实宽 126px，390px 基准 content 130px 刚好容纳，
  * <=389px 纵向堆叠，任何视口不折行。 */
+.app:has(> .submit-bar), .app:has(> .action-bar) { display: flex; flex-direction: column; padding-bottom: var(--tabbar-h); }
+.app:has(> .submit-bar) > .page-body, .app:has(> .action-bar) > .page-body { flex: 1 1 auto; }
+
 .submit-bar, .action-bar {
-  display: flex; gap: var(--space-sm); margin: var(--space-sm) var(--page-gutter) 0;
-  padding: var(--space-sm);
+  display: flex; gap: var(--space-sm); margin: 0;
+  padding: var(--space-sm) var(--page-gutter);
   background: var(--color-paper);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-pin);
+  border-top: 1px solid var(--color-rule);
 }
 .submit-bar .btn, .action-bar .btn {
   flex: 1 1 0; min-width: 0; min-height: 46px;

@@ -97,6 +97,8 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 
 **2026-11-17 第 146 批（C 端补充页）**：`.chips`（标签组容器：`display:flex` + `flex-wrap:wrap` + `--space-xs` 间距，配合既有 `.chip` 用于搜索页最近搜索 / 热门搜索；**页面禁再自写 wrap 容器或 `flex-wrap`**）。本批其余部分零新增共享件（我的评价 / 我的收藏全部由 `.card` / `.list-group` / `.list-row` / `.tag` / `.rule` / `.page-body` 拼装；搜索页搜索框直接复用 `.input`，不另立搜索框组件）。
 
+**2026-11-17 第 147 批（底部操作栏几何定版）**：`.submit-bar` / `.action-bar` 由「悬浮白卡」改为**全宽出血条**——`margin: 0`、`padding: var(--space-sm) var(--page-gutter)`、只留 `border-top: 1px var(--color-rule)`，删 `border-radius` 与 `box-shadow: --shadow-pin`。改因：旧写法外 `margin` 12 + 内 `padding` 12 双缩进，按钮比内容卡片再窄 13px（用户报「联系客服外边距很大」），且短内容页底栏悬空（bar 底 675 / tabbar 顶 700 露 25px 灰缝）。配套两条结构规则：`.app:has(> .submit-bar)`（或 `> .action-bar`）＝ `flex column` + `padding-bottom: var(--tabbar-h)`，其 `> .page-body` ＝ `flex: 1 1 auto`——底栏永远贴 tabbar 顶，内容少也不悬空。实测 10 个 submit-bar 页 + c-confirm 的 action-bar：bar 186..576 全宽、按钮左 **198** 右 **564**（＝内容卡片左右缘）、双按钮 177/177、单按钮 366、滚到底 bar 底 749 ＝ tabbar 顶 749 零缝。**页面禁再自写底栏**（`.foot-bar` / `.bottom-bar` 之类），一律用 `.submit-bar`；页内不得给底栏写 margin / padding / 圆角。
+
 `pc.css`：`.page-head`、`.kpi`、`.kpi-tape`（`--6` + 四档响应式）、`.table` / `.table-wrap`、`.panel` / `.panel__body` / `.panel-head`、`.toast`、`.topbar`、`.nav`、`.statebox`。
 
 新增组件前先在这里登记，避免第二个来源。
