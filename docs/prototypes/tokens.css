@@ -176,6 +176,7 @@
   --geo-guarantee-gap: 8px;       /* 简介→服务保障间距（原 16） */
   --geo-tabs-gap: 11px;           /* 保障条→项目 Tab 间距（原 16） */
   --geo-proj-list-gap: 10px;      /* 项目 Tab→首张横卡间距（原 12） */
+  --geo-linked-order-cover: 52px;  /* 投诉页关联订单卡封面（52，页面私有组件） */
       --geo-discover-cover: 175px;    /* 发现首卡封面高（原 195），真机 66–241 */
   --geo-message-empty-gap: 185px; /* 消息空态上留白（原 96），使文案落在 y=454 */
   --tabbar-h: 75px;               /* TabBar 实测渲染高度（headless 430×932），底部 fixed/sticky 操作栏让位用 */

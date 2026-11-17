@@ -27,29 +27,8 @@ body { background: var(--color-page-bg); }
 
 /* 订单卡列表 */
 .order-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter) var(--space-xl); }
-.order-card { padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-.order-card__top { display: flex; align-items: center; gap: var(--space-sm); }
-.order-card__cover { position: relative; flex: none; width: 56px; height: 56px; border-radius: var(--radius-sm); overflow: hidden; background: var(--color-accent-soft); }
-.order-card__cover img { width: 100%; height: 100%; object-fit: cover; }
-.order-card__head { flex: 1; min-width: 0; }
-.order-card__name { font-size: var(--text-md); font-weight: 700; color: var(--color-ink-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.order-card__tech { margin-top: var(--space-3xs); display: flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
-.order-card__tech .avatar--sm { width: 20px; height: 20px; font-size: var(--text-2xs); }
-.order-card__status { flex: none; }
-.order-card__meta { margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--color-rule); display: flex; flex-direction: column; gap: var(--space-2xs); }
-.meta-row { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); }
-.meta-row .meta-label { flex: none; color: var(--color-muted); }
-.meta-row .meta-val { min-width: 0; margin-left: auto; text-align: right; color: var(--color-ink); }
-.meta-row .meta-val.is-num { font-family: var(--font-num); font-weight: 600; color: var(--color-alert); }
-.order-card__foot { margin-top: var(--space-sm); display: flex; align-items: center; gap: var(--space-sm); }
-.order-card__foot .btn { flex: 1; }
 
 /* 状态标签（09 §2.9：待付款橙 / 进行中蓝 / 待确认绿 / 已完成绿 / 退款红） */
-.tag--pay { background: var(--color-warn-soft); color: var(--color-warn-text); }
-.tag--doing { background: var(--color-icon-blue-bg); color: color-mix(in oklab, var(--color-icon-blue) 45%, var(--color-ink)); }
-.tag--confirm { background: var(--color-success-soft); color: var(--color-success-text); }
-.tag--done { background: var(--color-success-soft); color: var(--color-success-text); }
-.tag--refund { background: var(--color-alert-soft); color: var(--color-alert-text); }
 
 /* 空态 */
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-2xl) var(--page-gutter); color: var(--color-muted); }
@@ -175,6 +154,7 @@ body { background: var(--color-page-bg); }
   <section class="order-list" aria-label="订单列表">
 
     <!-- 待付款（态 0） -->
+    <!-- @order-card {"key":"pay","img":"assets/deals/deal-tuina.jpg","alt":"中式全身推拿","name":"中式全身推拿","avatar":"张","tech":"张师傅 · 90 分钟","tag":"pay","status":"待付款","time":"10-27 14:30","no":"XF202610260001","amountLabel":"应付金额","amount":"¥226","b1v":"quiet","b1tip":"取消订单需在待支付状态","b1t":"取消","b2v":"primary","b2tip":"待付款订单：立即支付（M1 为 Mock 支付）","b2t":"立即支付"} -->
     <article class="order-card" data-key="pay">
       <div class="order-card__top">
         <div class="order-card__cover"><img src="assets/deals/deal-tuina.jpg" alt="中式全身推拿"></div>
@@ -196,8 +176,10 @@ body { background: var(--color-page-bg); }
         <button class="btn btn--primary" type="button" data-tip="待付款订单：立即支付（M1 为 Mock 支付）">立即支付</button>
       </div>
     </article>
+    <!-- /@order-card -->
 
     <!-- 进行中 · 技师出发（态 3） -->
+    <!-- @order-card {"key":"doing","img":"assets/deals/deal-shoulder.jpg","alt":"肩颈疏通","name":"肩颈疏通","avatar":"李","tech":"李师傅 · 60 分钟","tag":"doing","status":"进行中","time":"10-26 19:00","no":"XF202610250007","amountLabel":"实付金额","amount":"¥166","b1v":"quiet","b1tip":"查看技师实时位置与履约进度","b1t":"查看进度","b2v":"primary","b2tip":"联系技师（虚拟号拨号）","b2t":"联系技师"} -->
     <article class="order-card" data-key="doing">
       <div class="order-card__top">
         <div class="order-card__cover"><img src="assets/deals/deal-shoulder.jpg" alt="肩颈疏通"></div>
@@ -219,8 +201,10 @@ body { background: var(--color-page-bg); }
         <button class="btn btn--primary" type="button" data-tip="联系技师（虚拟号拨号）">联系技师</button>
       </div>
     </article>
+    <!-- /@order-card -->
 
     <!-- 进行中 · 服务中（态 5） -->
+    <!-- @order-card {"key":"doing","img":"assets/deals/deal-thai.jpg","alt":"泰式 SPA","name":"泰式 SPA","avatar":"王","tech":"王师傅 · 120 分钟","tag":"doing","status":"进行中","time":"10-25 20:00","no":"XF202610240013","amountLabel":"实付金额","amount":"¥398","b1v":"quiet","b1tip":"服务中可发起加钟（态 5 加钟入口）","b1t":"加钟","b2v":"primary","b2tip":"联系技师（虚拟号拨号）","b2t":"联系技师"} -->
     <article class="order-card" data-key="doing">
       <div class="order-card__top">
         <div class="order-card__cover"><img src="assets/deals/deal-thai.jpg" alt="泰式 SPA"></div>
@@ -242,8 +226,10 @@ body { background: var(--color-page-bg); }
         <button class="btn btn--primary" type="button" data-tip="联系技师（虚拟号拨号）">联系技师</button>
       </div>
     </article>
+    <!-- /@order-card -->
 
     <!-- 待确认（态 6 · G9 验收双确认） -->
+    <!-- @order-card {"key":"confirm","img":"assets/deals/deal-head.jpg","alt":"沉浸式头部减压","name":"沉浸式头部减压","avatar":"陈","tech":"陈师傅 · 80 分钟","tag":"confirm","status":"待确认","time":"10-24 21:00","no":"XF202610230021","amountLabel":"实付金额","amount":"¥298","b1v":"primary","b1tip":"态 6 阶段一：确认开始验收（confirm-start，6→6a，08 §2.5）","b1t":"确认验收","b2v":"quiet","b2tip":"态 6 可申请退款（refund-apply）","b2t":"申请退款"} -->
     <article class="order-card" data-key="confirm">
       <div class="order-card__top">
         <div class="order-card__cover"><img src="assets/deals/deal-head.jpg" alt="沉浸式头部减压"></div>
@@ -265,8 +251,10 @@ body { background: var(--color-page-bg); }
         <button class="btn btn--quiet" type="button" data-tip="态 6 可申请退款（refund-apply）">申请退款</button>
       </div>
     </article>
+    <!-- /@order-card -->
 
     <!-- 退款（态 10 退款中） -->
+    <!-- @order-card {"key":"refund","img":"assets/deals/deal-spine.jpg","alt":"脊柱舒压","name":"脊柱舒压","avatar":"赵","tech":"赵师傅 · 60 分钟","tag":"refund","status":"退款中","time":"10-22 18:30","no":"XF202610210032","amountLabel":"退款金额","amount":"¥180.80","b1v":"quiet","b1tip":"查看退款审核与打款进度","b1t":"查看进度","b2v":"primary","b2tip":"退款处理中，请耐心等待审核","b2t":"联系客服"} -->
     <article class="order-card" data-key="refund">
       <div class="order-card__top">
         <div class="order-card__cover"><img src="assets/deals/deal-spine.jpg" alt="脊柱舒压"></div>
@@ -288,6 +276,7 @@ body { background: var(--color-page-bg); }
         <button class="btn btn--primary" type="button" data-tip="退款处理中，请耐心等待审核">联系客服</button>
       </div>
     </article>
+    <!-- /@order-card -->
 
     <!-- 空态（退款 Tab 无更多记录时展示） -->
     <div class="empty-state" data-key="empty" hidden>

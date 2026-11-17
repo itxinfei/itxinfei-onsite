@@ -1,0 +1,21 @@
+<article class="order-card" data-key="{{key}}">
+  <div class="order-card__top">
+    <div class="order-card__cover"><img src="{{img}}" alt="{{alt}}"></div>
+    <div class="order-card__head">
+      <p class="order-card__name">{{name}}</p>
+      <p class="order-card__tech">
+        <span class="avatar avatar--sm" aria-hidden="true">{{avatar}}</span>{{tech}}
+      </p>
+    </div>
+    <span class="tag tag--{{tag}} order-card__status">{{status}}</span>
+  </div>
+  <div class="order-card__meta">
+    <div class="meta-row"><span class="meta-label">预约时间</span><span class="meta-val">{{time}}</span></div>
+    <div class="meta-row"><span class="meta-label">订单号</span><span class="meta-val">{{no}}</span></div>
+    <div class="meta-row"><span class="meta-label">{{amountLabel}}</span><span class="meta-val is-num">{{amount}}</span></div>
+  </div>
+  <div class="order-card__foot">
+    <button class="btn btn--{{b1v}}" type="button" data-tip="{{b1tip}}">{{b1t}}</button>
+    <button class="btn btn--{{b2v}}" type="button" data-tip="{{b2tip}}">{{b2t}}</button>
+  </div>
+</article>

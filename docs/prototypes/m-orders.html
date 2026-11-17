@@ -33,12 +33,12 @@
 .table .td-amount { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-ink); }
 
 /* 状态标签配色 */
-.tag--pending { background: var(--color-warn-soft); color: var(--color-warn-text); }
-.tag--dispatch { background: var(--color-alert-soft); color: var(--color-alert-text); }
-.tag--service { background: var(--color-accent-soft); color: var(--color-accent-ink); }
-.tag--confirm { background: var(--color-accent-mid); color: var(--color-accent-ink); }
-.tag--done { background: var(--color-success-soft); color: var(--color-success-text); }
-.tag--refund { background: var(--color-alert-soft); color: var(--color-alert-text); }
+.m-tag--pending { background: var(--color-warn-soft); color: var(--color-warn-text); }
+.m-tag--dispatch { background: var(--color-alert-soft); color: var(--color-alert-text); }
+.m-tag--service { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.m-tag--confirm { background: var(--color-accent-mid); color: var(--color-accent-ink); }
+.m-tag--done { background: var(--color-success-soft); color: var(--color-success-text); }
+.m-tag--refund { background: var(--color-alert-soft); color: var(--color-alert-text); }
 
 /* 分页 */
 .pagination { display: flex; align-items: center; justify-content: space-between; padding: var(--space-sm) var(--space-md); font-size: var(--text-xs); color: var(--color-muted); }
@@ -332,7 +332,7 @@
               <td>全身推拿 90min</td>
               <td>未派单</td>
               <td class="td-amount">¥248</td>
-              <td><span class="tag tag--dispatch">待派单</span></td>
+              <td><span class="tag m-tag--dispatch">待派单</span></td>
               <td><div class="td-actions"><button class="btn btn--sm btn--primary" type="button" data-tip="打开订单详情抽屉，选择技师派单">派单</button></div></td>
             </tr>
             <tr>
@@ -342,7 +342,7 @@
               <td>肩颈推拿 60min</td>
               <td>王师傅</td>
               <td class="td-amount">¥168</td>
-              <td><span class="tag tag--dispatch">待派单</span></td>
+              <td><span class="tag m-tag--dispatch">待派单</span></td>
               <td><div class="td-actions"><button class="btn btn--sm btn--primary" type="button" data-tip="打开订单详情抽屉，选择技师派单">派单</button></div></td>
             </tr>
             <tr>
@@ -352,7 +352,7 @@
               <td>足疗 45min</td>
               <td>李师傅</td>
               <td class="td-amount">¥128</td>
-              <td><span class="tag tag--service">已派单</span></td>
+              <td><span class="tag m-tag--service">已派单</span></td>
               <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="催促技师尽快出发">催单</button><button class="btn btn--sm" type="button" data-tip="打开订单详情抽屉">详情</button></div></td>
             </tr>
             <tr>
@@ -362,7 +362,7 @@
               <td>全身推拿 90min</td>
               <td>王师傅</td>
               <td class="td-amount">¥248</td>
-              <td><span class="tag tag--service">技师出发</span></td>
+              <td><span class="tag m-tag--service">技师出发</span></td>
               <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="催促技师尽快到达">催单</button><button class="btn btn--sm" type="button" data-tip="打开订单详情抽屉">详情</button></div></td>
             </tr>
             <tr>
@@ -372,7 +372,7 @@
               <td>肩颈推拿 60min</td>
               <td>赵师傅</td>
               <td class="td-amount">¥168</td>
-              <td><span class="tag tag--service">服务中</span></td>
+              <td><span class="tag m-tag--service">服务中</span></td>
               <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="打开订单详情抽屉，查看技师位置">详情</button></div></td>
             </tr>
             <tr>
@@ -382,7 +382,7 @@
               <td>全身推拿 90min</td>
               <td>李师傅</td>
               <td class="td-amount">¥248</td>
-              <td><span class="tag tag--confirm">待用户确认</span></td>
+              <td><span class="tag m-tag--confirm">待用户确认</span></td>
               <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="打开订单详情抽屉，查看待确认状态">详情</button></div></td>
             </tr>
             <tr>
@@ -392,7 +392,7 @@
               <td>足疗 45min</td>
               <td>王师傅</td>
               <td class="td-amount">¥128</td>
-              <td><span class="tag tag--done">已完成</span></td>
+              <td><span class="tag m-tag--done">已完成</span></td>
               <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="打开订单详情抽屉">详情</button></div></td>
             </tr>
             <tr>
@@ -402,7 +402,7 @@
               <td>肩颈推拿 60min</td>
               <td>—</td>
               <td class="td-amount">¥168</td>
-              <td><span class="tag tag--refund">退款中</span></td>
+              <td><span class="tag m-tag--refund">退款中</span></td>
               <td><div class="td-actions"><button class="btn btn--sm" type="button" data-tip="打开退款审批弹窗">审批</button></div></td>
             </tr>
           </tbody>
@@ -429,7 +429,7 @@
 <aside class="drawer" id="drawer" role="dialog" aria-labelledby="drawer-title" aria-modal="true">
   <div class="drawer__head">
     <h2 id="drawer-title">XF202611090001</h2>
-    <span class="tag tag--dispatch">待派单</span>
+    <span class="tag m-tag--dispatch">待派单</span>
     <button class="drawer__close" type="button" onclick="closeDrawer()" aria-label="关闭抽屉">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>

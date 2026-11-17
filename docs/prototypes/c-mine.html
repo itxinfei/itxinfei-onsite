@@ -49,7 +49,7 @@ body { background: var(--color-page-bg); }
 .btn--topup { background: var(--color-accent); border-color: transparent; color: var(--color-on-accent); font-weight: 600; white-space: nowrap; }
 
 /* 订单卡 */
-.order-card { margin: var(--space-xs) var(--page-gutter) 0; padding: var(--space-sm); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.order-entry { margin: var(--space-xs) var(--page-gutter) 0; padding: var(--space-sm); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .order-head { display: flex; align-items: center; }
 .order-head h2 { font-size: var(--text-lg); font-weight: 700; }
 .order-states { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); margin-top: var(--space-sm); }
@@ -220,7 +220,7 @@ body { background: var(--color-page-bg); }
     </div>
   </section>
 
-  <section class="order-card" aria-label="我的订单">
+  <section class="order-entry" aria-label="我的订单">
     <div class="order-head">
       <h2>我的订单</h2>
       <button class="asset-more" type="button" data-page="c-order-list.html">更多 ›</button>
