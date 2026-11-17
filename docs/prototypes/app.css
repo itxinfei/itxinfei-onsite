@@ -485,7 +485,7 @@ strong, b { font-weight: 600; }
 .search-bar__city::after, .search-bar__btn::after, .head-clear::after,
 .head-manage::after, .news-link::after, .modal__close::after, .demo-btn::after,
 .tab-btn::after, .upload-tile__del::after, .hero__close::after, .hero__back::after,
-.hero__feed::after, .profile__fav::after, .agreement a::after, .agree a::after { content: ""; position: absolute; border-radius: inherit; }
+.hero__feed::after, .profile__fav::after, .agreement a::after { content: ""; position: absolute; border-radius: inherit; }
 .service-card__book::after { inset: -6px; }
 .tt-back::after, .tt-search::after, .hero__close::after { inset: -4px; }
 .hero__back::after { inset: -3px; }
@@ -504,8 +504,8 @@ strong, b { font-weight: 600; }
 .modal__close::after { inset: -7px; }
 .demo-btn::after { inset: -7px; }
 .tab-btn::after { inset: -5px 0; }
-.agreement a, .agree a { position: relative; }
-.agreement a::after, .agree a::after { inset: -13px 0; }
+.agreement a { position: relative; }
+.agreement a::after { inset: -13px 0; }
 /* 扩展名单（第三批）：列表排序/排班/技师工作台/预约页承诺条款 */
 .stage__link, .sort-item, .month-bar__btn, .month-bar__today, .head-share,
 .profile__follow, .cta-btn, .search-entry, .tt-header__filter, .tt-refresh,

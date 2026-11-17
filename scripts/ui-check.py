@@ -261,6 +261,8 @@ SHARED_CLASSES = [
     "search-entry", "search-entry__near", "search-bar", "search-bar__city", "search-bar__divider", "search-bar__icon", "search-bar__input", "search-bar__btn", "chip--lg", "chip--more", "chips--scroll", "head-icon",
     # 第 158 批（更多/全部小链接归一）
     "link-more", "gift__more", "proj-more__link", "stage__link",
+    # 第 159 批（页头小钮语义类登记：页面定义已删净，仅热区锚点引用）
+    "head-demo", "head-manage", "head-clear", "head-share", "link-more--warm",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
