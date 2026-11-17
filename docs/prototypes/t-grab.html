@@ -15,7 +15,6 @@
 body { background: var(--color-page-bg); }
 
 /* 顶栏 */
-.tt-header h1 { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.01em; }
 .tt-online { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 26px; padding: 0 var(--space-xs); border-radius: var(--radius-pill); background: var(--color-ink-inverse); color: var(--color-accent-ink); font-size: var(--text-2xs); font-weight: 700; }
 .tt-online i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
 
@@ -154,7 +153,7 @@ body { background: var(--color-page-bg); }
 
 <main class="app" aria-label="抢单池">
   <header class="tt-header" data-enter>
-    <h1>抢单池</h1>
+    <h1 class="tt-header__title">抢单池</h1>
     <span class="tt-online"><i></i>在线接单</span>
     <span class="spacer"></span>
     <button class="tt-refresh tt-action" type="button" data-tip="刷新抢单池（拉取最新可抢订单）">

@@ -290,6 +290,8 @@ SHARED_CLASSES = [
     # step-track__item 是 BEM 元素（双下划线），不构成 -item 结构后缀，正常登记；
     # timeline-card 结尾为 -card，由 check_manifest_drift 按踩坑①排除，不登记
     "step-track__item",
+    # 第 172 批（内容分区基类 + 卡片修饰 / 页头标题统一）
+    "section", "section--panel",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，

@@ -17,7 +17,6 @@ body { background: var(--color-page-bg); }
 
 /* 顶栏 */
 
-.section { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 
 /* 订单摘要 */
 .summary-top { margin-top: var(--space-sm); display: flex; align-items: center; gap: var(--space-sm); }
@@ -170,7 +169,7 @@ body { background: var(--color-page-bg); }
   <!-- /@page-head -->
 
   <!-- 订单摘要 -->
-  <section class="section" aria-label="关联订单">
+  <section class="section section--panel" aria-label="关联订单">
     <p class="sec-label">关联订单</p>
     <div class="summary-top">
       <div class="summary-cover"><img src="assets/deals/deal-tuina.jpg" alt="中式推拿"></div>
@@ -187,7 +186,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 预计可退试算 -->
-  <section class="section" aria-label="预计可退试算">
+  <section class="section section--panel" aria-label="预计可退试算">
     <p class="sec-label">预计可退 <span class="sec-hint">实时试算</span></p>
     <div class="refund-amount">
       <p class="refund-amount__num"><small>¥</small>180.80</p>
@@ -208,7 +207,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 审批分级四档 -->
-  <section class="section" aria-label="审批分级">
+  <section class="section section--panel" aria-label="审批分级">
     <p class="sec-label">审批分级 <span class="sec-hint">按退款金额</span></p>
     <div class="tier-list">
       <div class="tier-item is-now">
@@ -235,7 +234,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 退款原因 -->
-  <section class="section" aria-label="退款原因">
+  <section class="section section--panel" aria-label="退款原因">
     <p class="sec-label">退款原因 <span class="req">*</span></p>
     <div class="reason-grid" data-reasons>
       <button class="chip" type="button" data-tip="退款原因单选：服务时长不足（14 sys_dict.refund_reason id90）" aria-pressed="false">服务时长不足</button>
@@ -251,7 +250,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 举证上传（选填） -->
-  <section class="section" aria-label="举证上传">
+  <section class="section section--panel" aria-label="举证上传">
     <p class="sec-label">举证上传 <span class="sec-hint">选填 · 最多 9 张</span></p>
     <div class="upload-grid">
       <button class="upload-tile upload-tile--add" type="button" aria-label="上传举证图片（JPG/PNG，单张 ≤10MB）" data-tip="上传举证图片（JPG/PNG，单张 ≤10MB）">

@@ -17,7 +17,6 @@ body { background: var(--color-page-bg); }
 
 /* 顶栏 */
 
-.section { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .sec-hint { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); }
 
 /* 总体评分 */
@@ -158,7 +157,7 @@ body { background: var(--color-page-bg); }
   <!-- /@page-head -->
 
   <!-- 总体评分 -->
-  <section class="section" aria-label="总体评分">
+  <section class="section section--panel" aria-label="总体评分">
     <p class="sec-label">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
       总体评分
@@ -177,7 +176,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 分项评分 -->
-  <section class="section" aria-label="分项评分">
+  <section class="section section--panel" aria-label="分项评分">
     <p class="sec-label">分项评分</p>
     <div class="score-list">
       <div class="score-row">
@@ -217,7 +216,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 标签多选 -->
-  <section class="section" aria-label="评价标签">
+  <section class="section section--panel" aria-label="评价标签">
     <p class="sec-label">评价标签 <span class="sec-hint">可多选</span></p>
     <div class="tag-grid" data-tags>
       <button class="chip" type="button" data-tip="标签多选：手法专业" aria-pressed="true">手法专业</button>
@@ -232,7 +231,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 图文评价上传 -->
-  <section class="section" aria-label="图文评价">
+  <section class="section section--panel" aria-label="图文评价">
     <p class="sec-label">图文评价 <span class="sec-hint">选填</span></p>
     <div class="upload-grid upload-grid--loose">
       <div class="upload-tile">
@@ -258,7 +257,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 匿名评价开关 -->
-  <section class="section" aria-label="匿名评价">
+  <section class="section section--panel" aria-label="匿名评价">
     <div class="anon-row">
       <div class="anon-text">
         <p>匿名评价</p>

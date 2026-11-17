@@ -17,7 +17,6 @@ body { background: var(--color-page-bg); }
 
 /* 顶栏 */
 
-.section { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 
 /* 关联订单卡 */
 .linked-order { margin-top: var(--space-sm); display: flex; align-items: center; gap: var(--space-sm); }
@@ -195,7 +194,7 @@ body { background: var(--color-page-bg); }
   <!-- /@page-head -->
 
   <!-- 关联订单卡 -->
-  <section class="section" aria-label="关联订单">
+  <section class="section section--panel" aria-label="关联订单">
     <p class="sec-label">关联订单 <span class="sec-hint">自动带入</span></p>
     <div class="linked-order">
       <div class="linked-order__cover"><img src="assets/deals/deal-spine.jpg" alt="脊柱舒压"></div>
@@ -210,7 +209,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 投诉类型单选 -->
-  <section class="section" aria-label="投诉类型">
+  <section class="section section--panel" aria-label="投诉类型">
     <p class="sec-label">投诉类型 <span class="req">*</span></p>
     <div class="type-list" data-types>
       <button class="type-row" type="button" data-type="1" aria-pressed="false">
@@ -242,7 +241,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 问题描述 -->
-  <section class="section" aria-label="问题描述">
+  <section class="section section--panel" aria-label="问题描述">
     <p class="sec-label">问题描述 <span class="req">*</span></p>
     <div class="desc-area">
       <textarea class="input" id="descText" placeholder="请描述具体情况，便于我们更快定位并处理您的问题…"></textarea>
@@ -254,7 +253,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 举证附件 -->
-  <section class="section" aria-label="举证附件">
+  <section class="section section--panel" aria-label="举证附件">
     <p class="sec-label">举证附件 <span class="sec-hint">最多 9 张 · JPG/PNG ≤10MB</span></p>
     <div class="upload-grid" data-uploads>
       <div class="upload-tile">
