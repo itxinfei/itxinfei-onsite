@@ -77,6 +77,7 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
    - 变体（同一组件不同外观/尺寸）→ 基础规则 + 修饰类，逐页挂类。
    - 同名不同义（如 `.timeline` 有的只是 `margin-top`、有的是 flex 容器）→ **禁止合并**，先改名再谈收敛。
 4. 改完跑审计 + 逐页实测，两者都过才算完成。
+5. **结构也要单源**：组件在 ≥2 页出现且 DOM 结构一致时，把结构写进 `_partials/<组件>.html`，页面只留成对 marker，`node scripts/build-prototypes.mjs` 展开；`--check` 必须 exit 0。只搬 CSS 不搬结构 = 半成品，下次改布局仍要逐页改。
 
 ## 7. 反面案例（真实发生过，别重犯）
 
@@ -88,6 +89,9 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 | `.toast` 的 `bottom` 冲突漏报 | 把 `bottom` 当成纯热区属性排除在比较之外 | 排除属性只能排除 `content` 这类非布局属性 |
 | `.timeline` 5 页 5 种写法 | 同名不同义：有的是容器，有的只是间距 | 合并前先验语义，不能看名字相同就合并 |
 | 同一按钮 34/36/38 三种尺寸 | 每页各写一份，没有共享组件 | 尺寸只允许一处定义 |
+| `.order-card` 三页三种东西（订单卡 / 我的订单入口卡 / 关联订单小卡） | 同名不同义，且都没定义在共享层 | 上移前先按语义拆名：`.order-card` / `.order-entry` / `.linked-order` |
+| 评价卡两页两套版式（头像 40 vs 32，日期位置不同） | 只统一了类名，没统一版式 | 「同名」不等于「同款」；先定版式再谈复用 |
+| 页头/项目卡/订单卡/评价卡 CSS 早已共享，页面仍在手抄结构 | 组件化只到 CSS 层，HTML 结构仍靠人复制 | **样式与结构都要单源**：结构进 `_partials`，用 marker 生成 |
 
 ## 8. 现有共享组件清单（新增时先查是否已有）
 
@@ -100,6 +104,10 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 **2026-11-17 第 147 批（底部操作栏几何定版）**：`.submit-bar` / `.action-bar` 由「悬浮白卡」改为**全宽出血条**——`margin: 0`、`padding: var(--space-sm) var(--page-gutter)`、只留 `border-top: 1px var(--color-rule)`，删 `border-radius` 与 `box-shadow: --shadow-pin`。改因：旧写法外 `margin` 12 + 内 `padding` 12 双缩进，按钮比内容卡片再窄 13px（用户报「联系客服外边距很大」），且短内容页底栏悬空（bar 底 675 / tabbar 顶 700 露 25px 灰缝）。配套两条结构规则：`.app:has(> .submit-bar)`（或 `> .action-bar`）＝ `flex column` + `padding-bottom: var(--tabbar-h)`，其 `> .page-body` ＝ `flex: 1 1 auto`——底栏永远贴 tabbar 顶，内容少也不悬空。实测 10 个 submit-bar 页 + c-confirm 的 action-bar：bar 186..576 全宽、按钮左 **198** 右 **564**（＝内容卡片左右缘）、双按钮 177/177、单按钮 366、滚到底 bar 底 749 ＝ tabbar 顶 749 零缝。
 **2026-11-17 第 148 批（组件模板机制 · 结构单一来源）**：新增 `docs/prototypes/_partials/` 模板目录（首批 `proj-row-list.html` / `proj-row-deal.html`）+ `scripts/build-prototypes.mjs`。页面不再手写组件结构，改为**成对 marker**：上一行 `<!-- @proj-row-list {参数 JSON} -->`，下一行由脚本生成的结构，再下一行 `<!-- /@proj-row-list -->`。改组件 = 改一份模板 + `node scripts/build-prototypes.mjs` 展开：13 张项目卡（c-home 5 / c-merchant-projects 6 / c-merchant-detail 2）一次同步。`--check` 已挂进 `scripts/ui-lint.sh` 第 4 步，两类漂移阻断：① marker 区块与模板不一致（有人手改了展开结果）；② marker 之外出现组件结构（有人手抄一张新卡）。实测：手改一张卡的名称 → exit 1，build 复原 → exit 0；marker 外插一张手抄卡 → exit 1；迁移前后 13 卡几何全等（366×110 / 封面 90 / 按钮 72×34）。
 **页面禁再自写底栏**（`.foot-bar` / `.bottom-bar` 之类），一律用 `.submit-bar`；页内不得给底栏写 margin / padding / 圆角。
+
+**2026-11-17 第 149 批（订单卡上移 + 同名异义分离）**：`.order-card`（`__top` / `__cover` 56 / `__head` / `__name` / `__tech` / `__status` / `__meta` / `__foot`）与 `.meta-row`（`__label` / `__value`——实际子项名以 app.css 为准）、`.tag--pay` / `--doing` / `--confirm` / `--done` / `--refund` 由页面私有 21 条规则上移 `app.css`，模板 `_partials/order-card.html`（5 张卡一次生成，迁移前后 0 差异）。同批拆掉三处**同名异义**：`c-mine` 的"我的订单"入口卡改 `.order-entry`、`c-complaint` 的"关联订单"小卡改 `.linked-order`（封面 52 走 `--geo-linked-order-cover`）、`m-orders` 商户端状态标签改 `.m-tag--*`（商户端 confirm 是 `--color-accent-mid`，与 C 端 `success-soft` 不是一套）。删 `c-confirm` 页面 4 条 `.meta-row` 定义改用共享层（is-num 字重 700→600）。审计 `ERROR 0 · WARN 102`。
+**2026-11-17 第 150 批（页头模板化）**：`build-prototypes.mjs` 的 `renderTemplate` 增加 `{{{key}}}` **原始插值**（先存 raw 数组 + `\u0000N\u0000` 占位，最后回填，不转义），供属性段与图标片段使用；`{{key}}` 仍转义。新增两个模板：`_partials/page-head.html`（标准页头：`head-row` + back + title + 可选 action，参数 `title` / `titleMod` / `backAttr` / `actionIcon` / `actionText` / `actionAttr`，**19 页**迁移）与 `_partials/page-head-bar.html`（`--bar` / `--bar --float` 平铺页头：back + title + 可选 `head-sub`，参数 `mods` / `backIcon` / `backLabel` / `backAttr` / `title` / `sub`，**4 页**迁移）。实测五页（c-address / c-favorites / c-complaint / c-order-list / c-settings）back 均 198,52,36×36、title 246,58 字重 800 字号 20、action 490,54,74×32；bar 四页 back 198,48,36×36、sub 右对齐。**剩余 `--soft`（含 tabs / search 容器）、`--tall`、`--fixed`（c-mine 个人头部）、`--overlay`、`--split`（带分享钮）、`--bar` + 搜索框（c-therapist-list）属不同头部形态，不并入上述两模板。**
+**2026-11-17 第 151 批（评价卡统一）**：`.review-card` 原在 `c-merchant-reviews` 与 `c-therapist-detail` 各写一套（头像 40 vs 32、姓名 14·700 vs 12·600、日期右对齐 vs 独占一行、星级 14 vs 13、标签两套），现统一为单一来源：头像 `--control-h` 40 圆（图片走 `img`、文字走居中字）、姓名 14·700、日期 12 右对齐、星级 `--icon-sm`、正文 14、标签 `.review-card__tag`。容器 `.review-list`（只定义纵向 + `--space-sm` 间距，**不带 padding**）+ 修饰 `.review-list--page`（`--space-md` / `--page-gutter` / 顶 0，用于直接挂在 `.app` 下的页）。模板 `_partials/review-card.html`（7 张卡：商户 4 / 技师 3，参数 `avatarImg` / `avatarAlt` / `avatarText` / `name` / `time` / `starsAttr` / `stars` / `text` / `tags`）。实测两页卡片几何全等 366×174 / 头像 40 / 星级 88×16 / 标签 52×22。**评价卡的星级片段与标签片段用 `{{{stars}}}` / `{{{tags}}}` 原始插值，避免二次转义。**
 
 `pc.css`：`.page-head`、`.kpi`、`.kpi-tape`（`--6` + 四档响应式）、`.table` / `.table-wrap`、`.panel` / `.panel__body` / `.panel-head`、`.toast`、`.topbar`、`.nav`、`.statebox`。
 
