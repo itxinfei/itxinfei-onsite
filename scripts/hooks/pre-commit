@@ -21,7 +21,9 @@ v=$(printf '%s\n' "$staged" | grep -E '^\.env(\..+)?$' | grep -vE '^\.env\.examp
 [ -n "$v" ] && violations+="[环境文件]\n$v\n\n"
 
 # 2. 其他 §8.1 内容——仅拦未被 .gitignore 排除的（会被发布快照 git add -A 带入）
-other_re='^docs/|^(AGENTS\.md|CLAUDE\.md|\.cursorrules)$|^.github/copilot-instructions\.md$|(^|/)\.(workbuddy|qoder|creative-design|claude|cursor|codex|aider|continue|serena|hallmark|joycode)/|(^|/)(target|node_modules|dist|build|out|unpackage|coverage)/|(^|/)logs/|\.log$'
+# 2026-11-17 政策变更：docs/ 已纳入发布白名单（AGENTS §8.2 第 8 条），不再按路径拦截；
+# docs 内的明文口令/内网账号改由第 3 步 check-secrets.sh 按内容兜住。
+other_re='^(AGENTS\.md|CLAUDE\.md|\.cursorrules)$|^.github/copilot-instructions\.md$|(^|/)\.(workbuddy|qoder|creative-design|claude|cursor|codex|aider|continue|serena|hallmark|joycode)/|(^|/)(target|node_modules|dist|build|out|unpackage|coverage)/|(^|/)logs/|\.log$'
 
 v=$(printf '%s\n' "$staged" | grep -E "$other_re" | grep -vE '^docs/logo/README配图/' || true)
 if [ -n "$v" ]; then
