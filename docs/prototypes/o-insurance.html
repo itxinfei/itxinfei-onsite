@@ -14,11 +14,6 @@
  * 保单列表 + 状态 6 态（0 核保中/1 生效/2 到期/3 理赔中/4 已赔付/5 拒赔，09 §6.2.10 权威口径）
  * 详情侧滑：保单全字段 + 理赔单 + 回调时间线 · 理赔申请入口（44 §9） */
 
-
-.filters { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-md); flex-wrap: wrap; }
-.filters .search { display: flex; align-items: center; gap: var(--space-xs); width: 240px; height: 34px; padding: 0 var(--space-sm); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-xs); background: var(--color-paper); color: var(--color-muted); font-size: var(--text-sm); }
-.filters .spacer { flex: 1; }
-
 .grid-ins { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr); gap: var(--space-md); margin-top: var(--space-md); align-items: start; }
 
 .pid { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-ink); }
@@ -292,7 +287,7 @@
         <button class="chip" type="button" aria-pressed="false" data-tip="理赔中：已发起理赔，等待保司结论">理赔中<span class="num">9</span></button>
         <button class="chip" type="button" aria-pressed="false" data-tip="已赔付：理赔完成已赔付">已赔付<span class="num">4</span></button>
         <button class="chip" type="button" aria-pressed="false" data-tip="已拒赔：理赔被拒，需人工复核">已拒赔<span class="num">2</span></button>
-        <div class="search">
+        <div class="filters__search">
           <svg class="icon" width="13" height="13" aria-hidden="true"><use href="#i-42"/></svg>
           保单号 / 订单号
         </div>

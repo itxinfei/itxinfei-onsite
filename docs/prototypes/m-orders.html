@@ -12,11 +12,6 @@
 <style>
 
 /* 筛选栏 */
-.filter-bar { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-md); padding: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); flex-wrap: wrap; }
-.filter-bar .field { display: flex; flex-direction: column; gap: var(--space-3xs); }
-.filter-bar .field label { font-size: var(--text-2xs); color: var(--color-muted); }
-.filter-bar .field input, .filter-bar .field select { width: 160px; }
-.filter-bar .actions { margin-left: auto; display: flex; gap: var(--space-xs); }
 
 /* 状态 Tab */
 .status-tabs { display: flex; gap: var(--space-2xs); margin-top: var(--space-md); padding: var(--space-2xs); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow-x: auto; }
@@ -273,23 +268,23 @@
       </div>
 
       <div class="filter-bar">
-        <div class="field">
+        <div class="filter-field">
           <label for="f-order">订单号</label>
           <input class="input" type="text" id="f-order" placeholder="输入订单号">
         </div>
-        <div class="field">
+        <div class="filter-field">
           <label for="f-phone">用户手机</label>
           <input class="input" type="text" id="f-phone" placeholder="138****">
         </div>
-        <div class="field">
+        <div class="filter-field">
           <label for="f-tech">技师</label>
           <select class="input" id="f-tech"><option>全部技师</option><option>王师傅</option><option>李师傅</option></select>
         </div>
-        <div class="field">
+        <div class="filter-field">
           <label for="f-service">服务类型</label>
           <select class="input" id="f-service"><option>全部服务</option><option>全身推拿</option><option>肩颈推拿</option><option>足疗</option></select>
         </div>
-        <div class="field">
+        <div class="filter-field">
           <label for="f-date">日期</label>
           <input class="input" type="date" id="f-date">
         </div>
