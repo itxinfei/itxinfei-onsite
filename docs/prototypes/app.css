@@ -304,6 +304,18 @@ strong, b { font-weight: 600; }
 .proj-row--home .proj-row__cover { width: var(--geo-deal-cover); height: var(--geo-deal-cover); }
 .proj-row--home .proj-row__name { font-size: var(--text-md); color: var(--color-ink-deep); }
 
+/* ============ 上传九宫格 · 共享原语（原 3 页逐字复制：c-complaint / c-refund / c-review，2026-11-17 收敛）
+ * 3 列等宽 + 间隙 12 + 正方形瓦片（aspect-ratio:1）；--add 为加号态、__img 满铺、__del 右上角删除钮。
+ * 页面禁写 .upload-* 任何外观属性；上间距差异只用 --loose 修饰类。 */
+.upload-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-top: var(--space-sm); }
+.upload-grid--loose { margin-top: var(--space-md); }
+.upload-tile { position: relative; aspect-ratio: 1; border: 1px dashed var(--color-rule-strong); border-radius: var(--radius-sm); background: var(--color-paper-2); display: grid; place-items: center; color: var(--color-muted); overflow: hidden; cursor: pointer; }
+.upload-tile svg { width: 26px; height: 26px; }
+.upload-tile--add { background: var(--color-accent-soft); border-style: dashed; border-color: var(--color-accent-mid); color: var(--color-accent-ink); }
+.upload-tile__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.upload-tile__del { position: absolute; top: var(--space-2xs); right: var(--space-2xs); z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border: 0; padding: 0; border-radius: 50%; background: var(--color-shade); color: var(--color-ink-inverse); cursor: pointer; }
+.upload-tile__del svg { width: 12px; height: 12px; }
+.upload-tile[hidden] { display: none; }
 /* toast 轻提示 · 共享原语（原 40 页重复定义收敛于此，各页只引用不重定义）*/
 .toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, var(--space-xs)); padding: 10px var(--space-md); border-radius: var(--radius-pill); background: var(--color-toast-bg); color: var(--color-ink-inverse); font-size: var(--text-sm); opacity: 0; pointer-events: none; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
 /* 运营端深壳 toast 变体（深色控制台：壳底 + 壳内文字，bottom 抬至 --space-xl）*/

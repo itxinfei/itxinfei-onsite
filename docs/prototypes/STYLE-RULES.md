@@ -94,7 +94,7 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 
 ## 8. 现有共享组件清单（新增时先查是否已有）
 
-`app.css`：`.app`（版心容器，`--login` / `--launch` / `--wechat` / `--paper` / `--column` / `--bottom-lg` / `--bottom-3xl`，含 >431px 宽屏阴影）、`.page-head`（页头容器，**选择器带 `.app` 前缀**避免撞 pc.css 的 PC 版；`--soft` / `--bare` / `--tall` / `--fixed` / `--bar` / `--float` / `--split` / `--overlay`）、`.head-row`、`.head-back`（`--raised` / `--glass` / `--flush` / `--hero`；**`position: relative` 在基类内，供 `::after` 热区锚定，勿在页面或热区段重设**）、`.head-title`（`--nowrap`；`::after` 为标题下 15px 嫩绿高亮条，14 页统一，**新增页禁在页面重写 `::after`**）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`（含 `svg` 22px，**图标尺寸写进组件，页面禁写 `.tt-back svg`**）、`.proj-list` 系列（`--bleed` / `--flush` / `--tabbed`）、触控热区 `.head-back::after` 等。
+`app.css`：`.app`（版心容器，`--login` / `--launch` / `--wechat` / `--paper` / `--column` / `--bottom-lg` / `--bottom-3xl`，含 >431px 宽屏阴影）、`.page-head`（页头容器，**选择器带 `.app` 前缀**避免撞 pc.css 的 PC 版；`--soft` / `--bare` / `--tall` / `--fixed` / `--bar` / `--float` / `--split` / `--overlay`）、`.head-row`、`.head-back`（`--raised` / `--glass` / `--flush` / `--hero`；**`position: relative` 在基类内，供 `::after` 热区锚定，勿在页面或热区段重设**）、`.head-title`（`--nowrap`；`::after` 为标题下 15px 嫩绿高亮条，14 页统一，**新增页禁在页面重写 `::after`**）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`（含 `svg` 22px，**图标尺寸写进组件，页面禁写 `.tt-back svg`**）、`.proj-list` 系列（`--bleed` / `--flush` / `--tabbed`）、`.upload-grid`（`--loose`）、`.upload-tile`（`--add`；`__img` / `__del`，3 页共用，**页面禁写 `.upload-*` 任何外观属性**）、触控热区 `.head-back::after` 等。
 
 `pc.css`：`.page-head`、`.kpi`、`.kpi-tape`（`--6` + 四档响应式）、`.table` / `.table-wrap`、`.panel` / `.panel__body` / `.panel-head`、`.toast`、`.topbar`、`.nav`、`.statebox`。
 
