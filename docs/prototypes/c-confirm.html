@@ -14,7 +14,7 @@
  * 口径：09 §6.2.5 + 37 §4.3 态 6 行 + 30 §5.2.8 + 25 §2.1（6→6a→7，24h 超时默认通过） */
 
 body { background: var(--color-page-bg); }
-.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 167px; min-height: 100dvh; }
+.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 顶栏 */
@@ -105,10 +105,13 @@ body { background: var(--color-page-bg); }
 .timeline li.is-todo .tl-name { color: var(--color-muted); font-weight: 500; }
 .timeline .tl-time { font-size: var(--text-xs); color: var(--color-muted); }
 
-/* 底部确认栏 */
-.action-bar { position: fixed; left: 50%; bottom: var(--tabbar-h); transform: translateX(-50%); z-index: var(--z-sticky-nav); display: flex; gap: var(--space-sm); width: 100%; max-width: var(--mobile); padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); background: color-mix(in oklab, var(--color-paper) 96%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow-pin); }
-.action-bar .btn { flex: 1; min-height: 44px; font-size: var(--text-md); }
-.action-bar .btn--ghost { flex: none; padding: 0 var(--space-md); border-color: var(--color-rule-strong); color: var(--color-ink-2); background: var(--color-paper); }
+/* 流内确认栏：滚到页面底部才出现（09 §1.4.22 v1.47 用户拍板，对齐 c-review/c-refund/c-scene/c-complaint 口径），
+   主/次按钮并排等宽各半（两侧 padding 必须一致，否则 flex 等分后仍不等宽）；次按钮文案 8 字实宽 126px，
+   半栏在 390px 基准下 content 130px 刚好容纳，低于 390px（375/360/320 老机型）降级堆叠，任何视口不折行 */
+.action-bar { display: flex; gap: var(--space-sm); margin: var(--space-sm) var(--space-md) 0; padding: var(--space-sm); background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-card); box-shadow: var(--shadow-pin); }
+.action-bar .btn { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--space-sm); font-size: var(--text-md); }
+.action-bar .btn--ghost { border-color: var(--color-rule-strong); color: var(--color-ink-2); background: var(--color-paper); }
+@media (max-width: 389px) { .action-bar { flex-direction: column; } }
 
 /* 轻提示 toast */
 </style>
@@ -343,7 +346,7 @@ body { background: var(--color-page-bg); }
 
   </div>
 
-  <!-- 底部确认栏：双签按钮 -->
+  <!-- 流内确认栏：滚到底部才出现（双签按钮） -->
   <div class="action-bar">
     <button class="btn btn--primary" type="button" id="barMain">确认服务开始</button>
     <button class="btn btn--ghost" type="button" data-tip="不满意走售后工单，订单不进入分账（不触发 7→8）">我不满意，我要投诉</button>

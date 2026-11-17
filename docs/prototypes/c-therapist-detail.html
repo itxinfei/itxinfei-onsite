@@ -62,7 +62,7 @@ body { background: var(--color-page-bg); }
 .summary-card__count { font-size: var(--text-xs); color: var(--color-muted); }
 .rating-bars { margin-top: var(--space-sm); display: flex; flex-direction: column; gap: 3px; }
 .rating-bar { display: flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
-.rating-bar__star { width: 12px; color: var(--color-star); }
+.rating-bar__star { flex: none; color: var(--color-star); }
 .rating-bar__track { flex: 1; height: 6px; border-radius: var(--radius-pill); background: var(--color-paper-3); overflow: hidden; }
 .rating-bar__fill { height: 100%; border-radius: var(--radius-pill); background: var(--color-alert-cta); }
 .rating-bar__pct { width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -106,7 +106,7 @@ body { background: var(--color-page-bg); }
 .service-card__foot { display: flex; align-items: center; margin-top: var(--space-xs); }
 .service-card__price b { font-family: var(--font-num); font-size: var(--text-lg); font-weight: 800; color: var(--color-alert-cta); }
 .service-card__price small { font-size: var(--text-2xs); color: var(--color-muted); margin-left: var(--space-3xs); }
-.service-card__book { margin-left: auto; min-height: 32px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-sm); background: var(--color-cta-grad); color: var(--color-on-accent); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.service-card__book { flex: none; min-width: max-content; margin-left: auto; min-height: 32px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-sm); background: var(--color-cta-grad); color: var(--color-on-accent); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
 /* 用户评价 */
 .review-list { display: flex; flex-direction: column; gap: var(--space-sm); }
