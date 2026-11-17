@@ -287,7 +287,9 @@ SHARED_CLASSES = [
     "kv", "kv--wide", "head-sub", "stars",
     # 第 170 批（履约进度 step-track / 时间轴卡片）
     "step-track", "step-track__dot", "step-track__body", "step-track__title", "step-track__time", "timeline-card__title", "timeline-card--inset",
-    # step-track__item 与 timeline-card 结尾是结构性后缀（item / card），按踩坑①不登记
+    # step-track__item 是 BEM 元素（双下划线），不构成 -item 结构后缀，正常登记；
+    # timeline-card 结尾为 -card，由 check_manifest_drift 按踩坑①排除，不登记
+    "step-track__item",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
@@ -486,6 +488,31 @@ def check_manifest_drift() -> int:
     return 0
 
 
+CLASSNAME_BARE = re.compile(r"\.className\s*=\s*(['\"])(is-[\w-]+)\1")
+
+
+def check_classname_assign() -> int:
+    """规则五（第 170 批）：脚本改状态禁止裸 className 覆盖。
+
+    `el.className = 'is-todo'` 会把组件基类一并抹掉：共享层样式静默失效，
+    而页面「看起来还在」（状态色仍对），不报任何错。改状态只许
+    `classList.add/remove`，或写全「组件基类 + 状态类」。
+    """
+    hits = []
+    for f in sorted(ROOT.glob("*.html")):
+        text = f.read_text(encoding="utf-8", errors="replace")
+        for i, line in enumerate(text.splitlines(), 1):
+            for m in CLASSNAME_BARE.finditer(line):
+                hits.append((f.name, i, m.group(2)))
+    if hits:
+        print(f"=== 脚本裸 className 覆盖：组件基类会被抹掉（{len(hits)} 处）===")
+        for name, ln, val in hits:
+            print(f"  {name}:{ln} | className = '{val}' | 改 classList 或写全「基类 + 状态类」")
+        print("\n断言未通过：脚本裸 className 覆盖会静默抹掉组件基类。")
+        return 1
+    return 0
+
+
 def _scan_all(targets):
     """全量扫描目标文件，返回违规列表 [(path, ln, name, val, hint)]。"""
     pairs = []
@@ -536,6 +563,9 @@ def cmd_assert(targets, staged=False, baseline=False):
     if baseline:
         return _cmd_assert_baseline(targets)
     drift_rc = check_manifest_drift()
+    cls_rc = check_classname_assign()
+    if cls_rc:
+        return cls_rc
     if drift_rc:
         return drift_rc
     pairs = []

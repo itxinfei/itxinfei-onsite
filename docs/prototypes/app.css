@@ -462,6 +462,7 @@ strong, b { font-weight: 600; }
 .tt-header--hero { display: block; position: relative; padding: var(--space-md) var(--space-md) var(--space-xl); overflow: hidden; }
 /* 2026-11-17 收敛：技师端页头标题（7 页）与返回按钮（3 页）原先逐页各写一份，逐字相同，统一到此处 */
 .tt-header__title { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
+.tt-header .spacer { flex: 1; }
 .tt-back { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: color-mix(in oklab, var(--color-ink-inverse) 15%, transparent); color: var(--color-ink-inverse); cursor: pointer; }
 /* 图标尺寸走 --icon-md（20px）写进组件：原先 3 页各写一遍 .tt-back svg（2026-11-17 收敛，22 不在刻度已归 20） */
 .tt-back svg { width: var(--icon-md); height: var(--icon-md); }
