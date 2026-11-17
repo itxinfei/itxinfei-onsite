@@ -224,8 +224,6 @@ body { background: var(--color-page-bg); }
     { id: 1, name: '王芳', rel: '母亲', phone: '138****1234', isDefault: true, avatar: 'assets/avatars/avatar-w1.jpg' },
     { id: 2, name: '李雷', rel: '朋友', phone: '139****5678', isDefault: false, avatar: 'assets/avatars/avatar-w2.jpg' }
   ];
-  var showEmpty = false;
-
   var elList = document.getElementById('contactList');
   var elEmpty = document.getElementById('emptyState');
   var elCount = document.getElementById('headCount');
@@ -236,12 +234,13 @@ body { background: var(--color-page-bg); }
   }
 
   function render() {
-    elCount.textContent = contacts.length + '/3';
+    // 计数徽标为可选：页头组件未提供该槽位时跳过，不影响列表渲染
+    if (elCount) { elCount.textContent = contacts.length + '/3'; }
     var full = contacts.length >= 3;
     elAdd.disabled = full;
     if (full) { elAdd.setAttribute('aria-disabled', 'true'); } else { elAdd.removeAttribute('aria-disabled'); }
 
-    elEmpty.hidden = !(showEmpty || contacts.length === 0);
+    elEmpty.hidden = contacts.length !== 0;
     if (!elEmpty.hidden) {
       elList.innerHTML = '';
       return;
@@ -284,12 +283,6 @@ body { background: var(--color-page-bg); }
       return;
     }
     say('新增联系人表单为原型占位');
-  });
-
-  document.getElementById('demoEmpty').addEventListener('click', function () {
-    showEmpty = !showEmpty;
-    render();
-    say(showEmpty ? '已切换为空态演示' : '已恢复联系人列表');
   });
 
   document.querySelector('.head-back').addEventListener('click', function () {
