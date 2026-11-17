@@ -20,9 +20,15 @@ v=$(printf '%s\n' "$staged" | grep -E '\.(pem|key|p12|jks)$|^application-prod\.|
 v=$(printf '%s\n' "$staged" | grep -E '^\.env(\..+)?$' | grep -vE '^\.env\.example$' || true)
 [ -n "$v" ] && violations+="[环境文件]\n$v\n\n"
 
-# 2. 其他 §8.1 内容——仅拦未被 .gitignore 排除的（会被发布快照 git add -A 带入）
-# 2026-11-17 政策变更：docs/、deploy/ 内网编排、AGENTS.md / CLAUDE.md / .creative-design 均已放开，
-# 不再按路径拦截；第三方 key 改由第 3 步 check-secrets.sh 按内容兜住。
+# 2. 非读者内容——一律拦截，即便被 .gitignore 覆盖也拦（防 git add -f）
+# 2026-11-17 用户口径：判断标准只有"这东西是给读者看的吗"，AI 指令文件、内网运维编排、
+# 本机启动脚本、设计源都不给读者，一律不上传（AGENTS.md §8.1）。
+non_reader_re='^AGENTS\.md$|^CLAUDE\.md$|^\.impeccable\.md$|^\.cursorrules$|^\.creative-design/|^deploy/(local-dev-vm\.md|docker-compose\.(single|vm)\.yml|gitea-ctl\.sh|stack\.sh|open-ports\.sh|rocketmq/broker\.single\.conf|grafana/|loki/|prometheus/|tempo/)|^xfdj-server/(run-dev|start-dev-bg)\.bat'
+
+v=$(printf '%s\n' "$staged" | grep -E "$non_reader_re" || true)
+[ -n "$v" ] && violations+="[非读者内容·不上传]\n$v\n\n"
+
+# 3. 其他 §8.1 内容——仅拦未被 .gitignore 排除的
 other_re='(^|/)\.(workbuddy|qoder|hallmark|claude|cursor|codex|aider|continue|serena|joycode)/|(^|/)(target|node_modules|dist|build|out|unpackage|coverage)/|(^|/)logs/|\.log$'
 
 v=$(printf '%s\n' "$staged" | grep -E "$other_re" | grep -vE '^docs/logo/README配图/' || true)
@@ -39,7 +45,7 @@ if [ -n "$v" ]; then
   [ -n "$not_ignored" ] && violations+="[未忽略的严禁内容·会进入发布快照]\n$not_ignored\n\n"
 fi
 
-# 3. 第三方凭据内容扫描（§8.1）——路径规则拦不住硬编码在白名单配置文件里的 key
+# 4. 第三方凭据内容扫描（§8.1）——路径规则拦不住硬编码在白名单配置文件里的 key
 if [ -f scripts/check-secrets.sh ]; then
   secret_out=$(bash scripts/check-secrets.sh --staged 2>&1 || true)
   if printf '%s\n' "$secret_out" | grep -q '扫描未通过'; then
@@ -47,7 +53,7 @@ if [ -f scripts/check-secrets.sh ]; then
   fi
 fi
 
-# 4. UI 静态断言（客观规则：禁硬编码 px / 硬编码色值，只查暂存新增行）
+# 5. UI 静态断言（客观规则：禁硬编码 px / 硬编码色值，只查暂存新增行）
 #    发布快照构建（orphan 分支：HEAD 无提交，或分支名为 publish）跳过——
 #    该场景 git add -A 使全仓库均为“新增行”，会扫出 frontend 存量违规而阻断发布；
 #    本地 main 提交仍受此闸门约束。
