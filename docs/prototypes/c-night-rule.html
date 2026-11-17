@@ -46,7 +46,6 @@ body { background: var(--color-page-bg); }
 .modal__moon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--color-accent-soft-2); color: var(--color-accent-ink); }
 .modal__moon svg { width: 20px; height: 20px; }
 .modal__title { font-size: var(--text-lg); font-weight: 800; color: var(--color-ink-deep); }
-.modal__close { margin-left: auto; flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper-3); color: var(--color-ink-2); cursor: pointer; }
 
 .modal__body { padding: var(--space-xs) var(--space-md) var(--space-md); }
 .modal__body p { font-size: var(--text-md); line-height: var(--leading-body); color: var(--color-ink-2); }
@@ -204,7 +203,7 @@ hr.modal__div { margin: var(--space-sm) 0; border: 0; height: 1px; background: v
       <svg viewBox="0 0 24 24" fill="none"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
     </span>
     <h2 class="modal__title" id="nightRuleTitle">夜间服务提示</h2>
-    <button class="modal__close" type="button" aria-label="关闭弹窗" id="modalClose">
+    <button class="modal__close head-icon head-icon--chip" type="button" aria-label="关闭弹窗" id="modalClose">
       <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-68"/></svg>
     </button>
   </div>

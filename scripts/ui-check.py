@@ -265,6 +265,8 @@ SHARED_CLASSES = [
     "head-demo", "head-manage", "head-clear", "head-share", "link-more--warm",
     # 第 160 批（勾选行 / 开关 / 星评 / 排序 / 筛选 / 月历钮）
     "check-line", "check-line__box", "day-detail__edit", "filter-btn", "filter-btn__dot", "month-bar__btn", "month-bar__today", "sort-btn", "star-btn", "switch",
+    # 第 161 批（卡片行动按钮 / 关闭钮 / 演示切换）
+    "card-cta", "head-icon--chip", "profile__follow", "service-card__book", "merchant__action", "demo-btn", "modal__close", "card-cta--soft", "card-cta--inline",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，

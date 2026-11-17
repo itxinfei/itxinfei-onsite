@@ -21,8 +21,6 @@ body { background: var(--color-page-bg); }
 /* 演示态切换（评审原型辅助，非产品控件） */
 .demo-switch { display: flex; gap: var(--space-xs); padding: var(--space-sm) var(--space-md) 0; }
 .demo-switch__label { flex: none; align-self: center; font-size: var(--text-2xs); color: var(--color-muted); }
-.demo-btn { flex: none; height: 30px; padding: 0 var(--space-sm); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-xs); font-weight: 600; cursor: pointer; }
-.demo-btn[aria-pressed="true"] { border-color: var(--color-accent-deep); background: var(--color-accent-soft); color: var(--color-accent-ink); }
 
 /* ① 订单态头部 */
 .state-head { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
@@ -213,9 +211,9 @@ body { background: var(--color-page-bg); }
   <!-- 演示态切换（评审辅助） -->
   <div class="demo-switch">
     <span class="demo-switch__label">演示态</span>
-    <button class="demo-btn" type="button" data-state="5" aria-pressed="true">态 5 服务中</button>
-    <button class="demo-btn" type="button" data-state="6" aria-pressed="false">态 6 待确认</button>
-    <button class="demo-btn" type="button" data-state="6a" aria-pressed="false">态 6a 确认中</button>
+    <button class="demo-btn chip" type="button" data-state="5" aria-pressed="true">态 5 服务中</button>
+    <button class="demo-btn chip" type="button" data-state="6" aria-pressed="false">态 6 待确认</button>
+    <button class="demo-btn chip" type="button" data-state="6a" aria-pressed="false">态 6a 确认中</button>
   </div>
 
   <!-- ① 订单态头部 -->

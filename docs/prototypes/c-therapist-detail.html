@@ -37,9 +37,6 @@ body { background: var(--color-page-bg); }
 .profile__distance { display: inline-flex; align-items: center; gap: var(--space-2xs); margin-top: 5px; font-size: var(--text-xs); color: var(--color-accent-deep); }
 .profile__distance svg { width: 12px; height: 12px; }
 .profile__badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-top: var(--space-sm); }
-.profile__follow { flex: none; align-self: center; display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 40px; padding: 0 var(--space-md); border: 1px solid var(--color-accent-deep); border-radius: var(--radius-pill); background: var(--color-accent-soft); color: var(--color-accent-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
-.profile__follow:active { background: var(--color-accent-mid); }
-.profile__follow.is-on { background: var(--color-paper-3); border-color: var(--color-rule-strong); color: var(--color-ink-2); }
 
 /* ============ 评价概览 + 资质认证 ============ */
 .summary-card { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -92,7 +89,6 @@ body { background: var(--color-page-bg); }
 .service-card__foot { display: flex; align-items: center; margin-top: var(--space-xs); }
 .service-card__price b { font-family: var(--font-num); font-size: var(--text-lg); font-weight: 800; color: var(--color-alert-cta); }
 .service-card__price small { font-size: var(--text-2xs); color: var(--color-muted); margin-left: var(--space-3xs); }
-.service-card__book { flex: none; min-width: max-content; margin-left: auto; min-height: 32px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-sm); background: var(--color-cta-grad); color: var(--color-on-accent); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
 /* 用户评价 */
 
@@ -264,7 +260,7 @@ body { background: var(--color-page-bg); }
         <span class="tag tag--ok">人脸识别</span>
       </div>
     </div>
-    <button class="profile__follow" type="button" id="followBtn" data-tip="关注该技师，可接收其排班更新">
+    <button class="profile__follow card-cta card-cta--soft" type="button" id="followBtn" data-tip="关注该技师，可接收其排班更新">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       关注
     </button>
@@ -342,7 +338,7 @@ body { background: var(--color-page-bg); }
           <p class="service-card__meta">60 分钟 · 肩颈重点</p>
           <div class="service-card__foot">
             <span class="service-card__price"><b>¥218</b><small>/ 60min</small></span>
-            <button class="service-card__book" type="button" data-tip="进入预约下单页，预选该项目">去预约</button>
+            <button class="service-card__book card-cta card-cta--inline" type="button" data-tip="进入预约下单页，预选该项目">去预约</button>
           </div>
         </div>
       </div>
@@ -356,7 +352,7 @@ body { background: var(--color-page-bg); }
           <p class="service-card__meta">60 分钟 · 久坐人群</p>
           <div class="service-card__foot">
             <span class="service-card__price"><b>¥198</b><small>/ 60min</small></span>
-            <button class="service-card__book" type="button" data-tip="进入预约下单页，预选该项目">去预约</button>
+            <button class="service-card__book card-cta card-cta--inline" type="button" data-tip="进入预约下单页，预选该项目">去预约</button>
           </div>
         </div>
       </div>
@@ -370,7 +366,7 @@ body { background: var(--color-page-bg); }
           <p class="service-card__meta">90 分钟 · 全身拉伸</p>
           <div class="service-card__foot">
             <span class="service-card__price"><b>¥398</b><small>/ 90min</small></span>
-            <button class="service-card__book" type="button" data-tip="进入预约下单页，预选该项目">去预约</button>
+            <button class="service-card__book card-cta card-cta--inline" type="button" data-tip="进入预约下单页，预选该项目">去预约</button>
           </div>
         </div>
       </div>

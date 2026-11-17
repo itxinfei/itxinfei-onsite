@@ -235,6 +235,13 @@ strong, b { font-weight: 600; }
 .month-bar__btn svg { width: 18px; height: 18px; }
 .month-bar__today { flex: none; min-height: var(--control-h-sm); padding: 0 var(--space-sm); border: 1px solid var(--color-accent-deep); border-radius: var(--radius-pill); background: var(--color-accent-soft); color: var(--color-accent-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
+/* 卡片行动按钮（技师关注 / 技师卡去预约 / 商户卡去下单，2026-11-17 第 161 批唯一来源） */
+.card-cta { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs); min-height: var(--control-h-sm); padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: var(--color-kk-top); color: var(--color-on-accent); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.card-cta--soft { border: 1px solid var(--color-accent-deep); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.card-cta--inline { margin-left: auto; border-radius: var(--radius-sm); background: var(--color-cta-grad); }
+.card-cta.is-on { border: 1px solid var(--color-rule-strong); background: var(--color-paper-3); color: var(--color-ink-2); }
+.head-icon--chip { background: var(--color-paper-3); }
+
 /* tab bar — the app shell：5 入口，中置凸起预约钮，对齐东郊到家 */
 .tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: var(--z-sticky-nav); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: var(--mobile); padding: var(--space-xs) var(--space-xs) calc(var(--space-xs) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); background: color-mix(in oklab, var(--color-paper) 96%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow-pin); }
 .tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-3xs) var(--space-2xs); border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--color-muted); font: inherit; font-size: var(--text-2xs); font-weight: 500; cursor: pointer; }
