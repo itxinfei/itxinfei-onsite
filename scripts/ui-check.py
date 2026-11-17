@@ -307,6 +307,8 @@ SHARED_CLASSES = [
     # 第 177 批（P0 告警条 / 图表容器）
     "p0", "p0__tag", "p0__tag-text", "p0__text", "p0__sla", "p0__fuse",
     "chart", "chart--wide", "chart__axis",
+    # 第 178 批（费用明细行 / 纵向列表 / 告警底按钮）
+    "fee-line", "stack", "stack--pad-top", "btn--on-alert",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，

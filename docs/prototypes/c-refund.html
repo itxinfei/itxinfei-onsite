@@ -38,11 +38,6 @@ body { background: var(--color-page-bg); }
 .tier-badge { padding: var(--space-3xs) var(--space-sm); border-radius: var(--radius-xs); background: var(--color-warn-soft); color: var(--color-warn-text); font-size: var(--text-xs); font-weight: 600; }
 .tier-badge--audit { background: var(--color-success-soft); color: var(--color-success-text); }
 .refund-detail { margin-top: var(--space-md); display: flex; flex-direction: column; gap: var(--space-2xs); }
-.refund-detail .fee-row { display: flex; align-items: center; padding: var(--space-2xs) 0; font-size: var(--text-sm); color: var(--color-ink-2); }
-.refund-detail .fee-row b { margin-left: auto; font-family: var(--font-num); font-weight: 600; color: var(--color-ink); }
-.refund-detail .fee-row.is-minus b { color: var(--color-muted); }
-.refund-detail .fee-row.is-total { margin-top: var(--space-xs); padding-top: var(--space-xs); border-top: 1px solid var(--color-rule); }
-.refund-detail .fee-row.is-total b { font-size: var(--text-lg); color: var(--color-alert); }
 .refund-note { margin-top: var(--space-sm); display: inline-flex; align-items: flex-start; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-xs); background: var(--color-accent-soft-2); color: var(--color-accent-ink); font-size: var(--text-xs); }
 .refund-note svg { width: 14px; height: 14px; flex: none; margin-top: var(--space-3xs); }
 
@@ -196,9 +191,9 @@ body { background: var(--color-page-bg); }
       </div>
     </div>
     <div class="refund-detail">
-      <div class="fee-row"><span>服务费退（80%）</span><b>¥174.40</b></div>
-      <div class="fee-row"><span>出行费退（同比例 80%）</span><b>¥6.40</b></div>
-      <div class="fee-row is-total"><span>预计可退</span><b>¥180.80</b></div>
+      <div class="fee-line"><span>服务费退（80%）</span><b>¥174.40</b></div>
+      <div class="fee-line"><span>出行费退（同比例 80%）</span><b>¥6.40</b></div>
+      <div class="fee-line is-total"><span>预计可退</span><b>¥180.80</b></div>
     </div>
     <div class="refund-note">
       <svg class="icon" aria-hidden="true"><use href="#i-44"/></svg>

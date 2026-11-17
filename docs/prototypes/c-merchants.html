@@ -21,7 +21,6 @@ body { background: var(--color-page-bg); }
 /* 筛选 chip 横滑 */
 
 /* 商户卡 */
-.list { display: flex; flex-direction: column; gap: var(--space-sm); padding: 0 var(--page-gutter); }
 .merchant { display: flex; align-items: center; gap: var(--space-sm); padding: var(--geo-merchant-card-pad); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .merchant__avatar { position: relative; flex: none; width: 64px; height: 64px; }
 .merchant__avatar img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
@@ -166,7 +165,7 @@ body { background: var(--color-page-bg); }
     </button>
   </div>
 
-  <section class="list" aria-label="商户列表">
+  <section class="stack" aria-label="商户列表">
     <article class="merchant" data-tip="商户详情在后续版本开放">
       <div class="merchant__avatar">
         <span class="merchant__badge">优</span>

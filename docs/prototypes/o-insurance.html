@@ -24,13 +24,13 @@
 /* 详情侧滑 */
 .claim { padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-xs); background: var(--color-paper-2); font-size: var(--text-sm); }
 .claim .ok { color: var(--color-success-text); font-weight: 600; }
-.timeline { margin-top: var(--space-xs); }
+.ledger-tl { margin-top: var(--space-xs); }
 .timeline__row { display: flex; gap: var(--space-xs); padding: var(--space-xs) 0; border-top: 1px solid var(--color-rule); font-size: var(--text-sm); }
 .timeline__row:first-of-type { border-top: 0; }
-.timeline__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; background: var(--color-accent); }
-.timeline__dot.grey { background: var(--color-rule-strong); }
-.timeline__dot.orange { background: var(--color-warn); }
-.timeline__dot.red { background: var(--color-alert-strong); }
+.ledger-dot { flex: none; width: var(--space-xs); height: var(--space-xs); border-radius: 50%; margin-top: var(--space-tight); background: var(--color-accent); }
+.ledger-dot.grey { background: var(--color-rule-strong); }
+.ledger-dot.orange { background: var(--color-warn); }
+.ledger-dot.red { background: var(--color-alert-strong); }
 .timeline__body { min-width: 0; }
 .timeline__t { font-size: var(--text-2xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .timeline__c { color: var(--color-ink-2); }
@@ -408,10 +408,10 @@
 
             <div class="side-panel__sec">
               <h3>回调时间线</h3>
-              <div class="timeline">
-                <div class="timeline__row"><i class="timeline__dot grey" aria-hidden="true"></i><div class="timeline__body"><p class="timeline__t">11-15 14:02:10</p><p class="timeline__c"><b>UNDERWRITING</b> · 投保触发，保单 status=0 核保中</p></div></div>
-                <div class="timeline__row"><i class="timeline__dot" aria-hidden="true"></i><div class="timeline__body"><p class="timeline__t">11-15 14:03:22</p><p class="timeline__c"><b>EFFECTIVE</b> · 保司回调生效，status=1</p></div></div>
-                <div class="timeline__row"><i class="timeline__dot orange" aria-hidden="true"></i><div class="timeline__body"><p class="timeline__t">11-15 16:40:05</p><p class="timeline__c"><b>CLAIMING</b> · 运营发起理赔工单，status=3</p></div></div>
+              <div class="ledger-tl">
+                <div class="timeline__row"><i class="ledger-dot grey" aria-hidden="true"></i><div class="timeline__body"><p class="timeline__t">11-15 14:02:10</p><p class="timeline__c"><b>UNDERWRITING</b> · 投保触发，保单 status=0 核保中</p></div></div>
+                <div class="timeline__row"><i class="ledger-dot" aria-hidden="true"></i><div class="timeline__body"><p class="timeline__t">11-15 14:03:22</p><p class="timeline__c"><b>EFFECTIVE</b> · 保司回调生效，status=1</p></div></div>
+                <div class="timeline__row"><i class="ledger-dot orange" aria-hidden="true"></i><div class="timeline__body"><p class="timeline__t">11-15 16:40:05</p><p class="timeline__c"><b>CLAIMING</b> · 运营发起理赔工单，status=3</p></div></div>
               </div>
             </div>
 

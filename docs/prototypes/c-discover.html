@@ -18,7 +18,6 @@ body { background: var(--color-page-bg); }
 /* 顶部浅绿渐变 + 分类横滑 Tab */
 
 .cat-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: auto; scrollbar-width: none; isolation: isolate; }
-.tabs::-webkit-scrollbar { display: none; }
 .cat-tab { position: relative; border: 0; background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-md); font-weight: 500; padding: var(--space-xs) 0; text-align: center; white-space: nowrap; cursor: pointer; }
 .cat-tab.is-on { color: var(--color-ink); font-weight: 800; }
 .cat-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--space-xs); border-radius: var(--radius-pill); background: var(--color-accent-mid); z-index: -1; }

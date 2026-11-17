@@ -33,7 +33,6 @@ body { background: var(--color-page-bg); }
 .chip--sm { min-height: 26px; font-size: var(--text-xs); }
 
 /* ============ 技师卡列表 ============ */
-.list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter) 0; }
 .therapist-card {
   display: flex; align-items: flex-start; gap: var(--space-md); padding: var(--space-md);  /* 头像顶对齐（2026-11-17：原 align-items:center 使 64px 头像随 244px 卡垂直居中，头像悬在卡中部） */
   background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
@@ -220,7 +219,7 @@ body { background: var(--color-page-bg); }
   </div>
 
   <!-- 技师卡列表 -->
-  <div class="list">
+  <div class="stack stack--pad-top">
 
     <!-- 技师卡 #1 -->
     <article class="therapist-card" data-tip="点击进入技师详情页">

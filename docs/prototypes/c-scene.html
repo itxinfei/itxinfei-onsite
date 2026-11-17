@@ -44,15 +44,10 @@ body { background: var(--color-page-bg); }
 .scene-count { margin-top: var(--space-2xs); display: flex; justify-content: flex-end; font-size: var(--text-xs); color: var(--color-muted); }
 
 /* 费用明细 */
-.fee-row { display: flex; align-items: center; padding: var(--space-2xs) 0; font-size: var(--text-sm); color: var(--color-ink-2); }
-.fee-row b { margin-left: auto; font-family: var(--font-num); font-weight: 600; color: var(--color-ink); }
-.fee-row.is-total { margin-top: var(--space-xs); padding-top: var(--space-xs); border-top: 1px solid var(--color-rule); }
-.fee-row.is-total b { font-size: var(--text-lg); color: var(--color-alert); }
 .fee-tip { margin-top: var(--space-2xs); display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-accent-deep); font-size: var(--text-xs); }
 .fee-tip svg { width: 14px; height: 14px; }
 
 /* 确认区：样式已收敛至 app.css（.submit-bar 共享组件，2026-11-17），页面不再本地定义 */
-.btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; }
 
 /* 轻提示 toast */
 </style>
@@ -263,9 +258,9 @@ body { background: var(--color-page-bg); }
   <section class="section section--panel" aria-label="费用明细">
     <p class="sec-label">费用明细</p>
     <div style="margin-top:var(--space-sm)">
-      <div class="fee-row"><span>肩颈疏通 60 分钟</span><b>¥158</b></div>
-      <div class="fee-row"><span>出行费（含场景加价）</span><b>¥68</b></div>
-      <div class="fee-row is-total"><span>实付</span><b>¥226</b></div>
+      <div class="fee-line"><span>肩颈疏通 60 分钟</span><b>¥158</b></div>
+      <div class="fee-line"><span>出行费（含场景加价）</span><b>¥68</b></div>
+      <div class="fee-line is-total"><span>实付</span><b>¥226</b></div>
       <div class="fee-tip">
         <svg class="icon" aria-hidden="true"><use href="#i-44"/></svg>
         场景加价影响出行费，确认后重算

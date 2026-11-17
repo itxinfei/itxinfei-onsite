@@ -215,6 +215,10 @@ body { background: var(--color-paper-2); }
 .sla { font-variant-numeric: tabular-nums; color: var(--color-ink-2); }
 .sla.is-late { color: var(--color-alert-text); font-weight: 600; }
 
+/* 告警底上的描边按钮（第 178 批：o-dispatch / operator） */
+.btn--on-alert { flex: none; background: transparent; border-color: color-mix(in oklab, var(--color-ink-inverse) 55%, transparent); color: var(--color-ink-inverse); }
+.btn--on-alert:hover { background: color-mix(in oklab, var(--color-ink-inverse) 12%, transparent); border-color: var(--color-ink-inverse); }
+
 /* P0 告警条（第 177 批：o-dispatch / operator 原样合一） */
 .p0 { position: sticky; top: var(--topbar); z-index: var(--z-sticky); display: flex; align-items: center; gap: var(--space-md); min-height: 48px; padding: var(--space-2xs) var(--space-lg); background: var(--color-alert-strong); color: var(--color-ink-inverse); }
 .p0__tag { display: flex; align-items: center; gap: var(--space-xs); flex: none; font-size: var(--text-sm); font-weight: 700; }

@@ -375,6 +375,17 @@ strong, b { font-weight: 600; }
 .login-btn { width: 100%; min-height: 52px; margin-top: var(--space-xl); border: 0; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-lg); font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px -6px oklch(55% 0.16 155 / 0.5); }
 .login-btn[aria-disabled="true"] { background: var(--color-login-btn); color: var(--color-muted); box-shadow: none; cursor: not-allowed; }
 
+/* 费用明细行（第 178 批：c-order-detail / c-refund / c-scene） */
+.fee-line { display: flex; align-items: center; padding: var(--space-2xs) 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+.fee-line b { margin-left: auto; font-family: var(--font-num); font-weight: 600; color: var(--color-ink); }
+.fee-line.is-minus b { color: var(--color-muted); }
+.fee-line.is-total { margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--color-rule); }
+.fee-line.is-total b { font-size: var(--text-lg); color: var(--color-alert); }
+
+/* 纵向列表堆叠（第 178 批：c-merchants / c-therapist-list 原 .list） */
+.stack { display: flex; flex-direction: column; gap: var(--space-sm); padding-inline: var(--page-gutter); }
+.stack--pad-top { padding-top: var(--space-sm); }
+
 /* 技师端卡片块（第 176 批：t-order-detail / technician / t-earnings） */
 .card-block { margin: var(--space-sm); padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
 .card-block--raised { margin-top: calc(-1 * var(--space-lg)); }
