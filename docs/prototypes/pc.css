@@ -69,6 +69,34 @@ body { background: var(--color-paper-2); }
 .kpi__d.down { color: var(--color-alert-text); }
 .kpi--alert .kpi__v { color: var(--color-alert-text); }
 
+/* 指标带响应式 · 4 列档（原 8 个后台页在 @media 内逐字重复同一组规则，2026-11-17 收敛）
+   1180→2 列（奇数项起新行，去左边框）；900→1 列（分隔线改为上边框） */
+.kpi:first-child { border-left: 0; }
+@media (max-width: 1180px) {
+  .kpi-tape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi:nth-child(odd) { border-left: 0; }
+}
+@media (max-width: 900px) {
+  .kpi-tape { grid-template-columns: 1fr; }
+  .kpi { border-left: 0; border-top: 1px solid var(--color-rule); }
+  .kpi:first-child { border-top: 0; }
+}
+
+/* 指标带响应式 · 6 列档（商户首页）：1180→3 列、900→2 列、620→1 列 */
+@media (max-width: 1180px) {
+  .kpi-tape--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpi-tape--6 .kpi:nth-child(4) { border-left: 0; }
+}
+@media (max-width: 900px) {
+  .kpi-tape--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-tape--6 .kpi:nth-child(odd) { border-left: 0; }
+}
+@media (max-width: 620px) {
+  .kpi-tape--6 { grid-template-columns: 1fr; }
+  .kpi-tape--6 .kpi { border-left: 0; border-top: 1px solid var(--color-rule); }
+  .kpi-tape--6 .kpi:first-child { border-top: 0; }
+}
+
 /* 表格 · 共享基线（原 11 页重复定义收敛于此，各页只引用不重定义）
    表体取精修口径：表头浅底、单元格边缘留白、末列右对齐、数字列右对齐等宽。
    .table-wrap 只承担横向滚动；商户端需要卡片框时叠加 .panel 原语（panel table-wrap）。 */

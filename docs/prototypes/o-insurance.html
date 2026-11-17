@@ -14,7 +14,6 @@
  * 保单列表 + 状态 6 态（0 核保中/1 生效/2 到期/3 理赔中/4 已赔付/5 拒赔，09 §6.2.10 权威口径）
  * 详情侧滑：保单全字段 + 理赔单 + 回调时间线 · 理赔申请入口（44 §9） */
 
-.kpi:first-child { border-left: 0; }
 
 .filters { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-md); flex-wrap: wrap; }
 .filters .search { display: flex; align-items: center; gap: var(--space-xs); width: 240px; height: 34px; padding: 0 var(--space-sm); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-xs); background: var(--color-paper); color: var(--color-muted); font-size: var(--text-sm); }
@@ -56,15 +55,8 @@
 .drawer__actions .btn { flex: 1; }
 
 @media (max-width: 1180px) {
-  .kpi-tape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi:nth-child(odd) { border-left: 0; }
   .grid-ins { grid-template-columns: minmax(0, 1fr); }
   .drawer { position: static; }
-}
-@media (max-width: 900px) {
-  .kpi-tape { grid-template-columns: 1fr; }
-  .kpi { border-left: 0; border-top: 1px solid var(--color-rule); }
-  .kpi:first-child { border-top: 0; }
 }
 
 /* toast 占位交互（data-tip 提示，同其余控制台页口径） */

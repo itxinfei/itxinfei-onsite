@@ -30,7 +30,6 @@
 .btn--on-alert { flex: none; background: transparent; border-color: color-mix(in oklab, var(--color-ink-inverse) 55%, transparent); color: var(--color-ink-inverse); }
 .btn--on-alert:hover { background: color-mix(in oklab, var(--color-ink-inverse) 12%, transparent); border-color: var(--color-ink-inverse); }
 
-.kpi:first-child { border-left: 0; }
 
 /* 派单监控大屏 */
 .grid-monitor { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: var(--space-md); margin-top: var(--space-md); align-items: start; }
@@ -86,16 +85,11 @@ tr.is-late td { border-bottom-color: var(--color-alert-soft); }
 .force__actions { display: flex; gap: var(--space-xs); margin-top: var(--space-md); }
 
 @media (max-width: 1180px) {
-  .kpi-tape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi:nth-child(odd) { border-left: 0; }
   .grid-monitor { grid-template-columns: minmax(0, 1fr); }
   .force__pick { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {
   .p0__text { display: none; }
-  .kpi-tape { grid-template-columns: 1fr; }
-  .kpi { border-left: 0; border-top: 1px solid var(--color-rule); }
-  .kpi:first-child { border-top: 0; }
 }
 
 /* toast 占位交互（data-tip 提示，同其余控制台页口径） */

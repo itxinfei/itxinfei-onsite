@@ -13,7 +13,6 @@
 /* 心飞到家 · 运营后台 · 角色权限配置 · 心飞到家设计语言 v2.3
  * 角色列表（角色名/描述/人数/权限数）+ 7 角色 × 功能点权限矩阵（40 §12 R/W/D/A）+ 新增角色 */
 
-.kpi:first-child { border-left: 0; }
 
 .grid-rbac { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: var(--space-md); margin-top: var(--space-md); align-items: start; }
 
@@ -53,14 +52,9 @@
 .form-actions { display: flex; gap: var(--space-xs); margin-top: var(--space-lg); }
 
 @media (max-width: 1180px) {
-  .kpi-tape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi:nth-child(odd) { border-left: 0; }
   .grid-rbac { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
-  .kpi-tape { grid-template-columns: 1fr; }
-  .kpi { border-left: 0; border-top: 1px solid var(--color-rule); }
-  .kpi:first-child { border-top: 0; }
   .form-grid { grid-template-columns: 1fr; }
 }
 

@@ -15,7 +15,6 @@
  * states: full, loading, empty (今日无订单), error (见 states.html) · 动效：链接悬停反馈，禁用 reduced-motion */
 
 /* six figures as one ruled tape */
-.kpi:first-child { border-left: 0; }
 
 /* signature: flow band */
 .flow { margin-top: var(--space-md); padding: var(--space-md) var(--space-lg) var(--space-lg); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); }
@@ -74,21 +73,14 @@
 .feed__text b { color: var(--color-ink); font-weight: 600; }
 
 @media (max-width: 1180px) {
-  .kpi-tape { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .kpi:nth-child(4) { border-left: 0; }
   .grid-main { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   .flow__stages { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-md); }
   .stage:nth-child(3) { border-left: 0; padding-left: 0; }
   .charts { grid-template-columns: 1fr; }
-  .kpi-tape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi:nth-child(odd) { border-left: 0; }
 }
 @media (max-width: 620px) {
-  .kpi-tape { grid-template-columns: 1fr; }
-  .kpi { border-left: 0; border-top: 1px solid var(--color-rule); }
-  .kpi:first-child { border-top: 0; }
   .flow__stages { grid-template-columns: 1fr; }
   .stage { border-left: 0; padding-left: 0; }
 }
