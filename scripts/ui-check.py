@@ -463,6 +463,37 @@ def _extract_primary_classes(css_text: str) -> set[str]:
     return {m.group(1) for m in re.finditer(r"^\.([\w-]+)(?=[\s,{:.])", css_text, re.M)}
 
 
+def _has_solid_definition(css_text: str, cls: str) -> bool:
+    """判断类在 CSS 里是否有「实体定义」（非纯 ::after/::before 热区锚点）。
+
+    app.css 会给页面私有类补 ::after 触控热区（≥44px），例如 .asset-more::after、
+    .coupon__use::after。这些类按规约第 158 批属页面私有，只在共享层放锚点，
+    没有实体外观定义，不应被当成「共享组件」要求登记。
+    判定：把行里所有 `类::after` / `类::before` 段剔除后，若该类的裸选择器
+    （`类 {` 或 `类,` 或 `类.修饰`）仍出现，则视为有实体定义。
+    """
+    pat_after = re.compile(r"\." + re.escape(cls) + r"::(?:after|before)\b")
+    for line in css_text.splitlines():
+        if pat_after.search(line) is None:
+            continue
+        stripped = pat_after.sub("", line)
+        # 剔除后行首若还剩本类的裸选择器，说明同一行有实体定义（罕见，保守算有）
+        if re.search(r"\." + re.escape(cls) + r"(?=[\s,{:.])", stripped):
+            return True
+    # 再单独找没有 ::after 的实体规则行；排除纯 position:relative 的热区定位基座
+    # （如 `.news-link, .modal__close, .demo-btn { position: relative; }`，
+    #  只为让 ::after 锚点生效，按规约第 158 批这类是页面私有的布局保留，不算实体外观）。
+    for line in css_text.splitlines():
+        if pat_after.search(line) is not None:
+            continue
+        if re.match(r"^\." + re.escape(cls) + r"(?=[\s,{:.])", line):
+            body = line.split("{", 1)[-1].split("}", 1)[0] if "{" in line else ""
+            if re.fullmatch(r"\s*position\s*:\s*relative\s*;?\s*", body):
+                continue
+            return True
+    return False
+
+
 def check_manifest_drift() -> int:
     """规则三：清单脱节校验——app.css 的共享类必须全部登记进 SHARED_CLASSES。
 
@@ -472,13 +503,15 @@ def check_manifest_drift() -> int:
     app_css = ROOT / "app.css"
     if not app_css.exists():
         return 0
-    app_classes = _extract_primary_classes(
-        app_css.read_text(encoding="utf-8", errors="replace")
-    )
+    css_text = app_css.read_text(encoding="utf-8", errors="replace")
+    app_classes = _extract_primary_classes(css_text)
     # 结构后缀类（-list/-row/-card/-item）按规约故意不登记进 SHARED_CLASSES：
     # 登记会污染 SHARED_STEMS，令同义组件守卫把全站同类后缀误判为重复（踩坑记录①）。
-    # 因此脱节检查同样排除它们，只要求非后缀类登记，与规则二口径保持一致。
-    drift = sorted(c for c in (app_classes - set(SHARED_CLASSES)) if _class_stem(c) is None)
+    # 热区锚点类（仅 ::after/::before，无实体定义）按规约第 158 批属页面私有，不登记。
+    drift = sorted(
+        c for c in (app_classes - set(SHARED_CLASSES))
+        if _class_stem(c) is None and _has_solid_definition(css_text, c)
+    )
     if drift:
         print(f"=== 清单脱节：app.css 共享类未登记进 SHARED_CLASSES（{len(drift)} 项）===")
         for c in drift:
