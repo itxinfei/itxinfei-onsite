@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端营销管理接口（08 §5.8，8 端点；A7 追踪矩阵行）。
+ */
 package com.xinfei.xfdj.modules.catalog.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：紧急联系人服务单测（08 §5.28 上限 3 条/默认唯一/越权防护/尾号脱敏）。
+ */
 package com.xinfei.xfdj.modules.user.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

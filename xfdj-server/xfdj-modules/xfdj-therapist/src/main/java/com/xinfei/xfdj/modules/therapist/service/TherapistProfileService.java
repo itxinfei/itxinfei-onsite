@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师资料管理领域服务（08 §3.8）。
+ */
 package com.xinfei.xfdj.modules.therapist.service;
 
 import com.xinfei.xfdj.modules.therapist.dto.TherapistProfileResp;

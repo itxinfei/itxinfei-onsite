@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师端发送短信验证码入参（08 §3.1 `POST /api/v1/therapist/auth/sms-send`）。
+ */
 package com.xinfei.xfdj.modules.therapist.dto;
 
 import jakarta.validation.constraints.NotBlank;

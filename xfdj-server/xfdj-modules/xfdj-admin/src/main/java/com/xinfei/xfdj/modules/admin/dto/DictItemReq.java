@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：字典批量更新单项（08 §5.11 PUT /api/v1/admin/sys/dict/{type}/batch）。
+ */
 package com.xinfei.xfdj.modules.admin.dto;
 
 import jakarta.validation.constraints.NotBlank;

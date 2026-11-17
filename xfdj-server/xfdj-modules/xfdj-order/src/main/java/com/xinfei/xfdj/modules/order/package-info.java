@@ -1,4 +1,10 @@
 /**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：com.xinfei.xfdj.modules.order 包声明
+ */
+/**
  * 订单核心流模块（11 Week4）。
  *
  * <p>聚合 order / order_item / order_status_log / order_track 四表，

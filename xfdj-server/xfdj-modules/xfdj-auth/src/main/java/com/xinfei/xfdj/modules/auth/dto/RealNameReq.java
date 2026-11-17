@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：实名认证入参（08 §2.1 `POST /api/v1/user/auth/real-name`）。
+ */
 package com.xinfei.xfdj.modules.auth.dto;
 
 import jakarta.validation.constraints.NotBlank;

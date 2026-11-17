@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：角色服务单测（08 §5.11；全量覆盖赋权/请求内重复 40005/非法权限/空列表清空）。
+ */
 package com.xinfei.xfdj.modules.admin.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

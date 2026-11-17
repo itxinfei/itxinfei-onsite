@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：指派/改派技师请求（08 §4.4 `POST /api/v1/merchant/order/{orderNo}/assign` / `reassign`）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import jakarta.validation.constraints.NotNull;

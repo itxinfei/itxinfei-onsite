@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：未读计数出参（08 §2.9 `GET /user/notification/unread-count`，G14 Tab 角标）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 import java.util.Map;

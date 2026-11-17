@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师入驻进度查询响应（08 §3.2 GET /api/v1/therapist/onboarding/status）。
+ */
 package com.xinfei.xfdj.modules.therapist.dto;
 
 import java.util.List;

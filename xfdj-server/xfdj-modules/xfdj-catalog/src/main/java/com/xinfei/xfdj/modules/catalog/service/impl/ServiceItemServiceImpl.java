@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：ServiceItemService 实现：C 端查询 + 商户端 CRUD + 变更审计。
+ */
 package com.xinfei.xfdj.modules.catalog.service.impl;
 
 import java.util.ArrayList;

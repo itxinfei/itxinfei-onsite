@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：行政区划实体（07 §2.12 region 表）。
+ */
 package com.xinfei.xfdj.modules.catalog.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;

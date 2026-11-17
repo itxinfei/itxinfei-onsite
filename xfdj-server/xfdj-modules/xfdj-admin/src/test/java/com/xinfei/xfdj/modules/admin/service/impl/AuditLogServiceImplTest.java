@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：操作审计服务单测（O-39① 异步写：请求线程定格登录态/操作时间，线程池落库＋失败重试）。
+ */
 package com.xinfei.xfdj.modules.admin.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

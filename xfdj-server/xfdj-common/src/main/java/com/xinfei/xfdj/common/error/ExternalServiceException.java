@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：第三方服务异常：外部通道（支付/IM/地图/核身等）调用失败，错误码取 90xxx 段（24 §6）。
+ */
 package com.xinfei.xfdj.common.error;
 
 /**

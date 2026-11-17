@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端平台收入报表行（08 §5.7 GET /api/v1/admin/finance/platform-income）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 /**

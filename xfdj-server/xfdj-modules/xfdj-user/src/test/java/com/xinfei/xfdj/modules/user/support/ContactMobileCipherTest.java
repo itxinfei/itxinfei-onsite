@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：联系人手机号加密器单测（08 §5.28 AES-256-GCM 加密存储口径）。
+ */
 package com.xinfei.xfdj.modules.user.support;
 
 import static org.assertj.core.api.Assertions.assertThat;

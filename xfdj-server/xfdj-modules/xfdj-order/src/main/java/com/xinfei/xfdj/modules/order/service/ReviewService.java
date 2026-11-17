@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：评价服务（08 §2.8）。
+ */
 package com.xinfei.xfdj.modules.order.service;
 
 import java.util.List;

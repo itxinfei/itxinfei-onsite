@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端营销管理服务实现（08 §5.8）。
+ */
 package com.xinfei.xfdj.modules.catalog.service.impl;
 
 import java.util.List;

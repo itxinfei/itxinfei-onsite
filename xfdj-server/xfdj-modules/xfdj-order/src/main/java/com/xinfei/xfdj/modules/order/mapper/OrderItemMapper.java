@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：订单服务项 Mapper（07 §2 `order_item` 表）。
+ */
 package com.xinfei.xfdj.modules.order.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;

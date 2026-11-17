@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：用户浏览足迹单测（08 §2.9）。
+ */
 package com.xinfei.xfdj.modules.user.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

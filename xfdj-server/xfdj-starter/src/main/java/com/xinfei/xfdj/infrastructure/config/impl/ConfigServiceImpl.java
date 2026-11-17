@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：系统配置服务实现（35 §2 服务层）。
+ */
 package com.xinfei.xfdj.infrastructure.config.impl;
 
 import java.math.BigDecimal;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：收藏/取消收藏结果（08 §2.9 toggle 出参）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 import java.time.LocalDateTime;

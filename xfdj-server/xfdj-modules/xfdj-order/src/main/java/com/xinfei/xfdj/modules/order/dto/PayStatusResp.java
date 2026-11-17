@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：支付状态查询出参（08 §2.6 GET /api/v1/user/pay/status）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 /**

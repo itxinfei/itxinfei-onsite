@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：主订单实体（07 §2 `order` 表）。
+ */
 package com.xinfei.xfdj.modules.order.entity;
 
 import java.time.LocalDateTime;

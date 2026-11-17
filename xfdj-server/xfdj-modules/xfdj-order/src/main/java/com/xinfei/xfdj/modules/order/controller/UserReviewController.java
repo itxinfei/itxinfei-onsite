@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端评价接口（08 §2.8）。
+ */
 package com.xinfei.xfdj.modules.order.controller;
 
 import java.util.List;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：紧急联系人出参（08 §5.28 列表/编辑返回）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 import java.time.LocalDateTime;

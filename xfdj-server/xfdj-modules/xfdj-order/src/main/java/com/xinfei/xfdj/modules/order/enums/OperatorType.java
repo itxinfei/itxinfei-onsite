@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：状态变更操作方类型（07 §2 order_status_log.operator_type，25 附录 A）。
+ */
 package com.xinfei.xfdj.modules.order.enums;
 
 import lombok.Getter;

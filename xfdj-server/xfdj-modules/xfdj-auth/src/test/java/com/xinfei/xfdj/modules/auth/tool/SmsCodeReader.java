@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：临时联调工具：读取 VM Redis 中的 M1 Mock 短信验证码。
+ */
 package com.xinfei.xfdj.modules.auth.tool;
 
 import org.redisson.Redisson;

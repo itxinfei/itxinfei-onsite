@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师端身份上下文（08 §3 M1 双主体；下沉 starter，无模块归属）。
+ */
 package com.xinfei.xfdj.starter.satoken;
 
 import org.springframework.stereotype.Component;

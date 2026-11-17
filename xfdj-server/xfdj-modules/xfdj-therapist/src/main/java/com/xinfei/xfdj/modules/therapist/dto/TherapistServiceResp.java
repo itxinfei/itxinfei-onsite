@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师已绑定服务项目响应（08 §3.8 GET /api/v1/therapist/services）。
+ */
 package com.xinfei.xfdj.modules.therapist.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;

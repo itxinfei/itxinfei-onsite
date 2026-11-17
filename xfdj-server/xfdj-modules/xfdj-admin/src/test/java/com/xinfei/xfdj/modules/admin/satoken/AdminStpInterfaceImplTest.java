@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端 RBAC 加载单测（Sa-Token StpInterface，loginType 隔离：非 admin 返回空不查库）。
+ */
 package com.xinfei.xfdj.modules.admin.satoken;
 
 import static org.assertj.core.api.Assertions.assertThat;

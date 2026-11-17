@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：用户-角色关联实体（07 §2 sys_user_role 表）。
+ */
 package com.xinfei.xfdj.modules.admin.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;

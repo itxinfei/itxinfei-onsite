@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：履约服务实现（08 §3.4 / §2.5 G9 / §4.5）。
+ */
 package com.xinfei.xfdj.modules.order.service.impl;
 
 import java.math.BigDecimal;

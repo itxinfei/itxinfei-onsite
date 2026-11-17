@@ -1,4 +1,10 @@
 /**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：com.xinfei.xfdj.modules.merchant 包声明
+ */
+/**
  * 商户模块（11 Week2；08 §4.1-§4.3）。
  *
  * <p>承载商户账号、门店信息、资质与入驻审核、子账号授权等商户域职能。

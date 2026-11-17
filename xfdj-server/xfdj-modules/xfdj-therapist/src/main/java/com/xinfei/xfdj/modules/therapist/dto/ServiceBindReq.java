@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师绑定服务项目请求（08 §3.8 POST /api/v1/therapist/services/bind）。
+ */
 package com.xinfei.xfdj.modules.therapist.dto;
 
 import java.util.List;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师端登录响应（08 §3.1 login / mini-login 共用出参结构）。
+ */
 package com.xinfei.xfdj.modules.therapist.dto;
 
 /**

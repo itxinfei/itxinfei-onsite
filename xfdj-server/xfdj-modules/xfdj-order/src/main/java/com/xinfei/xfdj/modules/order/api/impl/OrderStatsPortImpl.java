@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：订单统计端口实现（PIPL 后三接口消费，O-65 M1 后行批次）。
+ */
 package com.xinfei.xfdj.modules.order.api.impl;
 
 import java.util.List;

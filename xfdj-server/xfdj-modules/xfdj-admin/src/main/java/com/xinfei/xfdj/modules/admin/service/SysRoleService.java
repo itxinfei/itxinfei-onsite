@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：角色管理服务（08 §5.11 /sys/role/list、/sys/role/{id}/permissions）。
+ */
 package com.xinfei.xfdj.modules.admin.service;
 
 import java.util.List;

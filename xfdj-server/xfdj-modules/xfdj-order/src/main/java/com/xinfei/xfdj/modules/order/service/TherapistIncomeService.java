@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师收入领域服务（08 §3.7）。
+ */
 package com.xinfei.xfdj.modules.order.service;
 
 import com.xinfei.xfdj.common.web.PageResult;

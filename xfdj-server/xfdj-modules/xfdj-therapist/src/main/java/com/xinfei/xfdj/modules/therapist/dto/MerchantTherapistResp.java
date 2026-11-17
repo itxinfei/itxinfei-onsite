@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户名下技师列表项（08 §4.2 GET /api/v1/merchant/therapist/list）。
+ */
 package com.xinfei.xfdj.modules.therapist.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;

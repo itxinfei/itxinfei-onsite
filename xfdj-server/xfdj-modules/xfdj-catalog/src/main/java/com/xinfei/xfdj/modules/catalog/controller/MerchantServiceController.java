@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户端服务项目管理接口（08 §4.3）。
+ */
 package com.xinfei.xfdj.modules.catalog.controller;
 
 import java.util.List;

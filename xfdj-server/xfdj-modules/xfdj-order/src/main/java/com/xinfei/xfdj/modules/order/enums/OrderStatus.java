@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：订单状态枚举（25 §1.1 十四态；6a 子态由 confirm_status 字段承载，不占 status 值）。
+ */
 package com.xinfei.xfdj.modules.order.enums;
 
 import java.util.Map;

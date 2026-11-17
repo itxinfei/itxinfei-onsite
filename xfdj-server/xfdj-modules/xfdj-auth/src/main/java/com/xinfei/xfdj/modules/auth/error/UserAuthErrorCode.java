@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：认证模块错误码枚举（24 §8.1：实现 ErrorCode 接口，新增码须先补 24 号字典）。
+ */
 package com.xinfei.xfdj.modules.auth.error;
 
 import com.xinfei.xfdj.common.error.ErrorCode;

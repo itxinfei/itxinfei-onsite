@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：订单状态机（25 §5.1 核心校验模板 + §2.1 完整转换矩阵）。
+ */
 package com.xinfei.xfdj.modules.order.statemachine;
 
 import java.util.EnumMap;

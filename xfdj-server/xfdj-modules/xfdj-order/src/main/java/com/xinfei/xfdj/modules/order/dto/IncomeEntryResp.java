@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师收支明细流水出参（08 §3.7 GET /api/v1/therapist/income/entries）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 /**

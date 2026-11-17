@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：附近技师 DTO（Redis GEO 召回结果，跨模块契约载体）。
+ */
 package com.xinfei.xfdj.modules.therapist.api;
 
 import java.math.BigDecimal;

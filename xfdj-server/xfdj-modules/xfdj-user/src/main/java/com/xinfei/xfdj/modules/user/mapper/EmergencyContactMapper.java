@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：紧急联系人 Mapper（07 v1.23 §2.14.4 emergency_contact 表）。
+ */
 package com.xinfei.xfdj.modules.user.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;

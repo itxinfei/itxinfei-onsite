@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：个人资料服务（08 §2.9 个人中心 profile 接口）。
+ */
 package com.xinfei.xfdj.modules.user.service;
 
 import com.xinfei.xfdj.modules.user.dto.ProfileUpdateReq;

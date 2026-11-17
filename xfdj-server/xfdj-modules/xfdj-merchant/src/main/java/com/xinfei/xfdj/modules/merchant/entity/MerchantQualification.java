@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户资质证照实体（07 §4 `merchant_qualification` 表）。
+ */
 package com.xinfei.xfdj.modules.merchant.entity;
 
 import java.time.LocalDate;

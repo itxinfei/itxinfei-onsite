@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：个人资料更正请求响应（08 §2.9 profile-edit-request 出参）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 import java.time.LocalDateTime;

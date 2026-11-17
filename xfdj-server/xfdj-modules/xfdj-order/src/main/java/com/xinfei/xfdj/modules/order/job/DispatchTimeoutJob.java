@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：派单超时兜底定时任务（11 Week5 任务 3 / 25 §2.1 AUTO_CANCEL_TIMEOUT）。
+ */
 package com.xinfei.xfdj.modules.order.job;
 
 import com.xinfei.xfdj.modules.order.service.DispatchService;

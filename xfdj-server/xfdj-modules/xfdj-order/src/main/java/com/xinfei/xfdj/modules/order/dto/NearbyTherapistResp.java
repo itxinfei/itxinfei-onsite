@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：附近技师响应（Redis GEO 召回，08 §4.4 派单辅助 · 11 Week5 任务 3）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import java.math.BigDecimal;

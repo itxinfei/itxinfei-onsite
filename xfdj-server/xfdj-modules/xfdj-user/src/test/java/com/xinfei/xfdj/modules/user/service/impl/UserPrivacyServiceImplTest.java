@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：PIPL 隐私权利单测（08 §2.9 privacy · 19 §7，O-65 M1 全六接口）。
+ */
 package com.xinfei.xfdj.modules.user.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营账号管理服务（08 §5.11 /sys/user/list、/sys/user/create）。
+ */
 package com.xinfei.xfdj.modules.admin.service;
 
 import com.xinfei.xfdj.common.web.PageResult;

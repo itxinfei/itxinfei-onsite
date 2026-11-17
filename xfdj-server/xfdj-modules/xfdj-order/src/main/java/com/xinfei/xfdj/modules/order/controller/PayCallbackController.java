@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：支付回调接口（08 §6.1，M1 Mock 模式）。
+ */
 package com.xinfei.xfdj.modules.order.controller;
 
 import com.xinfei.xfdj.common.web.R;

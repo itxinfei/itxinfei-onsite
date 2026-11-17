@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端订单监控服务单测（08 §5.6；退款审核状态机/幂等/错误码 + 轨迹投影）。
+ */
 package com.xinfei.xfdj.modules.order.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端支付流水响应（08 §5.7 GET /api/v1/admin/finance/payments）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import java.time.LocalDateTime;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：我的收藏技师视图对象（08 §2.9 GET /api/v1/user/favorite/list）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 import java.time.LocalDateTime;

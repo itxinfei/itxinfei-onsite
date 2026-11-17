@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：客服工单实体（07 §2.14 `ticket` 表）。
+ */
 package com.xinfei.xfdj.modules.ticket.entity;
 
 import java.time.LocalDateTime;

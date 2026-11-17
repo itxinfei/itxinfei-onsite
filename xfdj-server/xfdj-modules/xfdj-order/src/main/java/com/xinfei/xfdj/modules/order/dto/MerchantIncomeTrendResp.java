@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户收入趋势点（08 §4.6 GET /api/v1/merchant/finance/income-trend；39 §2.2 折线图数据源）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;

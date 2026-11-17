@@ -1,4 +1,10 @@
 /**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：com.xinfei.xfdj.modules.catalog 包声明
+ */
+/**
  * 服务目录与营销模块（11 Week3；08 §5.8 / §4.3）。
  *
  * <p>承载服务项目（service）、商户自定义项目与定价、优惠券模板/活动（marketing）

@@ -1,4 +1,10 @@
 /**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：com.xinfei.xfdj.modules.therapist 包声明
+ */
+/**
  * 技师模块（11 Week2；08 §3.2-§3.8 / §4.2）。
  *
  * <p>承载技师档案、排班、位置上报、入驻资质、IM 占位等技师域职能，

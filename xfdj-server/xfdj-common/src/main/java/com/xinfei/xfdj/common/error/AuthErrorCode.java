@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：鉴权类错误码（跨端通用，24 §3）。
+ */
 package com.xinfei.xfdj.common.error;
 
 import java.util.Arrays;

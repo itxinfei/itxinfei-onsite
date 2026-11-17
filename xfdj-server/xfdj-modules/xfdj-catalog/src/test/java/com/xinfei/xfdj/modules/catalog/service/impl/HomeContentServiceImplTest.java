@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：首页运营内容单测（08 §2.2 banners/cities）。
+ */
 package com.xinfei.xfdj.modules.catalog.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

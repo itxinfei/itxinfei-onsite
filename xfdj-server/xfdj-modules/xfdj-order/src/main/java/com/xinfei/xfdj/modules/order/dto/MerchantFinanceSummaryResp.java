@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户经营总览（08 §4.6 GET /api/v1/merchant/finance/summary）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;

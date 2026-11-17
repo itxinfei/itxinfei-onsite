@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师端 Sa-Token 多账号体系工具（13 §16.1 / Sa-Token 多账号模式；08 §3 M1 双主体）。
+ */
 package com.xinfei.xfdj.starter.satoken;
 
 import cn.dev33.satoken.SaManager;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端财务统计 Mapper（08 §5.7 聚合口径；纯统计，无实体绑定）。
+ */
 package com.xinfei.xfdj.modules.order.mapper;
 
 import java.util.List;

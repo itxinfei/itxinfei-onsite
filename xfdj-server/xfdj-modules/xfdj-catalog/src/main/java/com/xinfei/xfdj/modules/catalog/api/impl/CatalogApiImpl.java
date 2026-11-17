@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：CatalogApi 实现：委托 ServiceItemService，实体 → 契约 DTO（O-77）。
+ */
 package com.xinfei.xfdj.modules.catalog.api.impl;
 
 import org.springframework.beans.BeanUtils;

@@ -1,4 +1,10 @@
 /**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：com.xinfei.xfdj.modules.ticket 包声明
+ */
+/**
  * 工单与预警模块（11 Week4 任务 5-6）。
  *
  * <p>聚合 ticket 表，承载运营工单六态状态机（90-95，25 §8 / 01 §4.7）

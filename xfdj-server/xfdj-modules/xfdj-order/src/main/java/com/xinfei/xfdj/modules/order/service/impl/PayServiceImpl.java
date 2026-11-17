@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：支付服务实现（08 §2.6 + §6.1，M1 Mock 通道终裁 05 §7）。
+ */
 package com.xinfei.xfdj.modules.order.service.impl;
 
 import java.time.LocalDateTime;

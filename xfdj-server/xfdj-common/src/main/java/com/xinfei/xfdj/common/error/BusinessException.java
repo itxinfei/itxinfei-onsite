@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：业务异常（最常用）：业务规则不满足时主动抛出，由全局处理器按错误码返回。
+ */
 package com.xinfei.xfdj.common.error;
 
 /**

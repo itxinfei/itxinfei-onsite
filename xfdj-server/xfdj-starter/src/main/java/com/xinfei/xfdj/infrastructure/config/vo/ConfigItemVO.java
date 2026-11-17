@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：配置项视图对象（ConfigService.listByGroup 返回，35 §2.1）。
+ */
 package com.xinfei.xfdj.infrastructure.config.vo;
 
 import lombok.AllArgsConstructor;

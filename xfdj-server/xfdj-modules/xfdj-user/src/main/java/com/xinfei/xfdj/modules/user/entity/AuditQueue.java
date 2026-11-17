@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：PIPL 人工审核/数据导出队列实体（07 v1.24 §2.1 audit_queue 表）。
+ */
 package com.xinfei.xfdj.modules.user.entity;
 
 import java.time.LocalDateTime;

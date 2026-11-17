@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：派单服务（08 §4.4 商户派单 / §3.4 技师接单 / §5.5 运营强制指派）。
+ */
 package com.xinfei.xfdj.modules.order.service;
 
 import java.math.BigDecimal;

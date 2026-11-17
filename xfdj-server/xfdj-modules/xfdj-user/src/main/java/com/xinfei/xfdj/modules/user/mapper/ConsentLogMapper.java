@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：PIPL 撤回同意审计 Mapper（07 v1.24 §2.1 consent_log 表）。
+ */
 package com.xinfei.xfdj.modules.user.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;

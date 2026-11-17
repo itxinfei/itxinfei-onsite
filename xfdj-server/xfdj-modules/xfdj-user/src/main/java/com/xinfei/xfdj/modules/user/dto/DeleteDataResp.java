@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：删除权响应（08 §2.9 delete-data 出参）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 import java.util.List;

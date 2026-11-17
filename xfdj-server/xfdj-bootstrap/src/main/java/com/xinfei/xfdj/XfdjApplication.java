@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：心飞到家模块化单体唯一启动类（13 §16.1）。
+ */
 package com.xinfei.xfdj;
 
 import org.springframework.boot.SpringApplication;

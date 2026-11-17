@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师收入接口（08 §3.7）。
+ */
 package com.xinfei.xfdj.modules.order.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端类目与服务项目公开接口（08 §2.2 首页类目树 + §2.4 服务项目）。
+ */
 package com.xinfei.xfdj.modules.catalog.controller;
 
 import java.util.List;

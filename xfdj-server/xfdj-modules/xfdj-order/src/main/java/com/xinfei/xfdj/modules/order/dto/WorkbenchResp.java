@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师工作台数据出参（08 §3.3 GET /api/v1/therapist/workbench）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import java.math.BigDecimal;

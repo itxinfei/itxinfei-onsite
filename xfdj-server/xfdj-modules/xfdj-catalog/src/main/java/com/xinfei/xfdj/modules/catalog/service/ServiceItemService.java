@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：服务项目 Service（08 §2.4 C 端查询 + §4.3 商户端 CRUD）。
+ */
 package com.xinfei.xfdj.modules.catalog.service;
 
 import java.util.List;

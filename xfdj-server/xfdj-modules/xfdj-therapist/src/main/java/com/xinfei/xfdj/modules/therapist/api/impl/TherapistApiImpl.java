@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：TherapistApi 实现：委托 TherapistMapper + Redisson GEO。
+ */
 package com.xinfei.xfdj.modules.therapist.api.impl;
 
 import java.math.BigDecimal;

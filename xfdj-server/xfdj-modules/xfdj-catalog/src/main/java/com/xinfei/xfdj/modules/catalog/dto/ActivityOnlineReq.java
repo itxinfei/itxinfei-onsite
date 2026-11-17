@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端活动上线请求（08 §5.8 PUT /api/v1/admin/activity/{id}/online，含定时开始）。
+ */
 package com.xinfei.xfdj.modules.catalog.dto;
 
 import java.time.LocalDateTime;

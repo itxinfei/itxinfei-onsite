@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：用户服务地址实体（07 §2 user_address 表）。
+ */
 package com.xinfei.xfdj.modules.user.entity;
 
 import java.math.BigDecimal;

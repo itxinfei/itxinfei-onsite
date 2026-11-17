@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：履约服务（08 §3.4 技师端履约 + §2.5 G9 验收双确认 + §4.5 轨迹查询）。
+ */
 package com.xinfei.xfdj.modules.order.service;
 
 import java.util.List;

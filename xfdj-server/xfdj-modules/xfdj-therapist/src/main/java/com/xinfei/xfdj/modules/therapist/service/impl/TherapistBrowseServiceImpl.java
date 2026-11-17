@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端技师浏览领域服务实现（08 §2.3，45 矩阵 C4）。
+ */
 package com.xinfei.xfdj.modules.therapist.service.impl;
 
 import java.math.BigDecimal;

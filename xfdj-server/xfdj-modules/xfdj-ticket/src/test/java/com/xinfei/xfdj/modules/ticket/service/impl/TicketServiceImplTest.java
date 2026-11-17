@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：工单越权防护单测（11 Week5 行 131 场景 5：用户 A 不可查用户 B 工单）。
+ */
 package com.xinfei.xfdj.modules.ticket.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

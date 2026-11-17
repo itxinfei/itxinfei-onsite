@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师收藏服务实现（08 §2.9 收藏 toggle/list）。
+ */
 package com.xinfei.xfdj.modules.user.service.impl;
 
 import java.util.List;

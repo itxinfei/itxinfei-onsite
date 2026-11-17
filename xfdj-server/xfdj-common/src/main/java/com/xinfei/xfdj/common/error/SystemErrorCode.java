@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：10xxx 系统级错误码（24 §2，全端通用，共 19 个）。
+ */
 package com.xinfei.xfdj.common.error;
 
 import java.util.Arrays;

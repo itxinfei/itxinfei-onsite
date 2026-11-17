@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：预警中心单测（11 Week4 任务 5：规则 1 技师在线=0 → P0）。
+ */
 package com.xinfei.xfdj.modules.ticket.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

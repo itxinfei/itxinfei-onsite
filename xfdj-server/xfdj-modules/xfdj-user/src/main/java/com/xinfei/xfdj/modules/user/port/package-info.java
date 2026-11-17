@@ -1,4 +1,10 @@
 /**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：com.xinfei.xfdj.modules.user.port 包声明
+ */
+/**
  * User 模块消费端口包（依赖倒置，O-65 PIPL 后行批次）。
  *
  * <p>消费方（user）定义端口接口，提供方（order 等上游模块）实现；

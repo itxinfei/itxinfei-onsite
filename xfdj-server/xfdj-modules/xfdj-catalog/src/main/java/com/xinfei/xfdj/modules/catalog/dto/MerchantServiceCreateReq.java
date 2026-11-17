@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户发布新服务请求（08 §4.3 POST /api/v1/merchant/service/create）。
+ */
 package com.xinfei.xfdj.modules.catalog.dto;
 
 import java.util.List;

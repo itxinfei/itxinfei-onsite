@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端优惠券模板创建/修改请求（08 §5.8 coupon/template/create、PUT/{id}）。
+ */
 package com.xinfei.xfdj.modules.catalog.dto;
 
 import java.time.LocalDateTime;

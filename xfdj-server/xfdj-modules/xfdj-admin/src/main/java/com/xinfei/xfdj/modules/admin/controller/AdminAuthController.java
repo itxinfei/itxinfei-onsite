@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营认证接口（08 §5.1：登录 / 本人资料 / 权限菜单树）。
+ */
 package com.xinfei.xfdj.modules.admin.controller;
 
 import java.util.List;

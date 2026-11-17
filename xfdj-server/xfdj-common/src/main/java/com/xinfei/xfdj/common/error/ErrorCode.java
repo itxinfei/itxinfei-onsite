@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：错误码约定接口（24 §8.1）；各域错误码枚举实现本接口，新增码须先补 24 号字典。
+ */
 package com.xinfei.xfdj.common.error;
 
 import org.springframework.http.HttpStatus;

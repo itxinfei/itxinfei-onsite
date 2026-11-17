@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：服务类目域对外 API（Spring Modulith 跨模块契约，13 §16.1：api = 接口 + DTO）。
+ */
 package com.xinfei.xfdj.modules.catalog.api;
 
 import com.xinfei.xfdj.modules.catalog.api.dto.ServiceItemDTO;

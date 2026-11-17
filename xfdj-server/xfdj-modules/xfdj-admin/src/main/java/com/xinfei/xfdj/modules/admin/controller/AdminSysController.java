@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端系统管理接口（08 §5.11，7 端点；第 8 端点 city/open 属城市配置后续分片）。
+ */
 package com.xinfei.xfdj.modules.admin.controller;
 
 import java.time.LocalDateTime;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：站内通知契约 DTO（13 §16.1：api = 接口 + DTO）。
+ */
 package com.xinfei.xfdj.modules.user.api.dto;
 
 import java.time.LocalDateTime;

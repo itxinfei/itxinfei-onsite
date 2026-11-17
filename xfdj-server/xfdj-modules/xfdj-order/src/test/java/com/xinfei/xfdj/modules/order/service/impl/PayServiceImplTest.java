@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：支付服务单测（08 §2.6 / §6.1，M1 Mock 通道）。
+ */
 package com.xinfei.xfdj.modules.order.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

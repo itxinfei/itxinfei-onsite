@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：微信授权绑定入参（08 §2.1 `POST /api/v1/user/auth/wechat-bind`）。
+ */
 package com.xinfei.xfdj.modules.auth.dto;
 
 import jakarta.validation.constraints.NotBlank;

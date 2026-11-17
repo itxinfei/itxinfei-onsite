@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端服务项目详情响应（08 §2.4 GET /api/v1/user/service/{id}）。
+ */
 package com.xinfei.xfdj.modules.catalog.dto;
 
 import java.util.List;

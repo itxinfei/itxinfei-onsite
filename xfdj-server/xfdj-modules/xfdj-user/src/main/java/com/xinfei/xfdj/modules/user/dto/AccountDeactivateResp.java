@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：账户注销权响应（08 §2.9 POST /api/v1/user/privacy/account-deactivate · 19 §7 注销权）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 import java.time.LocalDateTime;

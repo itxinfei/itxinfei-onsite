@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：数据字典服务单测（08 §5.11；应用层 upsert：新增缺省值/既有项部分更新/非法状态）。
+ */
 package com.xinfei.xfdj.modules.admin.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

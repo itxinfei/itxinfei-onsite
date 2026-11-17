@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端订单监控服务（08 §5.6：全量订单 / 详情 / 完整轨迹 / 退款工单 / 退款审核）。
+ */
 package com.xinfei.xfdj.modules.order.service;
 
 import com.xinfei.xfdj.common.web.PageResult;

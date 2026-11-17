@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：服务类目实体（07 §2 `category` 表）。
+ */
 package com.xinfei.xfdj.modules.catalog.entity;
 
 import java.time.LocalDateTime;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户认证服务单测（08 §4.1）。
+ */
 package com.xinfei.xfdj.modules.merchant.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

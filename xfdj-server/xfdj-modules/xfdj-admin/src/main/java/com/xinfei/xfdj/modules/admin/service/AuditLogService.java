@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：操作审计服务（08 §5.11 GET /sys/log/audit 查询；O-39① 应用侧异步写 audit_log）。
+ */
 package com.xinfei.xfdj.modules.admin.service;
 
 import java.time.LocalDateTime;

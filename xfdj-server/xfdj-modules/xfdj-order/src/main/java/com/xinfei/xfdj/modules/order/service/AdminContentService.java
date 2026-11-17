@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端内容审核服务（08 §5.9：评价列表/审核 + 投诉列表/处理）。
+ */
 package com.xinfei.xfdj.modules.order.service;
 
 import com.xinfei.xfdj.common.web.PageResult;

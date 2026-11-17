@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：traceId 过滤器：上游透传则沿用，否则生成；写入 MDC 供日志与统一返回体使用，响应头回写，请求结束清理。
+ */
 package com.xinfei.xfdj.common.web;
 
 import java.io.IOException;

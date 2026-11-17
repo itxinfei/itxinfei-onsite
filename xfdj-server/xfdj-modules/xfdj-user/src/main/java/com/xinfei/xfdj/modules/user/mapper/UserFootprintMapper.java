@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：用户浏览足迹 Mapper（07 v1.23 §2 user_footprint 表）。
+ */
 package com.xinfei.xfdj.modules.user.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户信息编辑请求（08 §4.7 PUT /api/v1/merchant/info）。
+ */
 package com.xinfei.xfdj.modules.merchant.dto;
 
 import java.math.BigDecimal;

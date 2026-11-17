@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：履约轨迹点响应（08 §4.5 `GET /api/v1/merchant/order/{orderNo}/track`）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import java.math.BigDecimal;

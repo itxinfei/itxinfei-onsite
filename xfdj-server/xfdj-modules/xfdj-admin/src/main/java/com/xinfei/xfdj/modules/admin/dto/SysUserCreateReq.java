@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：创建运营账号请求（08 §5.11 POST /api/v1/admin/sys/user/create）。
+ */
 package com.xinfei.xfdj.modules.admin.dto;
 
 import java.util.List;

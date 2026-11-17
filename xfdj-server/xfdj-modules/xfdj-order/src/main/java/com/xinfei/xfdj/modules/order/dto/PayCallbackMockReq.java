@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：Mock 支付回调请求（08 §6.1 Mock 模式：复用同一幂等/状态推进代码路径）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import jakarta.validation.constraints.NotBlank;

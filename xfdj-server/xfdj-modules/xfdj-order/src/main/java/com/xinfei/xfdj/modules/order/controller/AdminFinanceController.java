@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端财务管理接口（08 §5.7，5 端点；A6 追踪矩阵行）。
+ */
 package com.xinfei.xfdj.modules.order.controller;
 
 import java.util.List;

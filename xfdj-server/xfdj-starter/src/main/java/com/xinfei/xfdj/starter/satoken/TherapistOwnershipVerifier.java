@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师归属校验器（跨模块契约，下沉 starter）。
+ */
 package com.xinfei.xfdj.starter.satoken;
 
 /**

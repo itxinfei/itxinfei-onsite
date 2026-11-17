@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端工单接口（08 §5.27，路径前缀 /api/v1/customer/cs/tickets 对齐 08 契约）。
+ */
 package com.xinfei.xfdj.modules.ticket.controller;
 
 import java.util.List;

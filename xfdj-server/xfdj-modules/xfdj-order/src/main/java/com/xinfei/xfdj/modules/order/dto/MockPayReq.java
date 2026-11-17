@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：Mock 支付请求（08 §2.6 M1 Mock 通道终裁：模拟微信 JSAPI 下单）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import jakarta.validation.constraints.NotBlank;

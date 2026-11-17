@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端支付接口（08 §2.6）。
+ */
 package com.xinfei.xfdj.modules.order.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;

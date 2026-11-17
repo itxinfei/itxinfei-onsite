@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端认证服务实现（08 §2.1）。
+ */
 package com.xinfei.xfdj.modules.auth.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;

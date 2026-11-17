@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：退款单实体（07 §2 `order_refund` 表，行 573-589）。
+ */
 package com.xinfei.xfdj.modules.order.entity;
 
 import java.time.LocalDateTime;

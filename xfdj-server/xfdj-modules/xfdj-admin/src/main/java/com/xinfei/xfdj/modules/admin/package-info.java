@@ -1,4 +1,10 @@
 /**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：com.xinfei.xfdj.modules.admin 包声明
+ */
+/**
  * 运营后台模块（11 M1；08 §5.1-§5.11）。
  *
  * <p>S1 地基：RBAC 登录鉴权（sys_user / sys_role / sys_permission / sys_user_role /

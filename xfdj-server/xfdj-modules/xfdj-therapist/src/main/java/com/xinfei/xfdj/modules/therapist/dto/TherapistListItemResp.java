@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端技师列表卡片（08 §2.3 GET /api/v1/user/therapist/list）。
+ */
 package com.xinfei.xfdj.modules.therapist.dto;
 
 import java.math.BigDecimal;

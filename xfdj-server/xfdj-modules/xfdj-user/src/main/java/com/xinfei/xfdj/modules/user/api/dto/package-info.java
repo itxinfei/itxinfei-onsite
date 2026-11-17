@@ -1,4 +1,10 @@
 /**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：com.xinfei.xfdj.modules.user.api.dto 包声明
+ */
+/**
  * User 模块对外契约 DTO 子包（13 §16.1：api = 接口 + DTO）。
  *
  * <p>与 {@code com.xinfei.xfdj.modules.user.api} 同属命名接口 {@code "UserApi"}，

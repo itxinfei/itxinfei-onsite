@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户招募/绑定技师请求（08 §4.2 POST /api/v1/merchant/therapist/hire）。
+ */
 package com.xinfei.xfdj.modules.therapist.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;

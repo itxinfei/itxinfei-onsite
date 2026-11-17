@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师工作台单测（08 §3.3）。
+ */
 package com.xinfei.xfdj.modules.order.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

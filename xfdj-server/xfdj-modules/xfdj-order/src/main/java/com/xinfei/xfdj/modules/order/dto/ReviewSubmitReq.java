@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：提交评价请求（08 §2.8 `POST /api/v1/user/review/submit`）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import java.util.List;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端完整履约轨迹响应（08 §5.6 GET /api/v1/admin/order/{orderNo}/full-track）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import java.time.LocalDateTime;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端 RBAC 权限/角色加载（Sa-Token StpInterface，loginType="admin"）。
+ */
 package com.xinfei.xfdj.modules.admin.satoken;
 
 import java.util.List;

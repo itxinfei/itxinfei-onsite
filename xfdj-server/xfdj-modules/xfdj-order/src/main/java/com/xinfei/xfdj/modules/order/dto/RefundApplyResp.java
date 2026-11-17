@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：退款申请响应（08 §2.5 `POST /api/v1/user/order/{orderNo}/refund-apply`）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 /**

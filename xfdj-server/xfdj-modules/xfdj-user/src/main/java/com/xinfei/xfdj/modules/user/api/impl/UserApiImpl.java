@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：UserApi 实现：委托 UserMapper，封装用户域基础操作。
+ */
 package com.xinfei.xfdj.modules.user.api.impl;
 
 import java.util.List;

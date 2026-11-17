@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：分页返回体（08 §1.5）：total / pageNum / pageSize / list。
+ */
 package com.xinfei.xfdj.common.web;
 
 import java.util.Collections;

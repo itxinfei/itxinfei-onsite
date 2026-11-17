@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：统一响应体（08 §1.3）：code=0 成功，非 0 错误；traceId 自动取自 MDC。
+ */
 package com.xinfei.xfdj.common.web;
 
 import com.xinfei.xfdj.common.log.MdcConstants;

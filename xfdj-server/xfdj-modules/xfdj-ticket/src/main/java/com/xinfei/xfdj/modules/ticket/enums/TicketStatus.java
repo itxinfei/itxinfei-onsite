@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：工单状态枚举（六态机 90-95，25 §8.1 / 01 §4.7）。
+ */
 package com.xinfei.xfdj.modules.ticket.enums;
 
 import com.xinfei.xfdj.common.error.SystemErrorCode;

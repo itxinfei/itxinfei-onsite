@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：Sa-Token 配置：注册全局拦截器与按端路由鉴权规则。
+ */
 package com.xinfei.xfdj.starter.satoken;
 
 import cn.dev33.satoken.interceptor.SaInterceptor;

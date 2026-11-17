@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：订单模块错误码枚举（24 §2 20xxx 段，仅收录本模块已用码；禁止自造码）。
+ */
 package com.xinfei.xfdj.modules.order.error;
 
 import org.springframework.http.HttpStatus;

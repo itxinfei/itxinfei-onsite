@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：当前账号权限菜单树节点（08 §5.1 GET /api/v1/admin/auth/permissions）。
+ */
 package com.xinfei.xfdj.modules.admin.dto;
 
 import java.util.List;

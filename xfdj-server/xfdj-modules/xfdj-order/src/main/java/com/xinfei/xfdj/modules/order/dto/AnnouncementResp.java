@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：首页公告响应（08 §2.2 GET /api/v1/user/home/announcements）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;

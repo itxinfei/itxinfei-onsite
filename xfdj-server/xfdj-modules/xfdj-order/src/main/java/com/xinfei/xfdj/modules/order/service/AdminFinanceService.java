@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端财务管理服务（08 §5.7：经营看板 / 支付流水 / 分账记录 / 结算单 / 平台收入报表）。
+ */
 package com.xinfei.xfdj.modules.order.service;
 
 import java.util.List;

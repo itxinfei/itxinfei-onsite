@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：订单服务项明细实体（07 §2 `order_item` 表）。
+ */
 package com.xinfei.xfdj.modules.order.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;

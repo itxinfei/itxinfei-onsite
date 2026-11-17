@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：新建地址请求（08 §2.9 地址簿 create）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 import java.math.BigDecimal;

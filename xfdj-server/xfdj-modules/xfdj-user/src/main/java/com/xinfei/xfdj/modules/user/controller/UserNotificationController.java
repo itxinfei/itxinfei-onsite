@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端消息中心接口（08 §2.9 通知 3 接口：list/read-all/unread-count，G14）。
+ */
 package com.xinfei.xfdj.modules.user.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;

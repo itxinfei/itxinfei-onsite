@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：系统配置 Mapper（07 §6.2 sys_config 表）。
+ */
 package com.xinfei.xfdj.infrastructure.config.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;

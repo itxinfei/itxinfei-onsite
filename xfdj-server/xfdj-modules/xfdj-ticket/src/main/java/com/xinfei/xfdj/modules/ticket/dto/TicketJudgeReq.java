@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：工单裁决请求（08 §5.27 `PUT /api/v1/admin/cs/tickets/{id}/judge`）。
+ */
 package com.xinfei.xfdj.modules.ticket.dto;
 
 import jakarta.validation.constraints.NotNull;

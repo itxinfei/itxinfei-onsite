@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端投诉工单列表项响应（08 §5.9 GET /api/v1/admin/complaint/list）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import java.time.LocalDateTime;

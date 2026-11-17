@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师端我的评价列表项（08 §3.8 GET /api/v1/therapist/reviews）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import java.time.LocalDateTime;

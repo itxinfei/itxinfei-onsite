@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户信息接口（08 §4.7）。
+ */
 package com.xinfei.xfdj.modules.merchant.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;

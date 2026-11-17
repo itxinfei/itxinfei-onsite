@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：MyBatis-Plus 配置：分页插件（MySQL 方言）。
+ */
 package com.xinfei.xfdj.starter.mybatis;
 
 import com.baomidou.mybatisplus.annotation.DbType;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：履约轨迹实体（07 §2 `order_track` 表）。
+ */
 package com.xinfei.xfdj.modules.order.entity;
 
 import java.math.BigDecimal;

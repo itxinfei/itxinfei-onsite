@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：配置中心错误码（24 §6 已注册 90024/90025，35 §7）。
+ */
 package com.xinfei.xfdj.infrastructure.config.error;
 
 import com.xinfei.xfdj.common.error.ErrorCode;

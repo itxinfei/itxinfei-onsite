@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：催单响应（08 §2.7 `POST /api/v1/user/order/{orderNo}/urge` / §4.4 商户端同口径）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 /**

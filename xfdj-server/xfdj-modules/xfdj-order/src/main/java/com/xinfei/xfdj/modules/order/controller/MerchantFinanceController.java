@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户端财务对账接口（08 §4.6）。
+ */
 package com.xinfei.xfdj.modules.order.controller;
 
 import java.util.List;

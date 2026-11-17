@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师端认证接口（08 §3.1）。
+ */
 package com.xinfei.xfdj.modules.therapist.controller;
 
 import org.springframework.web.bind.annotation.PostMapping;

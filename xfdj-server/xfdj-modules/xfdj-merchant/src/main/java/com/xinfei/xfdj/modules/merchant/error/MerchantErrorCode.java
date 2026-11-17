@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户端错误码（24 §4 30xxx 段，仅收录本模块已用码；禁止自造码）。
+ */
 package com.xinfei.xfdj.modules.merchant.error;
 
 import com.xinfei.xfdj.common.error.ErrorCode;

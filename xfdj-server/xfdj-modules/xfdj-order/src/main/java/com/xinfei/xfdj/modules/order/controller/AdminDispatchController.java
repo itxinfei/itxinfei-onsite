@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端派单接口（08 §5.5 强制指派）。
+ */
 package com.xinfei.xfdj.modules.order.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;

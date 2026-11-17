@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：紧急联系人服务实现（08 §5.28 C 端 user/safety/emergency-contacts 5 接口）。
+ */
 package com.xinfei.xfdj.modules.user.service.impl;
 
 import java.time.LocalDateTime;

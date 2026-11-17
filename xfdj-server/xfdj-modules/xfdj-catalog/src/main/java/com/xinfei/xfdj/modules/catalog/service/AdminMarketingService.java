@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端营销管理服务（08 §5.8：优惠券模板 CRUD + 营销活动 CRUD/启停）。
+ */
 package com.xinfei.xfdj.modules.catalog.service;
 
 import com.xinfei.xfdj.common.web.PageResult;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：持久化对象基类（07 §2 全局建表约定）：雪花主键 + 微秒时间列 + 逻辑删除。
+ */
 package com.xinfei.xfdj.starter.mybatis;
 
 import java.time.LocalDateTime;

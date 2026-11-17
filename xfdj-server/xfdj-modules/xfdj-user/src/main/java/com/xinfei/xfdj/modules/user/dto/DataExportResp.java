@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：数据可携权导出响应（08 §2.9 POST /api/v1/user/privacy/data-export · 19 §7 数据可携权）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 /**

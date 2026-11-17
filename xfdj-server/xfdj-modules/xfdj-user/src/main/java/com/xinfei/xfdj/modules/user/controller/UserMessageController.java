@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端消息 Tab 红点接口（08 §2.9 `GET /user/message/unread-count`）。
+ */
 package com.xinfei.xfdj.modules.user.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;

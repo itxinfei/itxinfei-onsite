@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：支付服务（08 §2.6 支付 + §6.1 回调，M1 Mock 通道）。
+ */
 package com.xinfei.xfdj.modules.order.service;
 
 import com.xinfei.xfdj.modules.order.dto.MockPayReq;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：撤回同意请求（08 §2.9 PUT /api/v1/user/privacy/consent-revoke）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 import java.util.List;

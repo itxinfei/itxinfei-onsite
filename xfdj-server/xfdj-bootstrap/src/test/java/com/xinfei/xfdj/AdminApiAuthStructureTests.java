@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端接口鉴权结构门禁（水平越权回归防护）。
+ */
 package com.xinfei.xfdj;
 
 import java.lang.reflect.Method;

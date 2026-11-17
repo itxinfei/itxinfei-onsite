@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师排班 Mapper。
+ */
 package com.xinfei.xfdj.modules.therapist.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;

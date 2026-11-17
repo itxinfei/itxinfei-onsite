@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：服务项目变更审计日志实体（07 §2.4 `service_change_log` 表）。
+ */
 package com.xinfei.xfdj.modules.catalog.entity;
 
 import java.time.LocalDateTime;

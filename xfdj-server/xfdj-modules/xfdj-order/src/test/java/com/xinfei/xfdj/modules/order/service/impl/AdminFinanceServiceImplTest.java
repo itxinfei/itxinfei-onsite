@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端财务管理单测（08 §5.7）。
+ */
 package com.xinfei.xfdj.modules.order.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

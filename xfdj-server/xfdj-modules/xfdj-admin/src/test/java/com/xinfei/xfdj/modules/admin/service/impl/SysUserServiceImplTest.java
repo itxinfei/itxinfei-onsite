@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营账号服务单测（08 §5.11；BCrypt 摘要/角色绑定/非法入参/审计脱敏）。
+ */
 package com.xinfei.xfdj.modules.admin.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

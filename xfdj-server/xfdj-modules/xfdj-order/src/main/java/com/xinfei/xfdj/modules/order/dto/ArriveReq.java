@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师到达请求（08 §3.5 `POST /api/v1/therapist/order/{orderNo}/arrive`）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import java.math.BigDecimal;

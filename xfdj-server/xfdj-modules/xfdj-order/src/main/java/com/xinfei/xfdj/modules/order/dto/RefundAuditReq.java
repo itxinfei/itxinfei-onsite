@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端退款审核请求（08 §5.6 POST /api/v1/admin/refund/{id}/audit）。
+ */
 package com.xinfei.xfdj.modules.order.dto;
 
 import jakarta.validation.constraints.NotNull;

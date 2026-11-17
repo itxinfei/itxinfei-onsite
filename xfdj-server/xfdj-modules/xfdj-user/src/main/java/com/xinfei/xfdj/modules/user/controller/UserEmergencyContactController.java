@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端安全中心-紧急联系人接口（08 §5.28 user/safety/emergency-contacts 5 接口，G2）。
+ */
 package com.xinfei.xfdj.modules.user.controller;
 
 import java.util.List;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：用户浏览足迹服务实现（08 §2.9 足迹 list/report/delete）。
+ */
 package com.xinfei.xfdj.modules.user.service.impl;
 
 import java.time.LocalDate;

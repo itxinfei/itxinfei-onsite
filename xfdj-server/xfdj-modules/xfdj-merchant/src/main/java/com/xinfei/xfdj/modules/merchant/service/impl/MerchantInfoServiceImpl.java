@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户信息查看/编辑服务实现（08 §4.7）。
+ */
 package com.xinfei.xfdj.modules.merchant.service.impl;
 
 import com.xinfei.xfdj.common.error.BusinessException;

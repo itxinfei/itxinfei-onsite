@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：命名为 saTokenDao 以匹配 Sa-Token 的注入 bean 名，确保本实现替换框架默认内存实现
+ */
 package com.xinfei.xfdj.starter.satoken;
 
 import cn.dev33.satoken.SaManager;

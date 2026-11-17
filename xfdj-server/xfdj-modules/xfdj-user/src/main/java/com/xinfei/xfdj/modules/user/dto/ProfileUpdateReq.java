@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：修改个人资料请求（08 §2.9 PUT /api/v1/user/profile）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 import jakarta.validation.constraints.Max;

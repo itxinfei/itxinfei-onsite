@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户子账号登录响应（08 §4.1）。
+ */
 package com.xinfei.xfdj.modules.merchant.dto;
 
 import tools.jackson.databind.annotation.JsonSerialize;

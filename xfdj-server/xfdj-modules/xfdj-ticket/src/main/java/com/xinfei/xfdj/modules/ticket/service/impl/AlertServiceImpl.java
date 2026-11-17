@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：预警中心服务实现（11 Week4 任务 5：3 类告警规则实时计算）。
+ */
 package com.xinfei.xfdj.modules.ticket.service.impl;
 
 import java.time.LocalDateTime;

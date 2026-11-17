@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：个人信息查阅摘要响应（08 §2.9 GET /api/v1/user/privacy/data-summary · 19 §7 查阅权）。
+ */
 package com.xinfei.xfdj.modules.user.dto;
 
 /**

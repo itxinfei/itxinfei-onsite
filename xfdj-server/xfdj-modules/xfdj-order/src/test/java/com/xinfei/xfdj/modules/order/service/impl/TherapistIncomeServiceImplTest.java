@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师收入隔离单测（11 Week5 行 131 场景 4：技师 A 仅可见本人收入，不可见技师 B）。
+ */
 package com.xinfei.xfdj.modules.order.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

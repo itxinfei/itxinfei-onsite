@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：全局异常处理器（唯一兜底，13 §3.3 / 24 §8.3）：HTTP 状态与业务码并存，前端按 code != 0 判断。
+ */
 package com.xinfei.xfdj.common.web;
 
 import java.util.LinkedHashMap;

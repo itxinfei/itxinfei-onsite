@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：排班查询响应（08 §3.6 GET /api/v1/therapist/schedule?date=）。
+ */
 package com.xinfei.xfdj.modules.therapist.dto;
 
 import java.util.List;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：异常层次基类（13 §3.1）：携带错误码字典中的 ErrorCode。
+ */
 package com.xinfei.xfdj.common.error;
 
 import lombok.Getter;

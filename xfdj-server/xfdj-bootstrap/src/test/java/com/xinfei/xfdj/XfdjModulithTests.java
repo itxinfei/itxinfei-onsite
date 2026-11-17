@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：Spring Modulith 模块结构门禁（02 §9 验证项 #9）。
+ */
 package com.xinfei.xfdj;
 
 import org.junit.jupiter.api.Test;

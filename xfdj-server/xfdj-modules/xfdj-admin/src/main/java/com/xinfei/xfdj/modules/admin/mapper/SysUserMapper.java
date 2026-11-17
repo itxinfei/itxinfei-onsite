@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营管理员 Mapper（07 §2 sys_user 表）。
+ */
 package com.xinfei.xfdj.modules.admin.mapper;
 
 import org.apache.ibatis.annotations.Mapper;

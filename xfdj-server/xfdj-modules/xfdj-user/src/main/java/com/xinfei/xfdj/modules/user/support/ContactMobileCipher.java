@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：联系人手机号 AES-256-GCM 加密器（08 §5.28「手机号 AES-256+KMS 加密存储」）。
+ */
 package com.xinfei.xfdj.modules.user.support;
 
 import java.nio.charset.StandardCharsets;

@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：C 端创建工单请求（08 §5.27 `POST /api/v1/customer/cs/tickets`）。
+ */
 package com.xinfei.xfdj.modules.ticket.dto;
 
 import jakarta.validation.constraints.NotNull;

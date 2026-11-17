@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户认证服务（08 §4.1 register / login）。
+ */
 package com.xinfei.xfdj.modules.merchant.service;
 
 import com.xinfei.xfdj.modules.merchant.dto.MerchantLoginReq;

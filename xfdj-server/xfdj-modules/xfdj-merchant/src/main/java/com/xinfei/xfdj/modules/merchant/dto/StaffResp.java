@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：商户子账号响应（08 §4.7 GET /api/v1/merchant/staff）。
+ */
 package com.xinfei.xfdj.modules.merchant.dto;
 
 import java.time.LocalDateTime;

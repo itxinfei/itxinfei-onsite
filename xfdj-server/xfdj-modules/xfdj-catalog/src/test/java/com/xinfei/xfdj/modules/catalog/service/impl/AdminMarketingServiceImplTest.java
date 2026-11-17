@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：运营端营销管理服务单测（08 §5.8；模板创建/编辑、活动上下线、不存在兜底、字段投影）。
+ */
 package com.xinfei.xfdj.modules.catalog.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

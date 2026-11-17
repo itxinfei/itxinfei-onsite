@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师-项目绑定领域服务实现（08 §3.8）。
+ */
 package com.xinfei.xfdj.modules.therapist.service.impl;
 
 import java.util.List;

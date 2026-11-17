@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：角色分配权限请求（08 §5.11 PUT /api/v1/admin/sys/role/{id}/permissions）。
+ */
 package com.xinfei.xfdj.modules.admin.dto;
 
 import java.util.List;

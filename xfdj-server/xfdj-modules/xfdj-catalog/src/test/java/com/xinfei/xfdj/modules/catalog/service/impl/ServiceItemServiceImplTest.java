@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：服务项目单测（08 §4.3 商户端 CRUD + 变更审计；08 §2.2 C 端查询）。
+ */
 package com.xinfei.xfdj.modules.catalog.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;

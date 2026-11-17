@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：技师归属校验器实现（O-77：实现留技师域，接口下沉 starter）。
+ */
 package com.xinfei.xfdj.modules.therapist.service.impl;
 
 import org.springframework.stereotype.Service;

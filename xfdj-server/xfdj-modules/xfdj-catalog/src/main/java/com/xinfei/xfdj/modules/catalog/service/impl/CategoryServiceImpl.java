@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：CategoryService 实现：查启用类目构建两级树。
+ */
 package com.xinfei.xfdj.modules.catalog.service.impl;
 
 import java.util.Comparator;

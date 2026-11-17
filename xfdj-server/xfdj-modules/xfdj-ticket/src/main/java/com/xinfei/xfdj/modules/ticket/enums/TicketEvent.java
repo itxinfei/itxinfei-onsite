@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：工单状态机事件枚举（25 §8.2 转换边）。
+ */
 package com.xinfei.xfdj.modules.ticket.enums;
 
 /**
