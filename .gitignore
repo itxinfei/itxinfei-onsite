@@ -78,28 +78,11 @@ logs/
 *.dump
 *.bak
 
-# --- 内网运维编排（内网 IP / 内网 Gitea·宝塔运维 / 内部文档编号 48·28·16，不进公开快照，见 AGENTS §8.1/§8.2/§8.4） ---
-deploy/local-dev-vm.md
-deploy/docker-compose.single.yml
-deploy/docker-compose.vm.yml
-deploy/gitea-ctl.sh
-deploy/stack.sh
-deploy/open-ports.sh
-deploy/rocketmq/broker.single.conf
-deploy/grafana/
-deploy/loki/
-deploy/prometheus/
-deploy/tempo/
+# --- 内网运维编排已于 2026-11-17 放开（用户拍板：仅第三方厂商 key 是红线，VM 编排与弱口令可公开） ---
 
-# --- 本机开发启动脚本（含 VM IP 与 DB/Redis 口令，仅本地保留） ---
-xfdj-server/run-dev.bat
-xfdj-server/start-dev-bg.bat
+# --- 本机开发启动脚本已于 2026-11-17 放开（VM IP 与 dev 弱口令按用户口径可公开） ---
 
-# --- AI 技能上下文 / 引用内部文档编号的工具（见 AGENTS §8.1/§8.2，不进公开快照） ---
-/.impeccable.md
-/scripts/ui-check.py
-/scripts/ui-lint.sh
-/scripts/doc-link.py
+# --- UI 验收工具已于 2026-11-17 放开（内部文档编号随 docs 一并公开，脚本可入库供 CI 复用） ---
 
 # --- UI 验收工具产物（快照/截图/样式基线，本地验证用，不入库） ---
 scripts/.ui-check/

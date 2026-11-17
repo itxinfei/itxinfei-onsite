@@ -1,0 +1,41 @@
+# ============================================================
+# Grafana 数据源预置（出处：48 §3.4 / §5.1 模板挂载路径）
+# 预置 Prometheus / Loki / Tempo 三数据源，Grafana 启动即就绪
+# 挂载：./grafana/provisioning → /etc/grafana/provisioning:ro
+# ============================================================
+
+apiVersion: 1
+
+datasources:
+  # 指标 / 告警（28 §7.1 Panel 1-6 数据源）
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 15s
+
+  # 日志聚合（28 §7.1 Panel 10 异常日志数据源）
+  - name: Loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    isDefault: false
+    editable: false
+    jsonData:
+      maxLines: 1000
+
+  # 链路追踪（28 §7.1 Panel 9 链路追踪数据源）
+  - name: Tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    isDefault: false
+    editable: false
+    jsonData:
+      tracesToLogs:
+        datasourceUid: loki
+        tags: ['job', 'instance', 'pod', 'namespace']
+        mapTagNames: {}

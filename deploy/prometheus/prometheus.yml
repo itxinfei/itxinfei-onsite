@@ -1,0 +1,30 @@
+# ============================================================
+# Prometheus 采集配置（出处：48 §3.4 / §5.1 模板挂载路径）
+# 采集目标：app Spring Boot Actuator Prometheus 端点
+# 告警规则：28 §7.2 xfdj-alerts.yml
+# 说明：Redis Exporter / cAdvisor / MySQL 指标采集为 48 §3.4
+#       "待确认"项，对应 Exporter 部署后在此追加 scrape 目标
+# ============================================================
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/rules/xfdj-alerts.yml
+
+scrape_configs:
+  # 应用指标：Spring Boot Actuator + Micrometer Prometheus Registry
+  # job_name 必须为 xfdj-api（28 §7.2 告警规则按 job="xfdj-api" 匹配）
+  - job_name: xfdj-api
+    metrics_path: /actuator/prometheus
+    scrape_interval: 5s
+    static_configs:
+      - targets: ["app:8080"]
+        labels:
+          app: xfdj-server
+
+  # Prometheus 自监控
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

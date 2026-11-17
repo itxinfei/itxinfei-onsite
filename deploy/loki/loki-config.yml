@@ -1,0 +1,56 @@
+# ============================================================
+# Loki 3.1.1 单机配置（出处：48 §3.4 / §5.1 模板挂载路径）
+# 端口：3100；INFO 日志归档 7 天（retention_period: 168h）
+# 日志接入方式：app 容器配置 loki-docker-driver 插件直发
+#               Loki，无需独立日志采集 Agent（16 §3.1 原文）
+# ============================================================
+
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  grpc_listen_port: 9096
+
+common:
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+schema_config:
+  configs:
+    - from: 2024-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+# 7 天保留（48 §3.4：INFO 日志归档 7 天）
+limits_config:
+  retention_period: 168h
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+
+ruler:
+  storage:
+    type: local
+    local:
+      directory: /loki/rules
+  rule_path: /loki/rules-temp
+  alertmanager_url: http://prometheus:9090
+  ring:
+    kvstore:
+      store: inmemory
+  enable_api: true
