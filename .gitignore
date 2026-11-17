@@ -3,16 +3,13 @@
 # 规则正文见 AGENTS.md §8；本文件是唯一执行点，禁止 git add -f 绕过。
 # ============================================================
 
-# --- AI 协作指令文件（引用内部需求文档，仅本地保留）---
-/AGENTS.md
-/CLAUDE.md
+# --- AI 协作指令文件已于 2026-11-17 放开（AGENTS.md / CLAUDE.md 随仓库公开，用户拍板）---
 .cursorrules
 .github/copilot-instructions.md
 
 # --- AI 开发工具目录（会话/缓存/设计源，不入库）---
 .workbuddy/
 .qoder/
-.creative-design/
 .hallmark/
 .claude/
 .cursor/

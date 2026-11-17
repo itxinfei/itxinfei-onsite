@@ -1,0 +1,285 @@
+{
+  "brief_snapshot": {
+    "path": "brief.md",
+    "version": "v003",
+    "status": "frozen"
+  },
+  "assets": [
+    {
+      "asset_id": "master-logo",
+      "purpose": "心飞到家确认平面彩色主标（横版组合标），后续全部家族与 VI 衍生的唯一身份锚点",
+      "production_method": "verified_existing",
+      "reference_inputs": [],
+      "identity_source": "master-logo 母版：实心薄荷绿正圆，圆内白色负形心与屋顶一形两读、底部承接弧线，右侧深墨绿“心飞到家”横排；轮廓、负形、字形、字序、比例、颜色职责不可改变。",
+      "prompt": "",
+      "target": {
+        "ratio": "4:3",
+        "width": 2364,
+        "height": 1773,
+        "safe_area": "主标整体位于画板中央，四周留白不小于图形直径的 0.6 倍，不裁切圆轮廓与字标笔画"
+      },
+      "consumers": ["品牌主视觉", "官网页眉", "后台侧边栏", "VI 首屏锚点"],
+      "acceptance": ["品牌名“心飞到家”逐字准确", "心与屋顶负形均可辨认", "颜色仅薄荷绿、深墨绿、白色负形", "无渐变、阴影、描边与立体材质"],
+      "postprocess": [],
+      "status": "ready",
+      "output": {
+        "uri": "https://aka.doubaocdn.com/s/43px4uVHBW",
+        "width": 2364,
+        "height": 1773,
+        "version": "v1",
+        "alpha": false
+      }
+    },
+    {
+      "asset_id": "mono-black",
+      "purpose": "黑色单色版，用于单色印刷、黑白对比测试与低限制单色场景",
+      "production_method": "image_edit",
+      "reference_inputs": ["master-logo"],
+      "identity_source": "沿用 master-logo 母版身份：正圆、心/屋顶负形、承接弧线、“心飞到家”字形与横向组合位置全部保持不变，仅颜色统一为纯黑。",
+      "prompt": "把输入母版的背景换成纯白色，把完整 Logo 图标和“心飞到家”字标统一换成纯黑色。严格保持母版的正圆轮廓、心与屋顶共用负形、底部承接弧线、字形、字序、比例、间距和横向组合位置，不增删细节，不添加阴影、渐变、描边或材质；画面只呈现这一个黑色单色主标状态。",
+      "target": {
+        "ratio": "4:3",
+        "width": 1600,
+        "height": 1200,
+        "safe_area": "标志整体居中，四周留白不小于图形直径的 0.6 倍，笔画与负形不受画板边缘裁切"
+      },
+      "consumers": ["单色印刷规范区", "黑白对比测试", "印刷物料单色状态"],
+      "acceptance": ["轮廓与母版一致", "负形开口清楚", "四字可读", "纯白底纯黑标，无其他颜色"],
+      "postprocess": ["核验黑白剪影与母版一致", "逐字核对品牌名", "本地落盘 docs/logo/master/logo-master-mono-black.png", "画布 Item CzIhzwSC-4PoPYpFZRq-0201"],
+      "status": "ready",
+      "output": {
+        "uri": "https://aka.doubaocdn.com/s/VEI9Mh8N1P",
+        "width": 2364,
+        "height": 1773,
+        "version": "v1",
+        "alpha": false
+      }
+    },
+    {
+      "asset_id": "reverse-white",
+      "purpose": "白色反白版，用于深色背景、品牌绿底场景、视频封面与反白状态测试",
+      "production_method": "image_edit",
+      "reference_inputs": ["master-logo"],
+      "identity_source": "沿用 master-logo 母版身份：正圆、心/屋顶负形、承接弧线、“心飞到家”字形与横向组合位置全部保持不变，仅颜色统一为纯白，背景纯黑用于反白核验。",
+      "prompt": "把输入母版的背景换成纯黑色，把完整 Logo 图标和“心飞到家”字标统一换成纯白色。严格保持母版的正圆轮廓、心与屋顶共用负形、底部承接弧线、字形、字序、比例、间距和横向组合位置，不增删细节，不添加阴影、渐变、描边或材质；画面只呈现这一个白色反白主标状态。",
+      "target": {
+        "ratio": "4:3",
+        "width": 1600,
+        "height": 1200,
+        "safe_area": "标志整体居中，四周黑底留白不小于图形直径的 0.6 倍，白色轮廓与字标不受边缘裁切"
+      },
+      "consumers": ["深色背景反白规范区", "品牌绿底反白测试", "视频封面反白状态"],
+      "acceptance": ["轮廓与母版一致", "负形在白标状态下仍可辨", "四字可读", "纯黑底纯白标，无其他颜色"],
+      "postprocess": ["核验反白剪影与母版一致", "逐字核对品牌名", "本地落盘 docs/logo/master/logo-master-reverse-white.png", "画布 Item UWJMmItF-4PogitYBxi-0201"],
+      "status": "ready",
+      "output": {
+        "uri": "https://aka.doubaocdn.com/s/Bhx5zDW7V3",
+        "width": 2364,
+        "height": 1773,
+        "version": "v1",
+        "alpha": false
+      }
+    },
+    {
+      "asset_id": "icon-symbol",
+      "purpose": "独立图形标，用于 App 图标、小程序头像、分享头像等不含文字的受限场景",
+      "production_method": "image_edit",
+      "reference_inputs": ["master-logo"],
+      "identity_source": "沿用 master-logo 母版图形：保留正圆、心与屋顶共用负形、承接弧线与薄荷绿/白色颜色职责；移除右侧“心飞到家”字标，不新画符号。",
+      "prompt": "以输入母版为唯一图形身份来源，移除右侧“心飞到家”字标，只保留左侧完整图形标：实心薄荷绿正圆、圆内白色心与屋顶共用负形、底部平缓承接弧线。保持母版的轮廓、负形比例、曲率、颜色与相对位置不变；图形在正方形画板内居中，四周留白均匀，圆形完整不被裁切；纯白平整背景，不出现文字、边框、口号、其他图形或装饰场景。",
+      "target": {
+        "ratio": "1:1",
+        "width": 1200,
+        "height": 1200,
+        "safe_area": "圆形图形位于正方形中央，外接圆不触及画板边缘，四边安全边距一致，适配圆形与圆角方形裁切"
+      },
+      "consumers": ["用户端 App 图标", "技师端 App 图标", "小程序头像", "分享头像"],
+      "acceptance": ["与母版图形同源", "圆形与负形在 48px 可读", "不含品牌文字", "适配圆形与圆角方形裁切"],
+      "postprocess": ["核验圆形/圆角方形裁切安全区", "本地落盘 docs/logo/icon/icon-symbol-color.png", "画布 Item baiVszUi-4PoFzuKMB0-0201", "透明版待 MediaKit 额度 2026-10-28 恢复后补做"],
+      "status": "ready",
+      "output": {
+        "uri": "https://aka.doubaocdn.com/s/kcLkzSUhbA",
+        "width": 2048,
+        "height": 2048,
+        "version": "v1",
+        "alpha": false
+      }
+    },
+    {
+      "asset_id": "vertical-lockup",
+      "purpose": "竖版组合标，用于包装正面、竖向空间与社媒头像下方标注",
+      "production_method": "image_edit",
+      "reference_inputs": ["master-logo"],
+      "identity_source": "沿用 master-logo 母版图形与字标：正圆、心/屋顶负形、承接弧线、“心飞到家”字形、颜色职责全部保持不变，仅把图文关系重排为图形在上、字标在下。",
+      "prompt": "以输入母版为唯一身份来源，保持图形与“心飞到家”字标的轮廓、负形、字形、颜色和笔画重量不变，重排为竖版组合：图形标位于上方，中文品牌名“心飞到家”位于图形正下方，二者沿同一垂直中线对齐，字标宽度与图形直径协调，间距约为图形直径的四分之一。纯白平整背景，画面只呈现这一个竖版组合标，不增删细节，不添加阴影、渐变、描边、材质、口号或其他字符。",
+      "target": {
+        "ratio": "4:3",
+        "width": 1600,
+        "height": 1200,
+        "safe_area": "竖版组合整体居中，上下左右留白充足，图形与字标均不被边缘裁切"
+      },
+      "consumers": ["包装正面竖版标识", "竖向空间标识", "社媒头像下方标注"],
+      "acceptance": ["图形与母版同源", "字标逐字准确", "上下对齐轴清晰", "间距与比例协调"],
+      "postprocess": ["逐字核对品牌名", "核验竖版重心平衡", "本地落盘 docs/logo/lockup/lockup-vertical.png", "画布 Item xwdGM7vE-4PohFDUdJC-0201"],
+      "status": "ready",
+      "output": {
+        "uri": "https://aka.doubaocdn.com/s/JNLPNjs5ok",
+        "width": 2364,
+        "height": 1773,
+        "version": "v1",
+        "alpha": false
+      }
+    },
+    {
+      "asset_id": "small-size",
+      "purpose": "小尺寸简化图形标，用于 48px / 32px / 16px 头像与 favicon 测试",
+      "production_method": "image_edit",
+      "reference_inputs": ["master-logo"],
+      "identity_source": "沿用 master-logo 母版核心剪影：正圆、心与屋顶核心负形必须保留；只简化次要细节、加宽负形开口，不改变识别语义，不保留字标。",
+      "prompt": "以输入母版图形为身份来源，生成小尺寸简化版独立图形标：保留实心薄荷绿正圆与圆内白色心/屋顶核心负形，去掉底部次要承接弧线细节，加宽负形笔画与开口，保证 16px 至 48px 状态下轮廓不糊合；不保留任何文字。图形在正方形画板内居中，圆形完整，纯白平整背景，不出现边框、阴影、渐变、其他图形或装饰场景。",
+      "target": {
+        "ratio": "1:1",
+        "width": 1200,
+        "height": 1200,
+        "safe_area": "圆形图形居中，四边安全边距一致，核心负形距圆形内缘留出足够厚度，适配 favicon 与小标签裁切"
+      },
+      "consumers": ["favicon", "浏览器标签小图标", "小尺寸头像与标签"],
+      "acceptance": ["核心剪影与母版一致", "48px 与 16px 状态可辨", "无文字", "负形不糊合"],
+      "postprocess": ["在 48/32/16px 三档缩放核验", "本地落盘 docs/logo/icon/icon-symbol-small.png", "画布 Item g1tZO1S7-4PpHx0j6GI-0201", "favicon-16/32/48.png 由本源稿等比缩放导出至 favicon 目录"],
+      "status": "ready",
+      "output": {
+        "uri": "https://aka.doubaocdn.com/s/V0AV7vgLVU",
+        "width": 2048,
+        "height": 2048,
+        "version": "v1",
+        "alpha": false
+      }
+    },
+    {
+      "asset_id": "hero-opening",
+      "purpose": "VI 首屏品牌封面主视觉，标志整合型结构，承担第一记忆点并接续第二章",
+      "production_method": "image_edit",
+      "reference_inputs": ["master-logo"],
+      "identity_source": "沿用 master-logo 母版的轮廓、负形、颜色职责与圆润曲率；首屏场景、光色与空间关系由母版同源语言生成，不引入第二张参考图、角色或产品图。",
+      "prompt": "以输入母版为唯一视觉身份来源，生成 16:9 品牌首屏主视觉：母版完整 Logo 位于画面中心偏上的第一视觉焦点位置，保持其正圆、心与屋顶负形、承接弧线和“心飞到家”字形、比例与颜色职责不变；背景以品牌薄荷绿色场与柔和渐变光影建立开阔、安心、放松的康养氛围，圆形轮廓可在背景中形成低权重延续弧线；画面下部留出进入下一章节的连续色带线索。除母版既有品牌名外，不出现其他文字、口号、人物、道具、第二套标志或装饰场景；不添加阴影描边与立体材质。",
+      "target": {
+        "ratio": "16:9",
+        "width": 1600,
+        "height": 900,
+        "safe_area": "母版 Logo 完整位于画面中央安全区，不被边缘裁切；标题预留区域干净可用，下部色带不遮挡标识"
+      },
+      "consumers": ["VI 展示板首屏主视觉", "品牌封面"],
+      "acceptance": ["母版身份未漂移", "三秒内可识别品牌", "唯一最大视觉主体", "首屏与第二章存在可观察色场或轮廓接续"],
+      "postprocess": ["核对 Logo 拼写、字形、负形与颜色职责", "本地落盘 docs/logo/master/hero-opening.png", "画布 Item nonK1p4K-4PoFzuLGeQ-0201", "HTML 覆盖层待透明母版额度恢复后补做"],
+      "status": "ready",
+      "output": {
+        "uri": "https://aka.doubaocdn.com/s/QxamhVEfUb",
+        "width": 2730,
+        "height": 1536,
+        "version": "v1",
+        "alpha": false
+      }
+    },
+    {
+      "asset_id": "app-icon",
+      "purpose": "用户端与技师端共用 App 图标成品：品牌绿圆角方形底板加反白图形标，两端同源同图，不另造第二套图形",
+      "production_method": "image_edit",
+      "reference_inputs": ["master-logo"],
+      "identity_source": "沿用 master-logo 母版图形：心与屋顶共用负形、承接弧线与圆润曲率不变；仅将图形转为底板反白配色，不改变负形语义。",
+      "prompt": "以输入母版为唯一身份来源，提取圆内心与屋顶共用负形图形，生成 1:1 App 图标：品牌薄荷绿圆角方形底板，圆角半径约为边长的五分之一；底板中央为白色正圆，圆内以薄荷绿呈现心与屋顶共用负形和底部承接弧线，图形与底板四周留白均匀。不出现品牌名文字、边框、投影、渐变、描边、立体材质或其他装饰符号；画面只呈现这一个 App 图标成品。",
+      "target": {
+        "ratio": "1:1",
+        "width": 1200,
+        "height": 1200,
+        "safe_area": "图形位于圆角方形中央，四周安全边距一致，核心负形不触及圆角与边缘，适配 iOS 圆角方形与 Android 圆形裁切"
+      },
+      "consumers": ["用户端 App 图标", "技师端 App 图标"],
+      "acceptance": ["图形与母版同源", "底板与反白图形对比清楚", "小尺寸剪影可辨", "不含品牌名文字"],
+      "postprocess": ["核验圆角方形与圆形两种裁切安全区", "本地落盘 docs/logo/icon/app-icon.png", "画布 Item MUyo2181-4PohFkUKBu-0201"],
+      "status": "ready",
+      "output": {
+        "uri": "https://aka.doubaocdn.com/s/TYExAjrb9J",
+        "width": 2048,
+        "height": 2048,
+        "version": "v1",
+        "alpha": false
+      }
+    },
+    {
+      "asset_id": "avatar-miniprogram",
+      "purpose": "微信小程序头像与分享头像，圆形裁切，直接复用已闭环的独立彩色图形标",
+      "production_method": "verified_existing",
+      "reference_inputs": ["icon-symbol"],
+      "identity_source": "沿用 icon-symbol 已闭环彩色图形标，不重画、不改色、不新增文字。",
+      "prompt": "",
+      "target": {
+        "ratio": "1:1",
+        "width": 2048,
+        "height": 2048,
+        "safe_area": "圆形图形居中，外围纯白供平台圆形裁切，四边安全边距一致"
+      },
+      "consumers": ["微信小程序头像", "分享头像"],
+      "acceptance": ["与母版图形同源", "圆形裁切后负形完整", "48px 可读"],
+      "postprocess": ["本地复用 docs/logo/icon/icon-symbol-color.png", "透明版待 MediaKit 额度恢复后补做"],
+      "status": "reused",
+      "output": {
+        "uri": "https://aka.doubaocdn.com/s/kcLkzSUhbA",
+        "width": 2048,
+        "height": 2048,
+        "version": "v1",
+        "alpha": false
+      }
+    },
+    {
+      "asset_id": "badge-id-card",
+      "purpose": "员工工牌正面平稿示意：上部品牌区落横版组合标，下方姓名/岗位/编号/照片/二维码层级留白占位，不虚构员工身份",
+      "production_method": "image_edit",
+      "reference_inputs": ["master-logo"],
+      "identity_source": "沿用 master-logo 母版横版组合标的轮廓、负形、字形、颜色职责与横向锁定关系；只改变载体表面与落位，不在工牌上另造字标。",
+      "prompt": "以输入母版为唯一身份来源，生成 4:3 浅色工牌正面平稿：一张干净的浅米白圆角工牌卡片居中置于纯白背景，卡片上部品牌区放置母版完整横版组合标（图形标加“心飞到家”字标），保持母版结构、字形与颜色不变；卡片下半部分预留照片位、姓名、岗位、编号与二维码层级，仅以浅灰横线和空白框表示占位，不写真实人名、编号、二维码内容或其他品牌文字。柔和均匀漫射光，卡片边缘平整，不添加投影、渐变、装饰图案或第二套标志。",
+      "target": {
+        "ratio": "4:3",
+        "width": 1600,
+        "height": 1200,
+        "safe_area": "工牌卡片完整位于画板中央，Logo 距卡片上缘与侧缘留出净空，占位层级不压到品牌区"
+      },
+      "consumers": ["员工工牌", "胸牌与员工证"],
+      "acceptance": ["母版落位上部品牌区", "信息层级清楚且无虚构身份", "与母版同源", "无多余品牌符号"],
+      "postprocess": ["核验 Logo 净空与占位层级", "本地落盘 docs/logo/merchandise/badge-id-card.png", "画布 Item UuObP5nL-4PtxZzcTT8-0201", "已知偏差：二维码为示意点阵、非真实可识别码；姓名/职业/编号仅字段标签占位，无虚构身份"],
+      "status": "ready",
+      "output": {
+        "uri": "https://aka.doubaocdn.com/s/AAUmTlxf1y",
+        "width": 2364,
+        "height": 1773,
+        "version": "v1",
+        "alpha": false
+      }
+    },
+    {
+      "asset_id": "apron-service",
+      "purpose": "技师上门服务围裙穿戴示意：胸口落位图形标，验证织物折痕下的识别连续性",
+      "production_method": "image_edit",
+      "reference_inputs": ["master-logo"],
+      "identity_source": "沿用 master-logo 母版图形：正圆、心与屋顶负形、承接弧线与颜色职责不变；只改变织物载体与落位，不新增辅助图形。",
+      "prompt": "以输入母版为唯一身份来源，生成 3:4 服务围裙正面穿戴示意：一件浅薄荷绿帆布围裙正面居中展示，胸口居中落位母版图形标（实心薄荷绿正圆内白色心与屋顶共用负形加承接弧线，图形在浅色织物上对比清楚）；围裙肩带、系带与织物自然垂坠，折痕不遮挡胸口图形标。柔和侧光呈现织物哑光质感，背景为干净浅灰白，不出现人物面部、其他服饰、道具、第二套标志、辅助图案或品牌口号。",
+      "target": {
+        "ratio": "3:4",
+        "width": 1200,
+        "height": 1600,
+        "safe_area": "围裙完整位于画板中央，胸口图形标处于视觉中心安全区，不被系带、褶皱或边缘裁切"
+      },
+      "consumers": ["技师上门服务围裙", "员工穿戴识别"],
+      "acceptance": ["图形标胸口落位且不被折痕遮挡", "与母版同源", "织物语言克制", "无虚构场景与第二套标识"],
+      "postprocess": ["核验胸口标识在褶皱下仍可辨", "本地落盘 docs/logo/merchandise/apron-service.png", "画布 Item h0nUBWqL-4PsowIn3o2-0201"],
+      "status": "ready",
+      "output": {
+        "uri": "https://aka.doubaocdn.com/s/99aSGjosQr",
+        "width": 1773,
+        "height": 2364,
+        "version": "v1",
+        "alpha": false
+      }
+    }
+  ],
+  "unresolved_blockers": []
+}
