@@ -254,7 +254,7 @@ SHARED_CLASSES = [
     "upload-", "upload-grid", "upload-grid--loose", "upload-tile", "upload-tile--add", "upload-tile__del",
     "upload-tile__img",
     # 第 153 批（技师端顶栏钮 / 登录输入框附属钮，外观已上移共享层）
-    "tt-action", "tt-rest", "tt-header__filter", "tt-refresh", "field__clear", "field__resend",
+    "tt-action", "tt-rest", "tt-header__filter", "tt-refresh", "field__clear", "field__resend", "agreement", "agreement__check"
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
