@@ -93,7 +93,7 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 
 ## 8. 现有共享组件清单（新增时先查是否已有）
 
-`app.css`：`.head-row`、`.head-back`（`--raised` / `--glass` / `--flush`）、`.head-title`（`--nowrap`）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`、`.proj-list` 系列（`--bleed` / `--flush` / `--tabbed`）、触控热区 `.head-back::after` 等。
+`app.css`：`.head-row`、`.head-back`（`--raised` / `--glass` / `--flush`）、`.head-title`（`--nowrap`；`::after` 为标题下 15px 嫩绿高亮条，14 页统一，**新增页禁在页面重写 `::after`**）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`、`.proj-list` 系列（`--bleed` / `--flush` / `--tabbed`）、触控热区 `.head-back::after` 等。
 
 `pc.css`：`.page-head`、`.kpi`、`.kpi-tape`（`--6` + 四档响应式）、`.table` / `.table-wrap`、`.panel` / `.panel__body` / `.panel-head`、`.toast`、`.topbar`、`.nav`、`.statebox`。
 

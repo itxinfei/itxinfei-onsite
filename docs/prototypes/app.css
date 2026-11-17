@@ -193,6 +193,8 @@ strong, b { font-weight: 600; }
 
 /* 页头标题：20px / 800 / ink-deep。position + isolation 为防御性声明：标题区以后若被卡片图或浮层压住，文字不会被盖 */
 .head-title { position: relative; isolation: isolate; font-size: var(--text-xl); font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
+/* 标题下的嫩绿高亮条（2026-11-17 收敛：原 9 页各写一遍且逐字相同 → 并入共享层，14 页统一；z-index:-1 靠 .head-title 的 isolation 兜住，不压父层） */
+.head-title::after { content: ""; position: absolute; left: -3px; right: -8px; bottom: 3px; height: 15px; border-radius: var(--radius-2xs); background: var(--color-title-underline); z-index: -1; }
 /* 长标题且页头右侧还有内容时用：禁止收缩与折行（目前仅 c-complaint 一页需要） */
 .head-title--nowrap { flex-shrink: 0; white-space: nowrap; }
 
