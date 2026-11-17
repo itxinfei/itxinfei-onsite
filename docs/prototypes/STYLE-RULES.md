@@ -94,7 +94,7 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 
 ## 8. 现有共享组件清单（新增时先查是否已有）
 
-`app.css`：`.app`（版心容器，`--login` / `--launch` / `--wechat` / `--paper` / `--column` / `--bottom-lg` / `--bottom-3xl`，含 >431px 宽屏阴影）、`.page-head`（页头容器，**选择器带 `.app` 前缀**避免撞 pc.css 的 PC 版；`--soft` / `--bare` / `--tall` / `--fixed` / `--bar` / `--float` / `--split` / `--overlay`）、`.head-row`、`.head-back`（`--raised` / `--glass` / `--flush` / `--hero`；**`position: relative` 在基类内，供 `::after` 热区锚定，勿在页面或热区段重设**）、`.head-title`（`--nowrap`；`::after` 为标题下 15px 嫩绿高亮条，14 页统一，**新增页禁在页面重写 `::after`**）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`（含 `svg` 22px，**图标尺寸写进组件，页面禁写 `.tt-back svg`**）、`.proj-list` 系列（`--bleed` / `--flush` / `--tabbed`）、`.upload-grid`（`--loose`）、`.upload-tile`（`--add`；`__img` / `__del`，3 页共用，**页面禁写 `.upload-*` 任何外观属性**）、触控热区 `.head-back::after` 等。
+`app.css`：`.app`（版心容器，`--login` / `--launch` / `--wechat` / `--paper` / `--column` / `--bottom-lg` / `--bottom-3xl`，含 >431px 宽屏阴影）、`.page-head`（页头容器，**选择器带 `.app` 前缀**避免撞 pc.css 的 PC 版；`--soft` / `--bare` / `--tall` / `--fixed` / `--bar` / `--float` / `--split` / `--overlay`）、`.head-row`、`.head-back`（`--raised` / `--glass` / `--flush` / `--hero`；**`position: relative` 在基类内，供 `::after` 热区锚定，勿在页面或热区段重设**）、`.head-title`（`--nowrap`；`::after` 为标题下 15px 嫩绿高亮条，14 页统一，**新增页禁在页面重写 `::after`**）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`（含 `svg` 走 `--icon-md` 20px，**图标尺寸写进组件，页面禁写 `.tt-back svg`**）、`.proj-list` 系列（`--bleed` / `--flush` / `--tabbed`）、`.upload-grid`（`--loose`）、`.upload-tile`（`--add`；`__img` / `__del`，3 页共用，**页面禁写 `.upload-*` 任何外观属性**）、触控热区 `.head-back::after` 等。
 
 `pc.css`：`.page-head`、`.kpi`、`.kpi-tape`（`--6` + 四档响应式）、`.table` / `.table-wrap`、`.panel` / `.panel__body` / `.panel-head`、`.toast`、`.topbar`、`.nav`、`.statebox`。
 
@@ -120,6 +120,7 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 2. **刻度不够用先在 `tokens.css` 立令牌**，再在共享层引用；禁止页面内直接写数值。立令牌要注明用途与来源，不做一页一个的一次性值。
 3. **单页专属几何**（逐像素对齐真机的一次性值）只能进 `--geo-<组件>-<部件>`，并在注释写明「对齐哪张真机图、原来是多少」。页面 `<style>` 里不许出现。
 4. **页面左右边距只有一个值**：`--page-gutter` = 12px（2026-11-17 定版，不再改）。所有**页面级容器**——页头（`.page-head` / `.tt-header`）、内容区（各页列表 / 表单 / 滚动容器）、底部操作区（`.submit-bar` / `.action-bar`）——的左右 `padding` 与水平 `margin` 一律写 `var(--page-gutter)`。禁止 11 / 16 / 20 等其它值：此前 11 与 16 混用，换页时卡片宽 368 / 358 横跳 5px，观感就是「每页边距都不一样」。**卡片内边距不属于页面边距**，仍按 §9 间距刻度走；出血容器（`.proj-list--bleed` 等）自身左右为 0，由内部子项承担 12。
+5. **图标边长只有 16 / 20 / 24 三档，22px 已废除**：2026-11-17 第 138 批把全站 20 处 `22px`（返回钮、关闭钮、功能格、状态点、安全图标、评分星、入驻图标、序号圆点、开关滑块、熔丝条、弹层按钮内边距）全部改为 `var(--icon-md)`（20）/ `var(--space-lg)`（24），硬编码基线 798→702。**新写页面一律不许出现 22px**；需要第四档先在 `tokens.css` 立令牌并在此登记。
 
 ## 10. 硬编码尺寸闸门（基线冻结，只降不升）
 
@@ -129,7 +130,7 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 - 与 `scripts/style-baseline.json` 的存量指纹比对，**新增一条即 ERROR**，报错行给出文件、行号、选择器与新值。
 - 共享层 `.css` 不参与——令牌本身就要写具体值。
 
-当前基线：**798 条 / 53 页**（2026-11-17 更新；页边距令牌化后由 833 降至 798）。清理掉一部分后刷新基线：
+当前基线：**702 条 / 52 页**（2026-11-17 更新；页边距令牌化 833→798，22px 清零 798→702）。清理掉一部分后刷新基线：
 
 ```bash
 node scripts/audit-prototype-layout.mjs docs/prototypes --update-baseline

@@ -196,8 +196,8 @@ strong, b { font-weight: 600; }
 
 /* position: relative 供 ::after 触控热区锚定（原在热区段统一设，2026-11-17 并入基类，使 --hero 能覆盖为 absolute） */
 .head-back { display: grid; place-items: center; flex: none; position: relative; width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; }
-/* 图标 22px 写进组件：原先 16 页内联属性各写 16 / 20 / 22，由 CSS 覆盖统一 */
-.head-back svg { width: 22px; height: 22px; }
+/* 图标尺寸走 --icon-md（20px）写进组件：原先 16 页内联属性各写 16 / 20 / 22，由 CSS 覆盖统一（22 不在图标刻度，已归 20） */
+.head-back svg { width: var(--icon-md); height: var(--icon-md); }
 /* 白底浮起：浅色/渐变页头（原 9 页 36px 白底 + shadow-card） */
 .head-back--raised { background: var(--color-paper); box-shadow: var(--shadow-card); }
 /* 玻璃磨砂：压在图片上（原 c-service-detail 34px 玻璃底） */
@@ -263,8 +263,8 @@ strong, b { font-weight: 600; }
 /* 2026-11-17 收敛：技师端页头标题（7 页）与返回按钮（3 页）原先逐页各写一份，逐字相同，统一到此处 */
 .tt-header__title { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
 .tt-back { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: color-mix(in oklab, var(--color-ink-inverse) 15%, transparent); color: var(--color-ink-inverse); cursor: pointer; }
-/* 图标 22px 写进组件：原先 3 页各写一遍 .tt-back svg（2026-11-17 收敛） */
-.tt-back svg { width: 22px; height: 22px; }
+/* 图标尺寸走 --icon-md（20px）写进组件：原先 3 页各写一遍 .tt-back svg（2026-11-17 收敛，22 不在刻度已归 20） */
+.tt-back svg { width: var(--icon-md); height: var(--icon-md); }
 
 /* ============ 项目卡（.proj-list / .proj-row）· 共享组件 ============
  * 原 c-merchant-detail 与 c-merchant-projects 两页逐字各写一套（第 130 批收敛，用户要求「做成组件复用」）。
@@ -313,7 +313,7 @@ strong, b { font-weight: 600; }
 .upload-tile svg { width: 26px; height: 26px; }
 .upload-tile--add { background: var(--color-accent-soft); border-style: dashed; border-color: var(--color-accent-mid); color: var(--color-accent-ink); }
 .upload-tile__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.upload-tile__del { position: absolute; top: var(--space-2xs); right: var(--space-2xs); z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border: 0; padding: 0; border-radius: 50%; background: var(--color-shade); color: var(--color-ink-inverse); cursor: pointer; }
+.upload-tile__del { position: absolute; top: var(--space-2xs); right: var(--space-2xs); z-index: 1; display: grid; place-items: center; width: var(--icon-md); height: var(--icon-md); border: 0; padding: 0; border-radius: 50%; background: var(--color-shade); color: var(--color-ink-inverse); cursor: pointer; }
 .upload-tile__del svg { width: 12px; height: 12px; }
 .upload-tile[hidden] { display: none; }
 /* toast 轻提示 · 共享原语（原 40 页重复定义收敛于此，各页只引用不重定义）*/
@@ -363,7 +363,7 @@ strong, b { font-weight: 600; }
 .field__resend::after { inset: -11px 0; }
 .asset-more::after { inset: -12px -7px; }
 .head-action::after { inset: -6px -3px; }
-.upload-tile__del::after { inset: -11px; }
+.upload-tile__del::after { inset: -12px; }
 .head-demo::after, .head-clear::after { inset: -8px 0; }
 .gift__more::after { inset: -12px 0; }
 .search__city::after, .head-manage::after { inset: -10px 0; }
