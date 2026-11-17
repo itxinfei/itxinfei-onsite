@@ -28,7 +28,7 @@ body { background: var(--color-page-bg); }
 .hero { position: relative; padding: var(--space-md) var(--page-gutter) 0; background: linear-gradient(180deg, oklch(100% 0 0 / 0) 0%, oklch(100% 0 0 / 0.22) 100%), var(--color-accent-gradient); color: var(--color-ink-inverse); overflow: hidden; border-radius: 0 0 50% 50% / 0 0 9px 9px; }
 /* 复刻心飞真机：绿头顺序「品牌名 → 背书数据 → 金刚条」，真机首屏无城市行与搜索框。
    36 §1 三秒区（城市/搜索/消息/订单）在此折叠保留；恢复时删掉下面这行即可。 */
-.hero .top__bar.hero__aux, .hero .search-entry.hero__aux { display: none; }
+.hero .top__bar.hero__aux { display: none; }
 
 /* 真机绿头顶部为最深的纯翠绿 (36,194,114)，无径向白光；原 ::before 的 14% 白高光会
    把顶部抬亮、抹掉 L1 的纵向渐变，故移除。右下角 ::after 柔光保留（立绘区亮度过渡）。 */
