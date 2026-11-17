@@ -25,12 +25,14 @@
 .atomcode/
 .playwright-mcp/
 
-# --- 需求文档仅本地保留：Gitee 只发布代码与 README 配图 ---
-docs/*
+# --- 需求文档已纳入版本管理（2026-11-17 用户政策变更：不限上传 Gitee，见 AGENTS §8.2）---
+# 品牌母版 / 矢量源 / 应用图标 / 旧版资产仍不发布，仅开放 README 配图
 !docs/logo/
 docs/logo/*
 !docs/logo/README配图/
 !docs/logo/README配图/**
+# 原型参考截图（竞品对标素材，版权风险，不进公开快照）
+docs/prototypes/reference/
 
 # --- 凭据 / 环境 / 证书 ---
 .env
