@@ -1,13 +1,17 @@
 # ============================================================
-# 心飞到家（xfdj）· Gitee 只发布可开源内容
+# 心飞到家（xfdj）· Gitee 只发布「该公开的内容」
 # 规则正文见 AGENTS.md §8；本文件是唯一执行点，禁止 git add -f 绕过。
+# 判断标准只有一条：这东西是给读者看的吗？不是 → 不入库。
 # ============================================================
 
-# --- AI 协作指令文件已于 2026-11-17 放开（AGENTS.md / CLAUDE.md 随仓库公开，用户拍板）---
+# --- AI 协作指令文件（写给大模型看的，不是给读者看的）---
+/AGENTS.md
+/CLAUDE.md
 .cursorrules
 .github/copilot-instructions.md
+/.impeccable.md
 
-# --- AI 开发工具目录（会话/缓存/设计源，不入库）---
+# --- AI 开发工具目录（会话 / 缓存 / 设计源，与开源代码无关）---
 .workbuddy/
 .qoder/
 .creative-design/
@@ -23,13 +27,12 @@
 .atomcode/
 .playwright-mcp/
 
-# --- 需求文档已纳入版本管理（2026-11-17 用户政策变更：不限上传 Gitee，见 AGENTS §8.2）---
-# 品牌母版 / 矢量源 / 应用图标 / 旧版资产仍不发布，仅开放 README 配图
+# --- 需求文档与原型入库；品牌母版等非配图资产不发布 ---
 !docs/logo/
 docs/logo/*
 !docs/logo/README配图/
 !docs/logo/README配图/**
-# 原型参考截图（竞品对标素材，版权风险，不进公开快照）
+# 原型参考截图（竞品对标素材，版权风险）
 docs/prototypes/reference/
 
 # --- 凭据 / 环境 / 证书 ---
@@ -76,21 +79,32 @@ logs/
 *.dump
 *.bak
 
-# --- 内网运维编排已于 2026-11-17 放开（用户拍板：仅第三方厂商 key 是红线，VM 编排与弱口令可公开） ---
+# --- 内网运维编排（内网 VM 地址 / 内网 Gitea / Grafana·Loki·Prometheus·Tempo，只对内网有效）---
+deploy/local-dev-vm.md
+deploy/docker-compose.single.yml
+deploy/docker-compose.vm.yml
+deploy/gitea-ctl.sh
+deploy/stack.sh
+deploy/open-ports.sh
+deploy/rocketmq/broker.single.conf
+deploy/grafana/
+deploy/loki/
+deploy/prometheus/
+deploy/tempo/
 
-# --- 本机开发启动脚本已于 2026-11-17 放开（VM IP 与 dev 弱口令按用户口径可公开） ---
+# --- 本机开发启动脚本（含本机 VM 地址与 dev 口令，只在本机用）---
+xfdj-server/run-dev.bat
+xfdj-server/start-dev-bg.bat
 
-# --- UI 验收工具已于 2026-11-17 放开（内部文档编号随 docs 一并公开，脚本可入库供 CI 复用） ---
-
-# --- UI 验收工具产物（快照/截图/样式基线，本地验证用，不入库） ---
+# --- UI 验收工具产物（快照 / 截图 / 样式基线，本地验证用）---
 scripts/.ui-check/
 .ui-style-baseline
 .ui-verify/
 
-# --- 构建产物：Python 字节码缓存 / 测试报告摘要（AGENTS §8.1，不入库） ---
+# --- 构建产物：Python 字节码缓存 / 测试报告摘要 ---
 scripts/__pycache__/
 *.pyc
 **/sf-summary.txt
 
-# --- Windows 保留名文件（git 无法索引） ---
+# --- Windows 保留名文件（git 无法索引）---
 /nul
