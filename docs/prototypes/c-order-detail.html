@@ -59,20 +59,6 @@ body { background: var(--color-page-bg); }
 .map-foot .btn { flex: 1; }
 
 /* ④ 履约进度时间轴 */
-.timeline-card { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
-.timeline { display: flex; flex-direction: column; }
-.tl-node { position: relative; display: flex; align-items: center; gap: var(--space-sm); padding-bottom: var(--space-md); }
-.tl-node:last-child { padding-bottom: 0; }
-.tl-node::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: -4px; width: 2px; background: var(--color-rule); }
-.tl-node:last-child::before { display: none; }
-.tl-dot { flex: none; position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-paper-3); color: var(--color-muted); border: 2px solid var(--color-rule-strong); }
-.tl-dot svg { width: 14px; height: 14px; }
-.tl-node.is-done .tl-dot { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-.tl-node.is-now .tl-dot { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); box-shadow: 0 0 0 4px var(--color-accent-soft); }
-.tl-body { flex: 1; min-width: 0; padding-top: 3px; }
-.tl-title { font-size: var(--text-md); font-weight: 600; color: var(--color-ink-deep); }
-.tl-node.is-pending .tl-title { color: var(--color-muted); font-weight: 500; }
-.tl-time { margin-top: var(--space-3xs); font-family: var(--font-num); font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 
 /* ⑤ 费用结算卡 */
 .fee-card { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
@@ -294,22 +280,22 @@ body { background: var(--color-page-bg); }
 
   <!-- ④ 履约进度时间轴 -->
   <section class="timeline-card" aria-label="履约进度">
-    <div class="timeline" id="timeline">
-      <div class="tl-node is-done">
-        <span class="tl-dot"><svg class="icon"><use href="#i-48"/></svg></span>
-        <div class="tl-body"><p class="tl-title">技师已接单</p><p class="tl-time">10-26 18:40</p></div>
+    <div class="step-track" id="timeline">
+      <div class="step-track__item is-done">
+        <span class="step-track__dot"><svg class="icon"><use href="#i-48"/></svg></span>
+        <div class="step-track__body"><p class="step-track__title">技师已接单</p><p class="step-track__time">10-26 18:40</p></div>
       </div>
-      <div class="tl-node is-done">
-        <span class="tl-dot"><svg class="icon"><use href="#i-48"/></svg></span>
-        <div class="tl-body"><p class="tl-title">技师已到达</p><p class="tl-time">10-26 18:58</p></div>
+      <div class="step-track__item is-done">
+        <span class="step-track__dot"><svg class="icon"><use href="#i-48"/></svg></span>
+        <div class="step-track__body"><p class="step-track__title">技师已到达</p><p class="step-track__time">10-26 18:58</p></div>
       </div>
-      <div class="tl-node is-now" id="tlNow">
-        <span class="tl-dot"><svg viewBox="0 0 24 24" fill="none"><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <div class="tl-body"><p class="tl-title" id="tlNowTitle">服务开始</p><p class="tl-time">10-26 19:00 · 进行中</p></div>
+      <div class="step-track__item is-now" id="tlNow">
+        <span class="step-track__dot"><svg viewBox="0 0 24 24" fill="none"><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div class="step-track__body"><p class="step-track__title" id="tlNowTitle">服务开始</p><p class="step-track__time">10-26 19:00 · 进行中</p></div>
       </div>
-      <div class="tl-node is-pending" id="tlPending">
-        <span class="tl-dot"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg></span>
-        <div class="tl-body"><p class="tl-title" id="tlPendingTitle">服务结束</p><p class="tl-time">预计 20:00</p></div>
+      <div class="step-track__item is-pending" id="tlPending">
+        <span class="step-track__dot"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg></span>
+        <div class="step-track__body"><p class="step-track__title" id="tlPendingTitle">服务结束</p><p class="step-track__time">预计 20:00</p></div>
       </div>
     </div>
   </section>
@@ -411,10 +397,10 @@ body { background: var(--color-page-bg); }
     /* 地图追踪区为评审原型固定展示区块（产品上态 5 服务中及以后为保护技师隐私隐藏） */
     mapCard.hidden = false;
     /* 时间轴当前节点 */
-    tlNow.className = 'tl-node ' + (isFive ? 'is-now' : 'is-done');
+    tlNow.className = 'step-track__item ' + (isFive ? 'is-now' : 'is-done');
     tlNowTitle.textContent = isFive ? '服务开始' : '服务结束';
     tlNow.querySelector('.tl-time').textContent = isFive ? '10-26 19:00 · 进行中' : '10-26 20:00 · 已完成';
-    tlPending.className = 'tl-node is-pending';
+    tlPending.className = 'step-track__item is-pending';
     tlPendingTitle.textContent = isFive ? '服务结束' : '评价验收';
     action5.hidden = !isFive;
     action6.hidden = !isSix;

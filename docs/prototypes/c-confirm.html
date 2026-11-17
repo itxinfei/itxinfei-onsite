@@ -78,19 +78,6 @@ body { background: var(--color-page-bg); }
 @media (prefers-reduced-motion: reduce) { .stage--done .tick { animation: none; } }
 
 /* 验收状态时间轴 */
-.timeline-card { padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-.timeline-card__title { font-size: var(--text-md); font-weight: 700; color: var(--color-ink-deep); }
-.timeline { margin: var(--space-sm) 0 0; padding: 0; list-style: none; }
-.timeline li { position: relative; display: flex; align-items: center; gap: var(--space-sm); padding-bottom: var(--space-md); }
-.timeline li:last-child { padding-bottom: 0; }
-.timeline li::before { content: ""; position: absolute; left: 7px; top: 18px; bottom: 0; width: 1px; background: var(--color-rule); }
-.timeline li:last-child::before { display: none; }
-.timeline .dot { flex: none; z-index: 1; width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--color-rule-strong); background: var(--color-paper); }
-.timeline li.is-done .dot { border-color: var(--color-accent); background: var(--color-accent); }
-.timeline .tl-body { min-width: 0; flex: 1; }
-.timeline .tl-name { font-size: var(--text-sm); color: var(--color-ink); font-weight: 600; }
-.timeline li.is-todo .tl-name { color: var(--color-muted); font-weight: 500; }
-.timeline .tl-time { font-size: var(--text-xs); color: var(--color-muted); }
 
 /* 流内确认栏：样式已收敛至 app.css（.submit-bar / .action-bar 共享组件，2026-11-17）。
    口径保留在此备查（09 §1.4.22 v1.47 用户拍板）：滚到底部才出现；主/次按钮并排等宽各半，
@@ -316,28 +303,28 @@ body { background: var(--color-page-bg); }
     </section>
 
     <!-- 验收状态时间轴 -->
-    <section class="timeline-card">
+    <section class="timeline-card timeline-card--inset">
       <p class="timeline-card__title">验收状态时间轴</p>
-      <ol class="timeline">
-        <li class="is-done">
-          <span class="dot" aria-hidden="true"></span>
-          <div class="tl-body">
-            <p class="tl-name">完成服务</p>
-            <p class="tl-time">16:10 · 技师提交服务完成</p>
+      <ol class="step-track">
+        <li class="step-track__item is-done">
+          <span class="step-track__dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5 11-11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+          <div class="step-track__body">
+            <p class="step-track__title">完成服务</p>
+            <p class="step-track__time">16:10 · 技师提交服务完成</p>
           </div>
         </li>
-        <li id="tlStart" class="is-todo">
-          <span class="dot" aria-hidden="true"></span>
-          <div class="tl-body">
-            <p class="tl-name">发起验收</p>
-            <p class="tl-time" id="tlStartTime">待发起</p>
+        <li id="tlStart" class="step-track__item is-todo">
+          <span class="step-track__dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg></span>
+          <div class="step-track__body">
+            <p class="step-track__title">发起验收</p>
+            <p class="step-track__time" id="tlStartTime">待发起</p>
           </div>
         </li>
-        <li id="tlEnd" class="is-todo">
-          <span class="dot" aria-hidden="true"></span>
-          <div class="tl-body">
-            <p class="tl-name">确认通过</p>
-            <p class="tl-time" id="tlEndText">超时将默认通过</p>
+        <li id="tlEnd" class="step-track__item is-todo">
+          <span class="step-track__dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg></span>
+          <div class="step-track__body">
+            <p class="step-track__title">确认通过</p>
+            <p class="step-track__time" id="tlEndText">超时将默认通过</p>
           </div>
         </li>
       </ol>
@@ -393,9 +380,9 @@ body { background: var(--color-page-bg); }
       elStageDoing.hidden = true;
       elStageDone.hidden = true;
       elFlowRow2.classList.remove('is-active');
-      elTlStart.className = 'is-todo';
+      elTlStart.className = 'step-track__item is-todo';
       elTlStartTime.textContent = '待发起';
-      elTlEnd.className = 'is-todo';
+      elTlEnd.className = 'step-track__item is-todo';
       elTlEndText.textContent = '超时将默认通过';
       elBarMain.textContent = '确认服务开始';
     } else if (stage === 1) {
@@ -406,9 +393,9 @@ body { background: var(--color-page-bg); }
       elStageDoing.hidden = false;
       elStageDone.hidden = true;
       elFlowRow2.classList.add('is-active');
-      elTlStart.className = 'is-done';
+      elTlStart.className = 'step-track__item is-done';
       elTlStartTime.textContent = '16:18 · 用户发起验收（confirm-start）';
-      elTlEnd.className = 'is-todo';
+      elTlEnd.className = 'step-track__item is-todo';
       elTlEndText.textContent = '超时将默认通过';
       elBarMain.textContent = '确认服务结束';
     } else {
@@ -419,9 +406,9 @@ body { background: var(--color-page-bg); }
       elStageDoing.hidden = true;
       elStageDone.hidden = false;
       elFlowRow2.classList.add('is-active');
-      elTlStart.className = 'is-done';
+      elTlStart.className = 'step-track__item is-done';
       elTlStartTime.textContent = '16:18 · 用户发起验收（confirm-start）';
-      elTlEnd.className = 'is-done';
+      elTlEnd.className = 'step-track__item is-done';
       elTlEndText.textContent = '16:20 · 用户确认通过（confirm-end）';
       elBarMain.textContent = '验收完成';
       elBarMain.setAttribute('aria-disabled', 'true');

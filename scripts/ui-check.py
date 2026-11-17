@@ -285,6 +285,9 @@ SHARED_CLASSES = [
     "pagination", "sec-label",
     # 第 169 批（描述列表 / 页头副标题 / 星级）
     "kv", "kv--wide", "head-sub", "stars",
+    # 第 170 批（履约进度 step-track / 时间轴卡片）
+    "step-track", "step-track__dot", "step-track__body", "step-track__title", "step-track__time", "timeline-card__title", "timeline-card--inset",
+    # step-track__item 与 timeline-card 结尾是结构性后缀（item / card），按踩坑①不登记
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
