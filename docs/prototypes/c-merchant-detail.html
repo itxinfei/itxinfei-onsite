@@ -26,7 +26,7 @@ body { background: var(--color-page-bg); }
 .hero__feed { position: absolute; right: var(--space-md); bottom: var(--space-3xl); display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 7px 14px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
 /* 资料主卡，向上叠压背景 */
-.profile { position: relative; margin: var(--geo-profile-offset) var(--space-md) 0; padding: var(--geo-card-pad); background: var(--color-cat-green); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.profile { position: relative; margin: var(--geo-profile-offset) var(--page-gutter) 0; padding: var(--geo-card-pad); background: var(--color-cat-green); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
 .profile__head { display: flex; align-items: center; gap: var(--space-md); }
 .profile__avatar { flex: none; width: var(--geo-profile-avatar); height: var(--geo-profile-avatar); border-radius: 50%; overflow: hidden; background: var(--color-accent-mid); border: 3px solid var(--color-paper); }
 .profile__avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -45,16 +45,16 @@ body { background: var(--color-page-bg); }
 .profile__eta b { color: var(--color-accent-ink); font-weight: 700; }
 
 /* 资料卡浅绿网格 */
-.facts { margin: var(--geo-facts-gap) var(--space-md) 0; padding: var(--geo-card-pad); background: var(--color-card-green); border-radius: var(--radius-card); }
+.facts { margin: var(--geo-facts-gap) var(--page-gutter) 0; padding: var(--geo-card-pad); background: var(--color-card-green); border-radius: var(--radius-card); }
 .facts__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--geo-facts-row-gap); }
 .fact { font-size: var(--text-sm); color: var(--color-muted); }
 .fact b { color: var(--color-ink); font-weight: 700; }
 
 /* 简介 */
-.bio { margin: var(--space-md) var(--space-md) 0; font-size: var(--text-md); line-height: var(--leading-body); color: var(--color-ink-2); }
+.bio { margin: var(--space-md) var(--page-gutter) 0; font-size: var(--text-md); line-height: var(--leading-body); color: var(--color-ink-2); }
 
 /* 服务保障条 */
-.guarantee { display: flex; align-items: center; gap: var(--space-sm); margin: var(--geo-guarantee-gap) var(--space-md) 0; padding: var(--space-sm) var(--geo-card-pad); border-radius: var(--radius-card); background: var(--color-accent-soft-2); }
+.guarantee { display: flex; align-items: center; gap: var(--space-sm); margin: var(--geo-guarantee-gap) var(--page-gutter) 0; padding: var(--space-sm) var(--geo-card-pad); border-radius: var(--radius-card); background: var(--color-accent-soft-2); }
 .guarantee__title { flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-md); font-weight: 800; color: var(--color-ink); }
 .guarantee__items { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-sm); }
 .guarantee__item { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); white-space: nowrap; }
@@ -62,7 +62,7 @@ body { background: var(--color-page-bg); }
 .guarantee__div { width: 1px; height: 16px; background: var(--color-rule-strong); }
 
 /* 项目 Tab */
-.proj-tabs { display: flex; margin: var(--geo-tabs-gap) var(--space-md) 0; }
+.proj-tabs { display: flex; margin: var(--geo-tabs-gap) var(--page-gutter) 0; }
 .proj-tab { flex: 1; border: 0; background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-md); font-weight: 500; padding: var(--space-xs) 0; cursor: pointer; }
 .proj-tab.is-on { position: relative; color: var(--color-ink); font-weight: 800; }
 .proj-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: var(--radius-pill); background: var(--color-accent-mid); z-index: -1; }

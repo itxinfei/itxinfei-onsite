@@ -16,10 +16,10 @@ body { background: var(--color-page-bg); }
 .app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
-.page-head { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); background: var(--color-paper); box-shadow: var(--shadow-card); }
+.page-head { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter); background: var(--color-paper); box-shadow: var(--shadow-card); }
 .head-sub { margin-left: auto; font-size: var(--text-xs); color: var(--color-muted); }
 
-.feed-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) var(--space-md) 0; }
+.feed-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) var(--page-gutter) 0; }
 .feed-card { padding: var(--space-md) var(--space-lg); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .feed-card__head { display: flex; align-items: center; gap: var(--space-sm); }
 .feed-card__avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--color-accent-mid); }

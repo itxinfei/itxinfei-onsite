@@ -23,8 +23,7 @@ body { background: var(--color-page-bg); }
 /* ============ 顶栏：返回 + 搜索 + 筛选 ============ */
 .page-head {
   position: sticky; top: 0; z-index: var(--z-sticky);
-  display: flex; align-items: center; gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
+  display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter);
   background: var(--color-paper); border-bottom: 1px solid var(--color-rule);
 }
 
@@ -41,7 +40,7 @@ body { background: var(--color-page-bg); }
 .filter-btn__dot { position: absolute; top: var(--space-2xs); right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--color-alert-strong); }
 
 /* ============ 排序条 ============ */
-.sort-bar { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--space-md); overflow-x: auto; scrollbar-width: none; background: var(--color-paper); border-bottom: 1px solid var(--color-rule); }
+.sort-bar { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--page-gutter); overflow-x: auto; scrollbar-width: none; background: var(--color-paper); border-bottom: 1px solid var(--color-rule); }
 .sort-bar::-webkit-scrollbar { display: none; }
 .sort-item { flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); height: 30px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 500; cursor: pointer; white-space: nowrap; }
 .sort-item[aria-pressed="true"] { color: var(--color-accent-ink); font-weight: 700; }
@@ -49,12 +48,12 @@ body { background: var(--color-page-bg); }
 .sort-item svg { width: 12px; height: 12px; }
 
 /* ============ 筛选 chip 条 ============ */
-.filter-chips { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-md); overflow-x: auto; scrollbar-width: none; background: var(--color-page-bg); }
+.filter-chips { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--page-gutter); overflow-x: auto; scrollbar-width: none; background: var(--color-page-bg); }
 .filter-chips::-webkit-scrollbar { display: none; }
 .chip--sm { min-height: 26px; font-size: var(--text-xs); }
 
 /* ============ 技师卡列表 ============ */
-.list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) 0; }
+.list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter) 0; }
 .therapist-card {
   display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md);
   background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
@@ -95,7 +94,7 @@ body { background: var(--color-page-bg); }
 .tc-foot .btn { margin-left: auto; min-height: 34px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-sm); background: var(--color-cta-grad); color: var(--color-on-accent); font-size: var(--text-sm); font-weight: 600; }
 
 /* ============ 空态 ============ */
-.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-3xl) var(--space-md); text-align: center; color: var(--color-muted); }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-3xl) var(--page-gutter); text-align: center; color: var(--color-muted); }
 .empty-state svg { width: 64px; height: 64px; color: var(--color-rule); }
 .empty-state p { font-size: var(--text-md); }
 .empty-state .btn { margin-top: var(--space-sm); min-height: 36px; padding: 0 var(--space-lg); }

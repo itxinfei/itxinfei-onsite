@@ -18,7 +18,7 @@ body { background: var(--color-page-bg); }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 顶栏 */
-.page-head { position: relative; padding: var(--space-md) var(--space-md) 0; background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
+.page-head { position: relative; padding: var(--space-md) var(--page-gutter) 0; background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
 .head-title::after { content: ""; position: absolute; left: -3px; right: -8px; bottom: 3px; height: 15px; border-radius: var(--radius-2xs); background: var(--color-title-underline); z-index: -1; }
 .head-action { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); height: 32px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; box-shadow: var(--shadow-card); }
 .head-action svg { width: 18px; height: 18px; }
@@ -30,7 +30,7 @@ body { background: var(--color-page-bg); }
 .demo-btn[aria-pressed="true"] { border-color: var(--color-accent-deep); background: var(--color-accent-soft); color: var(--color-accent-ink); }
 
 /* ① 订单态头部 */
-.state-head { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
+.state-head { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
 .state-head__top { display: flex; align-items: center; gap: var(--space-sm); }
 .state-dot { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .state-dot svg { width: 22px; height: 22px; }
@@ -41,7 +41,7 @@ body { background: var(--color-page-bg); }
 .state-head__orderno b { font-family: var(--font-num); color: var(--color-ink); }
 
 /* ② 履约信息区 */
-.fulfill-card { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
+.fulfill-card { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
 .fulfill-top { display: flex; align-items: center; gap: var(--space-sm); }
 .fulfill-top .avatar { width: 48px; height: 48px; }
 .fulfill-top .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -56,7 +56,7 @@ body { background: var(--color-page-bg); }
 .fulfill-meta b { color: var(--color-ink); font-weight: 600; }
 
 /* ③ 实时地图追踪区 */
-.map-card { margin: var(--space-sm) var(--space-md) 0; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); overflow: hidden; }
+.map-card { margin: var(--space-sm) var(--page-gutter) 0; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); overflow: hidden; }
 .map-canvas { position: relative; height: 200px; background: linear-gradient(150deg, var(--color-accent-soft-2) 0%, var(--color-hero-bg) 60%, var(--color-accent-soft-2) 100%); }
 .map-canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map-overlay { position: absolute; left: var(--space-sm); right: var(--space-sm); bottom: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-2xs); }
@@ -66,7 +66,7 @@ body { background: var(--color-page-bg); }
 .map-foot .btn { flex: 1; }
 
 /* ④ 履约进度时间轴 */
-.timeline-card { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
+.timeline-card { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
 .timeline { display: flex; flex-direction: column; }
 .tl-node { position: relative; display: flex; align-items: center; gap: var(--space-sm); padding-bottom: var(--space-md); }
 .tl-node:last-child { padding-bottom: 0; }
@@ -82,7 +82,7 @@ body { background: var(--color-page-bg); }
 .tl-time { margin-top: var(--space-3xs); font-family: var(--font-num); font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 
 /* ⑤ 费用结算卡 */
-.fee-card { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
+.fee-card { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
 .fee-row { display: flex; align-items: center; padding: var(--space-2xs) 0; font-size: var(--text-sm); color: var(--color-ink-2); }
 .fee-row b { margin-left: auto; font-family: var(--font-num); font-weight: 600; color: var(--color-ink); }
 .fee-row.is-total { margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--color-rule); }
@@ -90,14 +90,14 @@ body { background: var(--color-page-bg); }
 .fee-paid { margin-top: var(--space-2xs); display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-xs); color: var(--color-success-text); }
 
 /* ⑥ 操作按钮区（按态动态） */
-.action-card { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
+.action-card { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
 .action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .action-grid .btn { width: 100%; }
 .btn--block-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); font-weight: 700; }
 .btn--block-warn { background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark)); border-color: transparent; color: var(--color-ink-inverse); font-weight: 700; }
 
 /* ⑦ 安全保障区（常驻） */
-.safety-card { margin: var(--space-sm) var(--space-md) var(--space-xl); padding: var(--space-md); border-radius: var(--radius-card); background: linear-gradient(150deg, var(--color-card-green) 0%, var(--color-paper) 80%); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
+.safety-card { margin: var(--space-sm) var(--page-gutter) var(--space-xl); padding: var(--space-md); border-radius: var(--radius-card); background: linear-gradient(150deg, var(--color-card-green) 0%, var(--color-paper) 80%); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
 .safety-row { display: flex; align-items: center; gap: var(--space-sm); }
 .safety-row .safety-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .safety-row .safety-icon svg { width: 22px; height: 22px; }

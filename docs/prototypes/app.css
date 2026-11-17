@@ -156,8 +156,7 @@ strong, b { font-weight: 600; }
  * 否则 flex 等分后视觉仍不等宽；次按钮 8 字实宽 126px，390px 基准 content 130px 刚好容纳，
  * <=389px 纵向堆叠，任何视口不折行。 */
 .submit-bar, .action-bar {
-  display: flex; gap: var(--space-sm);
-  margin: var(--space-sm) var(--space-md) 0;
+  display: flex; gap: var(--space-sm); margin: var(--space-sm) var(--page-gutter) 0;
   padding: var(--space-sm);
   background: var(--color-paper);
   border: 1px solid var(--color-rule);
@@ -200,7 +199,7 @@ strong, b { font-weight: 600; }
 /* 技师端页头（.tt-header）· 共享组件
  * 2026-11-17 收敛：8 个 t-* 页逐字相同；technician.html 的落地页头（padding 多一档 + relative + 裁切）
  * 用 .tt-header--hero 修饰类承载，不再整页覆盖。 */
-.tt-header { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md); background: var(--color-accent-gradient); color: var(--color-ink-inverse); }
+.tt-header { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md) var(--page-gutter); background: var(--color-accent-gradient); color: var(--color-ink-inverse); }
 .tt-header--hero { position: relative; padding: var(--space-md) var(--space-md) var(--space-xl); overflow: hidden; }
 /* 2026-11-17 收敛：技师端页头标题（7 页）与返回按钮（3 页）原先逐页各写一份，逐字相同，统一到此处 */
 .tt-header__title { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
@@ -209,7 +208,7 @@ strong, b { font-weight: 600; }
 /* ============ 项目卡（.proj-list / .proj-row）· 共享组件 ============
  * 原 c-merchant-detail 与 c-merchant-projects 两页逐字各写一套（第 130 批收敛，用户要求「做成组件复用」）。
  * 唯一差异 = 列表上间距：整页默认 --space-md；商户详情 Tab 下 --geo-proj-list-gap（.modifier 承载，不改结构）。 */
-.proj-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) var(--space-md) 0; }
+.proj-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) var(--page-gutter) 0; }
 .proj-list--tabbed { padding-top: var(--geo-proj-list-gap); }
 .proj-row { display: flex; gap: var(--space-sm); padding: var(--geo-proj-row-pad); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .proj-row__cover { position: relative; flex: none; width: var(--geo-proj-cover); height: var(--geo-proj-cover); border-radius: var(--radius-xs); overflow: hidden; background: var(--color-accent-soft); }

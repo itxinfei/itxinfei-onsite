@@ -18,7 +18,7 @@ body { background: var(--color-page-bg); }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 顶部浅绿渐变 + 分类横滑 Tab */
-.page-head { padding: var(--space-md) var(--space-md) var(--space-sm); background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
+.page-head { padding: var(--space-md) var(--page-gutter) var(--space-sm); background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
 .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: auto; scrollbar-width: none; isolation: isolate; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab-item { position: relative; border: 0; background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-md); font-weight: 500; padding: var(--space-xs) 0; text-align: center; white-space: nowrap; cursor: pointer; }

@@ -23,8 +23,7 @@ body { background: var(--color-page-bg); }
 /* ============ 顶栏：返回 + 分享 ============ */
 .page-head {
   position: sticky; top: 0; z-index: var(--z-sticky);
-  display: flex; align-items: center; justify-content: space-between;
-  padding: var(--space-sm) var(--space-md);
+  display: flex; align-items: center; justify-content: space-between; padding: var(--space-sm) var(--page-gutter);
   background: var(--color-paper); border-bottom: 1px solid var(--color-rule);
 }
 .head-share { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; }
@@ -54,7 +53,7 @@ body { background: var(--color-page-bg); }
 .profile__follow.is-on { background: var(--color-paper-3); border-color: var(--color-rule-strong); color: var(--color-ink-2); }
 
 /* ============ 评价概览 + 资质认证 ============ */
-.summary-card { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.summary-card { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .summary-card__head { display: flex; align-items: baseline; gap: var(--space-sm); }
 .summary-card__score { font-family: var(--font-num); font-size: var(--text-2xl); font-weight: 800; color: var(--color-ink-deep); line-height: 1; }
 .summary-card__count { font-size: var(--text-xs); color: var(--color-muted); }
@@ -68,7 +67,7 @@ body { background: var(--color-page-bg); }
 .summary-tags .tag { font-size: var(--text-2xs); }
 
 /* 资质认证 */
-.cert-card { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.cert-card { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .cert-card__title { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); margin-bottom: var(--space-sm); }
 .cert-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-xs); }
 .cert-item { display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; font: inherit; cursor: pointer; }
@@ -88,7 +87,7 @@ body { background: var(--color-page-bg); }
 .tab-btn[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%); width: 24px; height: 3px; border-radius: 2px; background: var(--color-accent); }
 
 /* ============ Tab 内容 ============ */
-.tab-panel { display: none; padding: var(--space-sm) var(--space-md) 0; }
+.tab-panel { display: none; padding: var(--space-sm) var(--page-gutter) 0; }
 .tab-panel.is-active { display: block; }
 
 /* 服务项目 */
@@ -140,8 +139,7 @@ body { background: var(--color-page-bg); }
 /* ============ 流内预约栏 ============ */
 /* 流内卡片：滚到页面底部才出现（09 §1.4.14 第 129 批统一口径，与 c-confirm .action-bar / c-review .submit-bar 对齐）；
    与上方卡片间距 = margin-top 12px = 卡片间距；底部 TabBar 留白由 .app padding-bottom 92px 统一兜底 */
-.bottom-cta {
-  margin: var(--space-sm) var(--space-md) 0; padding: var(--space-sm);
+.bottom-cta { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-sm);
   display: flex; align-items: center; gap: var(--space-sm);
   background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-card); box-shadow: var(--shadow-pin);
 }

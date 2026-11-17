@@ -111,12 +111,14 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 | 控件高度 | 34 · 40 · 46 | `--control-h-sm` 34（卡内 CTA）· `--control-h` 40（标准按钮）· `--control-h-lg` 46（submit-bar / action-bar） |
 | 图标边长 | 16 · 20 · 24 | `--icon-sm` 16（正文内嵌）· `--icon-md` 20（列表项 / 输入框前）· `--icon-lg` 24（TabBar / 空态） |
 | 媒体块（封面 / 头像） | 36 · 40 · 44 · 56 · 64 · 72 · 90 | 按组件立 `--geo-*`，如 `--geo-proj-cover` 64 · `--geo-deal-cover` 90 · `--geo-profile-avatar` 56 |
+| **页面左右边距** | **12（唯一值，禁止其它）** | `--page-gutter` 12 —— 每一页内容区左右内缩都必须等于它 |
 
-三条判定：
+四条判定：
 
 1. **同类元素只允许一个值**。按钮高只在 34 / 40 / 46 里选，圆角只在 6 / 8 / 12 / 20 / 999 里选；同一页面同一类元素出现两个值 = 缺陷。
 2. **刻度不够用先在 `tokens.css` 立令牌**，再在共享层引用；禁止页面内直接写数值。立令牌要注明用途与来源，不做一页一个的一次性值。
 3. **单页专属几何**（逐像素对齐真机的一次性值）只能进 `--geo-<组件>-<部件>`，并在注释写明「对齐哪张真机图、原来是多少」。页面 `<style>` 里不许出现。
+4. **页面左右边距只有一个值**：`--page-gutter` = 12px（2026-11-17 定版，不再改）。所有**页面级容器**——页头（`.page-head` / `.tt-header`）、内容区（各页列表 / 表单 / 滚动容器）、底部操作区（`.submit-bar` / `.action-bar`）——的左右 `padding` 与水平 `margin` 一律写 `var(--page-gutter)`。禁止 11 / 16 / 20 等其它值：此前 11 与 16 混用，换页时卡片宽 368 / 358 横跳 5px，观感就是「每页边距都不一样」。**卡片内边距不属于页面边距**，仍按 §9 间距刻度走；出血容器（`.proj-list--bleed` 等）自身左右为 0，由内部子项承担 12。
 
 ## 10. 硬编码尺寸闸门（基线冻结，只降不升）
 
@@ -126,7 +128,7 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 - 与 `scripts/style-baseline.json` 的存量指纹比对，**新增一条即 ERROR**，报错行给出文件、行号、选择器与新值。
 - 共享层 `.css` 不参与——令牌本身就要写具体值。
 
-当前基线：**833 条 / 53 页**（2026-11-17 冻结）。清理掉一部分后刷新基线：
+当前基线：**798 条 / 53 页**（2026-11-17 更新；页边距令牌化后由 833 降至 798）。清理掉一部分后刷新基线：
 
 ```bash
 node scripts/audit-prototype-layout.mjs docs/prototypes --update-baseline
@@ -142,3 +144,4 @@ node scripts/audit-prototype-layout.mjs docs/prototypes --update-baseline
 4. 有没有给 `getBoundingClientRect()` / `getComputedStyle()` 实测值，响应式是否测了断点两侧？
 5. 审计是否 `ERROR 0`？
 6. 有没有制造第二个来源——同一组件在别的页面又写了一份？
+7. 页面左右边距是不是全部 `var(--page-gutter)`？页头、内容区、底部操作栏三处都过一遍——只改其中一处，换页仍会横跳。

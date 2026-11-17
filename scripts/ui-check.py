@@ -217,12 +217,46 @@ def measure() -> None:
 SHARED_CLASSES = [
     "toast", "tag", "btn", "card", "chip", "input", "badge", "avatar",
     "panel", "rule", "muted", "small", "xs", "strong", "stack", "row", "spacer",
+    # App 壳与评审导航
+    "tabbar", "tab", "tab__wrap", "tab__cta", "cta-disc",
+    "proto-bar", "proto-brand", "proto-group", "proto-menu",
+    # 状态原语
+    "skeleton", "empty", "error-box",
+    # 页头共享组件（第 131 批收敛：原多页逐字重复，提升为共享）
+    "head-back", "head-title", "head-back--raised", "head-back--glass",
+    "head-back--flush", "head-title--nowrap",
+    "tt-header", "tt-header--hero", "tt-header__title", "tt-back",
     # 项目卡组件（第 130 批收敛至 app.css；页面只引用，重定义即散乱）
     "proj-list", "proj-list--tabbed",
     "proj-row", "proj-row__cover", "proj-row__dur", "proj-row__body",
     "proj-row__top", "proj-row__name", "proj-row__line", "proj-row__foot",
-    "proj-row__price", "proj-row__cta",
+    "proj-row__price", "proj-row__cta", "proj-row__count", "proj-row__tagline",
 ]
+
+# 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
+# 页内新建同后缀类即判「疑似同义组件」，堵住「同义组件另起命名」的漏网。
+STRUCTURAL_STEMS: tuple[str, ...] = ("list", "row", "card", "item")
+
+
+def _class_stem(name: str) -> str | None:
+    """取类名的结构后缀：list/row/card/item（复数归一，如 cards→card）。"""
+    n = name.lower()
+    if n.endswith("s") and not n.endswith("ss"):
+        n = n[:-1]
+    for stem in STRUCTURAL_STEMS:
+        if n == stem or n.endswith("-" + stem):
+            return stem
+    return None
+
+
+SHARED_STEMS: frozenset[str] = frozenset(
+    s for s in (_class_stem(c) for c in SHARED_CLASSES) if s
+)
+SHARED_BY_STEM: dict[str, list[str]] = {}
+for _c in SHARED_CLASSES:
+    _s = _class_stem(_c)
+    if _s:
+        SHARED_BY_STEM.setdefault(_s, []).append(_c)
 
 # 共享层文件：原语定义处，px/色值属合法定义，不纳入散写扫描。
 SHARED_LAYER = {"app.css", "base.css", "pc.css", "tokens.css"}
@@ -244,9 +278,15 @@ ASSERT_RULES = [
     # 捕获组 1=函数名、2=参数，供中性色豁免判断。
     ("硬编码函数色值", re.compile(r"(?<![\w.-])(oklch|rgb|rgba)\s*\(([^)]*)\)", re.IGNORECASE),
      "颜色走设计令牌 var(--*)，禁止散写 oklch/rgb 函数色值（纯白/纯黑叠层除外）"),
-    # 共享层已有原语：页面内重定义即「一个页面几种样式」的根因，只引用不重定义。
-    ("重复定义共享类", re.compile(r"^\.(" + "|".join(SHARED_CLASSES) + r")(?=[\s,{])[^{]*\{[^}]*;[^}]*;"),
-     "该类为共享层原语，页面内完整重定义即散乱；单属性覆盖（如 .toast 定位）可保留"),
+    # 规则一：共享层已有原语，页面内行首主类重定义即散乱（声明数不限，单属性覆盖也拦）。
+    # 正则按类名长度降序拼接，避免短名截断长名。
+    ("重复定义共享类",
+     re.compile(r"^\.(" + "|".join(re.escape(c) for c in sorted(SHARED_CLASSES, key=len, reverse=True)) + r")(?=[\s,{:.])"),
+     "该类为共享层原语，页面内行首主类重定义即散乱（含单属性覆盖），只引用不重定义"),
+    # 规则二：同义组件另起命名——页内新建类与共享层组件同结构后缀，疑似同义，
+    # 堵住 deal-list vs proj-list 这类「类名不同、语义等价」的漏网。
+    ("同义组件", re.compile(r"^\.([A-Za-z][\w-]*)(?=[\s,{:.])"),
+     "页内新建类若与共享层组件同结构后缀，疑似同义组件，请复用共享组件或登记基线"),
 ]
 
 # 中性灰/黑白：存量极多且无品牌语义，暂不拦截（语义色仍拦）。
@@ -310,6 +350,20 @@ def _iter_assert_lines(pairs):
                 if m:
                     yield path, ln, name, m.group(0).strip(), hint
                 continue
+            if name == "同义组件":
+                if not path.endswith(".html"):
+                    continue
+                m = rx.match(text)
+                if not m:
+                    continue
+                cls = m.group(1)
+                if cls in SHARED_CLASSES:
+                    continue  # 规则一已拦，不重复报
+                stem = _class_stem(cls)
+                if stem and stem in SHARED_STEMS:
+                    shared = SHARED_BY_STEM[stem]
+                    yield path, ln, name, f".{cls}（同后缀 {stem}，共享层已有 {shared}）", hint
+                continue
             m = rx.search(text)
             if m:
                 if name == "硬编码色值":
@@ -343,6 +397,33 @@ def staged_added_lines():
 
 # ---------- baseline 检查：原型样式散乱（存量登记不阻断，新增阻断） ----------
 BASELINE_FILE = REPO / ".ui-style-baseline"
+
+
+def _extract_primary_classes(css_text: str) -> set[str]:
+    """提取 CSS 文本中行首主类名（非后代选择器、非伪类），用于清单脱节校验。"""
+    return {m.group(1) for m in re.finditer(r"^\.([\w-]+)(?=[\s,{:.])", css_text, re.M)}
+
+
+def check_manifest_drift() -> int:
+    """规则三：清单脱节校验——app.css 的共享类必须全部登记进 SHARED_CLASSES。
+
+    清单与共享层脱节是规则一/二失效的根本原因（重定义该类不被拦）。
+    每次 assert 调用时执行，漂移即阻断，强制补齐清单。
+    """
+    app_css = ROOT / "app.css"
+    if not app_css.exists():
+        return 0
+    app_classes = _extract_primary_classes(
+        app_css.read_text(encoding="utf-8", errors="replace")
+    )
+    drift = sorted(app_classes - set(SHARED_CLASSES))
+    if drift:
+        print(f"=== 清单脱节：app.css 共享类未登记进 SHARED_CLASSES（{len(drift)} 项）===")
+        for c in drift:
+            print(f"  .{c}")
+        print("请补齐 SHARED_CLASSES，否则该类重定义不被拦截。")
+        return 1
+    return 0
 
 
 def _scan_all(targets):
@@ -394,6 +475,9 @@ def _cmd_assert_baseline(targets):
 def cmd_assert(targets, staged=False, baseline=False):
     if baseline:
         return _cmd_assert_baseline(targets)
+    drift_rc = check_manifest_drift()
+    if drift_rc:
+        return drift_rc
     pairs = []
     if staged:
         # 设计本意（ui-lint.sh 注释）：staged 只查「工程代码」新增硬编码；
@@ -472,6 +556,22 @@ def _is_full_rule(s: str) -> bool:
     return len([d for d in body.split(";") if d.strip()]) >= 2
 
 
+_HEAD_CACHE = {}
+
+
+def _class_in_head(path, cls):
+    """该文件在 HEAD 版本里是否已定义这个行首主类。
+
+    区分「既有规则改值」与「新增复制组件」：前者只是改数值（如 --space-md → --page-gutter），
+    不应被判为复制；后者是本文件原先没有该组件、本次整段抄进来，才需要阻断。
+    """
+    if path not in _HEAD_CACHE:
+        r = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=str(REPO),
+                           capture_output=True, text=True, errors="replace")
+        _HEAD_CACHE[path] = r.stdout if r.returncode == 0 else ""
+    return bool(re.search(r"^\." + re.escape(cls) + r"(?=[\s,{:.])", _HEAD_CACHE[path], re.M))
+
+
 def cmd_dup(staged=False):
     """组件复用断言：
     --staged 增量模式（pre-commit 用）：本次暂存新增行里「完整重定义」的类，
@@ -491,6 +591,8 @@ def cmd_dup(staged=False):
             if not m or not _is_full_rule(s):
                 continue
             c = m.group(1)
+            if _class_in_head(path, c):
+                continue  # 本文件既有规则改值，不是新增复制
             others = defs.get(c, set()) - {pathlib.Path(path).name}
             if c in shared:
                 hits.append((path, ln, c, ["共享层 " + "/".join(sorted(SHARED_LAYER))]))
@@ -607,12 +709,12 @@ def shot(names: list[str]) -> None:
         b.close()
 
 
-# ---------- edges：全站 page-head 横向边距一致性（16px 口径） ----------
+# ---------- edges：全站 page-head 横向边距一致性（12px / --page-gutter 口径） ----------
 def edges() -> None:
-    """实测每页 .page-head 的左右计算内边距，标出偏离 16px 的页面。
+    """实测每页 .page-head 的左右计算内边距，标出偏离 12px 的页面。
 
-    口径依据 09 §1.4.14：通用页面横向边距 16px（--space-md），
-    改前 c-discover 曾为 12px，靠人眼才发现；此命令使其可自动发现。
+    口径依据 09 §1.4.14 + STYLE-RULES §9：页面横向边距唯一值 12px（--page-gutter，2026-11-17 定版），
+    改前全站 11 与 16 混用（c-home 11、其余 16），换页卡片宽 368/358 横跳；此命令使其可自动发现。
     """
     from playwright.sync_api import sync_playwright
     # 口径仅适用 C 端 app 页面（c-*.html）；m/o/merchant/operator/states 是
@@ -629,14 +731,14 @@ def edges() -> None:
                 r = pg.evaluate("""()=>{const e=document.querySelector('.page-head');
                     if(!e)return null;const cs=getComputedStyle(e);
                     return {l:cs.paddingLeft,r:cs.paddingRight};}""")
-                if r and (r["l"] != "16px" or r["r"] != "16px"):
+                if r and (r["l"] != "12px" or r["r"] != "12px"):
                     bad.append((f.name, r["l"], r["r"]))
             except Exception:
                 pass
             pg.close()
         b.close()
     if bad:
-        print("偏离 16px 口径的 page-head：")
+        print("偏离 12px 口径的 page-head：")
         for name, l, r in bad:
             print(f"  {name:32s} 左={l:7s} 右={r}")
     print(f"检查 {len(files)} 页，偏离 {len(bad)} 页（0 为全站一致）")
@@ -839,7 +941,7 @@ def main() -> None:
     s_diff.add_argument("b")
     sub.add_parser("regress", help="全站 JS 异常回归")
     sub.add_parser("measure", help="详情页卡片左右边距实测")
-    sub.add_parser("edges", help="全站 page-head 横向边距一致性检查（16px 口径）")
+    sub.add_parser("edges", help="全站 page-head 横向边距一致性检查（12px / --page-gutter 口径）")
     sub.add_parser("cardpad", help="卡片贴边硬闸门（.card/.panel 计算 padding 0 且未挂 --flush）")
     sub.add_parser("type", help="字号体系合规（禁硬编码 px / 废弃别名）")
     sub.add_parser("icon", help="图标规范合规（禁重复 SVG / 悬空 use 引用）")

@@ -18,20 +18,20 @@ body { background: var(--color-page-bg); }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 顶栏 */
-.page-head { position: relative; padding: var(--space-md) var(--space-md) 0; background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
+.page-head { position: relative; padding: var(--space-md) var(--page-gutter) 0; background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
 .head-title::after { content: ""; position: absolute; left: -3px; right: -8px; bottom: 3px; height: 15px; border-radius: var(--radius-2xs); background: var(--color-title-underline); z-index: -1; }
 .head-action { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); height: 32px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; box-shadow: var(--shadow-card); }
 .head-action svg { width: 18px; height: 18px; }
 
 /* 状态 Tab */
-.tabs { position: sticky; top: 0; z-index: var(--z-sticky); display: flex; gap: var(--space-xs); padding: var(--space-sm) var(--space-md) var(--space-sm); background: color-mix(in oklab, var(--color-page-bg) 92%, transparent); backdrop-filter: blur(8px); overflow-x: auto; scrollbar-width: none; }
+.tabs { position: sticky; top: 0; z-index: var(--z-sticky); display: flex; gap: var(--space-xs); padding: var(--space-sm) var(--page-gutter) var(--space-sm); background: color-mix(in oklab, var(--color-page-bg) 92%, transparent); backdrop-filter: blur(8px); overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab-btn { flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); height: 34px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; box-shadow: var(--shadow-card); transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
 .tab-btn[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); }
 .tab-btn .tab-count { font-family: var(--font-num); font-size: var(--text-2xs); opacity: 0.8; }
 
 /* 订单卡列表 */
-.order-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-xl); }
+.order-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter) var(--space-xl); }
 .order-card { padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .order-card__top { display: flex; align-items: center; gap: var(--space-sm); }
 .order-card__cover { position: relative; flex: none; width: 56px; height: 56px; border-radius: var(--radius-sm); overflow: hidden; background: var(--color-accent-soft); }
@@ -57,7 +57,7 @@ body { background: var(--color-page-bg); }
 .tag--refund { background: var(--color-alert-soft); color: var(--color-alert-text); }
 
 /* 空态 */
-.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-2xl) var(--space-md); color: var(--color-muted); }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-2xl) var(--page-gutter); color: var(--color-muted); }
 .empty-state svg { width: 72px; height: 72px; color: var(--color-rule); }
 .empty-state p { font-size: var(--text-md); }
 .empty-state .btn { margin-top: var(--space-sm); }
