@@ -372,26 +372,29 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 - 发布内容限定为：业务代码、工程配置与锁文件、Flyway 结构与脱敏种子、脱敏测试数据、`docs/logo/README配图/` 品牌展示图、`assets/` 下的架构图、链路图与界面预览截图。
 - 架构图、链路图与界面预览只呈现公开的分层、技术、业务流程与脱敏占位数据，不含接口清单、表结构、真实业务参数与资金规则。
 - 凭据只走环境变量或本地 `.env`，`.env` 系列文件不入库；示例口令一律改掉再用。
-- 许可性质：根目录 [`LICENSE`](LICENSE) 采用 Apache-2.0（OSI 认证）；这里说的「开源版」指按发布白名单过滤后对外公开的代码快照，内部需求文档与业务数据不在其中。
+- 许可性质：根目录 [`LICENSE`](LICENSE) 采用 Business Source License 1.1（源码可见，非 OSI 开源）；个人学习、研究、教学免费，任何商用须另行取得书面授权。这里说的「开源版」指按发布白名单过滤后对外公开的代码快照，内部需求文档与业务数据不在其中。
 
 ## 十五、许可与致谢
 
-本仓库根目录 [`LICENSE`](LICENSE) 采用 **Apache License 2.0**（SPDX `Apache-2.0`，OSI 认证）。全文逐字取自 [apache.org/licenses/LICENSE-2.0.txt](https://www.apache.org/licenses/LICENSE-2.0.txt)，仅按该文件 APPENDIX 的说明将版权占位符替换为 `Copyright 2026 itxinfei`。
+本仓库根目录 [`LICENSE`](LICENSE) 采用 **Business Source License 1.1**（SPDX `BUSL-1.1`，源码可见但**不属于** OSI 认证的开源许可证）。Licensor 为 `itxinfei`，Licensed Work 为本仓库代码，Change Date 为 `2030-12-31`，Change License 为 GPL-2.0。条款文本取自 MariaDB 公布的官方模板，仅填写 Parameters 段（Licensor、Licensed Work、Additional Use Grant、Change Date、Change License），Terms 正文未作改动——该模板允许这样做，但禁止其他修改。
 
 | 项 | 内容 | 条款出处 |
 |---|---|---|
-| 许可性质 | 宽松型（permissive）开源许可证，OSI 认证，代码托管平台可识别 | `LICENSE` 全文 |
-| 允许用途 | 使用、复制、修改、再分发、商用、闭源衍生，均无需另行授权 | §2 版权授权、§4 再分发 |
-| 必须履行 | 保留 `LICENSE` 与版权声明；修改过的文件须带显著变更声明；上游有 `NOTICE` 时须原样保留 | §4(a)(b)(d) |
-| 专利授权 | 明示授予专利许可；对发起专利诉讼者自动终止 | §3 |
-| 商标 | 明确不授予商标、商号、Logo 使用权 | §6 |
-| 担保与责任 | 按「现状」提供，不含担保；不承担使用产生的损失 | §7、§8 |
+| 许可性质 | 源码可见（source-available），非 OSI 认证开源；到期后自动转为 GPL-2.0 | Parameters、Terms 第 2 段 |
+| 允许用途 | 复制、修改、制作衍生作品、再分发，以及非生产性使用（学习、研究、教学、毕设、个人非商业场景） | Terms 第 1 段、Additional Use Grant |
+| 商用限制 | 生产环境部署、商业运营、对外提供服务（含 SaaS、私有化交付、二次开发转售）、接私活为客户收费，均属商业使用，须先取得 Licensor 书面授权并购买商业许可 | Additional Use Grant |
+| 变更许可 | Change Date（2030-12-31）或该版本首次公开发布满四年，二者较早者生效，届时按 GPL-2.0 授权，上述限制终止 | Terms 第 2 段 |
+| 必须履行 | 每份原始或修改副本须显著展示本许可；收到第三方转交的副本同样受本许可约束 | Terms 第 5、6 段 |
+| 违约后果 | 违规使用将在当前及所有其他版本上自动终止授权 | Terms 第 7 段 |
+| 商标 | 明确不授予商标、商号、Logo 使用权 | Terms 第 8 段 |
+| 担保与责任 | 按「现状」提供，不含担保；不承担使用产生的损失 | Terms 第 9 段 |
 
 几点说明：
 
-- `docs/logo/README配图/` 的品牌展示图、`assets/diagrams/` 的架构图仅用于说明本仓库；依 §6，代码授权不附带商标与 Logo 使用权。商标尚未注册，正式商用前需完成检索。
-- 移动端两个工程基于 unibest（MIT）脚手架初始化，其 `LICENSE`（Copyright (c) 2025 菲鸽）与 PC 两个工程的 create-vue 模板许可原样保留。子目录许可只覆盖脚手架原始代码，**本项目自有代码适用根目录的 Apache-2.0**；MIT 与 Apache-2.0 兼容。
-- 各第三方依赖的许可以其各自仓库声明为准，本仓库不代为重新授权；后端 Spring Boot、MyBatis-Plus、Sa-Token、Redisson 等主要为 Apache-2.0 系，与其兼容。
+- 未购买商业许可时，本项目不能用于公司内部部署、客户项目交付或任何收费服务；有这类需求请先联系作者谈授权，不要先用起来再补。
+- `docs/logo/README配图/` 的品牌展示图、`assets/diagrams/` 的架构图仅用于说明本仓库；依 Terms，代码授权不附带商标与 Logo 使用权。商标尚未注册，正式商用前需完成检索。
+- 移动端两个工程基于 unibest（MIT）脚手架初始化，其 `LICENSE`（Copyright (c) 2025 菲鸽）与 PC 两个工程的 create-vue 模板许可原样保留。子目录许可只覆盖脚手架原始代码，**本项目自有代码适用根目录的 BUSL 1.1**；BUSL 只是使用范围受限，不对脚手架原始代码附加额外限制。
+- 各第三方依赖的许可以其各自仓库声明为准，本仓库不代为重新授权；后端 Spring Boot、MyBatis-Plus、Sa-Token、Redisson 等主要为 Apache-2.0 系，本项目以依赖方式使用，不受根许可影响。
 - 本仓库不含任何第三方凭据，真实 key 一律通过环境变量注入；发布前由 `scripts/check-secrets.sh` 做内容级扫描。
 - 感谢 Spring、uni-app、wot-ui、Element Plus、MyBatis-Plus、Sa-Token 这些开源项目，省了我们很多年。
 
