@@ -14,8 +14,6 @@
  * 动效：首屏入场一次，快捷操作悬停抬升，禁用 reduced-motion */
 
 body { background: var(--color-paper-2); }
-.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-paper-2); padding-bottom: 92px; min-height: 100dvh; }
-@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 头部品牌渐变状态头（09 §1.4 accent-gradient，走 --color-accent-gradient 令牌，真机采样校准） */
 .tt-header::before { content: ""; position: absolute; inset: auto auto auto calc(100% - 40px); width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, oklch(100% 0 0 / 0.18), transparent 62%); pointer-events: none; }
@@ -220,7 +218,7 @@ body { background: var(--color-paper-2); }
   <a href="states.html">状态</a>
 </nav>
 
-<main class="app" aria-label="技师端工作台">
+<main class="app app--paper" aria-label="技师端工作台">
   <header class="tt-header tt-header--hero" data-enter>
     <div class="tt-id">
       <span class="avatar" aria-hidden="true">王</span>

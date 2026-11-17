@@ -14,11 +14,6 @@
  * 对齐 09 §2.5 + 37 §1 高密度布局 */
 
 body { background: var(--color-page-bg); }
-.app {
-  width: 100%; max-width: var(--mobile); margin-inline: auto;
-  background: var(--color-page-bg); padding-bottom: var(--space-xl); min-height: 100dvh;
-}
-@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* ============ 顶栏：返回 + 搜索 + 筛选 ============ */
 .page-head {
@@ -186,7 +181,7 @@ body { background: var(--color-page-bg); }
   <a href="states.html">状态</a>
 </nav>
 
-<main class="app" aria-label="心飞到家技师列表页">
+<main class="app app--bottom-lg" aria-label="心飞到家技师列表页">
 
   <!-- A 顶栏：返回 + 搜索框 + 筛选入口 -->
   <header class="page-head">
@@ -453,7 +448,7 @@ body { background: var(--color-page-bg); }
 </nav>
 
 <style>/* TabBar 注入：底部预留（同 c-message 92px 口径） */
-.app { padding-bottom: 92px; }</style>
+</style>
 
 <script>
 (function () {

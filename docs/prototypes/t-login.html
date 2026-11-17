@@ -13,8 +13,6 @@
  * nav: 浅绿渐变欢迎区 + 白色表单卡 + 技师入驻引导 + 协议勾选 */
 
 body { background: var(--color-login-bg); }
-.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-login-bg); min-height: 100dvh; }
-@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 顶部浅绿渐变欢迎区 */
 .hero { position: relative; padding: var(--space-xl) var(--space-md) var(--space-2xl); background: var(--color-login-grad); }
@@ -146,7 +144,7 @@ body { background: var(--color-login-bg); }
   <a href="states.html">状态</a>
 </nav>
 
-<main class="app">
+<main class="app app--login">
   <header class="hero">
     <button class="hero__close" type="button" data-tip="关闭登录返回上一页" aria-label="关闭">
       <svg class="icon" aria-hidden="true"><use href="#i-61"/></svg>

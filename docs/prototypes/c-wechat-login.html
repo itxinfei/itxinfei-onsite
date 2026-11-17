@@ -13,12 +13,6 @@
  * 浅绿欢迎底：Logo + 品牌名 + 副标 · 双按钮 · 协议勾选行 */
 
 body { background: var(--color-login-bg); }
-.app {
-  width: 100%; max-width: var(--mobile); margin-inline: auto;
-  background: linear-gradient(180deg, var(--color-login-grad) 0%, var(--color-login-bg) 60%);
-  min-height: 100dvh;
-}
-@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 欢迎区 */
 .welcome { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-3xl) var(--space-md) var(--space-2xl); }
@@ -133,7 +127,7 @@ body { background: var(--color-login-bg); }
   <a href="states.html">状态</a>
 </nav>
 
-<main class="app" aria-label="心飞到家微信一键登录页">
+<main class="app app--wechat" aria-label="心飞到家微信一键登录页">
   <div class="welcome">
     <div class="welcome__logo" aria-hidden="true">
       <svg class="icon"><use href="#i-64"/></svg>

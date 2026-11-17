@@ -14,8 +14,6 @@
  * 口径：09 §6.2.6 + 44 §8.2-§8.3 + 40 §25.2（最多 3 条 · 1 条默认 · 手机号脱敏） */
 
 body { background: var(--color-page-bg); }
-.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); min-height: 100dvh; }
-@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 顶栏 */
 .page-head { position: relative; padding: var(--space-md) var(--page-gutter) 0; background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
@@ -329,7 +327,7 @@ body { background: var(--color-page-bg); }
 </nav>
 
 <style>/* TabBar 注入：底部预留（同 c-message 92px 口径） */
-.app { padding-bottom: 92px; }</style>
+</style>
 
 <script>
 (function () {

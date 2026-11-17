@@ -13,8 +13,6 @@
  * 依据 docs/31 §1：入驻全流程（M2 技师 App 施工依据；1.4 审核状态机与 01-§4 对齐） */
 
 body { background: var(--color-page-bg); }
-.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: var(--space-3xl); min-height: 100dvh; }
-@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 顶栏 */
 .tt-header__sub { margin-top: var(--space-3xs); font-size: var(--text-xs); color: color-mix(in oklab, var(--color-ink-inverse) 78%, transparent); }
@@ -152,7 +150,7 @@ body { background: var(--color-page-bg); }
 </nav>
 <svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"></svg>
 
-<main class="app" aria-label="技师端入驻">
+<main class="app app--bottom-3xl" aria-label="技师端入驻">
   <header class="tt-header" data-enter>
     <div>
       <h1 class="tt-header__title">技师入驻</h1>

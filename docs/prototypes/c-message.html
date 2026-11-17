@@ -16,8 +16,6 @@
  * 其中 工单/退款 归入「订单服务」（交易/售后），点分类后按 今天/昨天/更早 分组展示。 */
 
 body { background: var(--color-page-bg); }
-.app { display: flex; flex-direction: column; width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
-@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 浅绿顶区 */
 .page-head { position: relative; padding: var(--space-md) var(--page-gutter) var(--space-lg); background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
@@ -149,7 +147,7 @@ body { background: var(--color-page-bg); }
   <a href="states.html">状态</a>
 </nav>
 
-<main class="app">
+<main class="app app--column">
   <header class="page-head">
     <div class="head-row">
       <h1 class="head-title">消息通知</h1>

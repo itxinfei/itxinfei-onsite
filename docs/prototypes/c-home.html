@@ -18,8 +18,6 @@ body { background: var(--color-page-bg); }
    观感像"页面往上跳"。此处覆盖为纯透明度淡入（无位移），保留首屏渐显、消除跳动。 */
 .hero[data-enter] { animation: hero-fade 420ms var(--ease-out) both; }
 @keyframes hero-fade { from { opacity: 0; } to { opacity: 1; } }
-.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
-@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* ============ 通栏绿头（对齐心飞真机：品牌 + 背书 + 剪影占位 + 功能金刚） ============ */
 /* 【L1 · 绿头背景纵向渐变】唯一翠绿 --color-accent 的明度分层，全程不引入新色相。
@@ -505,7 +503,6 @@ body { background: var(--color-page-bg); }
       </article>
     </div>
   </section>
-
 
 </main>
 

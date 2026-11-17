@@ -13,12 +13,6 @@
  * 居中布局：Logo 图标 + 品牌名 + loading，浅底 · 1.5s 自动跳转视觉 */
 
 body { background: var(--color-login-bg); }
-.app {
-  width: 100%; max-width: var(--mobile); margin-inline: auto;
-  background: linear-gradient(180deg, var(--color-accent-soft-2) 0%, var(--color-login-bg) 100%);
-  min-height: 100dvh;
-}
-@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 /* 居中内容区 */
 .launch {
@@ -144,7 +138,7 @@ body { background: var(--color-login-bg); }
   <a href="states.html">状态</a>
 </nav>
 
-<main class="app" aria-label="心飞到家启动页">
+<main class="app app--launch" aria-label="心飞到家启动页">
   <div class="launch">
     <div class="launch__logo" aria-hidden="true">
       <svg class="icon"><use href="#i-64"/></svg>

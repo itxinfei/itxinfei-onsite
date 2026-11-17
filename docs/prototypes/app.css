@@ -9,6 +9,19 @@ h4 { font-size: var(--text-md); font-weight: 600; }
 strong, b { font-weight: 600; }
 .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 
+/* 移动壳：版心容器（35 页唯一来源，2026-11-17 收敛；原 35 页各写一遍、共 11 种写法）
+ * 变体只用修饰类：背景 login / launch / wechat / paper，布局 column，底部留白 bottom-lg / bottom-3xl */
+.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
+.app--login { background: var(--color-login-bg); }
+.app--launch { background: linear-gradient(180deg, var(--color-accent-soft-2) 0%, var(--color-login-bg) 100%); }
+.app--wechat { background: linear-gradient(180deg, var(--color-login-grad) 0%, var(--color-login-bg) 60%); }
+.app--paper { background: var(--color-paper-2); }
+.app--column { display: flex; flex-direction: column; }
+.app--bottom-lg { padding-bottom: var(--space-xl); }
+.app--bottom-3xl { padding-bottom: var(--space-3xl); }
+/* 宽屏悬浮：视口 >431px 时版心带卡片阴影（原 35 页逐字相同的 media，2026-11-17 并入） */
+@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
+
 /* controls — 36px min height, 44px hit area on touch */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);

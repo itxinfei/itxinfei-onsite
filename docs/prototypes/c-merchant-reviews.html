@@ -13,8 +13,6 @@
  * nav: 吸顶页头 + 评分汇总卡 + 评价卡列表 */
 
 body { background: var(--color-page-bg); }
-.app { width: 100%; max-width: var(--mobile); margin-inline: auto; background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh; }
-@media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 .page-head { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter); background: var(--color-paper); box-shadow: var(--shadow-card); }
 .head-sub { margin-left: auto; font-size: var(--text-xs); color: var(--color-muted); }
@@ -194,7 +192,6 @@ body { background: var(--color-page-bg); }
   });
 })();
 </script>
-
 
 <nav class="tabbar" aria-label="底部导航">
   <button class="tab" type="button" data-page="c-home.html">
