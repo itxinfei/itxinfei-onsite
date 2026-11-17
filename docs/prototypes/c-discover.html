@@ -17,11 +17,11 @@ body { background: var(--color-page-bg); }
 
 /* 顶部浅绿渐变 + 分类横滑 Tab */
 
-.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: auto; scrollbar-width: none; isolation: isolate; }
+.cat-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: auto; scrollbar-width: none; isolation: isolate; }
 .tabs::-webkit-scrollbar { display: none; }
-.tab-item { position: relative; border: 0; background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-md); font-weight: 500; padding: var(--space-xs) 0; text-align: center; white-space: nowrap; cursor: pointer; }
-.tab-item.is-on { color: var(--color-ink); font-weight: 800; }
-.tab-item.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: var(--radius-pill); background: var(--color-accent-mid); z-index: -1; }
+.cat-tab { position: relative; border: 0; background: transparent; color: var(--color-ink-2); font: inherit; font-size: var(--text-md); font-weight: 500; padding: var(--space-xs) 0; text-align: center; white-space: nowrap; cursor: pointer; }
+.cat-tab.is-on { color: var(--color-ink); font-weight: 800; }
+.cat-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--space-xs); border-radius: var(--radius-pill); background: var(--color-accent-mid); z-index: -1; }
 
 /* 双列瀑布流 */
 .feed { columns: 2; column-gap: var(--space-sm); padding: 0 var(--space-sm); }
@@ -139,12 +139,12 @@ body { background: var(--color-page-bg); }
 
 <main class="app">
   <header class="page-head page-head--soft">
-    <div class="tabs" role="tablist" aria-label="发现分类">
-      <button class="tab-item is-on" type="button" data-tip="当前选中：推荐">推荐</button>
-      <button class="tab-item" type="button" data-tip="同城商户在后续版本开放">同城商户</button>
-      <button class="tab-item" type="button" data-tip="健康课堂在后续版本开放">健康课堂</button>
-      <button class="tab-item" type="button" data-tip="出彩手艺人在后续版本开放">出彩手艺人</button>
-      <button class="tab-item" type="button" data-tip="公益在后续版本开放">公益</button>
+    <div class="cat-tabs" role="tablist" aria-label="发现分类">
+      <button class="tab-item cat-tab is-on" type="button" data-tip="当前选中：推荐">推荐</button>
+      <button class="tab-item cat-tab" type="button" data-tip="同城商户在后续版本开放">同城商户</button>
+      <button class="tab-item cat-tab" type="button" data-tip="健康课堂在后续版本开放">健康课堂</button>
+      <button class="tab-item cat-tab" type="button" data-tip="出彩手艺人在后续版本开放">出彩手艺人</button>
+      <button class="tab-item cat-tab" type="button" data-tip="公益在后续版本开放">公益</button>
     </div>
   </header>
 

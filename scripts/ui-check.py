@@ -231,6 +231,28 @@ SHARED_CLASSES = [
     "proj-row", "proj-row__cover", "proj-row__dur", "proj-row__body",
     "proj-row__top", "proj-row__name", "proj-row__line", "proj-row__foot",
     "proj-row__price", "proj-row__cta", "proj-row__count", "proj-row__tagline",
+    # 存量补充（2026-11-17 第 152 批：app.css 已定义但未登记；仅登记页面无同名定义者，
+    # 有页面私有同名定义的那批需先拆命名空间再登记；结构后缀类（-list/-row/-card/-item）不登记，
+    # 以免扩大 SHARED_STEMS 同义组件守卫误报）
+    "action-bar", "app", "app--bottom-3xl", "app--bottom-lg", "app--column", "app--launch",
+    "app--login", "app--paper", "app--wechat", "avatar--lg", "avatar--sm", "btn--danger",
+    "btn--dark", "btn--icon", "btn--primary", "btn--quiet", "btn--sm", "card--flush",
+    "center", "chip--static", "chips", "css", "deal-row__", "form-row__hint",
+    "form-row__label", "head-action", "head-back--hero", "hero__back", "html", "icon-btn",
+    "is-num", "is-on", "list-group", "list-row--alert", "list-row--static", "list-row__chevron",
+    "list-row__label", "list-row__value", "meta-label", "meta-val", "modifier", "num",
+    "order-card__cover", "order-card__foot", "order-card__head", "order-card__meta", "order-card__name", "order-card__status",
+    "order-card__tech", "order-card__top", "page-body", "page-body--flush", "page-body--tight", "page-head--bar",
+    "page-head--bare", "page-head--fixed", "page-head--float", "page-head--overlay", "page-head--soft", "page-head--split",
+    "page-head--tall", "panel--flush", "panel-head", "proj-list--bleed", "proj-list--flush", "proj-row--home",
+    "radio", "result", "result__desc", "result__icon", "result__icon--alert", "result__icon--brand",
+    "result__title", "review-card__avatar", "review-card__head", "review-card__name", "review-card__stars", "review-card__tag",
+    "review-card__tags", "review-card__text", "review-card__time", "review-list--page", "row--sm", "row--xs",
+    "sec-title", "sr-only", "stack--sm", "stack--xs", "staff__more", "submit-bar",
+    "tab-btn", "tag--alert", "tag--brand", "tag--confirm", "tag--doing", "tag--done",
+    "tag--ok", "tag--pay", "tag--refund", "tag--warn", "toast--shell", "topbar__user",
+    "upload-", "upload-grid", "upload-grid--loose", "upload-tile", "upload-tile--add", "upload-tile__del",
+    "upload-tile__img",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
