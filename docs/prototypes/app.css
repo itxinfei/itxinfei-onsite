@@ -402,7 +402,7 @@ strong, b { font-weight: 600; }
 }
 
 .tt-header { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md) var(--page-gutter); background: var(--color-accent-gradient); color: var(--color-ink-inverse); }
-.tt-header--hero { position: relative; padding: var(--space-md) var(--space-md) var(--space-xl); overflow: hidden; }
+.tt-header--hero { display: block; position: relative; padding: var(--space-md) var(--space-md) var(--space-xl); overflow: hidden; }
 /* 2026-11-17 收敛：技师端页头标题（7 页）与返回按钮（3 页）原先逐页各写一份，逐字相同，统一到此处 */
 .tt-header__title { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
 .tt-back { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: color-mix(in oklab, var(--color-ink-inverse) 15%, transparent); color: var(--color-ink-inverse); cursor: pointer; }
