@@ -18,11 +18,6 @@ body { background: var(--color-login-bg); }
 
 /* 白色表单卡，向上叠压欢迎区 */
 .form { position: relative; margin: -40px var(--page-gutter) 0; padding: var(--space-xl) var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-card) var(--radius-card); box-shadow: var(--shadow-card); }
-.field { display: flex; align-items: center; gap: var(--space-sm); min-height: 58px; padding: 0 var(--space-md); background: var(--color-page-bg); border-radius: var(--radius-pill); }
-.field + .field { margin-top: var(--space-md); }
-.field input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); }
-.field input::placeholder { color: var(--color-muted); font-weight: 400; }
-.field input:focus { outline: none; }
 
 .login-btn { width: 100%; min-height: 52px; margin-top: var(--space-xl); border: 0; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-lg); font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px -6px oklch(55% 0.16 155 / 0.5); }
 .login-btn[aria-disabled="true"] { background: var(--color-login-btn); color: var(--color-muted); box-shadow: none; cursor: not-allowed; }
@@ -155,14 +150,14 @@ body { background: var(--color-login-bg); }
   </header>
 
   <section class="form" aria-label="技师登录表单">
-    <label class="field">
+    <label class="login-field">
       <input type="tel" inputmode="numeric" value="138****0000" aria-label="手机号">
       <button class="field__clear" type="button" data-tip="清空手机号" aria-label="清空">
         <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
       </button>
     </label>
 
-    <label class="field">
+    <label class="login-field">
       <input type="text" inputmode="numeric" placeholder="请输入验证码" aria-label="验证码">
       <button class="field__resend" type="button" data-tip="重新发送验证码（倒计时占位）">重新发送(54s)</button>
     </label>

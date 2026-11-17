@@ -228,9 +228,9 @@ SHARED_CLASSES = [
     "tt-header", "tt-header--hero", "tt-header__title", "tt-back",
     # 项目卡组件（第 130 批收敛至 app.css；页面只引用，重定义即散乱）
     "proj-list", "proj-list--tabbed",
-    "proj-row", "proj-row__cover", "proj-row__dur", "proj-row__body",
-    "proj-row__top", "proj-row__name", "proj-row__line", "proj-row__foot",
-    "proj-row__price", "proj-row__cta", "proj-row__count", "proj-row__tagline",
+    "proj-row", "proj-row__cover", "proj-row__body",
+    "proj-row__top", "proj-row__name", "proj-row__foot",
+    "proj-row__price", "proj-row__count", "proj-row__tagline",
     # 存量补充（2026-11-17 第 152 批：app.css 已定义但未登记；仅登记页面无同名定义者，
     # 有页面私有同名定义的那批需先拆命名空间再登记；结构后缀类（-list/-row/-card/-item）不登记，
     # 以免扩大 SHARED_STEMS 同义组件守卫误报）
@@ -244,7 +244,7 @@ SHARED_CLASSES = [
     "order-card__cover", "order-card__foot", "order-card__head", "order-card__meta", "order-card__name", "order-card__status",
     "order-card__tech", "order-card__top", "page-body", "page-body--flush", "page-body--tight", "page-head--bar",
     "page-head--bare", "page-head--fixed", "page-head--float", "page-head--overlay", "page-head--soft", "page-head--split",
-    "page-head--tall", "panel--flush", "panel-head", "proj-list--bleed", "proj-list--flush", "proj-row--home",
+    "page-head--tall", "panel--flush", "panel-head", "proj-list--bleed", "proj-list--flush",
     "radio", "result", "result__desc", "result__icon", "result__icon--alert", "result__icon--brand",
     "result__title", "review-card__avatar", "review-card__head", "review-card__name", "review-card__stars", "review-card__tag",
     "review-card__tags", "review-card__text", "review-card__time", "review-list--page", "row--sm", "row--xs",
@@ -274,7 +274,7 @@ SHARED_CLASSES = [
     # 第 165 批（登录 hero 头部）
     "login-hero", "login-hero__wrap", "login-hero__text", "login-hero__hello", "login-hero__sub", "login-hero__art", "login-hero__close",
     # 第 166 批（空态紧凑变体）
-    "empty-state--compact",
+    "empty-state--compact", "login-field",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
@@ -861,7 +861,7 @@ def a11y() -> None:
 
     files = sorted(ROOT.glob("*.html"))
     hit_ext = sorted({"head-back", "icon-btn", "star-btn", "chip", "btn",
-                      "coupon__use", "proj-row__cta", "merchant__action", "topbar__user", "proj-tab",
+                      "coupon__use", "merchant__action", "topbar__user", "proj-tab",
                       "service-card__book", "tt-back", "hero__close", "hero__back", "hero__feed",
                       "profile__fav", "field__clear", "field__resend", "asset-more", "head-action",
                       "upload-tile__del", "head-demo", "gift__more", "search__city", "search__btn",

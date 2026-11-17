@@ -288,7 +288,7 @@ strong, b { font-weight: 600; }
 @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; opacity: 0.5; } }
 
-/* 空态组件（.empty-state）· 共享原语（第 163 批）
+/* 空态组件（.empty-state）· 共享原语（第 166 批 · STYLE-RULES 登记）
  * 原为四页各写一份：gap 12/24、svg 64/72、按钮 36/40、图标灰/绿全分叉；
  * 原 .empty 是死代码（全站零引用），本批替换为实际在用的 .empty-state 标准定义。
  * DOM：svg（空态插画，媒体块走具体 px）+ p（文案）+ 可选 .btn（行动）。
@@ -360,6 +360,11 @@ strong, b { font-weight: 600; }
 .login-hero__hello { font-size: var(--text-display-xl); font-weight: 900; letter-spacing: -0.02em; color: var(--color-ink); }
 .login-hero__sub { margin-top: var(--space-sm); font-size: var(--text-lg); font-weight: 700; color: var(--color-accent-ink); }
 .login-hero__art { flex: none; width: 150px; height: 150px; }
+.login-field { display: flex; align-items: center; gap: var(--space-sm); min-height: 58px; padding: 0 var(--space-md); background: var(--color-page-bg); border-radius: var(--radius-pill); }
+.login-field + .login-field { margin-top: var(--space-md); }
+.login-field input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); }
+.login-field input::placeholder { color: var(--color-muted); font-weight: 400; }
+.login-field input:focus { outline: none; }
 
 /* 登录输入框附属钮（C 端 + 技师端登录唯一来源；2026-11-17 第 153 批上移共享层） */
 .field__clear { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--color-control-bg); color: var(--color-ink-inverse); cursor: pointer; }
@@ -435,17 +440,13 @@ strong, b { font-weight: 600; }
 .proj-row { display: flex; align-items: center; gap: var(--space-sm); padding: var(--geo-deal-pad); height: var(--geo-deal-row-h); overflow: hidden; background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .proj-row__cover { position: relative; flex: none; width: var(--geo-deal-cover); height: var(--geo-deal-cover); border-radius: var(--radius-xs); overflow: hidden; background: var(--color-accent-soft); }
 .proj-row__cover img { width: 100%; height: 100%; object-fit: cover; }
-.proj-row__dur { position: absolute; left: 6px; bottom: 6px; writing-mode: vertical-rl; padding: 3px var(--space-3xs); border-radius: var(--radius-2xs); background: var(--color-accent); color: var(--color-on-accent); font-size: var(--text-xs); line-height: 1.2; }
 .proj-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .proj-row__top { display: flex; align-items: center; gap: var(--space-tight); }
 .proj-row__name { font-size: var(--text-md); font-weight: 800; color: var(--color-ink-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.proj-row__line { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
-.proj-row__line span + span::before { content: "|"; margin: 0 var(--space-2xs); }
 .proj-row__foot { display: flex; align-items: center; margin-top: var(--space-xs); padding-top: 0; }
 .proj-row__price { display: flex; align-items: baseline; gap: var(--space-tight); }
 .proj-row__price b { font-family: var(--font-num); font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); }
 .proj-row__price s { font-size: var(--text-sm); color: var(--color-muted); }
-.proj-row__cta { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 72px; min-height: 34px; padding: 0; border: 0; border-radius: var(--radius-sm); background: var(--color-cta-grad); color: var(--color-on-accent); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 /* 子元素补充：__count / __tagline 原只写在首页（.deal-row__*），漏进共享组件导致首页图文失排 */
 .proj-row__count { margin-left: auto; font-size: var(--text-2xs); color: var(--color-muted); white-space: nowrap; }
 .proj-row__tagline { margin-top: 5px; align-self: flex-start; color: var(--color-ink-2); font-size: var(--text-xs); white-space: nowrap; }
@@ -523,9 +524,9 @@ strong, b { font-weight: 600; }
  * .chip 的 position:relative 已并入 .chip 组件规则（原 11 页逐页补丁，2026-11-17 收敛），此处不再重复设；
  * .head-back 同理并入基类（否则同特异性后置会压掉 .head-back--hero 的 absolute 定位）；
  * 其余类统一 relative 以承载伪元素。星级行间距 4px，横向外扩会与相邻星重叠 → 仅纵向扩展。 */
-.star-btn, .btn, .coupon__use, .proj-row__cta, .merchant__action, .topbar__user, .proj-tab, .proj-more__link { position: relative; }
+.star-btn, .btn, .coupon__use, .merchant__action, .topbar__user, .proj-tab, .proj-more__link { position: relative; }
 .head-back::after, .icon-btn::after, .star-btn::after, .chip::after, .tab-item::after, .btn::after,
-.coupon__use::after, .proj-row__cta::after, .merchant__action::after, .topbar__user::after, .proj-tab::after, .proj-more__link::after { content: ""; position: absolute; border-radius: inherit; }
+.coupon__use::after, .merchant__action::after, .topbar__user::after, .proj-tab::after, .proj-more__link::after { content: ""; position: absolute; border-radius: inherit; }
 .head-back::after { inset: -5px; }
 .icon-btn::after { inset: -4px; }
 .star-btn::after { inset: -9px 0; }
@@ -533,7 +534,6 @@ strong, b { font-weight: 600; }
 .tab-item::after, .proj-tab::after { inset: -3px 0; }
 .btn::after { inset: -7px -3px; }
 .coupon__use::after { inset: -12px 0; }
-.proj-row__cta::after { inset: -9px 0; }
 .merchant__action::after { inset: -2px 0; }
 .proj-more__link::after { inset: -3px -5px; }
 .topbar__user::after { inset: -4px 0; }
