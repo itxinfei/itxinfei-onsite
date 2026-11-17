@@ -16,7 +16,7 @@
 body { background: var(--color-page-bg); }
 
 /* 顶部背景大图（人物照为素材占位，渐变替代） */
-.hero { position: relative; height: 300px; background: var(--color-hero-bg); overflow: hidden; }
+.shop-cover { position: relative; height: var(--geo-shop-cover); background: var(--color-hero-bg); overflow: hidden; }
 .hero__img { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; max-width: 62%; object-fit: cover; object-position: top center; }
 .hero__date { position: absolute; left: var(--space-md); bottom: var(--space-3xl); padding: 5px var(--space-sm); border-radius: var(--radius-pill); background: oklch(30% 0.02 60 / 0.5); color: var(--color-ink-inverse); font-size: var(--text-xs); }
 .hero__feed { position: absolute; right: var(--space-md); bottom: var(--space-3xl); display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 7px 14px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
@@ -176,7 +176,7 @@ body { background: var(--color-page-bg); }
     <span class="detail-nav__name">婉娜</span>
     <button class="detail-nav__fav" type="button" data-tip="收藏在后续版本接入">收藏</button>
   </div>
-  <header class="hero">
+  <header class="shop-cover">
     <img class="hero__img" src="assets/hero/detail-hero.jpg" alt="商户形象照">
     <button class="head-back head-back--hero" type="button" data-tip="返回上一页" aria-label="返回">
       <svg class="icon" aria-hidden="true"><use href="#i-26"/></svg>

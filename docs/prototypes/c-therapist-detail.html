@@ -19,24 +19,24 @@ body { background: var(--color-page-bg); }
 
 
 /* ============ 基本信息卡 ============ */
-.profile {
+.detail-head {
   display: flex; align-items: center; gap: var(--space-md); padding: var(--space-lg) var(--space-md);
   background: var(--color-paper); border-bottom: 1px solid var(--color-rule);
 }
-.profile__avatar { position: relative; flex: none; width: 80px; height: 80px; border-radius: var(--radius-sm); overflow: hidden; background: var(--color-accent-soft); }
-.profile__avatar img { width: 100%; height: 100%; object-fit: cover; }
-.profile__body { flex: 1; min-width: 0; }
-.profile__top { display: flex; align-items: center; gap: var(--space-xs); }
-.profile__name { font-size: var(--text-lg); font-weight: 800; color: var(--color-ink-deep); }
-.profile__level { padding: 1px 6px; border-radius: var(--radius-2xs); background: var(--color-gold); color: var(--color-gold-ink); font-size: var(--text-2xs); font-weight: 600; }
-.profile__rating { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-3xs); font-family: var(--font-num); font-size: var(--text-sm); font-weight: 700; color: var(--color-alert-strong); }
-.profile__rating svg { width: 14px; height: 14px; color: var(--color-star); }
-.profile__stats { display: flex; align-items: center; gap: var(--space-xs); margin-top: 6px; font-size: var(--text-xs); color: var(--color-muted); }
-.profile__stats b { color: var(--color-ink-2); font-weight: 600; }
-.profile__stats .dot-sep { opacity: 0.5; }
-.profile__distance { display: inline-flex; align-items: center; gap: var(--space-2xs); margin-top: 5px; font-size: var(--text-xs); color: var(--color-accent-deep); }
-.profile__distance svg { width: 12px; height: 12px; }
-.profile__badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-top: var(--space-sm); }
+.detail-head__avatar { position: relative; flex: none; width: var(--geo-avatar-lg); height: var(--geo-avatar-lg); border-radius: var(--radius-sm); overflow: hidden; background: var(--color-accent-soft); }
+.detail-head__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.detail-head__body { flex: 1; min-width: 0; }
+.detail-head__top { display: flex; align-items: center; gap: var(--space-xs); }
+.detail-head__name { font-size: var(--text-lg); font-weight: 800; color: var(--color-ink-deep); }
+.detail-head__level { padding: 1px var(--space-tight); border-radius: var(--radius-2xs); background: var(--color-gold); color: var(--color-gold-ink); font-size: var(--text-2xs); font-weight: 600; }
+.detail-head__rating { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-3xs); font-family: var(--font-num); font-size: var(--text-sm); font-weight: 700; color: var(--color-alert-strong); }
+.detail-head__rating svg { width: var(--icon-sm); height: var(--icon-sm); color: var(--color-star); }
+.detail-head__stats { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-tight); font-size: var(--text-xs); color: var(--color-muted); }
+.detail-head__stats b { color: var(--color-ink-2); font-weight: 600; }
+.detail-head__stats .dot-sep { opacity: 0.5; }
+.detail-head__distance { display: inline-flex; align-items: center; gap: var(--space-2xs); margin-top: var(--space-tight); font-size: var(--text-xs); color: var(--color-accent-deep); }
+.detail-head__distance svg { width: var(--icon-sm); height: var(--icon-sm); }
+.detail-head__badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-top: var(--space-sm); }
 
 /* ============ 评价概览 + 资质认证 ============ */
 .summary-card { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -229,37 +229,37 @@ body { background: var(--color-page-bg); }
   </header>
 
   <!-- ① 基本信息卡 -->
-  <section class="profile">
-    <div class="profile__avatar">
+  <section class="detail-head">
+    <div class="detail-head__avatar">
       <img src="assets/avatars/tech-senior.jpg" alt="王师傅">
     </div>
-    <div class="profile__body">
-      <div class="profile__top">
-        <span class="profile__name">王师傅</span>
-        <span class="profile__level">金牌</span>
-        <span class="profile__rating">
+    <div class="detail-head__body">
+      <div class="detail-head__top">
+        <span class="detail-head__name">王师傅</span>
+        <span class="detail-head__level">金牌</span>
+        <span class="detail-head__rating">
           <svg class="icon" aria-hidden="true"><use href="#i-02"/></svg>
           4.9
         </span>
       </div>
-      <div class="profile__stats">
+      <div class="detail-head__stats">
         <span>从业 <b>8 年</b></span>
         <span class="dot-sep">·</span>
         <span>已接 <b>2,341 单</b></span>
         <span class="dot-sep">·</span>
         <span>好评 <b>98%</b></span>
       </div>
-      <span class="profile__distance">
+      <span class="detail-head__distance">
         <svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>
         距您 0.8km · 武汉·洪山区
       </span>
-      <div class="profile__badges">
+      <div class="detail-head__badges">
         <span class="tag tag--brand">实名认证</span>
         <span class="tag tag--ok">健康证</span>
         <span class="tag tag--ok">人脸识别</span>
       </div>
     </div>
-    <button class="profile__follow card-cta card-cta--soft" type="button" id="followBtn" data-tip="关注该技师，可接收其排班更新">
+    <button class="detail-head__follow card-cta card-cta--soft" type="button" id="followBtn" data-tip="关注该技师，可接收其排班更新">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       关注
     </button>

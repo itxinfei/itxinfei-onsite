@@ -84,7 +84,7 @@ body { background: var(--color-page-bg); }
 .banner-art { position: absolute; right: var(--space-md); bottom: 0; width: 84px; height: 84px; object-fit: cover; object-position: top right; opacity: 0.95; }
 
 /* 背书条（真机为紧凑的一行四列，压进首屏） */
-.guarantee { margin: var(--space-sm) var(--page-gutter) 0; text-align: center; }
+.mine-note { margin: var(--space-sm) var(--page-gutter) 0; text-align: center; }
 .guarantee__head { display: flex; align-items: center; justify-content: center; gap: var(--space-sm); color: var(--color-muted); font-size: var(--text-xs); }
 .guarantee__head::before, .guarantee__head::after { content: ""; width: 32px; height: 1px; background: var(--color-rule-strong); }
 .guarantee-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); margin-top: var(--space-xs); }
@@ -284,7 +284,7 @@ body { background: var(--color-page-bg); }
     <img class="banner-art" src="assets/banner/banner-phone.jpg" alt="手机示意图">
   </section>
 
-  <section class="guarantee" aria-label="服务保障">
+  <section class="mine-note" aria-label="服务保障">
     <div class="guarantee__head">你的服务 我来保障</div>
     <div class="guarantee-grid">
       <div class="guarantee-item">

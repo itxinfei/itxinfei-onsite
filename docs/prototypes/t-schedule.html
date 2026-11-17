@@ -60,7 +60,7 @@ body { background: var(--color-page-bg); }
 .slot__meta { margin-left: auto; font-size: var(--text-xs); color: var(--color-muted); }
 
 /* 图例 */
-.legend { display: flex; flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); font-size: var(--text-xs); color: var(--color-muted); }
+.legend-bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); font-size: var(--text-xs); color: var(--color-muted); }
 .legend__item { display: flex; align-items: center; gap: var(--space-2xs); }
 .legend__dot { width: 8px; height: 8px; border-radius: 50%; }
 .legend__dot--green { background: var(--color-accent); }
@@ -243,7 +243,7 @@ body { background: var(--color-page-bg); }
   </div>
 
   <!-- 图例 -->
-  <div class="legend">
+  <div class="legend-bar">
     <span class="legend__item"><span class="legend__dot legend__dot--green"></span>可约</span>
     <span class="legend__item"><span class="legend__dot legend__dot--yellow"></span>已约满</span>
     <span class="legend__item"><span class="legend__dot legend__dot--red"></span>排班冲突</span>
