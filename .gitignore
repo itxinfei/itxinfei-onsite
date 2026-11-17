@@ -104,5 +104,10 @@ scripts/.ui-check/
 .ui-style-baseline
 .ui-verify/
 
+# --- 构建产物：Python 字节码缓存 / 测试报告摘要（AGENTS §8.1，不入库） ---
+scripts/__pycache__/
+*.pyc
+**/sf-summary.txt
+
 # --- Windows 保留名文件（git 无法索引） ---
 /nul
