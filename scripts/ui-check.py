@@ -283,6 +283,8 @@ SHARED_CLASSES = [
     "filter", "pay-amount",
     # 第 168 批（PC 分页条 / C 端小节标题）
     "pagination", "sec-label",
+    # 第 169 批（描述列表 / 页头副标题 / 星级）
+    "kv", "kv--wide", "head-sub", "stars",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
