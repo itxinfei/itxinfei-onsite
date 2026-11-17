@@ -106,6 +106,7 @@ body { background: var(--color-page-bg); }
 </nav>
 
 <main class="app">
+  <!-- @page-head {"title":"我的足迹","backAttr":" data-tip=\"返回上一页\"","actionAttr":" data-tip=\"清空全部足迹（footprint 清空接口，需二次确认）\"","actionIcon":"i-trash","actionText":"清空"} -->
   <header class="page-head">
     <div class="head-row">
       <button class="head-back" type="button" aria-label="返回上一页" data-tip="返回上一页">
@@ -116,8 +117,9 @@ body { background: var(--color-page-bg); }
         <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>
         清空
       </button>
-    </div>
+      </div>
   </header>
+  <!-- /@page-head -->
 
   <section class="page-body" aria-label="浏览足迹">
 

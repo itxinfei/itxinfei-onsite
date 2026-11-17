@@ -195,18 +195,20 @@ body { background: var(--color-page-bg); }
 </nav>
 
 <main class="app">
+  <!-- @page-head {"title":"订单详情","backAttr":" data-tip=\"返回订单列表\"","actionAttr":" data-tip=\"在线客服 M1 置灰，后续版本接入\"","actionIcon":"i-57","actionText":"客服"} -->
   <header class="page-head">
     <div class="head-row">
-      <button class="head-back" type="button" aria-label="返回订单列表" data-tip="返回订单列表">
-        <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+      <button class="head-back" type="button" aria-label="返回上一页" data-tip="返回订单列表">
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
       </button>
       <h1 class="head-title">订单详情</h1>
       <button class="head-action" type="button" data-tip="在线客服 M1 置灰，后续版本接入">
         <svg class="icon" aria-hidden="true"><use href="#i-57"/></svg>
         客服
       </button>
-    </div>
+      </div>
   </header>
+  <!-- /@page-head -->
 
   <!-- 演示态切换（评审辅助） -->
   <div class="demo-switch">

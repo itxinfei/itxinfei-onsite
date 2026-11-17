@@ -107,6 +107,7 @@ body { background: var(--color-page-bg); }
 </nav>
 
 <main class="app">
+  <!-- @page-head {"title":"收货地址","backAttr":" data-tip=\"返回上一页\"","actionAttr":" data-tip=\"新增地址（单用户上限 20 条）\"","actionIcon":"i-plus","actionText":"新增"} -->
   <header class="page-head">
     <div class="head-row">
       <button class="head-back" type="button" aria-label="返回上一页" data-tip="返回上一页">
@@ -117,8 +118,9 @@ body { background: var(--color-page-bg); }
         <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
         新增
       </button>
-    </div>
+      </div>
   </header>
+  <!-- /@page-head -->
 
   <section class="page-body" aria-label="收货地址列表">
     <h2 class="sec-title">常用地址</h2>

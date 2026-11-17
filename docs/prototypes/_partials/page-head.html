@@ -1,0 +1,12 @@
+<header class="page-head">
+  <div class="head-row">
+    <button class="head-back" type="button" aria-label="返回上一页"{{{backAttr}}}>
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+    </button>
+    <h1 class="head-title{{#if titleMod}} {{titleMod}}{{/if}}">{{title}}</h1>
+    {{#if actionIcon}}<button class="head-action" type="button"{{{actionAttr}}}>
+      <svg class="icon" aria-hidden="true"><use href="#{{actionIcon}}"/></svg>
+      {{actionText}}
+    </button>
+    {{/if}}</div>
+</header>

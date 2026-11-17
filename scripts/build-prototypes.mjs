@@ -39,11 +39,19 @@ function renderTemplate(tpl, data) {
   let out = tpl.replace(/\{\{#if\s+(\w+)\}\}([\s\S]*?)\{\{\/if\}\}/g, (_, key, body) =>
     data[key] === undefined || data[key] === null || data[key] === '' ? '' : body,
   );
+  // 原始插值：{{{key}}}（不转义，用于属性段与图标片段）
+  const raw = [];
+  out = out.replace(/\{\{\{(\w+)\}\}\}/g, (_, key) => {
+    if (!(key in data)) throw new Error(`模板变量未提供：{{{${key}}}}`);
+    raw.push(String(data[key]));
+    return `\u0000${raw.length - 1}\u0000`;
+  });
   // 取值：{{key}}
   out = out.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (!(key in data)) throw new Error(`模板变量未提供：{{${key}}}`);
     return escapeHtml(data[key]);
   });
+  out = out.replace(/\u0000(\d+)\u0000/g, (_, i) => raw[Number(i)]);
   return out;
 }
 

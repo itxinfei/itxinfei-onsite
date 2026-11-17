@@ -186,14 +186,16 @@ body { background: var(--color-page-bg); }
 </nav>
 
 <main class="app">
+  <!-- @page-head {"title":"我要投诉","backAttr":" data-tip=\"返回上一页\""} -->
   <header class="page-head">
     <div class="head-row">
       <button class="head-back" type="button" aria-label="返回上一页" data-tip="返回上一页">
-        <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
       </button>
-      <h1 class="head-title head-title--nowrap">我要投诉</h1>
-    </div>
+      <h1 class="head-title">我要投诉</h1>
+      </div>
   </header>
+  <!-- /@page-head -->
 
   <!-- 关联订单卡 -->
   <section class="section" aria-label="关联订单">
