@@ -32,7 +32,6 @@
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-sm); font-size: var(--text-2xs); color: var(--color-muted); }
 .legend span { display: inline-flex; align-items: center; gap: var(--space-2xs); }
 .legend i { width: 8px; height: 8px; border-radius: 2px; }
-.table .role-col { text-align: center; white-space: nowrap; }
 .perm { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding: var(--space-3xs) var(--space-2xs); border-radius: var(--radius-xs); font-size: var(--text-2xs); font-weight: 600; font-variant-numeric: tabular-nums; }
 .perm--rwda { background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .perm--rw { background: var(--color-accent-mid); color: var(--color-accent-ink); }
@@ -43,19 +42,9 @@
 .perm--reset { background: var(--color-alert-soft); color: var(--color-alert-text); }
 
 /* 新增角色 */
-.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-sm); }
-.form-field { display: flex; flex-direction: column; gap: var(--space-2xs); }
-.form-field label { font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
-.form-field label em { color: var(--color-alert-text); font-style: normal; }
-.form-field .input { min-height: 34px; }
-.form-field .tip { font-size: var(--text-2xs); color: var(--color-muted); }
-.form-actions { display: flex; gap: var(--space-xs); margin-top: var(--space-lg); }
 
 @media (max-width: 1180px) {
   .grid-rbac { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 900px) {
-  .form-grid { grid-template-columns: 1fr; }
 }
 
 /* toast 占位交互（data-tip 提示，同其余控制台页口径） */
@@ -394,7 +383,7 @@
             <h2 id="newrole-title">新增角色（M2 待补契约）</h2>
             <span>08 §5.11 仅提供角色列表与权限分配，创建/编辑角色接口待补</span>
           </div>
-          <div class="form-grid">
+          <div class="form-grid form-grid--3">
             <div class="form-field">
               <label>角色编码 <em>*</em></label>
               <input class="input" type="text" placeholder="如：CS_L3">

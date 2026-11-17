@@ -16,8 +16,6 @@
 /* 状态 Tab */
 
 /* 订单表格 */
-.table .order-no { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-ink); }
-.table .td-amount { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-ink); }
 
 /* 状态标签配色 */
 .m-tag--pending { background: var(--color-warn-soft); color: var(--color-warn-text); }
@@ -554,14 +552,35 @@
   });
 })();
 
+/* 无障碍：抽屉补原生 dialog 的焦点管理 / Esc 关闭 / 焦点锁（不改 is-on 视觉机制） */
+var drawerOpener = null;
 function openDrawer() {
-  document.getElementById('drawer').classList.add('is-on');
+  drawerOpener = document.activeElement;
+  var drawer = document.getElementById('drawer');
+  drawer.classList.add('is-on');
   document.getElementById('drawerMask').classList.add('is-on');
+  var closeBtn = drawer.querySelector('.drawer__close');
+  if (closeBtn) { closeBtn.focus(); }
 }
 function closeDrawer() {
-  document.getElementById('drawer').classList.remove('is-on');
+  var drawer = document.getElementById('drawer');
+  drawer.classList.remove('is-on');
   document.getElementById('drawerMask').classList.remove('is-on');
+  if (drawerOpener && document.contains(drawerOpener)) { drawerOpener.focus(); }
 }
+(function () {
+  var drawer = document.getElementById('drawer');
+  document.addEventListener('keydown', function (e) {
+    if (!drawer.classList.contains('is-on')) { return; }
+    if (e.key === 'Escape') { closeDrawer(); return; }
+    if (e.key !== 'Tab') { return; }
+    var f = drawer.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
+    if (!f.length) { return; }
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+})();
 function pickTech(el) {
   document.querySelectorAll('.tech-pick__row').forEach(function (r) { r.classList.remove('is-on'); });
   el.classList.add('is-on');

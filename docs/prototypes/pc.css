@@ -132,6 +132,15 @@ body { background: var(--color-paper-2); }
 .table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* 末列默认右对齐（数字/操作）；文本列用 .is-text 覆盖回左对齐，避免备注/说明列被误伤 */
 .table td.is-text, .table th.is-text { text-align: left; }
+/* PC 表单：栅格 / 字段 / 操作行（第 173 批，o-marketing 与 o-rbac 各写一遍） */
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-sm); }
+.form-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.form-field { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.form-field label { font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
+.form-field label em { color: var(--color-alert-text); font-style: normal; }
+.form-field .input { min-height: var(--control-h-sm); }
+.form-field .tip { font-size: var(--text-2xs); color: var(--color-muted); }
+.form-actions { display: flex; gap: var(--space-xs); margin-top: var(--space-lg); }
 .table .td-index { font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--color-muted); width: 48px; }
 
 /* 状态标签条（.status-tabs）：segment control + 计数徽标，替代多页各写一套 tab */
@@ -179,3 +188,11 @@ body { background: var(--color-paper-2); }
 .statebox { display: grid; place-items: center; gap: var(--space-sm); min-height: 168px; padding: var(--space-md); text-align: center; }
 .statebox p { margin: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
 .statebox span { font-size: var(--text-2xs); color: var(--color-muted); }
+
+/* 表格列语义（订单号 / 金额 / 评分 / 次数 / 人员 / 角色列） */
+.table .order-no, .table .td-amount, .table .td-rating { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-ink); }
+.table .td-count { font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--color-ink-2); }
+.table .td-name { display: flex; align-items: center; gap: var(--space-xs); }
+.table .td-name .avatar { width: 32px; height: 32px; font-size: var(--text-xs); }
+.table .role-col { text-align: center; white-space: nowrap; }
+@media (max-width: 900px) { .form-grid { grid-template-columns: 1fr; } }

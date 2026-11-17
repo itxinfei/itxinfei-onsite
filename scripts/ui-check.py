@@ -292,6 +292,8 @@ SHARED_CLASSES = [
     "step-track__item",
     # 第 172 批（内容分区基类 + 卡片修饰 / 页头标题统一）
     "section", "section--panel",
+    # 第 173 批（登录卡片与主按钮 / PC 表单三件套）
+    "form", "login-btn",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
