@@ -29,7 +29,9 @@ rc=0
 "$PY" "$root/scripts/ui-check.py" assert "$root/docs/prototypes" --baseline || rc=1
 # 3) 原型组件复用：暂存新增行不得复制其他页组件类（单一事实源硬闸门，第 130 批）
 "$PY" "$root/scripts/ui-check.py" dup --staged || rc=1
-# 4) 原型组件模板：页面区块必须与 _partials 模板一致，marker 外不得手抄组件结构（第 148 批）
+# 4) 图标单一来源：use 引用 ⊂ 本页 sprite ⊂ 权威库 icons-sprite.inc，禁止手抄重复图形（第 185 批）
+"$PY" "$root/scripts/ui-check.py" icon || rc=1
+# 5) 原型组件模板：页面区块必须与 _partials 模板一致，marker 外不得手抄组件结构（第 148 批）
 if command -v node >/dev/null 2>&1; then
   node "$root/scripts/build-prototypes.mjs" --check || rc=1
 else

@@ -280,3 +280,41 @@ node scripts/audit-prototype-layout.mjs docs/prototypes --update-baseline
 5. 审计是否 `ERROR 0`？
 6. 有没有制造第二个来源——同一组件在别的页面又写了一份？
 7. 页面左右边距是不是全部 `var(--page-gutter)`？页头、内容区、底部操作栏三处都过一遍——只改其中一处，换页仍会横跳。
+8. 图标是不是只写了 `<use href="#id">`，没有把 `<path>` 手抄进页面？改过的 id 是否 body 与 marker 参数（`backIcon` / `actionIcon`）两处都同步了？
+
+## 12. 图标与可访问性单一来源（第 185 批固化）
+
+上一批审查（2026-11-17，40 个 C 端页面）暴露的问题不是"某页少了个图标"，而是**闸门不覆盖的层没人守**：四道闸门分别管样式覆盖、尺寸基线、跨页类重名、结构 marker，全绿，但 `c-confirm` / `c-emergency-contact` 的返回箭头确实渲染空白。
+
+### 12.1 图标唯一来源
+
+- **定义处唯一**：`icons-sprite.inc` 是全站图标唯一出处。页面只写 `<use href="#id">`，`<svg class="sprite-defs">` 里的 `<symbol>` 由 `node scripts/build-prototypes.mjs` 按需注入 —— 页面缺哪个补哪个，与库写法漂移的用库版本覆盖，库缺 id 直接报错。
+- **禁止手抄 `<path>`**：空态圆圈、加载圆弧、圆点这类图形，一律做成库里的 symbol（`i-empty` / `i-loading` / `i-dot`），页面只引用。手抄的结果就是 5 页各写一遍、改一处改五遍。
+- **同形禁止多 id**：同一路径只能有一个语义 id。`i-40` 与 `i-chevron-left` 曾并存（同 path），已统一为 `i-chevron-left`；关闭图标按笔画分两档（`i-close` 2.4 / `i-close-thin` 2），色阶不同才允许拆 id。
+- **改 id 要改两处**：body 里的 `<use href="#x">` 和 marker 参数里的 `"backIcon":"x"` / `"actionIcon":"x"`。只改 body，build 展开时会被 marker 参数覆盖回旧 id（`c-booking` 踩过）。
+- **库文件不在 git 里**（`docs/*` 被忽略）：`icons-sprite.inc` 任何误删都没有版本可回滚。删 symbol 必须**按单行精确匹配**，禁止 `[\s\S]*?` 跨行正则 —— CRLF 下 `</symbol>\n` 不匹配会连带吞掉几十个（本批曾把 83 个打到 48 个，靠页面副本反向重建才恢复）。重建脚本见审查报告附录。
+
+### 12.2 可访问性底线（40 页已全部达标）
+
+| 项 | 要求 | 现状 |
+|---|---|---|
+| 每页一个 `<h1>` | 视觉标题是 `<div>` / `<span>` 时，在 `<main>` 首部补 `<h1 class="visually-hidden">页面名</h1>` | 40/40 |
+| 输入框有名称 | 有可见 `<label>` 就隐式关联；只有 placeholder 的必须补 `aria-label` | 40/40 |
+| 图片有 `alt` | 装饰图写 `alt=""` | 68/68 |
+| 单一 landmark | 每页 `<main>` 唯一；多个 `<nav>` 各自 `aria-label` | 40/40 |
+| 不伪造标题 | `.head-name` / `.profile__name` 这类视觉标题不再充当语义标题 | 已改 9 页 |
+| 图片预留尺寸 | `<img>` 带真实像素 `width`/`height`（属性宽高比须等于原图）；或父容器已定高 + 内部 `width/height:100%;object-fit:cover` | 45 张属性 + 23 张容器兜底 |
+| 筛选区语义 | 筛选机制用 `<search aria-label>`，不再包 `role="group"`；tab 切换用 `role="tablist"`，两者不混用 | 4 页 search + 1 页 tablist |
+
+### 12.3 新增闸门（已挂进 pre-commit）
+
+`scripts/ui-lint.sh` 现为 5 步：`assert --staged` → `assert --baseline` → `dup --staged` → **`icon`** → `build --check`。
+
+`python scripts/ui-check.py icon` 做三向一致校验：`<use>` 引用的 id 必须同时存在于「本页 sprite」和「权威库」，并统计与库同形的重复内联图形。任一不满足即阻断提交。
+
+```bash
+node scripts/audit-prototype-layout.mjs docs/prototypes   # 应 ERROR 0 · WARN 0
+node scripts/build-prototypes.mjs --check                 # 应「组件区块与 _partials 模板一致」
+python scripts/ui-check.py icon                           # 应「79 symbol，重复图形 0 种，悬空引用 0 处」
+python scripts/ui-check.py dup                            # 应 0 个类
+```

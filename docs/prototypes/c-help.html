@@ -16,7 +16,7 @@ body { background: var(--color-page-bg); }
 </style>
 </head>
 <body>
-<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-26" viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-26" viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-empty" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12h7M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol></svg>
 <nav class="proto-bar" aria-label="页面导航">
   <span class="proto-brand">心飞到家</span>
   <a href="index.html">总览</a>
@@ -117,13 +117,13 @@ body { background: var(--color-page-bg); }
     <h1 class="head-title">帮助中心</h1>
   </header>
 
-  <div class="chips chips--scroll" role="group" aria-label="常见问题分类" data-list=".faq__item" data-empty="#faqEmpty">
+  <search class="chips chips--scroll" aria-label="常见问题分类" data-list=".faq__item" data-empty="#faqEmpty">
     <button class="chip is-on" type="button" data-filter="all" aria-pressed="true">全部</button>
     <button class="chip" type="button" data-filter="order" aria-pressed="false">下单预约</button>
     <button class="chip" type="button" data-filter="pay" aria-pressed="false">支付退款</button>
     <button class="chip" type="button" data-filter="service" aria-pressed="false">服务与安全</button>
     <button class="chip" type="button" data-filter="account" aria-pressed="false">账号与设置</button>
-  </div>
+  </search>
 
   <div class="faq">
     <details class="faq__item" data-cat="order">
@@ -177,7 +177,7 @@ body { background: var(--color-page-bg); }
   </div>
 
   <div class="empty-state empty-state--compact" id="faqEmpty" hidden>
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12h7M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="#i-empty"/></svg>
     <p>该分类下暂无相关问题<br>换个分类看看？</p>
   </div>
 </main>

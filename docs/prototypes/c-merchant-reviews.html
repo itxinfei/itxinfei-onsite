@@ -26,7 +26,7 @@ body { background: var(--color-page-bg); }
 </style>
 </head>
 <body>
-<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-26" viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-02" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8L12 3Z"/></symbol><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-35" viewBox="0 0 24 24" fill="none"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></symbol><symbol id="i-16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol></svg>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-26" viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-02" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8L12 3Z"/></symbol><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-35" viewBox="0 0 24 24" fill="none"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></symbol><symbol id="i-16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-loading" viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 1 0 9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-empty" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12h7M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol></svg>
 <nav class="proto-bar" aria-label="页面导航">
   <span class="proto-brand">心飞到家</span>
   <a href="index.html">总览</a>
@@ -139,12 +139,12 @@ body { background: var(--color-page-bg); }
     </div>
   </section>
 
-  <div class="chips chips--scroll" role="group" aria-label="评价筛选" data-list=".review-card" data-empty="#listEmpty" data-more=".more-loading">
+  <search class="chips chips--scroll" aria-label="评价筛选" data-list=".review-card" data-empty="#listEmpty" data-more=".more-loading">
     <button class="chip is-on" type="button" data-filter="all" aria-pressed="true">全部 89</button>
     <button class="chip" type="button" data-filter="good" aria-pressed="false">好评 89</button>
     <button class="chip" type="button" data-filter="mid" aria-pressed="false">中评 0</button>
     <button class="chip" type="button" data-filter="bad" aria-pressed="false">差评 0</button>
-  </div>
+  </search>
 
   <section class="review-list review-list--page review-list--flush" aria-label="评价列表">
     <!-- @review-card {"cat":"good","avatarImg":"assets/avatars/avatar-w1.jpg","avatarAlt":"用户头像","name":"王女士","time":"2026-11-14","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"手法很专业，法式SPA做完整个人都放松了，技师准时到场，全程无推销，下次还约。","tags":"<span class=\"review-card__tag\">手法专业</span><span class=\"review-card__tag\">准时</span>","key":"cmr-01"} -->
@@ -200,14 +200,14 @@ body { background: var(--color-page-bg); }
     <!-- /@review-card -->
     <!-- 加载更多 -->
     <div class="more-loading">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="#i-loading"/></svg>
       上拉加载更多 · 已加载 4 / 89 条评价
     </div>
   </section>
 
   <!-- 空态（筛选无结果时展示） -->
   <div class="empty-state empty-state--compact" id="listEmpty" hidden>
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12h7M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="#i-empty"/></svg>
     <p>该评分区间暂无评价<br>换个筛选看看？</p>
     <button class="btn btn--primary" type="button" data-tip="切回全部评价">看全部评价</button>
   </div>

@@ -50,6 +50,8 @@ body { background: var(--color-page-bg); }
 /* 确认区：样式已收敛至 app.css（.submit-bar 共享组件，2026-11-17），页面不再本地定义 */
 
 /* 轻提示 toast */
+.scene-chip--wide { grid-column: span 2; }
+.fee-block { margin-top: var(--space-sm); }
 </style>
 </head>
 <body>
@@ -187,7 +189,7 @@ body { background: var(--color-page-bg); }
         </span>
         <span class="scene-chip__name">医院·康复</span>
       </button>
-      <button class="scene-chip" type="button" data-scene="5" aria-pressed="false" style="grid-column: span 2;">
+      <button class="scene-chip scene-chip--wide" type="button" data-scene="5" aria-pressed="false">
         <span class="scene-chip__icon">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
@@ -261,7 +263,7 @@ body { background: var(--color-page-bg); }
   <!-- 费用明细 -->
   <section class="section section--panel" aria-label="费用明细">
     <p class="sec-label">费用明细</p>
-    <div style="margin-top:var(--space-sm)">
+    <div class="fee-block">
       <div class="fee-line"><span>肩颈疏通 60 分钟</span><b>¥158</b></div>
       <div class="fee-line"><span>出行费（含场景加价）</span><b>¥68</b></div>
       <div class="fee-line is-total"><span>实付</span><b>¥226</b></div>

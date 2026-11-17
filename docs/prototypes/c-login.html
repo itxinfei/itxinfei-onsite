@@ -24,7 +24,7 @@ body { background: var(--color-login-bg); }
 </style>
 </head>
 <body>
-<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-close" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="i-50" viewBox="0 0 160 160" fill="none"> <circle cx="80" cy="80" r="66" stroke="var(--color-accent-mid)" stroke-width="3"/> <path d="M40 108c18-4 30-14 34-30 4-16 16-24 30-20 14 4 20 18 16 32-4 14-18 22-34 22-18 0-34-2-46-4Z" stroke="var(--color-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/> <path d="M56 62c10-12 26-16 40-12" stroke="var(--color-accent-mid)" stroke-width="3" stroke-linecap="round"/> <path d="M70 78c6 2 12 2 18 0" stroke="var(--color-accent)" stroke-width="2.4" stroke-linecap="round"/> </symbol><symbol id="i-60" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-61" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol></svg>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-close" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="i-50" viewBox="0 0 160 160" fill="none"> <circle cx="80" cy="80" r="66" stroke="var(--color-accent-mid)" stroke-width="3"/> <path d="M40 108c18-4 30-14 34-30 4-16 16-24 30-20 14 4 20 18 16 32-4 14-18 22-34 22-18 0-34-2-46-4Z" stroke="var(--color-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/> <path d="M56 62c10-12 26-16 40-12" stroke="var(--color-accent-mid)" stroke-width="3" stroke-linecap="round"/> <path d="M70 78c6 2 12 2 18 0" stroke="var(--color-accent)" stroke-width="2.4" stroke-linecap="round"/> </symbol><symbol id="i-60" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-close-thin" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol></svg>
 <nav class="proto-bar" aria-label="页面导航">
   <span class="proto-brand">心飞到家</span>
   <a href="index.html">总览</a>
@@ -118,9 +118,10 @@ body { background: var(--color-login-bg); }
 </nav>
 
 <main class="app app--login">
+  <h1 class="visually-hidden">登录</h1>
   <header class="login-hero">
     <button class="login-hero__close" type="button" data-tip="关闭登录返回上一页" aria-label="关闭">
-      <svg class="icon" aria-hidden="true"><use href="#i-61"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-close-thin"/></svg>
     </button>
     <div class="login-hero__wrap">
       <div class="login-hero__text">

@@ -120,31 +120,96 @@ function loadPartials() {
   return map;
 }
 
+const SPRITE_INC = join(PAGE_DIR, 'icons-sprite.inc');
+let ICON_LIB = null;
+
+function loadIconLib() {
+  if (ICON_LIB) return ICON_LIB;
+  const map = {};
+  if (existsSync(SPRITE_INC)) {
+    const s = readFileSync(SPRITE_INC, 'utf8');
+    for (const m of s.matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)) {
+      map[m[1]] = m[0].replace(/\s+/g, ' ').trim();
+    }
+  }
+  return (ICON_LIB = map);
+}
+
+// 图标唯一来源：icons-sprite.inc 声明「页面内的 symbol 副本由脚本注入」，这里把它落地。
+// ① 页面只写 <use href="#id">；② sprite 缺的 symbol 按需注入；③ 已存在但与权威库
+// 漂移的 symbol 用权威库版本覆盖——改图标只改 icons-sprite.inc 一处，展开即全站同步。
+// 手抄 sprite 必漏：返回箭头 #i-chevron-left 曾在 c-confirm / c-emergency-contact 渲染空白。
+function syncSprite(text) {
+  const used = new Set([...text.matchAll(/<use href="#([^"]+)"/g)].map((m) => m[1]));
+  if (!used.size) return { text, injected: 0 };
+  const block = text.match(/(<svg class="sprite-defs"[^>]*>)([\s\S]*?)(<\/svg>)/);
+  if (!block) throw new Error(`用了 ${used.size} 个 sprite 图标，但缺少 <svg class="sprite-defs"> 容器`);
+  const lib = loadIconLib();
+  const unknown = [...used].filter((id) => !lib[id]);
+  if (unknown.length) throw new Error(`权威库 icons-sprite.inc 缺图标：${unknown.join('、')}`);
+  let inner = block[2];
+  let touched = 0;
+  const seen = new Set();
+  inner = inner.replace(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g, (all, id) => {
+    seen.add(id);
+    if (!used.has(id)) return all; // 本页未引用：保留原样，不擅自删
+    const want = lib[id];
+    if (all.replace(/\s+/g, ' ').trim() === want) return all;
+    touched += 1;
+    return want;
+  });
+  for (const id of used) {
+    if (seen.has(id)) continue;
+    inner += lib[id];
+    touched += 1;
+  }
+  if (!touched) return { text, injected: 0 };
+  return { text: text.replace(block[0], () => block[1] + inner + block[3]), injected: touched };
+}
+
 const partials = loadPartials();
 const pages = readdirSync(PAGE_DIR).filter((f) => f.endsWith('.html'));
 let filesChanged = 0;
 let blocksChanged = 0;
 const dirty = [];
+const errors = [];
 
 for (const page of pages) {
   const path = join(PAGE_DIR, page);
   const raw = readFileSync(path, 'utf8');
   const crlf = raw.includes('\r\n');
   const text = raw.replace(/\r\n/g, '\n');
-  if (!text.includes('<!-- @')) continue;
-  let next, changed;
+  let next = text;
+  let changed = 0;
+  let spriteInjected = 0;
+  if (text.includes('<!-- @')) {
+    try {
+      ({ text: next, changed } = expandPage(text, partials));
+    } catch (e) {
+      errors.push(`${page}：${e.message}`);
+      continue;
+    }
+  }
   try {
-    ({ text: next, changed } = expandPage(text, partials));
+    const r = syncSprite(next);
+    next = r.text;
+    spriteInjected = r.injected;
   } catch (e) {
-    console.error(`✗ ${page}：${e.message}`);
-    process.exit(1);
+    errors.push(`${page}：${e.message}`);
+    continue;
   }
-  if (changed > 0) {
+  if (changed > 0 || spriteInjected > 0) {
     blocksChanged += changed;
-    dirty.push(`${page}（${changed} 处）`);
-    if (!checkOnly) writeFileSync(path, crlf ? next.replace(/\n/g, '\r\n') : next, 'utf8');
     filesChanged += 1;
+    dirty.push(`${page}（${changed} 处区块${spriteInjected ? ` + ${spriteInjected} 个图标` : ''}）`);
+    if (!checkOnly) writeFileSync(path, crlf ? next.replace(/\n/g, '\r\n') : next, 'utf8');
   }
+}
+
+if (errors.length) {
+  for (const e of errors) console.error(`✗ ${e}`);
+  console.error(`  共 ${errors.length} 个页面同步失败，其余页面已正常展开；修完再跑一次。`);
+  process.exit(1);
 }
 
 if (checkOnly) {

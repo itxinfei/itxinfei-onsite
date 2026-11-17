@@ -927,14 +927,19 @@ def iconcheck() -> None:
     dangling = []
     for f in sorted(ROOT.glob("*.html")):
         s = f.read_text(encoding="utf-8")
+        page_syms = set(re.findall(r'<symbol id="([^"]+)"', s))  # 本页 sprite 实际注入的 symbol
         for m in re.finditer(r"<svg\b[^>]*>.*?</svg>", s, re.S):
             block = re.sub(r"\s+", " ", m.group(0)).strip()
             if "<use " in block or 'class="sprite-defs"' in block:  # use 引用与注入的 symbol 库都不算重复 SVG
                 continue
             norms[block].append(f.name)
         for href in re.findall(r'<use href="#([^"]+)"', s):
-            if href not in symbol_ids:
-                dangling.append((f.name, href))
+            # 三向一致：<use> 引用的 id 必须同时存在于【本页 sprite】与【权威库】。
+            # 只查权威库会漏掉「库里有的图标本页没注入」→ 渲染成空白（c-confirm 返回箭头踩过）。
+            if href not in page_syms:
+                dangling.append((f.name, href, "本页 sprite 未定义，渲染为空白"))
+            elif href not in symbol_ids:
+                dangling.append((f.name, href, "权威库 icons-sprite.inc 缺此 symbol"))
     repeats = [(len(v), k) for k, v in norms.items() if len(v) >= 2]
     if repeats:
         print("发现重复 SVG（应转为 sprite 引用）：")
@@ -942,9 +947,9 @@ def iconcheck() -> None:
             d = re.search(r'd="([^"]{0,40})', k)
             print(f"  x{n:3d} {(d.group(1) if d else k[:40])}")
     if dangling:
-        print("悬空 use 引用（权威库无此 symbol）：")
-        for name, href in dangling[:10]:
-            print(f"  {name}: #{href}")
+        print("悬空 use 引用（本页 sprite 或权威库缺 symbol）：")
+        for name, href, why in dangling[:10]:
+            print(f"  {name}: #{href} —— {why}")
     print(f"权威 symbol {len(symbol_ids)} 个，重复图形 {len(repeats)} 种，悬空引用 {len(dangling)} 处（0/0 为合规）")
     return 1 if repeats or dangling else 0
 

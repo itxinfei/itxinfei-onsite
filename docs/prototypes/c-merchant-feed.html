@@ -28,7 +28,7 @@ body { background: var(--color-page-bg); }
 </style>
 </head>
 <body>
-<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-26" viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-35" viewBox="0 0 24 24" fill="none"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></symbol><symbol id="i-16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol></svg>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-26" viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-35" viewBox="0 0 24 24" fill="none"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></symbol><symbol id="i-16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-loading" viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 1 0 9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-empty" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12h7M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol></svg>
 <nav class="proto-bar" aria-label="页面导航">
   <span class="proto-brand">心飞到家</span>
   <a href="index.html">总览</a>
@@ -132,17 +132,17 @@ body { background: var(--color-page-bg); }
   </header>
   <!-- /@page-head-bar -->
 
-  <div class="chips chips--scroll" role="group" aria-label="动态分类筛选" data-list=".feed-card" data-empty="#listEmpty" data-more=".more-loading">
+  <search class="chips chips--scroll" aria-label="动态分类筛选" data-list=".feed-card" data-empty="#listEmpty" data-more=".more-loading">
     <button class="chip is-on" type="button" data-filter="all" aria-pressed="true">全部</button>
     <button class="chip" type="button" data-filter="project" aria-pressed="false">项目上新</button>
     <button class="chip" type="button" data-filter="promo" aria-pressed="false">优惠活动</button>
     <button class="chip" type="button" data-filter="store" aria-pressed="false">门店动态</button>
-  </div>
+  </search>
 
   <section class="feed-list" aria-label="商户动态列表">
     <article class="feed-card" data-cat="project">
       <div class="feed-card__head">
-        <span class="feed-card__avatar"><img src="assets/avatars/tech-senior.jpg" alt="婉娜健康头像"></span>
+        <span class="feed-card__avatar"><img src="assets/avatars/tech-senior.jpg" alt="婉娜健康头像" width="512" height="512"></span>
         <div>
           <div class="feed-card__name">婉娜健康</div>
           <div class="feed-card__sub">官方账号</div>
@@ -150,12 +150,12 @@ body { background: var(--color-page-bg); }
         <span class="feed-card__time">11-15</span>
       </div>
       <p class="feed-card__text">本店新增「肩颈舒缓 45 分钟」短时项目，适合午休间隙放松，欢迎预约体验。</p>
-      <img class="feed-card__img" src="assets/deals/deal-shoulder.jpg" alt="肩颈舒缓项目图">
+      <img class="feed-card__img" src="assets/deals/deal-shoulder.jpg" alt="肩颈舒缓项目图" width="640" height="640">
     </article>
 
     <article class="feed-card" data-cat="promo">
       <div class="feed-card__head">
-        <span class="feed-card__avatar"><img src="assets/avatars/tech-senior.jpg" alt="婉娜健康头像"></span>
+        <span class="feed-card__avatar"><img src="assets/avatars/tech-senior.jpg" alt="婉娜健康头像" width="512" height="512"></span>
         <div>
           <div class="feed-card__name">婉娜健康</div>
           <div class="feed-card__sub">官方账号</div>
@@ -163,12 +163,12 @@ body { background: var(--color-page-bg); }
         <span class="feed-card__time">11-10</span>
       </div>
       <p class="feed-card__text">本月满 3 单赠足疗按摩 1 次，下单后自动累计，客服确认后发放。</p>
-      <img class="feed-card__img" src="assets/deals/deal-head.jpg" alt="足疗按摩项目图">
+      <img class="feed-card__img" src="assets/deals/deal-head.jpg" alt="足疗按摩项目图" width="768" height="768">
     </article>
 
     <article class="feed-card" data-cat="store">
       <div class="feed-card__head">
-        <span class="feed-card__avatar"><img src="assets/avatars/tech-senior.jpg" alt="婉娜健康头像"></span>
+        <span class="feed-card__avatar"><img src="assets/avatars/tech-senior.jpg" alt="婉娜健康头像" width="512" height="512"></span>
         <div>
           <div class="feed-card__name">婉娜健康</div>
           <div class="feed-card__sub">官方账号</div>
@@ -176,19 +176,19 @@ body { background: var(--color-page-bg); }
         <span class="feed-card__time">11-01</span>
       </div>
       <p class="feed-card__text">门店形象照已更新（2026.10.01 上传），环境实拍，欢迎到店体验。</p>
-      <img class="feed-card__img" src="assets/hero/detail-hero.jpg" alt="门店环境实拍">
+      <img class="feed-card__img" src="assets/hero/detail-hero.jpg" alt="门店环境实拍" width="768" height="960">
     </article>
 
     <!-- 加载更多 -->
     <div class="more-loading">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="#i-loading"/></svg>
       上拉加载更多 · 已加载 3 / 12 条动态
     </div>
   </section>
 
   <!-- 空态（筛选无结果时展示） -->
   <div class="empty-state empty-state--compact" id="listEmpty" hidden>
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12h7M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="#i-empty"/></svg>
     <p>该分类暂无动态<br>看看其他分类？</p>
     <button class="btn btn--primary" type="button" data-tip="切回全部分类">看全部动态</button>
   </div>
