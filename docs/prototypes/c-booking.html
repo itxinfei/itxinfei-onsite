@@ -92,12 +92,6 @@ body { background: var(--color-page-bg); }
 .cost-item--total .cost-item__val { font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); }
 
 /* ============ 服务承诺 ============ */
-.promise-row { display: flex; align-items: center; gap: var(--space-2xs); min-height: var(--control-h); padding: var(--space-2xs) 0; font-size: var(--text-xs); color: var(--color-ink-2); line-height: var(--leading-body); }
-.promise-row__box { flex: none; margin-top: 1px; display: grid; place-items: center; width: var(--icon-sm); height: var(--icon-sm); border: 1.5px solid var(--color-rule-strong); border-radius: var(--radius-2xs); background: var(--color-paper); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
-.promise-row__box svg { width: 11px; height: 11px; color: var(--color-on-accent); opacity: 0; transition: opacity var(--dur-micro) var(--ease-out); }
-.promise-row.is-on .promise-row__box { background: var(--color-accent); border-color: var(--color-accent); }
-.promise-row.is-on .promise-row__box svg { opacity: 1; }
-.promise-row a { color: var(--color-accent-deep); text-decoration: none; }
 
 /* ============ 流内支付栏 ============ */
 /* 流内卡片：滚到页面底部才出现（09 §1.4.14 第 129 批统一口径，与 c-confirm .action-bar / c-review .submit-bar 对齐）；
@@ -208,12 +202,15 @@ body { background: var(--color-page-bg); }
 <main class="app" aria-label="心飞到家预约下单页">
 
   <!-- A 顶栏：返回 + 确认订单 -->
+  <!-- @page-head-bar {"mods":"page-head--bar","title":"确认订单","backLabel":"返回","backAttr":" data-tip=\"返回修改上一步\"","backIcon":"i-40"} -->
   <header class="page-head page-head--bar">
     <button class="head-back" type="button" aria-label="返回" data-tip="返回修改上一步">
       <svg class="icon" aria-hidden="true"><use href="#i-40"/></svg>
     </button>
     <h1 class="head-title">确认订单</h1>
+    
   </header>
+  <!-- /@page-head-bar -->
 
   <!-- Stepper：选人 → 选时 → 确认（当前 Step 3） -->
   <div class="stepper" aria-label="下单步骤">
@@ -332,14 +329,14 @@ body { background: var(--color-page-bg); }
   <!-- 服务承诺/保障 -->
   <section class="block">
     <p class="block__title">服务承诺</p>
-    <div class="promise-row is-on" id="promise1" role="checkbox" aria-checked="true" tabindex="0">
-      <span class="promise-row__box" aria-hidden="true">
+    <div class="promise-row check-line is-on" id="promise1" role="checkbox" aria-checked="true" tabindex="0">
+      <span class="check-line__box" aria-hidden="true">
         <svg class="icon"><use href="#i-check"/></svg>
       </span>
       <span>爽约包退 · 个人信息加密 · 出行轨迹追踪</span>
     </div>
-    <div class="promise-row" id="promise2" role="checkbox" aria-checked="false" tabindex="0">
-      <span class="promise-row__box" aria-hidden="true">
+    <div class="promise-row check-line" id="promise2" role="checkbox" aria-checked="false" tabindex="0">
+      <span class="check-line__box" aria-hidden="true">
         <svg class="icon"><use href="#i-check"/></svg>
       </span>
       <span>我已阅读并同意 <a href="#">《用户服务协议》</a> <a href="#">《隐私政策》</a></span>
