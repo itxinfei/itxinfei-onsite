@@ -170,6 +170,16 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 - **实测**：协议页 h2 18px/800、p 13px/20.8、页边距 12、10 章节；隐私页 7 章节且 `aria-current` 只 1 个；登录页 3 个链接 href 全指向新页、`data-tip` 为空、点击实测跳到 `c-agreement.html` ✓。
 - **闸门**：71 文件 2431 规则，ERROR 0 · WARN 0；dup 0；`build --check` ✓；基线 112 条不变。
 
+**2026-11-17 第 183 批（帮助中心 FAQ，新增共享 `.faq` 折叠组件）**：C 端此前没有任何自助帮助入口（「在线客服」全站置灰占位）。新建 `c-help.html`，承载 12 条四类常见问题（下单预约 / 支付退款 / 服务与安全 / 账号与设置），带分类筛选与空态。样式仍是全复用——筛选条 `.chips--scroll` + `.chip`、空态 `.empty-state--compact`、筛选行为 `list-filter.js`；只新增一个共享组件 `.faq`（原生 `<details>/<summary>` 折叠，零脚本），页面 `<style>` 仍只有 `body` 背景。
+
+- 全站 66 个 HTML 的 C 端菜单在「平台公约」之后补「帮助中心」入口；index.html 增第 40 张 `.screen` 卡，用户端 count 由 39 屏改为 40 屏。
+- **踩坑⑰（同一处三个连环坑）**：
+  ① **`.icon` 不是全局尺寸类**——它只在各组件内部各自给 `svg` 定边长。给 `summary .icon` 直接套 `class="icon"` 会被 flex 撑成 90px 巨图，标题被压成一列竖排。凡共享层新写组件用到图标，**必须自己写 `width/height: var(--icon-*)`**。
+  ② 改用 CSS 画的 chevron（`border-right` + `border-bottom` 旋转 45°）后，展开态不翻转。根因：**伪元素的 `transform` 带 `transition` 时在 flex 容器内不重绘**，箭头永远停在折叠态；去掉 `transition` 立即生效。**伪元素做状态切换一律不加过渡**。
+  ③ `[open]` 属性选择器对该伪元素的触发不稳定，另用脚本监听 `toggle` 事件挂 `.is-open` 类兜底，CSS 两条规则并存（`.faq__item[open]` 与 `.faq__item.is-open`）。
+- **实测**：页头底 → chip 顶 12、chip 底 → 首卡 12、卡片宽 366（390−24）、折叠态 46 高、展开态 124 高、箭头折叠 `v` / 展开 `^`、点「账号与设置」剩 2 条。
+- **闸门**：72 文件 2441 规则，ERROR 0 · WARN 0；dup 0；`build --check` ✓；基线 112 条不变。
+
 **踩坑⑬（本批踩到，是踩坑⑫的延伸解法）**：给页面类改名会连带改掉它的后代选择器（`.field .input` → `.login-cell .input`），基线按「规则原文」比对，于是这些本来存量登记过的硬编码尺寸（`40px` / `42px` / `34px` / `46px`）全变成「新增」。**解法**：这些值本来就该走令牌（§6），改名时顺手令牌化——`min-height: 40px` → `var(--control-h)`、`padding-left: 40px` → `var(--control-h)`、`padding-right: 42px` → `calc(var(--control-h-sm) + var(--space-xs))`、`34px` → `var(--control-h-sm)`、`min-height: 46px` → `var(--control-h-lg)`。既过了闸门，又把债务降了 4 处。
 
 **踩坑⑫（本批踩到两次，代价一轮返工）**：改名要区分「被 dup 报出的那一层」与「页面私有的子类」。① 先把 t-earnings / o-event 的所有 `flow__*` 全量改名，结果基线断言按类名比对，`flow__ch` 的 28px、`flow__icon` 的 36px 换了名字就成了「新增硬编码尺寸」，一口气报 9 条 ERROR——**做法**：只改 dup 列出的那一个类名，其余私有子类保留原名（类名只是字符串，语义靠注释表达）。② `SHARED_CLASSES` 登记会污染 `STRUCTURAL_STEMS`：把 `.log-row` 登记进去后，stem 集合多出 `row`，全站 29 个 `*-row` 类被批量误判「同义组件」；`.chart-card` 同理会撞 `card`。**做法**：共享类命名避开 `list / row / card / item` 这四个后缀（本批改名 `.log-line`、`.chart-panel`）。

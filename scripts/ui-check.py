@@ -311,6 +311,8 @@ SHARED_CLASSES = [
     "fee-line", "stack", "stack--pad-top", "btn--on-alert",
     # 第 181–182 批（列表加载更多 / 顶部筛选条间距 / 协议类正文）
     "more-loading", "review-list--flush", "doc-doc", "doc-doc__meta",
+    # 第 183 批（帮助中心问答折叠）
+    "faq", "faq__item", "faq__body",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，

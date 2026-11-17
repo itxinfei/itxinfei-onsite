@@ -720,3 +720,19 @@ strong, b { font-weight: 600; }
 .doc-doc h2:first-child { margin-top: 0; }
 .doc-doc p { margin-top: var(--space-sm); font-size: var(--text-sm); line-height: var(--leading-body); color: var(--color-ink-2); }
 .doc-doc ul { margin: var(--space-sm) 0 0; padding-left: var(--space-md); font-size: var(--text-sm); line-height: var(--leading-body); color: var(--color-ink-2); }
+
+/* ============ 帮助中心问答折叠（.faq）· 共享组件 ============
+ * 2026-11-17 第 183 批：c-help 首用。原生 <details>/<summary> 折叠，零脚本。
+ * 顶部内边距为 0——上方 .chips--scroll 自带 12，叠起来才是「区块间距 12」。 */
+.faq { display: flex; flex-direction: column; gap: var(--space-sm); padding: 0 var(--page-gutter) var(--space-2xl); }
+.faq__item { background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); }
+.faq__item summary { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); cursor: pointer; list-style: none; }
+.faq__item summary::-webkit-details-marker { display: none; }
+/* 展开指示用 CSS 画的 chevron。注意两件事：
+ * ① 不用 SVG——flex 容器里 SVG 没有内在尺寸，会被撑开；
+ * ② 不加 transition——伪元素的 transform 过渡在 flex 容器内不重绘，箭头会卡在折叠态。 */
+.faq__item summary::after { content: ""; margin-left: auto; flex: none; width: var(--space-xs); height: var(--space-xs); border-right: 1px solid var(--color-muted); border-bottom: 1px solid var(--color-muted); transform: rotate(45deg); }
+.faq__item[open] summary::after { transform: rotate(-135deg); }
+/* 兜底：details 的 [open] 属性选择器不总能触发伪元素重算，脚本另挂 is-open 类 */
+.faq__item.is-open summary::after { transform: rotate(-135deg); }
+.faq__body { padding: 0 var(--space-md) var(--space-md); font-size: var(--text-sm); line-height: var(--leading-body); color: var(--color-ink-2); }
