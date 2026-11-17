@@ -91,7 +91,7 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 
 ## 8. 现有共享组件清单（新增时先查是否已有）
 
-`app.css`：`.app`（版心容器，`--login` / `--launch` / `--wechat` / `--paper` / `--column` / `--bottom-lg` / `--bottom-3xl`，含 >431px 宽屏阴影）、`.page-head`（页头容器，**选择器带 `.app` 前缀**避免撞 pc.css 的 PC 版；`--soft` / `--bare` / `--tall` / `--fixed` / `--bar` / `--float` / `--split` / `--overlay`）、`.head-row`、`.head-back`（**36×36 + 白底 + `shadow-card` 全在基类内，全站 18 个实例同款外观**；唯一修饰类 `--hero` 只做压图绝对定位；`--raised` / `--glass` / `--flush` 已于 2026-11-17 第 139 批删除，**禁止再新增返回钮外观修饰类**；**`position: relative` 在基类内，供 `::after` 热区锚定，勿在页面或热区段重设**）、`.head-title`（`--nowrap`；`::after` 为标题下 15px 嫩绿高亮条，14 页统一，**新增页禁在页面重写 `::after`**）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`（含 `svg` 走 `--icon-md` 20px，**图标尺寸写进组件，页面禁写 `.tt-back svg`**）、`.proj-list` 系列（`--bleed` / `--flush` / `--tabbed`）、`.upload-grid`（`--loose`）、`.upload-tile`（`--add`；`__img` / `__del`，3 页共用，**页面禁写 `.upload-*` 任何外观属性**）、触控热区 `.head-back::after` 等。
+`app.css`：`.app`（版心容器，`--login` / `--launch` / `--wechat` / `--paper` / `--column` / `--bottom-lg` / `--bottom-3xl`，含 >431px 宽屏阴影）、`.page-head`（页头容器，**选择器带 `.app` 前缀**避免撞 pc.css 的 PC 版；`--soft` / `--bare` / `--tall` / `--fixed` / `--bar` / `--float` / `--split` / `--overlay`）、`.head-row`、`.head-back`（**36×36 + 白底 + `shadow-card` 全在基类内，全站 18 个实例同款外观**；唯一修饰类 `--hero` 只做压图绝对定位；`--raised` / `--glass` / `--flush` 已于 2026-11-17 第 139 批删除，**禁止再新增返回钮外观修饰类**；**`position: relative` 在基类内，供 `::after` 热区锚定，勿在页面或热区段重设**）、`.head-title`（`--nowrap`；`::after` 为标题下 15px 嫩绿高亮条，14 页统一，**新增页禁在页面重写 `::after`**）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`（含 `svg` 走 `--icon-md` 20px，**图标尺寸写进组件，页面禁写 `.tt-back svg`**）、`.proj-list` 系列（`--bleed` / `--flush` / `--tabbed`；项目卡几何**全站唯一**：卡 366×110 / 封面 90 / 内边距 10 / 名 14·800 / 按钮 72×34 圆角 12，c-home + c-merchant-projects + c-merchant-detail 三页 13 张卡同款，**`--home` 修饰类已删，禁止再出现第二套几何**）、`.upload-grid`（`--loose`）、`.upload-tile`（`--add`；`__img` / `__del`，3 页共用，**页面禁写 `.upload-*` 任何外观属性**）、触控热区 `.head-back::after` 等。
 
 `pc.css`：`.page-head`、`.kpi`、`.kpi-tape`（`--6` + 四档响应式）、`.table` / `.table-wrap`、`.panel` / `.panel__body` / `.panel-head`、`.toast`、`.topbar`、`.nav`、`.statebox`。
 
@@ -108,7 +108,7 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 | 圆角 | 6 · 8 · 12 · 20 · 999 | `--radius-2xs` 6 · `--radius-xs` 8 · `--radius-sm` 12 · `--radius-lg` 20 · `--radius-pill` 999 |
 | 控件高度 | 34 · 40 · 46 | `--control-h-sm` 34（卡内 CTA）· `--control-h` 40（标准按钮）· `--control-h-lg` 46（submit-bar / action-bar） |
 | 图标边长 | 16 · 20 · 24 | `--icon-sm` 16（正文内嵌）· `--icon-md` 20（列表项 / 输入框前）· `--icon-lg` 24（TabBar / 空态） |
-| 媒体块（封面 / 头像） | 36 · 40 · 44 · 56 · 64 · 72 · 90 | 按组件立 `--geo-*`，如 `--geo-proj-cover` 64 · `--geo-deal-cover` 90 · `--geo-profile-avatar` 56 |
+| 媒体块（封面 / 头像） | 36 · 40 · 44 · 56 · 64 · 72 · 90 | 按组件立 `--geo-*`，如 `--geo-deal-cover` 90（项目卡 · 全站唯一）· `--geo-proj-cover` 64（2026-11-17 已随 `.proj-row--home` 合并删除）· `--geo-profile-avatar` 56 |
 | **页面左右边距** | **12（唯一值，禁止其它）** | `--page-gutter` 12 —— 每一页内容区左右内缩都必须等于它 |
 
 四条判定：

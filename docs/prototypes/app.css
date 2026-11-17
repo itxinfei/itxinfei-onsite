@@ -266,38 +266,31 @@ strong, b { font-weight: 600; }
  * 唯一差异 = 列表上间距：整页默认 --space-md；商户详情 Tab 下 --geo-proj-list-gap（.modifier 承载，不改结构）。 */
 .proj-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) var(--page-gutter) 0; }
 .proj-list--tabbed { padding-top: var(--geo-proj-list-gap); }
-.proj-row { display: flex; gap: var(--space-sm); padding: var(--geo-proj-row-pad); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-.proj-row__cover { position: relative; flex: none; width: var(--geo-proj-cover); height: var(--geo-proj-cover); border-radius: var(--radius-xs); overflow: hidden; background: var(--color-accent-soft); }
+.proj-row { display: flex; align-items: center; gap: var(--space-sm); padding: var(--geo-deal-pad); height: var(--geo-deal-row-h); overflow: hidden; background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.proj-row__cover { position: relative; flex: none; width: var(--geo-deal-cover); height: var(--geo-deal-cover); border-radius: var(--radius-xs); overflow: hidden; background: var(--color-accent-soft); }
 .proj-row__cover img { width: 100%; height: 100%; object-fit: cover; }
 .proj-row__dur { position: absolute; left: 6px; bottom: 6px; writing-mode: vertical-rl; padding: 3px var(--space-3xs); border-radius: var(--radius-2xs); background: var(--color-accent); color: var(--color-on-accent); font-size: var(--text-xs); line-height: 1.2; }
 .proj-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.proj-row__top { display: flex; align-items: center; gap: var(--space-2xs); }
-.proj-row__name { font-size: var(--text-base); font-weight: 800; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proj-row__top { display: flex; align-items: center; gap: var(--space-tight); }
+.proj-row__name { font-size: var(--text-md); font-weight: 800; color: var(--color-ink-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .proj-row__line { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
 .proj-row__line span + span::before { content: "|"; margin: 0 var(--space-2xs); }
-.proj-row__foot { display: flex; align-items: center; margin-top: auto; padding-top: var(--space-3xs); }
-.proj-row__price { display: flex; align-items: baseline; gap: var(--space-2xs); }
+.proj-row__foot { display: flex; align-items: center; margin-top: var(--space-xs); padding-top: 0; }
+.proj-row__price { display: flex; align-items: baseline; gap: var(--space-tight); }
 .proj-row__price b { font-family: var(--font-num); font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); }
 .proj-row__price s { font-size: var(--text-sm); color: var(--color-muted); }
-.proj-row__cta { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 27px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-kk-top); color: var(--color-on-accent); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
+.proj-row__cta { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 72px; min-height: 34px; padding: 0; border: 0; border-radius: var(--radius-sm); background: var(--color-cta-grad); color: var(--color-on-accent); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 /* 子元素补充：__count / __tagline 原只写在首页（.deal-row__*），漏进共享组件导致首页图文失排 */
 .proj-row__count { margin-left: auto; font-size: var(--text-2xs); color: var(--color-muted); white-space: nowrap; }
-.proj-row__tagline { margin-top: 5px; align-self: flex-start; color: var(--color-ink-2); font-size: var(--text-sm); white-space: nowrap; }
+.proj-row__tagline { margin-top: 5px; align-self: flex-start; color: var(--color-ink-2); font-size: var(--text-xs); white-space: nowrap; }
+/* 以下 3 条原为 .proj-row--home 独有，第 140 批判定属通用部件口径，并入基类 */
+.proj-row__foot .btn { margin-left: auto; flex: none; width: 72px; min-height: 34px; padding: 0; border: 0; border-radius: var(--radius-sm); background: var(--color-cta-grad); font-size: var(--text-sm); font-weight: 600; }
+.proj-row__price span { font-size: var(--text-sm); color: var(--color-muted); border-left: 1px solid var(--color-rule); padding-left: var(--space-xs); }
+.proj-row__top .tag--brand { color: var(--color-tag-brand); }
 
-/* 首页推荐区（2026-11-17 恢复 11-16 版几何）：卡与版心齐平、卡高 110 / 封面 90 / 内边距 10 */
 .proj-list--bleed { padding-left: 0; padding-right: 0; }
 .proj-list--flush { padding-top: 0; } /* 列表紧接标题时用：垂直间距交给标题的下边距，避免 8+16 叠成 24 */
-.proj-row--home { padding: var(--geo-deal-pad); height: var(--geo-deal-row-h); overflow: hidden; align-items: center; gap: var(--geo-section-gap); }
 
-/* 首页推荐卡内部件（对齐 11-16 版 deal-row 口径：top gap 6 / foot 上距 8 / 时长带左分隔 / 按钮 72x34） */
-.proj-row--home .proj-row__top { gap: 6px; }
-.proj-row--home .proj-row__top .tag--brand { color: var(--color-tag-brand); }
-.proj-row--home .proj-row__foot { margin-top: var(--space-xs); padding-top: 0; }
-.proj-row--home .proj-row__price { gap: 6px; }
-.proj-row--home .proj-row__tagline { font-size: 12px; } /* 11-16 版口径为 12px，不用 --text-sm(13) 以免与昨日视觉差 1px */.proj-row--home .proj-row__price span { font-size: var(--text-sm); color: var(--color-muted); border-left: 1px solid var(--color-rule); padding-left: 8px; }
-.proj-row--home .proj-row__foot .btn { margin-left: auto; flex: none; width: 72px; min-height: 34px; padding: 0; border: 0; border-radius: var(--radius-sm); background: var(--color-cta-grad); font-size: var(--text-sm); font-weight: 600; }
-.proj-row--home .proj-row__cover { width: var(--geo-deal-cover); height: var(--geo-deal-cover); }
-.proj-row--home .proj-row__name { font-size: var(--text-md); color: var(--color-ink-deep); }
 
 /* ============ 上传九宫格 · 共享原语（原 3 页逐字复制：c-complaint / c-refund / c-review，2026-11-17 收敛）
  * 3 列等宽 + 间隙 12 + 正方形瓦片（aspect-ratio:1）；--add 为加号态、__img 满铺、__del 右上角删除钮。
