@@ -29,6 +29,7 @@
 .head-back--raised  /* 白底 + 阴影，用于浅色/渐变页头 */
 .head-back--glass   /* 玻璃磨砂，用于压图场景 */
 .head-back--flush   /* 左移 8px，用于大内边距的 sticky 页头 */
+.head-back--hero    /* 绝对定位到页头大图左上，用于压在 hero 上的返回钮 */
 
 .kpi-tape           /* 四列 */
 .kpi-tape--6        /* 六列（商户首页），窄卡片同步收紧内边距 */
@@ -93,7 +94,7 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 
 ## 8. 现有共享组件清单（新增时先查是否已有）
 
-`app.css`：`.app`（版心容器，`--login` / `--launch` / `--wechat` / `--paper` / `--column` / `--bottom-lg` / `--bottom-3xl`，含 >431px 宽屏阴影）、`.page-head`（页头容器，**选择器带 `.app` 前缀**避免撞 pc.css 的 PC 版；`--soft` / `--bare` / `--tall` / `--fixed` / `--bar` / `--float` / `--split` / `--overlay`）、`.head-row`、`.head-back`（`--raised` / `--glass` / `--flush`）、`.head-title`（`--nowrap`；`::after` 为标题下 15px 嫩绿高亮条，14 页统一，**新增页禁在页面重写 `::after`**）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`、`.proj-list` 系列（`--bleed` / `--flush` / `--tabbed`）、触控热区 `.head-back::after` 等。
+`app.css`：`.app`（版心容器，`--login` / `--launch` / `--wechat` / `--paper` / `--column` / `--bottom-lg` / `--bottom-3xl`，含 >431px 宽屏阴影）、`.page-head`（页头容器，**选择器带 `.app` 前缀**避免撞 pc.css 的 PC 版；`--soft` / `--bare` / `--tall` / `--fixed` / `--bar` / `--float` / `--split` / `--overlay`）、`.head-row`、`.head-back`（`--raised` / `--glass` / `--flush` / `--hero`；**`position: relative` 在基类内，供 `::after` 热区锚定，勿在页面或热区段重设**）、`.head-title`（`--nowrap`；`::after` 为标题下 15px 嫩绿高亮条，14 页统一，**新增页禁在页面重写 `::after`**）、`.submit-bar`、`.action-bar`、`.chip`、`.tt-header`（`--hero`）、`.tt-header__title`、`.tt-back`（含 `svg` 22px，**图标尺寸写进组件，页面禁写 `.tt-back svg`**）、`.proj-list` 系列（`--bleed` / `--flush` / `--tabbed`）、触控热区 `.head-back::after` 等。
 
 `pc.css`：`.page-head`、`.kpi`、`.kpi-tape`（`--6` + 四档响应式）、`.table` / `.table-wrap`、`.panel` / `.panel__body` / `.panel-head`、`.toast`、`.topbar`、`.nav`、`.statebox`。
 

@@ -18,8 +18,6 @@ body { background: var(--color-page-bg); }
 /* 顶部背景大图（人物照为素材占位，渐变替代） */
 .hero { position: relative; height: 300px; background: var(--color-hero-bg); overflow: hidden; }
 .hero__img { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; max-width: 62%; object-fit: cover; object-position: top center; }
-.hero__back { position: absolute; left: var(--space-md); top: var(--space-lg); width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; }
-.hero__back svg { width: 22px; height: 22px; }
 .hero__date { position: absolute; left: var(--space-md); bottom: var(--space-3xl); padding: 5px var(--space-sm); border-radius: var(--radius-pill); background: oklch(30% 0.02 60 / 0.5); color: var(--color-ink-inverse); font-size: var(--text-xs); }
 .hero__feed { position: absolute; right: var(--space-md); bottom: var(--space-3xl); display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 7px 14px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
@@ -71,8 +69,6 @@ body { background: var(--color-page-bg); }
    sticky 高度用等量负 margin 抵消，不占文档流，避免推移已收敛的 .hero/.profile 几何。 */
 .detail-nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-sm); height: 40px; margin-bottom: -40px; padding: 0 var(--space-md); background: var(--color-paper); box-shadow: var(--shadow-card); opacity: 0; pointer-events: none; transition: opacity 160ms ease-out; }
 .detail-nav.is-on { opacity: 1; pointer-events: auto; }
-.detail-nav__back { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; }
-.detail-nav__back svg { width: 20px; height: 20px; }
 .detail-nav__name { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font-size: var(--text-md); font-weight: 700; color: var(--color-ink); }
 .detail-nav__fav { flex: none; margin-left: auto; min-height: 30px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark)); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
@@ -164,7 +160,7 @@ body { background: var(--color-page-bg); }
 
 <main class="app">
   <div class="detail-nav" id="detailNav" aria-hidden="true">
-    <button class="detail-nav__back" type="button" data-tip="返回上一页" aria-label="返回">
+    <button class="head-back" type="button" data-tip="返回上一页" aria-label="返回">
       <svg class="icon" aria-hidden="true"><use href="#i-26"/></svg>
     </button>
     <span class="detail-nav__name">婉娜</span>
@@ -172,7 +168,7 @@ body { background: var(--color-page-bg); }
   </div>
   <header class="hero">
     <img class="hero__img" src="assets/hero/detail-hero.jpg" alt="商户形象照">
-    <button class="hero__back" type="button" data-tip="返回上一页" aria-label="返回">
+    <button class="head-back head-back--hero" type="button" data-tip="返回上一页" aria-label="返回">
       <svg class="icon" aria-hidden="true"><use href="#i-26"/></svg>
     </button>
     <span class="hero__date">2026.10.01上传</span>

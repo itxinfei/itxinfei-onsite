@@ -194,7 +194,8 @@ strong, b { font-weight: 600; }
  * 存在真实变体，需先定标再收，避免把变体当重复删掉。 2026-11-17 已定标收敛：尺寸统一 36，托底拆 --raised / --glass / --flush，规则见下方。 */
 .head-row { display: flex; align-items: center; gap: var(--space-sm); }
 
-.head-back { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; }
+/* position: relative 供 ::after 触控热区锚定（原在热区段统一设，2026-11-17 并入基类，使 --hero 能覆盖为 absolute） */
+.head-back { display: grid; place-items: center; flex: none; position: relative; width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; }
 /* 图标 22px 写进组件：原先 16 页内联属性各写 16 / 20 / 22，由 CSS 覆盖统一 */
 .head-back svg { width: 22px; height: 22px; }
 /* 白底浮起：浅色/渐变页头（原 9 页 36px 白底 + shadow-card） */
@@ -203,6 +204,8 @@ strong, b { font-weight: 600; }
 .head-back--glass { background: var(--glass-bg-strong); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); box-shadow: var(--shadow-card); }
 /* 左移对齐：大内边距的 sticky 页头（原 3 页 38px 透明 + margin-left:-8px） */
 .head-back--flush { margin-left: -8px; }
+/* 压在页头大图上：绝对定位到左上（原 c-merchant-detail .hero__back 38px 绝对定位，2026-11-17 收敛） */
+.head-back--hero { position: absolute; left: var(--space-md); top: var(--space-lg); }
 
 /* 页头标题：20px / 800 / ink-deep。position + isolation 为防御性声明：标题区以后若被卡片图或浮层压住，文字不会被盖 */
 .head-title { position: relative; isolation: isolate; font-size: var(--text-xl); font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
@@ -260,6 +263,8 @@ strong, b { font-weight: 600; }
 /* 2026-11-17 收敛：技师端页头标题（7 页）与返回按钮（3 页）原先逐页各写一份，逐字相同，统一到此处 */
 .tt-header__title { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
 .tt-back { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: color-mix(in oklab, var(--color-ink-inverse) 15%, transparent); color: var(--color-ink-inverse); cursor: pointer; }
+/* 图标 22px 写进组件：原先 3 页各写一遍 .tt-back svg（2026-11-17 收敛） */
+.tt-back svg { width: 22px; height: 22px; }
 
 /* ============ 项目卡（.proj-list / .proj-row）· 共享组件 ============
  * 原 c-merchant-detail 与 c-merchant-projects 两页逐字各写一套（第 130 批收敛，用户要求「做成组件复用」）。
@@ -312,8 +317,9 @@ strong, b { font-weight: 600; }
  * 视觉零变化：用透明 ::after 把命中区外扩至 ≥44×44（iOS HIG 44pt / WCAG 2.5.8）。
  * icon-btn / tab-item 各页已带定位（relative/absolute），不重复设 position；
  * .chip 的 position:relative 已并入 .chip 组件规则（原 11 页逐页补丁，2026-11-17 收敛），此处不再重复设；
+ * .head-back 同理并入基类（否则同特异性后置会压掉 .head-back--hero 的 absolute 定位）；
  * 其余类统一 relative 以承载伪元素。星级行间距 4px，横向外扩会与相邻星重叠 → 仅纵向扩展。 */
-.head-back, .star-btn, .btn, .coupon__use, .proj-row__cta, .merchant__action, .topbar__user, .proj-tab, .proj-more__link { position: relative; }
+.star-btn, .btn, .coupon__use, .proj-row__cta, .merchant__action, .topbar__user, .proj-tab, .proj-more__link { position: relative; }
 .head-back::after, .icon-btn::after, .star-btn::after, .chip::after, .tab-item::after, .btn::after,
 .coupon__use::after, .proj-row__cta::after, .merchant__action::after, .topbar__user::after, .proj-tab::after, .proj-more__link::after { content: ""; position: absolute; border-radius: inherit; }
 .head-back::after { inset: -5px; }
