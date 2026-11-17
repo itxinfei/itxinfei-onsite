@@ -21,8 +21,6 @@ body { background: var(--color-page-bg); }
 .bg-book { padding-bottom: var(--space-xl); }
 
 .page-head { position: relative; padding: var(--space-md) var(--space-md) 0; }
-.head-back { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); cursor: pointer; box-shadow: var(--shadow-card); }
-.head-title { font-size: var(--text-xl); font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
 
 /* 技师行 */
 .bg-tech { display: flex; align-items: center; gap: var(--space-sm); margin: var(--space-md) var(--space-md) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -156,7 +154,7 @@ hr.modal__div { margin: var(--space-sm) 0; border: 0; height: 1px; background: v
   <div class="bg-book" aria-hidden="true">
     <header class="page-head">
       <div class="head-row">
-        <span class="head-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m14 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="head-back head-back--raised"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m14 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <h1 class="head-title">预约下单</h1>
       </div>
     </header>

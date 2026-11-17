@@ -17,9 +17,6 @@ body { background: var(--color-page-bg); }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
 .page-head { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); background: var(--color-paper); box-shadow: var(--shadow-card); }
-.head-back { display: grid; place-items: center; width: 38px; height: 38px; margin-left: -8px; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; }
-.head-back svg { width: 22px; height: 22px; }
-.head-title { font-size: var(--text-xl); font-weight: 800; color: var(--color-ink); }
 .head-sub { margin-left: auto; font-size: var(--text-xs); color: var(--color-muted); }
 
 /* 项目卡 .proj-list/.proj-row 已收敛至共享层 app.css（第 130 批），页内只引用 */
@@ -106,7 +103,7 @@ body { background: var(--color-page-bg); }
 
 <main class="app">
   <header class="page-head">
-    <button class="head-back" type="button" data-page="c-merchant-detail.html" data-tip="返回商户详情" aria-label="返回商户详情">
+    <button class="head-back head-back--flush" type="button" data-page="c-merchant-detail.html" data-tip="返回商户详情" aria-label="返回商户详情">
       <svg class="icon" aria-hidden="true"><use href="#i-26"/></svg>
     </button>
     <h1 class="head-title">全部项目</h1>

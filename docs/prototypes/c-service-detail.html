@@ -27,8 +27,6 @@ body { background: var(--color-page-bg); }
   display: flex; align-items: center; gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
 }
-.head-back { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--radius-pill); background: var(--glass-bg-strong); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); color: var(--color-ink); cursor: pointer; box-shadow: var(--shadow-card); }
-.head-back svg { width: 22px; height: 22px; }
 
 /* ============ 项目封面图 ============ */
 .cover {
@@ -195,7 +193,7 @@ body { background: var(--color-page-bg); }
 
   <!-- 顶栏（浮于封面上） -->
   <header class="page-head">
-    <button class="head-back" type="button" aria-label="返回" data-tip="返回上一页">
+    <button class="head-back head-back--glass" type="button" aria-label="返回" data-tip="返回上一页">
       <svg class="icon" aria-hidden="true"><use href="#i-40"/></svg>
     </button>
   </header>

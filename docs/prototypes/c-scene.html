@@ -19,8 +19,6 @@ body { background: var(--color-page-bg); }
 
 /* 顶栏 */
 .page-head { position: relative; padding: var(--space-md) var(--space-md) 0; background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
-.head-back { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); cursor: pointer; box-shadow: var(--shadow-card); }
-.head-title { position: relative; isolation: isolate; font-size: var(--text-xl); font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
 .head-title::after { content: ""; position: absolute; left: -3px; right: -8px; bottom: 3px; height: 15px; border-radius: var(--radius-2xs); background: var(--color-title-underline); z-index: -1; }
 
 .section { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -149,7 +147,7 @@ body { background: var(--color-page-bg); }
 <main class="app">
   <header class="page-head">
     <div class="head-row">
-      <button class="head-back" type="button" aria-label="返回预约下单" data-tip="返回预约下单">
+      <button class="head-back head-back--raised" type="button" aria-label="返回预约下单" data-tip="返回预约下单">
         <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-chevron-left"/></svg>
       </button>
       <h1 class="head-title">选择服务场景</h1>

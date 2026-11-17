@@ -179,14 +179,32 @@ strong, b { font-weight: 600; }
 /* ============ 页面头（.head-row / .head-back / .head-title）· 共享组件 ============
  * 2026-11-17 收敛：.head-row 在 10 个 C 端页逐字重复同一条且零变体，先提升为共享组件。
  * .head-back（9 页 36px / 3 页 38px / 2 页 34px）与 .head-title（8 页带 isolation / 3 页简化）
- * 存在真实变体，需先定标再收，避免把变体当重复删掉。 */
+ * 存在真实变体，需先定标再收，避免把变体当重复删掉。 2026-11-17 已定标收敛：尺寸统一 36，托底拆 --raised / --glass / --flush，规则见下方。 */
 .head-row { display: flex; align-items: center; gap: var(--space-sm); }
+
+.head-back { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; }
+/* 图标 22px 写进组件：原先 16 页内联属性各写 16 / 20 / 22，由 CSS 覆盖统一 */
+.head-back svg { width: 22px; height: 22px; }
+/* 白底浮起：浅色/渐变页头（原 9 页 36px 白底 + shadow-card） */
+.head-back--raised { background: var(--color-paper); box-shadow: var(--shadow-card); }
+/* 玻璃磨砂：压在图片上（原 c-service-detail 34px 玻璃底） */
+.head-back--glass { background: var(--glass-bg-strong); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); box-shadow: var(--shadow-card); }
+/* 左移对齐：大内边距的 sticky 页头（原 3 页 38px 透明 + margin-left:-8px） */
+.head-back--flush { margin-left: -8px; }
+
+/* 页头标题：20px / 800 / ink-deep。position + isolation 为防御性声明：标题区以后若被卡片图或浮层压住，文字不会被盖 */
+.head-title { position: relative; isolation: isolate; font-size: var(--text-xl); font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
+/* 长标题且页头右侧还有内容时用：禁止收缩与折行（目前仅 c-complaint 一页需要） */
+.head-title--nowrap { flex-shrink: 0; white-space: nowrap; }
 
 /* 技师端页头（.tt-header）· 共享组件
  * 2026-11-17 收敛：8 个 t-* 页逐字相同；technician.html 的落地页头（padding 多一档 + relative + 裁切）
  * 用 .tt-header--hero 修饰类承载，不再整页覆盖。 */
 .tt-header { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md); background: var(--color-accent-gradient); color: var(--color-ink-inverse); }
 .tt-header--hero { position: relative; padding: var(--space-md) var(--space-md) var(--space-xl); overflow: hidden; }
+/* 2026-11-17 收敛：技师端页头标题（7 页）与返回按钮（3 页）原先逐页各写一份，逐字相同，统一到此处 */
+.tt-header__title { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
+.tt-back { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: color-mix(in oklab, var(--color-ink-inverse) 15%, transparent); color: var(--color-ink-inverse); cursor: pointer; }
 
 /* ============ 项目卡（.proj-list / .proj-row）· 共享组件 ============
  * 原 c-merchant-detail 与 c-merchant-projects 两页逐字各写一套（第 130 批收敛，用户要求「做成组件复用」）。
@@ -207,6 +225,15 @@ strong, b { font-weight: 600; }
 .proj-row__price b { font-family: var(--font-num); font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); }
 .proj-row__price s { font-size: var(--text-sm); color: var(--color-muted); }
 .proj-row__cta { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 27px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-kk-top); color: var(--color-on-accent); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
+/* 子元素补充：__count / __tagline 原只写在首页（.deal-row__*），漏进共享组件导致首页图文失排 */
+.proj-row__count { margin-left: auto; font-size: var(--text-2xs); color: var(--color-muted); white-space: nowrap; }
+.proj-row__tagline { margin-top: 5px; align-self: flex-start; color: var(--color-ink-2); font-size: var(--text-sm); white-space: nowrap; }
+
+/* 首页推荐区（2026-11-17 恢复 11-16 版几何）：卡与版心齐平、卡高 110 / 封面 90 / 内边距 10 */
+.proj-list--bleed { padding-left: 0; padding-right: 0; }
+.proj-row--home { padding: var(--geo-deal-pad); min-height: var(--geo-deal-row-h); align-items: center; gap: var(--geo-section-gap); }
+.proj-row--home .proj-row__cover { width: var(--geo-deal-cover); height: var(--geo-deal-cover); }
+.proj-row--home .proj-row__name { font-size: var(--text-md); color: var(--color-ink-deep); }
 
 /* toast 轻提示 · 共享原语（原 40 页重复定义收敛于此，各页只引用不重定义）*/
 .toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, var(--space-xs)); padding: 10px var(--space-md); border-radius: var(--radius-pill); background: var(--color-toast-bg); color: var(--color-ink-inverse); font-size: var(--text-sm); opacity: 0; pointer-events: none; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
