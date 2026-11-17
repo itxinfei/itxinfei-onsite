@@ -333,6 +333,13 @@ body { background: var(--color-page-bg); }
       applyFilter(btn.dataset.key, btn.textContent.replace(/\s*\d+\s*$/, '').trim());
     });
   });
+
+  /* 支持从「我的」页直达：?tab=pay | doing | confirm | refund | all */
+  var want = new URLSearchParams(location.search).get('tab');
+  if (want) {
+    var hit = document.querySelector('.tab-btn[data-key="' + want + '"]');
+    if (hit) { hit.click(); }
+  }
 })();
 </script>
 
