@@ -141,7 +141,7 @@
 7. README 配图：`assets/`（2026-11-12 第 17 批登记：`assets/diagrams/` 内系统架构图与订单主链路图的 SVG/PNG 及生成脚本 `build_diagrams.py`，仅承载公开技术架构与业务流程，不含业务参数、接口清单或内部数据；2026-11-17 第 18 批登记：`assets/screenshots/` 内四端核心页面原型截图 PNG 及导出脚本 `shoot.mjs`，人物姓名、电话、地址、订单号均为脱敏占位，不对应真实用户）
 8. 需求文档与原型（**2026-11-17 第 19 批登记，用户政策变更**）：`docs/` 全量——45 份需求合同 + `14-初始化数据.sql` + `docs/prototypes/`（原型页面、共享样式、`assets/` 图片、`_partials/` 模板）+ `docs/00-README.md` 索引。**排除**：`docs/logo/` 非配图资产（母版 / 矢量源 / 应用图标 / 旧版）、`docs/prototypes/reference/`（竞品对标截图，版权风险）、`docs/prototypes/node_modules/`。新增 `docs` 文件只需自查一条：**是否含第三方厂商 key**（§8.1 第 1 行），内网 IP 与 dev 弱口令无需处理
 9. 内网运维编排与工具脚本（**2026-11-17 第 19 批登记，用户拍板**）：`deploy/` 全量（`local-dev-vm.md`、`docker-compose.single.yml`、`docker-compose.vm.yml`、`gitea-ctl.sh`、`stack.sh`、`open-ports.sh`、`rocketmq/broker.single.conf`、`grafana/`、`loki/`、`prometheus/`、`tempo/`）、`xfdj-server/run-dev.bat` 与 `start-dev-bg.bat`、`scripts/ui-check.py` / `ui-lint.sh` / `doc-link.py`、`.impeccable.md`。理由：内网 IP 与 dev 弱口令（`admin123` / `123456`）只作用于本地与内网 VM，公开不影响任何第三方服务；脚本可复用于读者自建环境
-10. AI 指令文件与设计源（**2026-11-17 第 20 批登记，用户拍板**）：`AGENTS.md`、`CLAUDE.md`、`.creative-design/xfdj-logo-system/`（含 `reference/` 下两张东郊到家对标截图，已标注来源）。此前 2026-11-17 的历史剥离只作用于旧提交，不约束新生效的提交
+10. AI 指令文件（**2026-11-17 第 20 批登记，用户拍板**）：`AGENTS.md`、`CLAUDE.md`。`.creative-design/` 设计源**不入库**（AI 设计工具草图，与开源代码无关，见 §8.1 第 3 行）。此前 2026-11-17 的历史剥离只作用于旧提交，不约束新生效的提交
 
 ### 8.3 发布流程（2026-11-17 起改为普通推送）
 
