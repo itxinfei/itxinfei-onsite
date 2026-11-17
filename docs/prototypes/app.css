@@ -288,8 +288,16 @@ strong, b { font-weight: 600; }
 @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; opacity: 0.5; } }
 
-.empty { display: grid; place-items: center; gap: var(--space-sm); padding: var(--space-xl) var(--space-md); text-align: center; color: var(--color-muted); }
-.empty svg { color: var(--color-rule-strong); }
+/* 空态组件（.empty-state）· 共享原语（第 163 批）
+ * 原为四页各写一份：gap 12/24、svg 64/72、按钮 36/40、图标灰/绿全分叉；
+ * 原 .empty 是死代码（全站零引用），本批替换为实际在用的 .empty-state 标准定义。
+ * DOM：svg（空态插画，媒体块走具体 px）+ p（文案）+ 可选 .btn（行动）。
+ * 显隐统一走 hidden 属性（三页原生、c-emergency-contact 本批由 is-on 改来）。 */
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-2xl) var(--page-gutter); text-align: center; color: var(--color-muted); }
+.empty-state[hidden] { display: none; }
+.empty-state svg { width: 72px; height: 72px; color: var(--color-rule); }
+.empty-state p { font-size: var(--text-md); }
+.empty-state .btn { margin-top: var(--space-sm); min-height: var(--control-h); padding: 0 var(--space-lg); }
 .error-box { display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); background: var(--color-alert-soft); color: var(--color-alert-text); font-size: var(--text-md); }
 
 /* ============ 底部操作栏（.submit-bar / .action-bar）· 共享组件 ============

@@ -96,13 +96,17 @@ body { background: var(--color-page-bg); }
 /* ============ 流内支付栏 ============ */
 /* 流内卡片：滚到页面底部才出现（09 §1.4.14 第 129 批统一口径，与 c-confirm .action-bar / c-review .submit-bar 对齐）；
    与上方卡片间距 = margin-top 12px = 卡片间距；底部 TabBar 留白由 .app padding-bottom 92px 统一兜底 */
-.bottom-bar { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-sm);
+/* 流内支付栏（滚动到底出现，非悬浮固定底栏）。为避免与 §106 禁止的 .bottom-bar 撞名，
+   按 STYLE-RULES §7 改为独立类；几何沿用第129批口径，外观零变化。 */
+.flow-pay-bar { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-sm);
   background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-card); box-shadow: var(--shadow-pin);
 }
 .pay-row { display: flex; align-items: center; gap: var(--space-sm); }
-.pay-amount { display: flex; flex-direction: column; gap: 1px; }
-.pay-amount__label { font-size: var(--text-xs); color: var(--color-muted); }
-.pay-amount__val { font-family: var(--font-num); font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); line-height: 1; }
+/* 金额组（标签+数值两行）。与共享 .pay-amount（单行金额大字，收银台/结果页用）同名不同义，
+   按 STYLE-RULES §7 先改名为独立组件，避免页面重定义共享类；外观零变化。 */
+.pay-sum { display: flex; flex-direction: column; gap: 1px; }
+.pay-sum__label { font-size: var(--text-xs); color: var(--color-muted); }
+.pay-sum__val { font-family: var(--font-num); font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); line-height: 1; }
 .pay-btn { margin-left: auto; min-height: var(--control-h-lg); padding: 0 var(--space-xl); border: 0; border-radius: var(--radius-pill); background: var(--color-cta-grad); color: var(--color-on-accent); font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5); transition: opacity var(--dur-micro) var(--ease-out); }
 .pay-btn[disabled], .pay-btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 
@@ -344,11 +348,11 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 流内支付栏：立即支付 -->
-  <nav class="bottom-bar" aria-label="预约操作">
+  <nav class="flow-pay-bar" aria-label="预约操作">
     <div class="pay-row">
-      <div class="pay-amount">
-        <span class="pay-amount__label">实付金额</span>
-        <span class="pay-amount__val">¥226</span>
+      <div class="pay-sum">
+        <span class="pay-sum__label">实付金额</span>
+        <span class="pay-sum__val">¥226</span>
       </div>
       <button class="pay-btn" type="button" id="payBtn" aria-disabled="true" data-tip="协议勾选后激活支付，点击调起微信支付">立即支付</button>
     </div>

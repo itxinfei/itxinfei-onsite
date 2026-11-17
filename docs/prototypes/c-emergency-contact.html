@@ -56,11 +56,6 @@ body { background: var(--color-page-bg); }
 .share-btn svg { width: 18px; height: 18px; }
 
 /* 空态 */
-.empty-state { display: none; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-2xl) var(--space-md) 0; text-align: center; color: var(--color-muted); }
-.empty-state.is-on { display: flex; }
-.empty-state svg { width: 72px; height: 72px; color: var(--color-rule); }
-.empty-state p { font-size: var(--text-md); }
-.empty-state .btn { margin-top: var(--space-xs); min-height: 40px; padding: 0 var(--space-lg); }
 
 /* 轻提示 toast */
 </style>
@@ -182,7 +177,7 @@ body { background: var(--color-page-bg); }
   </button>
 
   <!-- 空态 -->
-  <div class="empty-state" id="emptyState">
+  <div class="empty-state" id="emptyState" hidden>
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.5"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M18.5 3.5 20.5 5.5 22.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <p>添加紧急联系人，关键时刻自动通知</p>
     <button class="btn btn--primary" type="button" data-tip="新增第 4 位联系人将被后端拒绝：最多 3 位">添加联系人</button>
@@ -246,12 +241,11 @@ body { background: var(--color-page-bg); }
     elAdd.disabled = full;
     if (full) { elAdd.setAttribute('aria-disabled', 'true'); } else { elAdd.removeAttribute('aria-disabled'); }
 
-    if (showEmpty || contacts.length === 0) {
+    elEmpty.hidden = !(showEmpty || contacts.length === 0);
+    if (!elEmpty.hidden) {
       elList.innerHTML = '';
-      elEmpty.classList.add('is-on');
       return;
     }
-    elEmpty.classList.remove('is-on');
 
     elList.innerHTML = contacts.map(function (c) {
       return [

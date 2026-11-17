@@ -1,17 +1,17 @@
-<article class="proj-row" data-book="{{book}}">
+<article class="proj-row"{{#if book}} data-book="{{book}}"{{/if}}>
   <div class="proj-row__cover">
     <img src="{{img}}" alt="{{alt}}">
   </div>
   <div class="proj-row__body">
     <div class="proj-row__top">
       <p class="proj-row__name">{{name}}</p>
-      <span class="tag tag--brand">{{tag}}</span>
-      <span class="proj-row__count">{{count}}</span>
-    </div>
-    <p class="proj-row__tagline">{{tagline}}</p>
+      <span class="tag tag--brand">{{tag}}</span>{{#if count}}
+      <span class="proj-row__count">{{count}}</span>{{/if}}
+    </div>{{#if tagline}}
+    <p class="proj-row__tagline">{{tagline}}</p>{{/if}}
     <div class="proj-row__foot">
-      <div class="proj-row__price"><b>¥{{price}}</b><s>¥{{orig}}</s><span>{{durText}}</span></div>
-      <button class="btn btn--primary btn--sm" type="button" data-book="{{book}}">{{cta}}</button>
+      <div class="proj-row__price"><b>¥{{price}}</b><s>¥{{orig}}</s>{{#if durText}}<span>{{durText}}</span>{{/if}}</div>
+      {{#if book}}<button class="btn btn--primary btn--sm" type="button" data-book="{{book}}">{{cta}}</button>{{/if}}{{#if href}}<button class="btn btn--primary btn--sm" type="button" data-page="{{href}}">{{cta}}</button>{{/if}}
     </div>
   </div>
 </article>

@@ -119,13 +119,15 @@ body { background: var(--color-page-bg); }
 </nav>
 
 <main class="app">
+  <!-- @page-head-bar {"mods":"page-head--bar page-head--float","title":"商户动态","backLabel":"返回商户详情","backAttr":" data-page=\"c-merchant-detail.html\" data-tip=\"返回商户详情\"","backIcon":"i-26","sub":"婉娜健康 · 3 条动态"} -->
   <header class="page-head page-head--bar page-head--float">
-    <button class="head-back" type="button" data-page="c-merchant-detail.html" data-tip="返回商户详情" aria-label="返回商户详情">
+    <button class="head-back" type="button" aria-label="返回商户详情" data-page="c-merchant-detail.html" data-tip="返回商户详情">
       <svg class="icon" aria-hidden="true"><use href="#i-26"/></svg>
     </button>
     <h1 class="head-title">商户动态</h1>
     <span class="head-sub">婉娜健康 · 3 条动态</span>
   </header>
+  <!-- /@page-head-bar -->
 
   <section class="feed-list" aria-label="商户动态列表">
     <article class="feed-card">

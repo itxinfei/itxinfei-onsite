@@ -75,7 +75,9 @@ body { background: var(--color-page-bg); }
 /* ============ 费用试算卡（改为流内卡片，与 .info/.section-block/.entry-row 口径统一） ============
    原为 fixed 通栏底栏（左右贴边），造成"下方没有边距"。现与 c-order-detail 的 .fee-card 同构：
    左右 --space-md、12px 圆角、--card-border 描边、--shadow-card 浮影、卡间 --space-sm。 */
-.bottom-bar { margin: var(--space-sm) var(--page-gutter) 0;
+/* 流内费用操作区（滚动到底出现，非悬浮固定底栏）。避免与 §106 禁止的 .bottom-bar 撞名，
+   按 STYLE-RULES §7 改为独立类；几何沿用第129批口径，外观零变化。 */
+.flow-cost-bar { margin: var(--space-sm) var(--page-gutter) 0;
 }
 .cost-card {
   display: flex; flex-direction: column; gap: var(--space-xs);
@@ -88,7 +90,7 @@ body { background: var(--color-page-bg); }
 .cost-row--total b { font-family: var(--font-num); font-size: var(--text-lg); font-weight: 800; color: var(--color-alert-cta); }
 .cost-row--total small { font-size: var(--text-xs); color: var(--color-muted); }
 .cost-row__val--discount { color: var(--color-alert-strong); font-weight: 600; }
-.cost-btn { margin-top: var(--space-xs); width: 100%; min-height: 46px; border: 0; border-radius: var(--radius-pill); background: var(--color-cta-grad); color: var(--color-on-accent); font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5); }
+.cost-btn { margin-top: var(--space-xs); width: 100%; min-height: var(--control-h-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-cta-grad); color: var(--color-on-accent); font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5); }
 
 @media (prefers-reduced-motion: reduce) { .toast { transition: none !important; } }
 </style>
@@ -277,7 +279,7 @@ body { background: var(--color-page-bg); }
   </div>
 
   <!-- 费用试算卡 + 提交订单（流内卡片，与上方卡片同一边距口径） -->
-  <nav class="bottom-bar" aria-label="预约操作">
+  <nav class="flow-cost-bar" aria-label="预约操作">
     <div class="cost-card">
       <div class="cost-row"><span>项目费</span><span>¥218</span></div>
       <div class="cost-row"><span data-tip="出行费规则按项目配置（07 service.travel_fee_type / travel_fee_rule JSON，运营后台可改）">出行费</span><span>¥8</span></div>
