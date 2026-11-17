@@ -74,7 +74,6 @@ body { background: var(--color-page-bg); }
 
 /* 查看全部入口（热区由 app.css 全局扩展名单统一外扩） */
 .proj-more { display: flex; justify-content: center; padding: var(--space-sm) 0 0; }
-.proj-more__link { border: 0; background: transparent; color: var(--color-accent-deep); font: inherit; font-size: var(--text-md); font-weight: 600; padding: var(--space-xs) var(--space-lg); cursor: pointer; }
 
 /* 轻提示 toast（与首页同一套） */
 </style>
@@ -239,48 +238,46 @@ body { background: var(--color-page-bg); }
   </nav>
 
   <section class="proj-list proj-list--tabbed" aria-label="推荐项目">
-    <!-- @proj-row-list {"img":"assets/deals/deal-shoulder.jpg","alt":"法式SPA","dur":"120 分钟","name":"法式SPA","tag":"保健","line1":"120分钟","line2":"释放压力 舒缓疲劳","price":"498","orig":"598","href":"c-service-detail.html","cta":"去预约"} -->
+    <!-- @proj-row-deal {"img":"assets/deals/deal-shoulder.jpg","alt":"法式SPA","name":"法式SPA","tag":"保健","tagline":"释放压力 舒缓疲劳","price":"498","orig":"598","durText":"120分钟","href":"c-service-detail.html","cta":"去预约"} -->
     <article class="proj-row">
       <div class="proj-row__cover">
         <img src="assets/deals/deal-shoulder.jpg" alt="法式SPA">
-        <span class="proj-row__dur">120 分钟</span>
       </div>
       <div class="proj-row__body">
         <div class="proj-row__top">
           <p class="proj-row__name">法式SPA</p>
           <span class="tag tag--brand">保健</span>
         </div>
-        <div class="proj-row__line"><span>120分钟</span><span>释放压力 舒缓疲劳</span></div>
+        <p class="proj-row__tagline">释放压力 舒缓疲劳</p>
         <div class="proj-row__foot">
-          <div class="proj-row__price"><b>¥498</b><s>¥598</s></div>
-          <button class="proj-row__cta" type="button" data-page="c-service-detail.html">去预约</button>
+          <div class="proj-row__price"><b>¥498</b><s>¥598</s><span>120分钟</span></div>
+          <button class="btn btn--primary btn--sm" type="button" data-page="c-service-detail.html">去预约</button>
         </div>
       </div>
     </article>
-    <!-- /@proj-row-list -->
+    <!-- /@proj-row-deal -->
 
-    <!-- @proj-row-list {"img":"assets/deals/deal-thai.jpg","alt":"泰式SPA","dur":"120 分钟","name":"泰式SPA","tag":"保健","line1":"120分钟","line2":"缺乏运动 腰腿酸软","price":"398","orig":"498","href":"c-service-detail.html","cta":"去预约"} -->
+    <!-- @proj-row-deal {"img":"assets/deals/deal-thai.jpg","alt":"泰式SPA","name":"泰式SPA","tag":"保健","tagline":"缺乏运动 腰腿酸软","price":"398","orig":"498","durText":"120分钟","href":"c-service-detail.html","cta":"去预约"} -->
     <article class="proj-row">
       <div class="proj-row__cover">
         <img src="assets/deals/deal-thai.jpg" alt="泰式SPA">
-        <span class="proj-row__dur">120 分钟</span>
       </div>
       <div class="proj-row__body">
         <div class="proj-row__top">
           <p class="proj-row__name">泰式SPA</p>
           <span class="tag tag--brand">保健</span>
         </div>
-        <div class="proj-row__line"><span>120分钟</span><span>缺乏运动 腰腿酸软</span></div>
+        <p class="proj-row__tagline">缺乏运动 腰腿酸软</p>
         <div class="proj-row__foot">
-          <div class="proj-row__price"><b>¥398</b><s>¥498</s></div>
-          <button class="proj-row__cta" type="button" data-page="c-service-detail.html">去预约</button>
+          <div class="proj-row__price"><b>¥398</b><s>¥498</s><span>120分钟</span></div>
+          <button class="btn btn--primary btn--sm" type="button" data-page="c-service-detail.html">去预约</button>
         </div>
       </div>
     </article>
-    <!-- /@proj-row-list -->
+    <!-- /@proj-row-deal -->
 
     <nav class="proj-more" aria-label="查看更多项目">
-      <button class="proj-more__link" type="button" data-page="c-merchant-projects.html">查看全部项目 ›</button>
+      <button class="proj-more__link link-more" type="button" data-page="c-merchant-projects.html">查看全部项目 ›</button>
     </nav>
   </section>
 

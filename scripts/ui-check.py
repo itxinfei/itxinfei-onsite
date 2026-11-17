@@ -259,6 +259,8 @@ SHARED_CLASSES = [
     
     # 第 155/156 批（商户筛选并入 .chip、C 端搜索拆 .search-entry / .search-bar）
     "search-entry", "search-entry__near", "search-bar", "search-bar__city", "search-bar__divider", "search-bar__icon", "search-bar__input", "search-bar__btn", "chip--lg", "chip--more", "chips--scroll", "head-icon",
+    # 第 158 批（更多/全部小链接归一）
+    "link-more", "gift__more", "proj-more__link", "stage__link",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，

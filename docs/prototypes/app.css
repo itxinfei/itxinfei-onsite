@@ -194,6 +194,11 @@ strong, b { font-weight: 600; }
 .head-icon { display: grid; place-items: center; flex: none; width: var(--control-h-sm); height: var(--control-h-sm); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; }
 .head-icon svg { width: var(--icon-md); height: var(--icon-md); }
 
+/* 「更多 / 全部」小链接（4 页共用；2026-11-17 第 158 批唯一来源） */
+.link-more { display: inline-flex; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; padding: 0; font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--color-accent-deep); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.link-more:hover { text-decoration: underline; }
+.link-more--warm { color: var(--color-alert-strong); }
+
 /* tab bar — the app shell：5 入口，中置凸起预约钮，对齐东郊到家 */
 .tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: var(--z-sticky-nav); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: var(--mobile); padding: var(--space-xs) var(--space-xs) calc(var(--space-xs) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); background: color-mix(in oklab, var(--color-paper) 96%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow-pin); }
 .tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-3xs) var(--space-2xs); border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--color-muted); font: inherit; font-size: var(--text-2xs); font-weight: 500; cursor: pointer; }
