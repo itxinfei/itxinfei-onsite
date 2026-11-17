@@ -19,8 +19,6 @@ body { background: var(--color-page-bg); }
 
 
 /* 演示态切换（评审原型辅助，非产品控件） */
-.demo-switch { display: flex; gap: var(--space-xs); padding: var(--space-sm) var(--space-md) 0; }
-.demo-switch__label { flex: none; align-self: center; font-size: var(--text-2xs); color: var(--color-muted); }
 
 /* ① 订单态头部 */
 .state-head { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--card-border); box-shadow: var(--shadow-card); }
@@ -268,7 +266,7 @@ body { background: var(--color-page-bg); }
         <circle cx="180" cy="60" r="12" fill="color-mix(in oklab, var(--color-accent) 28%, transparent)"/>
       </svg>
       <div class="map-overlay">
-        <span class="map-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>距您 <b>0.5 km</b></span>
+        <span class="map-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>距您 <b>0.5 km</b></span>
         <span class="map-pill">预计 <b>12 min</b> 后到达</span>
       </div>
     </div>
@@ -282,19 +280,19 @@ body { background: var(--color-page-bg); }
   <section class="timeline-card" aria-label="履约进度">
     <div class="step-track" id="timeline">
       <div class="step-track__item is-done">
-        <span class="step-track__dot"><svg class="icon"><use href="#i-48"/></svg></span>
+        <span class="step-track__dot"><svg class="icon" aria-hidden="true"><use href="#i-48"/></svg></span>
         <div class="step-track__body"><p class="step-track__title">技师已接单</p><p class="step-track__time">10-26 18:40</p></div>
       </div>
       <div class="step-track__item is-done">
-        <span class="step-track__dot"><svg class="icon"><use href="#i-48"/></svg></span>
+        <span class="step-track__dot"><svg class="icon" aria-hidden="true"><use href="#i-48"/></svg></span>
         <div class="step-track__body"><p class="step-track__title">技师已到达</p><p class="step-track__time">10-26 18:58</p></div>
       </div>
       <div class="step-track__item is-now" id="tlNow">
-        <span class="step-track__dot"><svg viewBox="0 0 24 24" fill="none"><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="step-track__dot"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <div class="step-track__body"><p class="step-track__title" id="tlNowTitle">服务开始</p><p class="step-track__time">10-26 19:00 · 进行中</p></div>
       </div>
       <div class="step-track__item is-pending" id="tlPending">
-        <span class="step-track__dot"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg></span>
+        <span class="step-track__dot"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg></span>
         <div class="step-track__body"><p class="step-track__title" id="tlPendingTitle">服务结束</p><p class="step-track__time">预计 20:00</p></div>
       </div>
     </div>

@@ -294,6 +294,9 @@ SHARED_CLASSES = [
     "section", "section--panel",
     # 第 173 批（登录卡片与主按钮 / PC 表单三件套）
     "form", "login-btn",
+    # 第 174 批（演示态切换条 / 分类与快捷网格 / 证书网格 / 卡片小节标题 / PC 主区栅格）
+    "demo-switch", "demo-switch__label", "cat-grid", "quick-grid",
+    "cert-grid", "cert-grid--5", "section__title", "grid-main", "grid-main--dash",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，

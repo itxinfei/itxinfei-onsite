@@ -23,7 +23,6 @@ body { background: var(--color-page-bg); }
 /* 分类入口宫格（真机 message.png：白底圆角卡 + 4 个圆形图标，1 行 4 列） */
 /* 消息分类宫格面板。与首页 .cat-card（分类入口大卡）同名不同义，按 STYLE-RULES §7 改名为独立类；外观零变化。 */
 .msg-cat-panel { margin: 0 var(--page-gutter); padding: var(--space-md) var(--space-sm); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-.cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); }
 .cat { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: 0; border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); font-weight: 500; cursor: pointer; }
 .cat__disc { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; transition: box-shadow var(--dur-micro) var(--ease-out); }
 .cat__disc svg { width: 26px; height: 26px; }
@@ -170,7 +169,7 @@ body { background: var(--color-page-bg); }
 
   <!-- 分类入口（真机 message.png：白底圆角卡 · 1 行 4 列图标宫格） -->
   <section class="msg-cat-panel" aria-label="消息分类">
-    <div class="cat-grid">
+    <div class="quick-grid">
       <button class="cat cat--order" type="button" data-cat="order" aria-pressed="false">
         <span class="cat__disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 6.4V4.6a1.2 1.2 0 0 1 2.4 0v1.8M13.2 6.4V4.6a1.2 1.2 0 0 1 2.4 0v1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><rect x="5.4" y="5.8" width="13.2" height="14" rx="4.2" fill="currentColor"/><rect x="8.4" y="9.9" width="7.2" height="2.1" rx="1.05" fill="var(--color-paper)"/><circle cx="9.5" cy="15.4" r="1.15" fill="var(--color-paper)"/><circle cx="14.5" cy="15.4" r="1.15" fill="var(--color-paper)"/></svg></span>
         订单服务

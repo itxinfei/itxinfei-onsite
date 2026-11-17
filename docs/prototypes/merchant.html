@@ -33,7 +33,6 @@
 .stage--alert .stage__n { color: var(--color-alert-text); }
 
 /* two-column body */
-.grid-main { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: var(--space-md); margin-top: var(--space-md); align-items: start; }
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
 .chart { padding: var(--space-md); }
 .chart h3 { font-size: var(--text-md); font-weight: 600; }
@@ -70,9 +69,6 @@
 .feed__text { color: var(--color-ink-2); }
 .feed__text b { color: var(--color-ink); font-weight: 600; }
 
-@media (max-width: 1180px) {
-  .grid-main { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 900px) {
   .flow__stages { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-md); }
   .stage:nth-child(3) { border-left: 0; padding-left: 0; }

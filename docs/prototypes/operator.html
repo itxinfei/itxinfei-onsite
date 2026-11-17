@@ -51,7 +51,6 @@
 .donut__row b { margin-left: auto; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
 
 /* tickets + rails */
-.grid-main { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); gap: var(--space-md); margin-top: var(--space-md); align-items: start; }
 .tickets { padding: var(--space-md) var(--space-lg) var(--space-sm); }
 .queue { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .queue th { padding: var(--space-xs) var(--space-sm); text-align: left; font-size: var(--text-2xs); font-weight: 500; color: var(--color-muted); border-bottom: 1px solid var(--color-rule); white-space: nowrap; }
@@ -85,7 +84,6 @@
 
 @media (max-width: 1180px) {
   .charts--ops { grid-template-columns: minmax(0, 1fr); }
-  .grid-main { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   .p0__text { display: none; }
@@ -400,7 +398,7 @@
         </section>
       </div>
 
-      <div class="grid-main">
+      <div class="grid-main grid-main--dash">
         <section class="panel tickets" aria-labelledby="queue-title">
           <div class="panel-head">
             <h2 id="queue-title">工单队列</h2>

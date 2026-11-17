@@ -29,9 +29,6 @@ body { background: var(--color-page-bg); }
 .step__line.is-done { background: var(--color-accent); }
 
 /* ============ 区块通用 ============ */
-.block { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-.block__title { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); margin-bottom: var(--space-sm); }
-.block__title::before { content: ""; display: block; width: 3px; height: 14px; border-radius: 2px; background: var(--color-accent); }
 
 /* ============ 服务信息卡 ============ */
 .service-info { display: flex; gap: var(--space-sm); align-items: center; }
@@ -239,8 +236,8 @@ body { background: var(--color-page-bg); }
   </div>
 
   <!-- 服务信息卡 -->
-  <section class="block">
-    <p class="block__title">服务信息</p>
+  <section class="section section--panel">
+    <p class="section__title">服务信息</p>
     <div class="service-info">
       <div class="service-info__cover"><img src="assets/deals/deal-tuina.jpg" alt="中式全身推拿"></div>
       <div class="service-info__body">
@@ -259,8 +256,8 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 联系信息 -->
-  <section class="block">
-    <p class="block__title">联系信息</p>
+  <section class="section section--panel">
+    <p class="section__title">联系信息</p>
     <div class="contact-row" data-tip="点击修改联系电话">
       <span class="contact-row__icon">
         <svg class="icon" aria-hidden="true"><use href="#i-58"/></svg>
@@ -288,8 +285,8 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 预约时间 -->
-  <section class="block">
-    <p class="block__title">预约时间</p>
+  <section class="section section--panel">
+    <p class="section__title">预约时间</p>
     <div class="time-display">
       <span class="time-display__date">2026-11-16</span>
       <span class="time-display__time">周一 14:30</span>
@@ -298,14 +295,14 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 备注 -->
-  <section class="block">
-    <p class="block__title">备注</p>
+  <section class="section section--panel">
+    <p class="section__title">备注</p>
     <textarea class="remark-input" placeholder="输入特殊要求，如重点按摩部位、力度偏好等（最多 100 字）" maxlength="100" aria-label="订单备注"></textarea>
     <p class="remark-foot"><span id="remarkCount">0</span>/100</p>
   </section>
 
   <!-- 使用优惠券 -->
-  <section class="block">
+  <section class="section section--panel">
     <div class="coupon-row" data-tip="M1 无券体系，优惠券入口为占位，营销功能 M3 开放">
       <span class="coupon-row__icon">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 6v12" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/></svg>
@@ -320,8 +317,8 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 费用明细 -->
-  <section class="block">
-    <p class="block__title">费用明细</p>
+  <section class="section section--panel">
+    <p class="section__title">费用明细</p>
     <div class="cost-list">
       <div class="cost-item"><span>项目费</span><span class="cost-item__val">¥218</span></div>
       <div class="cost-item"><span data-tip="出行费规则按项目配置（07 service.travel_fee_type / travel_fee_rule JSON，运营后台可改）">出行费（预估 0.8km × 10 元/km）</span><span class="cost-item__val">¥8</span></div>
@@ -331,8 +328,8 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 服务承诺/保障 -->
-  <section class="block">
-    <p class="block__title">服务承诺</p>
+  <section class="section section--panel">
+    <p class="section__title">服务承诺</p>
     <div class="promise-row check-line is-on" id="promise1" role="checkbox" aria-checked="true" tabindex="0">
       <span class="check-line__box" aria-hidden="true">
         <svg class="icon"><use href="#i-check"/></svg>

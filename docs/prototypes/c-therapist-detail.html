@@ -55,7 +55,6 @@ body { background: var(--color-page-bg); }
 /* 资质认证 */
 .cert-card { margin: var(--space-sm) var(--page-gutter) 0; padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .cert-card__title { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); margin-bottom: var(--space-sm); }
-.cert-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-xs); }
 .cert-item { display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; font: inherit; cursor: pointer; }
 .cert-item__icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .cert-item__icon svg { width: 20px; height: 20px; }
@@ -289,7 +288,7 @@ body { background: var(--color-page-bg); }
 
   <section class="cert-card">
     <p class="cert-card__title">资质认证</p>
-    <div class="cert-grid">
+    <div class="cert-grid cert-grid--5">
       <button class="cert-item" type="button" data-tip="查看实名认证证书详情">
         <span class="cert-item__icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
         <span class="cert-item__name">实名认证</span>

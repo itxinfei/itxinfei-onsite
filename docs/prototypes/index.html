@@ -41,9 +41,9 @@ body { background: var(--color-page-bg); }
 .screen:hover .screen__go { text-decoration: underline; }
 
 .side { display: flex; flex-direction: column; gap: var(--space-lg); }
-.block { padding: var(--space-md) var(--space-md) var(--space-lg); }
-.block h2 { font-size: var(--text-md); font-weight: 600; }
-.block p { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); }
+.panel--block { padding: var(--space-md) var(--space-md) var(--space-lg); }
+.panel--block h2 { font-size: var(--text-md); font-weight: 600; }
+.panel--block p { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); }
 .swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); margin-top: var(--space-sm); }
 .swatch { min-width: 0; }
 .swatch i { display: block; height: 40px; border: 1px solid var(--color-rule); border-radius: var(--radius-xs); }
@@ -845,7 +845,7 @@ body { background: var(--color-page-bg); }
     </section>
 
     <aside class="side">
-      <section class="panel block" aria-labelledby="color-title">
+      <section class="panel panel--block" aria-labelledby="color-title">
         <h2 id="color-title">品牌色</h2>
         <p>翠绿承担主操作与填充，深墨绿承担文字与外壳，金色只用于星级。</p>
         <div class="swatches">
@@ -859,7 +859,7 @@ body { background: var(--color-page-bg); }
         </div>
       </section>
 
-      <section class="panel block" aria-labelledby="type-title">
+      <section class="panel panel--block" aria-labelledby="type-title">
         <h2 id="type-title">字阶</h2>
         <p>固定步长，四端不另起字号。</p>
         <div class="scale">
@@ -870,7 +870,7 @@ body { background: var(--color-page-bg); }
         </div>
       </section>
 
-      <section class="panel block" aria-labelledby="files-title">
+      <section class="panel panel--block" aria-labelledby="files-title">
         <h2 id="files-title">文件</h2>
         <p>页面只写各自布局，原语与壳层共享。</p>
         <div class="files">

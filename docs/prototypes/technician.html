@@ -115,8 +115,6 @@ body { background: var(--color-paper-2); }
 .sos svg { margin-bottom: var(--space-3xs); }
 
 /* 派单推送弹层（38 §7.2：高亮脉冲、不做倒计时动画、无超时自动转派） */
-.demo-switch { display: flex; gap: var(--space-xs); padding: var(--space-sm) var(--space-md) 0; }
-.demo-switch__label { flex: none; align-self: center; font-size: var(--text-2xs); color: var(--color-muted); }
 .dispatch-pop { position: fixed; inset: 0; z-index: var(--z-tooltip); display: grid; place-items: end center; padding: var(--space-md); background: oklch(20% 0.02 155 / 0.45); }
 .dispatch-pop[hidden] { display: none; }
 .dispatch-pop__card { width: 100%; max-width: var(--mobile); padding: var(--space-md); border-radius: var(--radius-lg); background: var(--color-paper); box-shadow: var(--shadow-lift); animation: dispatch-in 0.28s var(--ease-out); }
@@ -467,16 +465,39 @@ body { background: var(--color-paper-2); }
 
   /* 派单推送弹层演示（38 §7.2） */
   var pop = document.getElementById('dispatchPop');
-  document.getElementById('dispatchDemo').addEventListener('click', function () { pop.hidden = false; });
-  document.getElementById('dispatchAccept').addEventListener('click', function () {
+  var popCard = pop.querySelector('.dispatch-pop__card');
+  var popOpener = null;
+  function openPop() {
+    popOpener = document.activeElement;
+    pop.hidden = false;
+    var first = popCard.querySelector('button');
+    if (first) { first.focus(); }
+  }
+  function closePop() {
     pop.hidden = true;
+    if (popOpener && document.contains(popOpener)) { popOpener.focus(); }
+  }
+  document.getElementById('dispatchDemo').addEventListener('click', openPop);
+  document.getElementById('dispatchAccept').addEventListener('click', function () {
+    closePop();
     say('接单成功！请在出发截止时间前出发（25 §2.1：status 2 自环确认，C 端同步「张师傅已接单」）');
   });
   document.getElementById('dispatchReject').addEventListener('click', function () {
-    pop.hidden = true;
+    closePop();
     say('已拒单：2→1 回待接单池，通知商户重新指派（回池后仍受 10min 整体超时约束）');
   });
-  pop.addEventListener('click', function (e) { if (e.target === pop) { pop.hidden = true; } });
+  pop.addEventListener('click', function (e) { if (e.target === pop) { closePop(); } });
+  /* 无障碍：Esc 关闭 + 焦点锁（弹层开启时生效） */
+  document.addEventListener('keydown', function (e) {
+    if (pop.hidden) { return; }
+    if (e.key === 'Escape') { closePop(); return; }
+    if (e.key !== 'Tab') { return; }
+    var f = popCard.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
+    if (!f.length) { return; }
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   /* 工作状态切换（31 §3.2：接单触发条件 工作状态=空闲；休息期间不入派单池） */
   var workState = document.getElementById('workState');
