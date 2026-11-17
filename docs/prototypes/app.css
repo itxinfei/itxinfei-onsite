@@ -260,6 +260,16 @@ strong, b { font-weight: 600; }
 .head-back { display: grid; place-items: center; flex: none; position: relative; width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); box-shadow: var(--shadow-card); color: var(--color-ink); cursor: pointer; }
 /* 图标尺寸走 --icon-md（20px）写进组件：原先 16 页内联属性各写 16 / 20 / 22，由 CSS 覆盖统一（22 不在图标刻度，已归 20） */
 .head-back svg { width: var(--icon-md); height: var(--icon-md); }
+
+/* 技师端顶栏动作钮（半透明描边药丸：筛选 / 刷新 / 休息共用；2026-11-17 第 153 批唯一来源） */
+.tt-action { display: flex; align-items: center; gap: var(--space-2xs); min-height: var(--control-h-sm); padding: 0 var(--space-md); border: 1px solid color-mix(in oklab, var(--color-ink-inverse) 35%, transparent); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-ink-inverse) 14%, transparent); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.tt-action svg { width: var(--icon-sm); height: var(--icon-sm); }
+.tt-rest { display: inline-flex; align-items: center; flex: none; white-space: nowrap; min-height: 28px; margin-left: var(--space-xs); padding: 0 var(--space-xs); border: 1px solid oklch(100% 0 0 / 0.4); border-radius: var(--radius-pill); background: transparent; color: oklch(100% 0 0 / 0.92); font: inherit; font-size: var(--text-xs); cursor: pointer; }
+
+/* 登录输入框附属钮（C 端 + 技师端登录唯一来源；2026-11-17 第 153 批上移共享层） */
+.field__clear { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--color-control-bg); color: var(--color-ink-inverse); cursor: pointer; }
+.field__clear svg { width: 14px; height: 14px; }
+.field__resend { flex: none; border: 0; background: transparent; font: inherit; font-size: var(--text-sm); color: var(--color-muted); cursor: pointer; white-space: nowrap; }
 /* 压在页头大图上：绝对定位到左上（原 c-merchant-detail .hero__back 38px 绝对定位，2026-11-17 收敛） */
 .head-back--hero { position: absolute; left: var(--space-md); top: var(--space-lg); }
 

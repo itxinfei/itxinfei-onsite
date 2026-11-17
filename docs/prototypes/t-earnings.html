@@ -16,8 +16,6 @@ body { background: var(--color-page-bg); }
 
 /* 顶栏 */
 .tt-header .spacer { flex: 1; }
-.tt-header__filter { display: flex; align-items: center; gap: var(--space-2xs); min-height: 32px; padding: 0 var(--space-sm); border: 1px solid color-mix(in oklab, var(--color-ink-inverse) 35%, transparent); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-ink-inverse) 14%, transparent); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
-.tt-header__filter svg { width: 15px; height: 15px; }
 
 /* 收入概览三卡 */
 .overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin: var(--space-sm); }
@@ -183,7 +181,7 @@ body { background: var(--color-page-bg); }
     </button>
     <p class="tt-header__title">收入明细</p>
     <span class="spacer"></span>
-    <button class="tt-header__filter" type="button" data-tip="筛选收入流水（按时间/类型）">
+    <button class="tt-header__filter tt-action" type="button" data-tip="筛选收入流水（按时间/类型）">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16M7 12h10M10 19h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       筛选
     </button>

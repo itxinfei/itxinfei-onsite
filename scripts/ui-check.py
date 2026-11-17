@@ -253,6 +253,8 @@ SHARED_CLASSES = [
     "tag--ok", "tag--pay", "tag--refund", "tag--warn", "toast--shell", "topbar__user",
     "upload-", "upload-grid", "upload-grid--loose", "upload-tile", "upload-tile--add", "upload-tile__del",
     "upload-tile__img",
+    # 第 153 批（技师端顶栏钮 / 登录输入框附属钮，外观已上移共享层）
+    "tt-action", "tt-rest", "tt-header__filter", "tt-refresh", "field__clear", "field__resend",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，

@@ -17,8 +17,6 @@ body { background: var(--color-page-bg); }
 /* 顶栏 */
 .tt-header h1 { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.01em; }
 .tt-header .spacer { flex: 1; }
-.tt-refresh { display: flex; align-items: center; gap: var(--space-2xs); min-height: 34px; padding: 0 var(--space-md); border: 1px solid color-mix(in oklab, var(--color-ink-inverse) 35%, transparent); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-ink-inverse) 14%, transparent); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
-.tt-refresh svg { width: 16px; height: 16px; }
 .tt-online { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 26px; padding: 0 var(--space-xs); border-radius: var(--radius-pill); background: var(--color-ink-inverse); color: var(--color-accent-ink); font-size: var(--text-2xs); font-weight: 700; }
 .tt-online i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
 
@@ -162,7 +160,7 @@ body { background: var(--color-page-bg); }
     <h1>抢单池</h1>
     <span class="tt-online"><i></i>在线接单</span>
     <span class="spacer"></span>
-    <button class="tt-refresh" type="button" data-tip="刷新抢单池（拉取最新可抢订单）">
+    <button class="tt-refresh tt-action" type="button" data-tip="刷新抢单池（拉取最新可抢订单）">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M20 4v4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       刷新
     </button>
