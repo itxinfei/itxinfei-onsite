@@ -194,16 +194,11 @@ strong, b { font-weight: 600; }
  * 存在真实变体，需先定标再收，避免把变体当重复删掉。 2026-11-17 已定标收敛：尺寸统一 36，托底拆 --raised / --glass / --flush，规则见下方。 */
 .head-row { display: flex; align-items: center; gap: var(--space-sm); }
 
+/* 2026-11-17 第 139 批：白底 + shadow-card 并入基类，全站 18 个返回钮统一外观（原 --raised / --glass / --flush 三种分裂已删） */
 /* position: relative 供 ::after 触控热区锚定（原在热区段统一设，2026-11-17 并入基类，使 --hero 能覆盖为 absolute） */
-.head-back { display: grid; place-items: center; flex: none; position: relative; width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; }
+.head-back { display: grid; place-items: center; flex: none; position: relative; width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); box-shadow: var(--shadow-card); color: var(--color-ink); cursor: pointer; }
 /* 图标尺寸走 --icon-md（20px）写进组件：原先 16 页内联属性各写 16 / 20 / 22，由 CSS 覆盖统一（22 不在图标刻度，已归 20） */
 .head-back svg { width: var(--icon-md); height: var(--icon-md); }
-/* 白底浮起：浅色/渐变页头（原 9 页 36px 白底 + shadow-card） */
-.head-back--raised { background: var(--color-paper); box-shadow: var(--shadow-card); }
-/* 玻璃磨砂：压在图片上（原 c-service-detail 34px 玻璃底） */
-.head-back--glass { background: var(--glass-bg-strong); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); box-shadow: var(--shadow-card); }
-/* 左移对齐：大内边距的 sticky 页头（原 3 页 38px 透明 + margin-left:-8px） */
-.head-back--flush { margin-left: -8px; }
 /* 压在页头大图上：绝对定位到左上（原 c-merchant-detail .hero__back 38px 绝对定位，2026-11-17 收敛） */
 .head-back--hero { position: absolute; left: var(--space-md); top: var(--space-lg); }
 
