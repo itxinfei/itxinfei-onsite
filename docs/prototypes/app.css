@@ -298,6 +298,8 @@ strong, b { font-weight: 600; }
 .empty-state svg { width: 72px; height: 72px; color: var(--color-rule); }
 .empty-state p { font-size: var(--text-md); }
 .empty-state .btn { margin-top: var(--space-sm); min-height: var(--control-h); padding: 0 var(--space-lg); }
+.empty-state--compact { padding: var(--space-3xl) var(--page-gutter); }
+.empty-state--compact svg { width: 48px; height: 48px; color: var(--color-rule-strong); }
 .error-box { display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); background: var(--color-alert-soft); color: var(--color-alert-text); font-size: var(--text-md); }
 
 /* ============ 底部操作栏（.submit-bar / .action-bar）· 共享组件 ============

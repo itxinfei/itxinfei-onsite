@@ -58,8 +58,6 @@ body { background: var(--color-page-bg); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* 空态 */
-.empty-grab { display: grid; place-items: center; gap: var(--space-sm); padding: var(--space-3xl) var(--page-gutter); text-align: center; color: var(--color-muted); }
-.empty-grab svg { width: 48px; height: 48px; color: var(--color-rule-strong); }
 
 .toast--success { background: oklch(24% 0.09 155 / 0.92); }
 .toast--error { background: oklch(24% 0.17 33 / 0.92); }
@@ -383,7 +381,7 @@ body { background: var(--color-page-bg); }
     </article>
   </div>
 
-  <div class="empty-grab">
+  <div class="empty-state empty-state--compact">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M8 3v4m8-4v4M3.5 10h17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
     <p>暂无更多可抢订单</p>
     <p class="small">下拉刷新或稍后再试</p>
