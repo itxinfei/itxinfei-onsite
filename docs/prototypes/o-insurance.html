@@ -22,14 +22,6 @@
 .amt { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-ink); }
 
 /* 详情侧滑 */
-.drawer { position: sticky; top: calc(var(--topbar) + var(--space-lg)); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
-.drawer__head { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-rule); background: var(--color-paper-2); }
-.drawer__head h2 { font-size: var(--text-md); font-weight: 600; }
-.drawer__head .tag { margin-left: auto; }
-.drawer__body { padding: var(--space-md) var(--space-lg); max-height: calc(100dvh - 280px); overflow-y: auto; }
-.drawer__sec { margin-top: var(--space-md); }
-.drawer__sec:first-child { margin-top: 0; }
-.drawer__sec h3 { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); margin-bottom: var(--space-xs); }
 .claim { padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-xs); background: var(--color-paper-2); font-size: var(--text-sm); }
 .claim .ok { color: var(--color-success-text); font-weight: 600; }
 .timeline { margin-top: var(--space-xs); }
@@ -43,12 +35,9 @@
 .timeline__t { font-size: var(--text-2xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .timeline__c { color: var(--color-ink-2); }
 .timeline__c b { color: var(--color-ink); font-weight: 600; }
-.drawer__actions { display: flex; gap: var(--space-xs); margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); }
-.drawer__actions .btn { flex: 1; }
 
 @media (max-width: 1180px) {
   .grid-ins { grid-template-columns: minmax(0, 1fr); }
-  .drawer { position: static; }
 }
 
 /* toast 占位交互（data-tip 提示，同其余控制台页口径） */
@@ -387,13 +376,13 @@
           </div>
         </section>
 
-        <aside class="drawer" aria-labelledby="detail-title">
-          <div class="drawer__head">
+        <aside class="side-panel" aria-labelledby="detail-title">
+          <div class="side-panel__head">
             <h2 id="detail-title">保单详情</h2>
             <span class="tag tag--ok">生效中</span>
           </div>
-          <div class="drawer__body">
-            <div class="drawer__sec">
+          <div class="side-panel__body">
+            <div class="side-panel__sec">
               <h3>保单全字段</h3>
               <dl class="kv">
                 <dt>保单号</dt><dd>IP20261115081</dd>
@@ -408,7 +397,7 @@
               </dl>
             </div>
 
-            <div class="drawer__sec">
+            <div class="side-panel__sec">
               <h3>理赔单</h3>
               <div class="claim">
                 <p>理赔单号：<b>CL20261115003</b></p>
@@ -417,7 +406,7 @@
               </div>
             </div>
 
-            <div class="drawer__sec">
+            <div class="side-panel__sec">
               <h3>回调时间线</h3>
               <div class="timeline">
                 <div class="timeline__row"><i class="timeline__dot grey" aria-hidden="true"></i><div class="timeline__body"><p class="timeline__t">11-15 14:02:10</p><p class="timeline__c"><b>UNDERWRITING</b> · 投保触发，保单 status=0 核保中</p></div></div>
@@ -426,7 +415,7 @@
               </div>
             </div>
 
-            <div class="drawer__actions">
+            <div class="side-panel__actions">
               <button class="btn btn--primary btn--sm" type="button" data-tip="发起理赔工单：生成 claim_no，保单转理赔中">发起理赔</button>
               <button class="btn btn--sm" type="button" data-tip="手动重推投保回调（trigger 幂等，超时 24h 可用）">重推回调</button>
             </div>

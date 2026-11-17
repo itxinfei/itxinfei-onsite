@@ -55,20 +55,8 @@ body { background: var(--color-paper-2); }
 
 /* timeline */
 .tl { margin-top: var(--space-md); }
-.tl__item { position: relative; display: grid; grid-template-columns: 52px 20px minmax(0, 1fr); gap: 0 var(--space-xs); padding-bottom: var(--space-md); }
-.tl__item:last-child { padding-bottom: 0; }
-.tl__item::before { content: ""; position: absolute; left: 68px; top: 16px; bottom: 0; width: 1px; background: var(--color-rule); }
-.tl__item:last-child::before { display: none; }
 .tl__time { padding-top: var(--space-3xs); font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-md); font-weight: 700; color: var(--color-ink); }
 .tl__time small { display: block; font-family: var(--font-body); font-size: var(--text-2xs); font-weight: 400; color: var(--color-muted); }
-.tl__dot { width: 10px; height: 10px; margin-top: var(--space-2xs); border-radius: 50%; border: 2px solid var(--color-rule-strong); background: var(--color-paper); }
-.tl__item.is-done .tl__dot { border-color: var(--color-accent); background: var(--color-accent); }
-.tl__item.is-next .tl__dot { border-color: var(--color-accent); background: var(--color-accent); box-shadow: 0 0 0 4px var(--color-accent-soft); }
-.tl__item.is-rest .tl__dot { border-style: dashed; }
-.tl__body { min-width: 0; padding-top: var(--space-3xs); }
-.tl__title { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-md); font-weight: 600; }
-.tl__meta { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); }
-.tl__item.is-rest .tl__title, .tl__item.is-rest .tl__meta { color: var(--color-muted); font-weight: 500; }
 .job { margin-top: var(--space-xs); padding: var(--space-sm) var(--space-sm); border-radius: var(--radius-sm); background: var(--color-accent-soft); border: 1px solid var(--color-accent-mid); }
 .job__addr { display: flex; align-items: flex-start; gap: var(--space-2xs); font-size: var(--text-sm); color: var(--color-ink); }
 .job__addr svg { flex: none; margin-top: var(--space-3xs); color: var(--color-accent-ink); }
@@ -274,7 +262,7 @@ body { background: var(--color-paper-2); }
       <h2 id="tl-title">今日动线</h2>
       <span>3 单 · 已完成 2 单</span>
     </div>
-    <div class="tl">
+    <div class="tl tl--wide">
       <div class="tl__item is-done">
         <div class="tl__time">08:00<small>09:00</small></div>
         <span class="tl__dot" aria-hidden="true"></span>

@@ -297,6 +297,10 @@ SHARED_CLASSES = [
     # 第 174 批（演示态切换条 / 分类与快捷网格 / 证书网格 / 卡片小节标题 / PC 主区栅格）
     "demo-switch", "demo-switch__label", "cat-grid", "quick-grid",
     "cert-grid", "cert-grid--5", "section__title", "grid-main", "grid-main--dash",
+    # 第 175 批（侧栏详情面板 / SLA / 技师端行程时间轴）
+    "side-panel", "side-panel__head", "side-panel__body", "side-panel__sec",
+    "side-panel__actions", "sla",
+    "tl__item", "tl__dot", "tl__body", "tl__title", "tl__meta", "tl--wide",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，

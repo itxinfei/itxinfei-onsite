@@ -27,18 +27,8 @@
 .m-name .avatar { width: 30px; height: 30px; font-size: var(--text-xs); }
 .m-name b { font-weight: 600; color: var(--color-ink); }
 .m-name span { display: block; font-size: var(--text-2xs); color: var(--color-muted); }
-.sla { font-variant-numeric: tabular-nums; color: var(--color-ink-2); }
-.sla.is-late { color: var(--color-alert-text); font-weight: 600; }
 
 /* 审核详情侧滑（静态展示当前选中商户） */
-.drawer { position: sticky; top: calc(var(--topbar) + var(--space-lg)); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
-.drawer__head { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-rule); background: var(--color-paper-2); }
-.drawer__head h2 { font-size: var(--text-md); font-weight: 600; }
-.drawer__head .tag { margin-left: auto; }
-.drawer__body { padding: var(--space-md) var(--space-lg); max-height: calc(100dvh - 280px); overflow-y: auto; }
-.drawer__sec { margin-top: var(--space-md); }
-.drawer__sec:first-child { margin-top: 0; }
-.drawer__sec h3 { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); margin-bottom: var(--space-xs); }
 .cert { aspect-ratio: 4 / 3; display: grid; place-items: center; border: 1px solid var(--color-rule); border-radius: var(--radius-xs); background: var(--color-paper-2); color: var(--color-muted); font-size: var(--text-2xs); text-align: center; padding: var(--space-2xs); }
 .ocr { padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-xs); background: var(--color-paper-2); font-size: var(--text-sm); }
 .ocr .ok { color: var(--color-success-text); font-weight: 600; }
@@ -49,12 +39,9 @@
 .reason-list { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-top: var(--space-sm); }
 .reason-list label { display: inline-flex; align-items: center; gap: var(--space-2xs); padding: var(--space-3xs) var(--space-xs); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-pill); font-size: var(--text-2xs); color: var(--color-ink-2); cursor: pointer; }
 .reason-list input { accent-color: var(--color-accent); }
-.drawer__actions { display: flex; gap: var(--space-xs); margin-top: var(--space-md); }
-.drawer__actions .btn { flex: 1; }
 
 @media (max-width: 1180px) {
   .grid-audit { grid-template-columns: minmax(0, 1fr); }
-  .drawer { position: static; }
 }
 
 /* toast 占位交互（data-tip 提示，同其余控制台页口径） */
@@ -383,13 +370,13 @@
           </div>
         </section>
 
-        <aside class="drawer" aria-labelledby="detail-title">
-          <div class="drawer__head">
+        <aside class="side-panel" aria-labelledby="detail-title">
+          <div class="side-panel__head">
             <h2 id="detail-title">审核详情</h2>
             <span class="tag tag--warn">待审核</span>
           </div>
-          <div class="drawer__body">
-            <div class="drawer__sec">
+          <div class="side-panel__body">
+            <div class="side-panel__sec">
               <h3>商户主体</h3>
               <dl class="kv">
                 <dt>名称</dt><dd>泰合推拿馆</dd>
@@ -401,7 +388,7 @@
               </dl>
             </div>
 
-            <div class="drawer__sec">
+            <div class="side-panel__sec">
               <h3>资质图片</h3>
               <div class="cert-grid">
                 <div class="cert" data-tip="营业执照：点击放大查看"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 8h8M8 12h8M8 16h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>营业执照</div>
@@ -410,7 +397,7 @@
               </div>
             </div>
 
-            <div class="drawer__sec">
+            <div class="side-panel__sec">
               <h3>OCR 对比（自动识别 vs 手填）</h3>
               <div class="ocr">
                 <p><span class="ok">✓ 名称一致</span> · <span class="ok">✓ 信用代码一致</span></p>
@@ -418,12 +405,12 @@
               </div>
             </div>
 
-            <div class="drawer__sec">
+            <div class="side-panel__sec">
               <h3>历史被拒（前 1 次）</h3>
               <div class="history">2026-08-01 · 营业执照不清晰，已补件重新提交</div>
             </div>
 
-            <div class="drawer__sec approve">
+            <div class="side-panel__sec approve">
               <h3>审批操作</h3>
               <div class="reason-list">
                 <label><input type="radio" name="reason">营业执照不清晰</label>
@@ -433,7 +420,7 @@
                 <label><input type="radio" name="reason">地址不完整</label>
                 <label><input type="radio" name="reason">+ 自定义</label>
               </div>
-              <div class="drawer__actions">
+              <div class="side-panel__actions">
                 <button class="btn btn--primary" type="button" data-tip="通过审核：商户入驻生效，通知商户并开通接单权限">通过</button>
                 <button class="btn btn--danger" type="button" data-tip="驳回：按模板选择理由，通知商户补件或重新提交">驳回</button>
                 <button class="btn btn--sm" type="button" data-tip="挂起：转上级审批，记录挂起原因">挂起</button>
