@@ -221,7 +221,7 @@ SHARED_CLASSES = [
     "tabbar", "tab", "tab__wrap", "tab__cta", "cta-disc",
     "proto-bar", "proto-brand", "proto-group", "proto-menu",
     # 状态原语
-    "skeleton", "empty", "error-box",
+    "skeleton", "empty-state", "error-box",
     # 页头共享组件（第 131 批收敛：原多页逐字重复，提升为共享）
     "head-back", "head-title", "head-back--raised", "head-back--glass",
     "head-back--flush", "head-title--nowrap",
@@ -269,6 +269,8 @@ SHARED_CLASSES = [
     "card-cta", "head-icon--chip", "profile__follow", "service-card__book", "merchant__action", "demo-btn", "modal__close", "card-cta--soft", "card-cta--inline",
     # 第 163 批（PC 筛选条）
     "filters", "filters__search", "filter-bar", "filter-field",
+    # 第 164 批（PC 面板修饰 / 表格索引列 / 状态标签条）
+    "panel-head--pad", "td-index", "status-tabs",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
