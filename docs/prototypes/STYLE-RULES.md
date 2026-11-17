@@ -147,6 +147,29 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 
 **本批的一条判断经验**：`.refund-detail .fee-row` 这种「带父容器限定的同名类覆写」也算 dup——父限定不改变它仍在给同一组件写外观的事实，共享层一旦接管就该整段删掉，而不是换个父名前缀留着。
 
+**2026-11-17 第 181 批（C 端商户三子页补齐交互，样式零新增）**：c-merchant-feed / c-merchant-projects / c-merchant-reviews 三页此前只有静态列表（JS 各 5 行仅做 `[data-page]` 跳转，无 tab、无筛选、无加载更多、无空态）。本批补交互，**页面私有样式规则一条都没新增**，全部复用既有共享组件：
+
+| 补齐项 | 复用组件 | 说明 |
+|---|---|---|
+| 分类筛选条 | `.chips--scroll` + `.chip`（`aria-pressed="true"` 选中态） | 自带上下 12 内边距 + 左右 `--page-gutter`，三页位置完全一致 |
+| 加载更多 | `.more-loading`（**本批从 c-therapist-list 私有样式上移 app.css**） | 三页都要用 → 上移唯一来源，原页删私有定义 |
+| 空态 | `.empty-state--compact` + `hidden` | 与 c-therapist-list 同款口径 |
+| 间距收口 | `.proj-list--flush`（已有）+ **新增 `.review-list--flush`** | 筛选条已自带 12 内边距，列表须收掉上内边距才能保持「区块间距 12」 |
+| 筛选行为 | **新增共享脚本 `list-filter.js`** | 三页共引一份，避免三页各写一段同构 JS |
+
+- **partial 扩展（结构仍然同源）**：`@proj-row-deal` / `@review-card` 两个模板加**可选** `cat` 参数（`{{#if cat}} data-cat="{{cat}}"{{/if}}`——不传时不输出任何字符，其余 20 余页渲染结果完全不变，无需重新展开）。c-merchant-projects 传 `spa` / `tuina` / `foot`（tag 同步改为 SPA / 推拿 / 足疗），c-merchant-reviews 四条传 `good`。
+- **实测（762×823 面板）**：三页筛选条 `x=198`（=186+12，左右各 12）✓；chips 内容底到首张卡 12 ✓；页头底到 chip 顶 12 ✓；projects 点「足疗」→ 剩 1 条、点「全部」→ 6 条；reviews 点「中评」→ 0 条 + 空态显示 + 加载更多隐藏；feed 点「优惠活动」→ 1 条。
+- **踩坑⑮（`[hidden]` 对 display:flex 组件无效）**：`.proj-row` 是 `display:flex`，`item.hidden = true` 根本不会隐藏；`.more-loading` 同理。凡共享组件自带 `display` 的，用 `hidden` 控显隐**必须补一条显式 `[hidden] { display: none; }`**，否则筛选看起来「点了没反应」。
+- **闸门**：audit ERROR 0 · WARN 0、dup 0、`build --check` ✓、基线 112 条不变。
+
+**2026-11-17 第 182 批（协议三页 + 死链清零）**：
+- **新增 3 页**：`c-agreement.html`（用户服务协议）/ `c-privacy.html`（隐私政策）/ `c-convention.html`（平台公约）。正文排版统一走**新增共享组件 `.doc-doc`**（h2 18/800、段落 13/行高 1.7、章节间距 24、页边距 12），三页 `<style>` 只剩 `body` 背景，零自有规则。
+- **死链 7 处清零**：c-login 3（协议 / 隐私 / 公约）、c-wechat-login 2（协议 / 隐私）、c-booking 2（服务协议 / 隐私）全部接上真实页面。c-login 的链接**同时移除 `data-tip`**——该页 `[data-tip]` 处理器会 `preventDefault` 并弹 toast，留着 tip 就永远跳不走。
+- **导航一致**：64 个 HTML 的 C 端 proto-bar 菜单批量补 3 行（接在「我的」之后）；index.html 增 3 张 `.screen` 卡（37 / 38 / 39），并把「用户端 App」count 由 36 屏改为 39 屏。
+- **踩坑⑯（复制导航会带走 `aria-current`）**：新页 proto-bar 从 c-login 复制而来，把 c-login 自己的 `aria-current="page"` 一并带过来 → 新页出现两个当前项。批量复制导航必须**整段清掉 `aria-current` 再标自身**。
+- **实测**：协议页 h2 18px/800、p 13px/20.8、页边距 12、10 章节；隐私页 7 章节且 `aria-current` 只 1 个；登录页 3 个链接 href 全指向新页、`data-tip` 为空、点击实测跳到 `c-agreement.html` ✓。
+- **闸门**：71 文件 2431 规则，ERROR 0 · WARN 0；dup 0；`build --check` ✓；基线 112 条不变。
+
 **踩坑⑬（本批踩到，是踩坑⑫的延伸解法）**：给页面类改名会连带改掉它的后代选择器（`.field .input` → `.login-cell .input`），基线按「规则原文」比对，于是这些本来存量登记过的硬编码尺寸（`40px` / `42px` / `34px` / `46px`）全变成「新增」。**解法**：这些值本来就该走令牌（§6），改名时顺手令牌化——`min-height: 40px` → `var(--control-h)`、`padding-left: 40px` → `var(--control-h)`、`padding-right: 42px` → `calc(var(--control-h-sm) + var(--space-xs))`、`34px` → `var(--control-h-sm)`、`min-height: 46px` → `var(--control-h-lg)`。既过了闸门，又把债务降了 4 处。
 
 **踩坑⑫（本批踩到两次，代价一轮返工）**：改名要区分「被 dup 报出的那一层」与「页面私有的子类」。① 先把 t-earnings / o-event 的所有 `flow__*` 全量改名，结果基线断言按类名比对，`flow__ch` 的 28px、`flow__icon` 的 36px 换了名字就成了「新增硬编码尺寸」，一口气报 9 条 ERROR——**做法**：只改 dup 列出的那一个类名，其余私有子类保留原名（类名只是字符串，语义靠注释表达）。② `SHARED_CLASSES` 登记会污染 `STRUCTURAL_STEMS`：把 `.log-row` 登记进去后，stem 集合多出 `row`，全站 29 个 `*-row` 类被批量误判「同义组件」；`.chart-card` 同理会撞 `card`。**做法**：共享类命名避开 `list / row / card / item` 这四个后缀（本批改名 `.log-line`、`.chart-panel`）。

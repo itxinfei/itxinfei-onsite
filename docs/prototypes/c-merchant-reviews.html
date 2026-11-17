@@ -69,6 +69,9 @@ body { background: var(--color-page-bg); }
       <a href="c-my-reviews.html">我的评价</a>
       <a href="c-search.html">搜索</a>
       <a href="c-mine.html">我的</a>
+      <a href="c-agreement.html">用户服务协议</a>
+      <a href="c-privacy.html">隐私政策</a>
+      <a href="c-convention.html">平台公约</a>
     </div>
   </details>
   <details class="proto-group" name="proto-nav">
@@ -135,9 +138,16 @@ body { background: var(--color-page-bg); }
     </div>
   </section>
 
-  <section class="review-list review-list--page" aria-label="评价列表">
-    <!-- @review-card {"avatarImg":"assets/avatars/avatar-w1.jpg","avatarAlt":"用户头像","name":"王女士","time":"2026-11-14","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"手法很专业，法式SPA做完整个人都放松了，技师准时到场，全程无推销，下次还约。","tags":"<span class=\"review-card__tag\">手法专业</span><span class=\"review-card__tag\">准时</span>","key":"cmr-01"} -->
-    <article class="review-card">
+  <div class="chips chips--scroll" role="group" aria-label="评价筛选" data-list=".review-card" data-empty="#listEmpty" data-more=".more-loading">
+    <button class="chip is-on" type="button" data-filter="all" aria-pressed="true">全部 89</button>
+    <button class="chip" type="button" data-filter="good" aria-pressed="false">好评 89</button>
+    <button class="chip" type="button" data-filter="mid" aria-pressed="false">中评 0</button>
+    <button class="chip" type="button" data-filter="bad" aria-pressed="false">差评 0</button>
+  </div>
+
+  <section class="review-list review-list--page review-list--flush" aria-label="评价列表">
+    <!-- @review-card {"cat":"good","avatarImg":"assets/avatars/avatar-w1.jpg","avatarAlt":"用户头像","name":"王女士","time":"2026-11-14","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"手法很专业，法式SPA做完整个人都放松了，技师准时到场，全程无推销，下次还约。","tags":"<span class=\"review-card__tag\">手法专业</span><span class=\"review-card__tag\">准时</span>","key":"cmr-01"} -->
+    <article class="review-card" data-cat="good">
       <div class="review-card__head">
         <span class="review-card__avatar"><img src="assets/avatars/avatar-w1.jpg" alt="用户头像"></span>
         <span class="review-card__name">王女士</span>
@@ -149,8 +159,8 @@ body { background: var(--color-page-bg); }
     </article>
     <!-- /@review-card -->
 
-    <!-- @review-card {"avatarImg":"assets/avatars/avatar-w2.jpg","avatarAlt":"用户头像","name":"李先生","time":"2026-11-12","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"泰式SPA力度到位，腰腿酸软明显缓解。到店环境干净，和服务描述一致。","tags":"<span class=\"review-card__tag\">力度到位</span><span class=\"review-card__tag\">环境好</span>","key":"cmr-02"} -->
-    <article class="review-card">
+    <!-- @review-card {"cat":"good","avatarImg":"assets/avatars/avatar-w2.jpg","avatarAlt":"用户头像","name":"李先生","time":"2026-11-12","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"泰式SPA力度到位，腰腿酸软明显缓解。到店环境干净，和服务描述一致。","tags":"<span class=\"review-card__tag\">力度到位</span><span class=\"review-card__tag\">环境好</span>","key":"cmr-02"} -->
+    <article class="review-card" data-cat="good">
       <div class="review-card__head">
         <span class="review-card__avatar"><img src="assets/avatars/avatar-w2.jpg" alt="用户头像"></span>
         <span class="review-card__name">李先生</span>
@@ -162,8 +172,8 @@ body { background: var(--color-page-bg); }
     </article>
     <!-- /@review-card -->
 
-    <!-- @review-card {"avatarImg":"assets/avatars/avatar-w1.jpg","avatarAlt":"用户头像","name":"陈女士","time":"2026-11-10","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"通络培元做完整个人都轻松了，技师人很好，全程沟通舒服，值得回购。","tags":"<span class=\"review-card__tag\">态度好</span>","key":"cmr-03"} -->
-    <article class="review-card">
+    <!-- @review-card {"cat":"good","avatarImg":"assets/avatars/avatar-w1.jpg","avatarAlt":"用户头像","name":"陈女士","time":"2026-11-10","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"通络培元做完整个人都轻松了，技师人很好，全程沟通舒服，值得回购。","tags":"<span class=\"review-card__tag\">态度好</span>","key":"cmr-03"} -->
+    <article class="review-card" data-cat="good">
       <div class="review-card__head">
         <span class="review-card__avatar"><img src="assets/avatars/avatar-w1.jpg" alt="用户头像"></span>
         <span class="review-card__name">陈女士</span>
@@ -175,8 +185,8 @@ body { background: var(--color-page-bg); }
     </article>
     <!-- /@review-card -->
 
-    <!-- @review-card {"avatarImg":"assets/avatars/avatar-w2.jpg","avatarAlt":"用户头像","name":"赵先生","time":"2026-11-08","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"中式推拿性价比很高，60分钟强度刚好，师傅手上有功夫，缓解了一天的疲劳。","tags":"<span class=\"review-card__tag\">性价比高</span>","key":"cmr-04"} -->
-    <article class="review-card">
+    <!-- @review-card {"cat":"good","avatarImg":"assets/avatars/avatar-w2.jpg","avatarAlt":"用户头像","name":"赵先生","time":"2026-11-08","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"中式推拿性价比很高，60分钟强度刚好，师傅手上有功夫，缓解了一天的疲劳。","tags":"<span class=\"review-card__tag\">性价比高</span>","key":"cmr-04"} -->
+    <article class="review-card" data-cat="good">
       <div class="review-card__head">
         <span class="review-card__avatar"><img src="assets/avatars/avatar-w2.jpg" alt="用户头像"></span>
         <span class="review-card__name">赵先生</span>
@@ -187,9 +197,22 @@ body { background: var(--color-page-bg); }
       <div class="review-card__tags"><span class="review-card__tag">性价比高</span></div>
     </article>
     <!-- /@review-card -->
+    <!-- 加载更多 -->
+    <div class="more-loading">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      上拉加载更多 · 已加载 4 / 89 条评价
+    </div>
   </section>
+
+  <!-- 空态（筛选无结果时展示） -->
+  <div class="empty-state empty-state--compact" id="listEmpty" hidden>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12h7M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <p>该评分区间暂无评价<br>换个筛选看看？</p>
+    <button class="btn btn--primary" type="button" data-tip="切回全部评价">看全部评价</button>
+  </div>
 </main>
 
+<script src="./list-filter.js"></script>
 <script>
 (function () {
   document.querySelectorAll('[data-page]').forEach(function (el) {

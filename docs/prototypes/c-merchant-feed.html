@@ -15,7 +15,7 @@
 body { background: var(--color-page-bg); }
 
 
-.feed-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) var(--page-gutter) 0; }
+.feed-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: 0 var(--page-gutter); }
 .feed-card { padding: var(--space-md) var(--space-lg); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .feed-card__head { display: flex; align-items: center; gap: var(--space-sm); }
 .feed-card__avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--color-accent-mid); }
@@ -71,6 +71,9 @@ body { background: var(--color-page-bg); }
       <a href="c-my-reviews.html">我的评价</a>
       <a href="c-search.html">搜索</a>
       <a href="c-mine.html">我的</a>
+      <a href="c-agreement.html">用户服务协议</a>
+      <a href="c-privacy.html">隐私政策</a>
+      <a href="c-convention.html">平台公约</a>
     </div>
   </details>
   <details class="proto-group" name="proto-nav">
@@ -128,8 +131,15 @@ body { background: var(--color-page-bg); }
   </header>
   <!-- /@page-head-bar -->
 
+  <div class="chips chips--scroll" role="group" aria-label="动态分类筛选" data-list=".feed-card" data-empty="#listEmpty" data-more=".more-loading">
+    <button class="chip is-on" type="button" data-filter="all" aria-pressed="true">全部</button>
+    <button class="chip" type="button" data-filter="project" aria-pressed="false">项目上新</button>
+    <button class="chip" type="button" data-filter="promo" aria-pressed="false">优惠活动</button>
+    <button class="chip" type="button" data-filter="store" aria-pressed="false">门店动态</button>
+  </div>
+
   <section class="feed-list" aria-label="商户动态列表">
-    <article class="feed-card">
+    <article class="feed-card" data-cat="project">
       <div class="feed-card__head">
         <span class="feed-card__avatar"><img src="assets/avatars/tech-senior.jpg" alt="婉娜健康头像"></span>
         <div>
@@ -142,7 +152,7 @@ body { background: var(--color-page-bg); }
       <img class="feed-card__img" src="assets/deals/deal-shoulder.jpg" alt="肩颈舒缓项目图">
     </article>
 
-    <article class="feed-card">
+    <article class="feed-card" data-cat="promo">
       <div class="feed-card__head">
         <span class="feed-card__avatar"><img src="assets/avatars/tech-senior.jpg" alt="婉娜健康头像"></span>
         <div>
@@ -155,7 +165,7 @@ body { background: var(--color-page-bg); }
       <img class="feed-card__img" src="assets/deals/deal-head.jpg" alt="足疗按摩项目图">
     </article>
 
-    <article class="feed-card">
+    <article class="feed-card" data-cat="store">
       <div class="feed-card__head">
         <span class="feed-card__avatar"><img src="assets/avatars/tech-senior.jpg" alt="婉娜健康头像"></span>
         <div>
@@ -167,10 +177,23 @@ body { background: var(--color-page-bg); }
       <p class="feed-card__text">门店形象照已更新（2026.10.01 上传），环境实拍，欢迎到店体验。</p>
       <img class="feed-card__img" src="assets/hero/detail-hero.jpg" alt="门店环境实拍">
     </article>
+
+    <!-- 加载更多 -->
+    <div class="more-loading">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      上拉加载更多 · 已加载 3 / 12 条动态
+    </div>
   </section>
+
+  <!-- 空态（筛选无结果时展示） -->
+  <div class="empty-state empty-state--compact" id="listEmpty" hidden>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12h7M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <p>该分类暂无动态<br>看看其他分类？</p>
+    <button class="btn btn--primary" type="button" data-tip="切回全部分类">看全部动态</button>
+  </div>
 </main>
 
-<script>
+<script src="./list-filter.js"></script>
 (function () {
   document.querySelectorAll('[data-page]').forEach(function (el) {
     el.addEventListener('click', function () { location.href = el.dataset.page; });

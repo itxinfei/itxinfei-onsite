@@ -1,4 +1,4 @@
-<article class="review-card">
+<article class="review-card"{{#if cat}} data-cat="{{cat}}"{{/if}}>
   <div class="review-card__head">
     <span class="review-card__avatar">{{#if avatarImg}}<img src="{{avatarImg}}" alt="{{avatarAlt}}">{{/if}}{{#if avatarText}}{{avatarText}}{{/if}}</span>
     <span class="review-card__name">{{name}}</span>

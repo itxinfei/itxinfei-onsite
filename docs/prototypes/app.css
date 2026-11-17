@@ -300,6 +300,15 @@ strong, b { font-weight: 600; }
 .empty-state .btn { margin-top: var(--space-sm); min-height: var(--control-h); padding: 0 var(--space-lg); }
 .empty-state--compact { padding: var(--space-3xl) var(--page-gutter); }
 .empty-state--compact svg { width: 48px; height: 48px; color: var(--color-rule-strong); }
+
+/* ============ 加载更多提示（.more-loading）· 共享组件 ============
+ * 2026-11-17 第 181 批：从 c-therapist-list 私有样式上移唯一来源，
+ * 商户动态/项目/评价三个子页与技师列表共用同一份。 */
+.more-loading { display: flex; justify-content: center; align-items: center; gap: var(--space-xs); padding: var(--space-md) 0; font-size: var(--text-xs); color: var(--color-muted); }
+.more-loading[hidden] { display: none; }
+.more-loading svg { width: var(--icon-sm); height: var(--icon-sm); animation: spin 700ms linear infinite; }
+@media (prefers-reduced-motion: reduce) { .more-loading svg { animation: none; } }
+
 .error-box { display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); background: var(--color-alert-soft); color: var(--color-alert-text); font-size: var(--text-md); }
 
 /* ============ 底部操作栏（.submit-bar / .action-bar）· 共享组件 ============
@@ -541,6 +550,8 @@ strong, b { font-weight: 600; }
 .proj-list--tabbed { padding-top: var(--geo-proj-list-gap); }
 .proj-row { display: flex; align-items: center; gap: var(--space-sm); padding: var(--geo-deal-pad); height: var(--geo-deal-row-h); overflow: hidden; background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .proj-row__cover { position: relative; flex: none; width: var(--geo-deal-cover); height: var(--geo-deal-cover); border-radius: var(--radius-xs); overflow: hidden; background: var(--color-accent-soft); }
+/* 列表筛选时按 data-cat 隐显（.proj-row 自带 display:flex，hidden 属性需显式规则才生效） */
+.proj-row[hidden] { display: none; }
 .proj-row__cover img { width: 100%; height: 100%; object-fit: cover; }
 .proj-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .proj-row__top { display: flex; align-items: center; gap: var(--space-tight); }
@@ -563,6 +574,8 @@ strong, b { font-weight: 600; }
 /* 评价卡（c-merchant-reviews / c-therapist-detail 共用唯一来源；2026-11-17 第 151 批） */
 .review-list { display: flex; flex-direction: column; gap: var(--space-sm); }
 .review-list--page { padding: var(--space-md) var(--page-gutter) 0; }
+/* 顶部已接筛选条（.chips--scroll 自带 12 上下内边距）时收掉上内边距，保持区块间距 12 */
+.review-list--flush { padding-top: 0; }
 .review-card { padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .review-card__head { display: flex; align-items: center; gap: var(--space-sm); }
 .review-card__avatar { flex: none; display: grid; place-items: center; width: var(--control-h); height: var(--control-h); border-radius: 50%; overflow: hidden; background: var(--color-accent-mid); color: var(--color-accent-ink); font-size: var(--text-sm); font-weight: 600; }
@@ -697,3 +710,13 @@ strong, b { font-weight: 600; }
 /* 扩展名单（第四批/收尾）：区头"查看全部"类锚点链接（merchant/technician） */
 .panel-head a, .staff__more a, .sheet__head a { position: relative; }
 .panel-head a::after, .staff__more a::after, .sheet__head a::after { content: ""; position: absolute; inset: -12px 0; }
+
+/* ============ 协议类文档正文（.doc-doc）· 共享组件 ============
+ * 2026-11-17 第 182 批：用户服务协议 / 隐私政策 / 平台公约 三页共用同一份正文排版。
+ * 白底正文流：h2 加粗 18、段落 13/行高 1.7、章节间距 24、页边距 12（--page-gutter）。 */
+.doc-doc { padding: var(--space-md) var(--page-gutter) var(--space-2xl); }
+.doc-doc__meta { margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
+.doc-doc h2 { margin-top: var(--space-lg); font-size: var(--text-lg); font-weight: 800; color: var(--color-ink); }
+.doc-doc h2:first-child { margin-top: 0; }
+.doc-doc p { margin-top: var(--space-sm); font-size: var(--text-sm); line-height: var(--leading-body); color: var(--color-ink-2); }
+.doc-doc ul { margin: var(--space-sm) 0 0; padding-left: var(--space-md); font-size: var(--text-sm); line-height: var(--leading-body); color: var(--color-ink-2); }

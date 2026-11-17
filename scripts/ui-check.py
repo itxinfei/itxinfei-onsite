@@ -309,6 +309,8 @@ SHARED_CLASSES = [
     "chart", "chart--wide", "chart__axis",
     # 第 178 批（费用明细行 / 纵向列表 / 告警底按钮）
     "fee-line", "stack", "stack--pad-top", "btn--on-alert",
+    # 第 181–182 批（列表加载更多 / 顶部筛选条间距 / 协议类正文）
+    "more-loading", "review-list--flush", "doc-doc", "doc-doc__meta",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，

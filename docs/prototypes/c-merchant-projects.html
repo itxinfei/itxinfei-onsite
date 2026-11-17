@@ -62,6 +62,9 @@ body { background: var(--color-page-bg); }
       <a href="c-my-reviews.html">我的评价</a>
       <a href="c-search.html">搜索</a>
       <a href="c-mine.html">我的</a>
+      <a href="c-agreement.html">用户服务协议</a>
+      <a href="c-privacy.html">隐私政策</a>
+      <a href="c-convention.html">平台公约</a>
     </div>
   </details>
   <details class="proto-group" name="proto-nav">
@@ -119,16 +122,23 @@ body { background: var(--color-page-bg); }
   </header>
   <!-- /@page-head-bar -->
 
-  <section class="proj-list" aria-label="商户项目列表">
-    <!-- @proj-row-deal {"img":"assets/deals/deal-shoulder.jpg","alt":"法式SPA","name":"法式SPA","tag":"保健","tagline":"释放压力 舒缓疲劳","price":"498","orig":"598","durText":"120分钟","href":"c-service-detail.html","cta":"去预约"} -->
-    <article class="proj-row">
+  <div class="chips chips--scroll" role="group" aria-label="项目分类筛选" data-list=".proj-row" data-empty="#listEmpty" data-more=".more-loading">
+    <button class="chip is-on" type="button" data-filter="all" aria-pressed="true">全部</button>
+    <button class="chip" type="button" data-filter="spa" aria-pressed="false">SPA</button>
+    <button class="chip" type="button" data-filter="tuina" aria-pressed="false">推拿</button>
+    <button class="chip" type="button" data-filter="foot" aria-pressed="false">足疗</button>
+  </div>
+
+  <section class="proj-list proj-list--flush" aria-label="商户项目列表">
+    <!-- @proj-row-deal {"cat":"spa","img":"assets/deals/deal-shoulder.jpg","alt":"法式SPA","name":"法式SPA","tag":"SPA","tagline":"释放压力 舒缓疲劳","price":"498","orig":"598","durText":"120分钟","href":"c-service-detail.html","cta":"去预约"} -->
+    <article class="proj-row" data-cat="spa">
       <div class="proj-row__cover">
         <img src="assets/deals/deal-shoulder.jpg" alt="法式SPA">
       </div>
       <div class="proj-row__body">
         <div class="proj-row__top">
           <p class="proj-row__name">法式SPA</p>
-          <span class="tag tag--brand">保健</span>
+          <span class="tag tag--brand">SPA</span>
         </div>
         <p class="proj-row__tagline">释放压力 舒缓疲劳</p>
         <div class="proj-row__foot">
@@ -139,15 +149,15 @@ body { background: var(--color-page-bg); }
     </article>
     <!-- /@proj-row-deal -->
 
-    <!-- @proj-row-deal {"img":"assets/deals/deal-thai.jpg","alt":"泰式SPA","name":"泰式SPA","tag":"保健","tagline":"缺乏运动 腰腿酸软","price":"398","orig":"498","durText":"120分钟","href":"c-service-detail.html","cta":"去预约"} -->
-    <article class="proj-row">
+    <!-- @proj-row-deal {"cat":"spa","img":"assets/deals/deal-thai.jpg","alt":"泰式SPA","name":"泰式SPA","tag":"SPA","tagline":"缺乏运动 腰腿酸软","price":"398","orig":"498","durText":"120分钟","href":"c-service-detail.html","cta":"去预约"} -->
+    <article class="proj-row" data-cat="spa">
       <div class="proj-row__cover">
         <img src="assets/deals/deal-thai.jpg" alt="泰式SPA">
       </div>
       <div class="proj-row__body">
         <div class="proj-row__top">
           <p class="proj-row__name">泰式SPA</p>
-          <span class="tag tag--brand">保健</span>
+          <span class="tag tag--brand">SPA</span>
         </div>
         <p class="proj-row__tagline">缺乏运动 腰腿酸软</p>
         <div class="proj-row__foot">
@@ -158,15 +168,15 @@ body { background: var(--color-page-bg); }
     </article>
     <!-- /@proj-row-deal -->
 
-    <!-- @proj-row-deal {"img":"assets/deals/deal-spine.jpg","alt":"通络培元","name":"通络培元","tag":"保健","tagline":"祛湿通络 激活能量","price":"298","orig":"398","durText":"80分钟","href":"c-service-detail.html","cta":"去预约"} -->
-    <article class="proj-row">
+    <!-- @proj-row-deal {"cat":"tuina","img":"assets/deals/deal-spine.jpg","alt":"通络培元","name":"通络培元","tag":"推拿","tagline":"祛湿通络 激活能量","price":"298","orig":"398","durText":"80分钟","href":"c-service-detail.html","cta":"去预约"} -->
+    <article class="proj-row" data-cat="tuina">
       <div class="proj-row__cover">
         <img src="assets/deals/deal-spine.jpg" alt="通络培元">
       </div>
       <div class="proj-row__body">
         <div class="proj-row__top">
           <p class="proj-row__name">通络培元</p>
-          <span class="tag tag--brand">保健</span>
+          <span class="tag tag--brand">推拿</span>
         </div>
         <p class="proj-row__tagline">祛湿通络 激活能量</p>
         <div class="proj-row__foot">
@@ -177,15 +187,15 @@ body { background: var(--color-page-bg); }
     </article>
     <!-- /@proj-row-deal -->
 
-    <!-- @proj-row-deal {"img":"assets/deals/deal-tuina.jpg","alt":"中式推拿","name":"中式推拿","tag":"保健","tagline":"放松身心 缓解疲劳","price":"218","orig":"318","durText":"60分钟","href":"c-service-detail.html","cta":"去预约"} -->
-    <article class="proj-row">
+    <!-- @proj-row-deal {"cat":"tuina","img":"assets/deals/deal-tuina.jpg","alt":"中式推拿","name":"中式推拿","tag":"推拿","tagline":"放松身心 缓解疲劳","price":"218","orig":"318","durText":"60分钟","href":"c-service-detail.html","cta":"去预约"} -->
+    <article class="proj-row" data-cat="tuina">
       <div class="proj-row__cover">
         <img src="assets/deals/deal-tuina.jpg" alt="中式推拿">
       </div>
       <div class="proj-row__body">
         <div class="proj-row__top">
           <p class="proj-row__name">中式推拿</p>
-          <span class="tag tag--brand">保健</span>
+          <span class="tag tag--brand">推拿</span>
         </div>
         <p class="proj-row__tagline">放松身心 缓解疲劳</p>
         <div class="proj-row__foot">
@@ -196,15 +206,15 @@ body { background: var(--color-page-bg); }
     </article>
     <!-- /@proj-row-deal -->
 
-    <!-- @proj-row-deal {"img":"assets/deals/deal-shoulder.jpg","alt":"肩颈舒缓","name":"肩颈舒缓","tag":"保健","tagline":"久坐低头 颈肩僵硬","price":"168","orig":"228","durText":"45分钟","href":"c-service-detail.html","cta":"去预约"} -->
-    <article class="proj-row">
+    <!-- @proj-row-deal {"cat":"tuina","img":"assets/deals/deal-shoulder.jpg","alt":"肩颈舒缓","name":"肩颈舒缓","tag":"推拿","tagline":"久坐低头 颈肩僵硬","price":"168","orig":"228","durText":"45分钟","href":"c-service-detail.html","cta":"去预约"} -->
+    <article class="proj-row" data-cat="tuina">
       <div class="proj-row__cover">
         <img src="assets/deals/deal-shoulder.jpg" alt="肩颈舒缓">
       </div>
       <div class="proj-row__body">
         <div class="proj-row__top">
           <p class="proj-row__name">肩颈舒缓</p>
-          <span class="tag tag--brand">保健</span>
+          <span class="tag tag--brand">推拿</span>
         </div>
         <p class="proj-row__tagline">久坐低头 颈肩僵硬</p>
         <div class="proj-row__foot">
@@ -215,15 +225,15 @@ body { background: var(--color-page-bg); }
     </article>
     <!-- /@proj-row-deal -->
 
-    <!-- @proj-row-deal {"img":"assets/deals/deal-head.jpg","alt":"足疗按摩","name":"足疗按摩","tag":"保健","tagline":"足部反射区 疏经活络","price":"148","orig":"198","durText":"60分钟","href":"c-service-detail.html","cta":"去预约"} -->
-    <article class="proj-row">
+    <!-- @proj-row-deal {"cat":"foot","img":"assets/deals/deal-head.jpg","alt":"足疗按摩","name":"足疗按摩","tag":"足疗","tagline":"足部反射区 疏经活络","price":"148","orig":"198","durText":"60分钟","href":"c-service-detail.html","cta":"去预约"} -->
+    <article class="proj-row" data-cat="foot">
       <div class="proj-row__cover">
         <img src="assets/deals/deal-head.jpg" alt="足疗按摩">
       </div>
       <div class="proj-row__body">
         <div class="proj-row__top">
           <p class="proj-row__name">足疗按摩</p>
-          <span class="tag tag--brand">保健</span>
+          <span class="tag tag--brand">足疗</span>
         </div>
         <p class="proj-row__tagline">足部反射区 疏经活络</p>
         <div class="proj-row__foot">
@@ -233,9 +243,23 @@ body { background: var(--color-page-bg); }
       </div>
     </article>
     <!-- /@proj-row-deal -->
+
+    <!-- 加载更多 -->
+    <div class="more-loading">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      上拉加载更多 · 已加载 6 / 18 个项目
+    </div>
   </section>
+
+  <!-- 空态（筛选无结果时展示） -->
+  <div class="empty-state empty-state--compact" id="listEmpty" hidden>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12h7M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <p>该分类暂无项目<br>看看其他分类？</p>
+    <button class="btn btn--primary" type="button" data-tip="切回全部分类">看全部项目</button>
+  </div>
 </main>
 
+<script src="./list-filter.js"></script>
 <script>
 (function () {
   document.querySelectorAll('[data-page]').forEach(function (el) {
