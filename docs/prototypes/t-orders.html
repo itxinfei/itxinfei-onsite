@@ -227,19 +227,20 @@ body { background: var(--color-page-bg); }
       if (page) { location.href = page; }
     });
   });
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  var timer = null;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('is-on'); }, 1900);
+  }
   document.querySelectorAll('[data-tip]').forEach(function (el) {
     el.addEventListener('click', function () { say(el.dataset.tip); });
   });
-  function say(msg) {
-    var old = document.querySelector('.toast');
-    if (old) old.remove();
-    var d = document.createElement('div');
-    d.className = 'toast';
-    d.setAttribute('role', 'status');
-    d.textContent = msg;
-    document.body.appendChild(d);
-    setTimeout(function () { d.remove(); }, 2200);
-  }
 </script>
 </body>
 </html>
