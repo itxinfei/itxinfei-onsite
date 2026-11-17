@@ -191,6 +191,8 @@ strong, b { font-weight: 600; }
  * c-mine 的同名类是「图标上文字下」的竖排钮，语义不同，改名 head-icon-action（无前导点写法，避免被共享层扫描误收录）留在该页。 */
 .head-action { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs); min-width: 74px; height: var(--space-xl); padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; box-shadow: var(--shadow-card); }
 .head-action svg { width: var(--icon-md); height: var(--icon-md); }
+.head-icon { display: grid; place-items: center; flex: none; width: var(--control-h-sm); height: var(--control-h-sm); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; }
+.head-icon svg { width: var(--icon-md); height: var(--icon-md); }
 
 /* tab bar — the app shell：5 入口，中置凸起预约钮，对齐东郊到家 */
 .tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: var(--z-sticky-nav); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: var(--mobile); padding: var(--space-xs) var(--space-xs) calc(var(--space-xs) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); background: color-mix(in oklab, var(--color-paper) 96%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow-pin); }

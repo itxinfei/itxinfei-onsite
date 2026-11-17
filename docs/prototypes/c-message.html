@@ -19,9 +19,6 @@ body { background: var(--color-page-bg); }
 
 /* 浅绿顶区 */
 
-.head-clear { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 30px; padding: 0 var(--space-sm); flex: none; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-muted); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
-.head-manage { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
-.head-manage svg { width: 21px; height: 21px; }
 
 /* 分类入口宫格（真机 message.png：白底圆角卡 + 4 个圆形图标，1 行 4 列） */
 .cat-card { margin: 0 var(--page-gutter); padding: var(--space-md) var(--space-sm); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -162,11 +159,11 @@ body { background: var(--color-page-bg); }
   <header class="page-head page-head--tall">
     <div class="head-row">
       <h1 class="head-title">消息通知</h1>
-      <button class="head-clear" type="button" id="btnClear">
+      <button class="head-clear head-action" type="button" id="btnClear">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0 1 13h8l1-13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         清除未读
       </button>
-      <button class="head-manage" type="button" id="btnManage">
+      <button class="head-manage head-icon" type="button" id="btnManage">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.03 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
         消息管理
       </button>

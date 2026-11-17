@@ -17,8 +17,6 @@ body { background: var(--color-page-bg); }
 
 /* ============ 顶栏：返回 + 分享 ============ */
 
-.head-share { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; }
-.head-share svg { width: 20px; height: 20px; }
 
 /* ============ 基本信息卡 ============ */
 .profile {
@@ -230,7 +228,7 @@ body { background: var(--color-page-bg); }
     <button class="head-back" type="button" aria-label="返回" data-tip="返回上一页">
       <svg class="icon" aria-hidden="true"><use href="#i-40"/></svg>
     </button>
-    <button class="head-share" type="button" aria-label="分享" data-tip="分享给好友或朋友圈">
+    <button class="head-share head-icon" type="button" aria-label="分享" data-tip="分享给好友或朋友圈">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="1.7"/><circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="1.7"/></svg>
     </button>
   </header>
