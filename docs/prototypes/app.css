@@ -350,6 +350,14 @@ strong, b { font-weight: 600; }
 .agreement__check { flex: none; width: 18px; height: 18px; margin-top: 3px; display: grid; place-items: center; border-radius: 50%; background: var(--color-kk-top); color: var(--color-ink-inverse); }
 .agreement__check svg { width: 12px; height: 12px; }
 .agreement a { color: var(--color-accent-deep); text-decoration: none; }
+.login-hero { position: relative; padding: var(--space-xl) var(--space-md) var(--space-2xl); background: var(--color-login-grad); }
+.login-hero__close { position: absolute; right: var(--space-md); top: var(--space-lg); width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; }
+.login-hero__close svg { width: var(--icon-md); height: var(--icon-md); }
+.login-hero__wrap { display: flex; align-items: center; gap: var(--space-md); }
+.login-hero__text { flex: 1; min-width: 0; }
+.login-hero__hello { font-size: var(--text-display-xl); font-weight: 900; letter-spacing: -0.02em; color: var(--color-ink); }
+.login-hero__sub { margin-top: var(--space-sm); font-size: var(--text-lg); font-weight: 700; color: var(--color-accent-ink); }
+.login-hero__art { flex: none; width: 150px; height: 150px; }
 
 /* 登录输入框附属钮（C 端 + 技师端登录唯一来源；2026-11-17 第 153 批上移共享层） */
 .field__clear { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--color-control-bg); color: var(--color-ink-inverse); cursor: pointer; }

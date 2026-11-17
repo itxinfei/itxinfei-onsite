@@ -271,6 +271,8 @@ SHARED_CLASSES = [
     "filters", "filters__search", "filter-bar", "filter-field",
     # 第 164 批（PC 面板修饰 / 表格索引列 / 状态标签条）
     "panel-head--pad", "td-index", "status-tabs",
+    # 第 165 批（登录 hero 头部）
+    "login-hero", "login-hero__wrap", "login-hero__text", "login-hero__hello", "login-hero__sub", "login-hero__art", "login-hero__close",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
