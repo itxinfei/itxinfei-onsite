@@ -167,7 +167,7 @@ strong, b { font-weight: 600; }
  * 2026-11-17 第 141 批：c-order-list 与 c-order-detail 逐字相同的 2 份 → 提升共享（高度按原 32px 走 --space-xl，视觉零变化；
  * 图标由原页 18px 归到 --icon-md 20，18 不在图标刻度）。
  * c-mine 的同名类是「图标上文字下」的竖排钮，语义不同，改名 head-icon-action（无前导点写法，避免被共享层扫描误收录）留在该页。 */
-.head-action { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); height: var(--space-xl); padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; box-shadow: var(--shadow-card); }
+.head-action { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs); min-width: 74px; height: var(--space-xl); padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; box-shadow: var(--shadow-card); }
 .head-action svg { width: var(--icon-md); height: var(--icon-md); }
 
 /* tab bar — the app shell：5 入口，中置凸起预约钮，对齐东郊到家 */
