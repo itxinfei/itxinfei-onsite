@@ -256,10 +256,25 @@ hr.modal__div { margin: var(--space-sm) 0; border: 0; height: 1px; background: v
   /* 弹窗：关闭 / 改约白天 / 继续预约（遮罩不响应点击——强制二选一） */
   var modal = document.querySelector('.modal');
   var scrim = document.querySelector('.modal-scrim');
+  function modalFocusables() {
+    return modal.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
+  }
   function closeModal() {
+    if (modal.contains(document.activeElement)) { document.activeElement.blur(); }
     modal.style.display = 'none';
     scrim.style.display = 'none';
   }
+  /* 无障碍：弹层常驻 DOM、加载即显示——焦点移入主操作并锁定在弹层内。
+     强制二选一是产品约束，故不响应 Esc（避免绕过选择），与可随意关闭的 dialog 有意不同。 */
+  var mf = modalFocusables();
+  if (mf.length) { mf[mf.length - 1].focus(); }
+  modal.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') { return; }
+    var f = modalFocusables(); if (!f.length) { return; }
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   document.getElementById('modalClose').addEventListener('click', function () {
     closeModal();
     say('已返回时段选择');

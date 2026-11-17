@@ -183,6 +183,8 @@ body { background: var(--color-page-bg); }
   var input = document.querySelector('.input');
   if (input) {
     input.addEventListener('keydown', function (e) {
+      // 中文输入法候选确认也会触发 Enter：isComposing / keyCode 229 时跳过，避免误提交空搜索
+      if (e.isComposing || e.keyCode === 229) { return; }
       if (e.key === 'Enter' && input.value.trim()) {
         say('搜索「' + input.value.trim() + '」（原型占位，接口 08 user/therapist/search）');
       }
