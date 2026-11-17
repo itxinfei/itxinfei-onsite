@@ -106,5 +106,17 @@ scripts/__pycache__/
 *.pyc
 **/sf-summary.txt
 
+# --- 内部 CI / 开发辅助脚本（内网 CI 触发、本地工具，非读者内容，见 AGENTS §8.2 第 9 条）---
+scripts/ci.sh
+scripts/ci-actions.sh
+scripts/lib-dbguard.sh
+scripts/ui-check.py
+scripts/style-baseline.json
+scripts/doc-link.py
+scripts/add-copyright.mjs
+scripts/generate-postman.mjs
+scripts/count-tests.sh
+scripts/.review-stats.sh
+
 # --- Windows 保留名文件（git 无法索引）---
 /nul
