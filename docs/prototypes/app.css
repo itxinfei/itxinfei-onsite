@@ -231,6 +231,7 @@ strong, b { font-weight: 600; }
 
 /* 首页推荐区（2026-11-17 恢复 11-16 版几何）：卡与版心齐平、卡高 110 / 封面 90 / 内边距 10 */
 .proj-list--bleed { padding-left: 0; padding-right: 0; }
+.proj-list--flush { padding-top: 0; } /* 列表紧接标题时用：垂直间距交给标题的下边距，避免 8+16 叠成 24 */
 .proj-row--home { padding: var(--geo-deal-pad); height: var(--geo-deal-row-h); overflow: hidden; align-items: center; gap: var(--geo-section-gap); }
 
 /* 首页推荐卡内部件（对齐 11-16 版 deal-row 口径：top gap 6 / foot 上距 8 / 时长带左分隔 / 按钮 72x34） */
