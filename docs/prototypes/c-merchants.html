@@ -17,23 +17,8 @@ body { background: var(--color-page-bg); }
 
 /* 顶部浅绿渐变 + 搜索 */
 
-.search { display: flex; align-items: center; gap: var(--space-sm); height: 44px; padding: 0 var(--page-gutter); border: 1.5px solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); }
-.search__city { display: inline-flex; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
-.search__city svg { width: 12px; height: 12px; color: var(--color-muted); }
-.search__divider { width: 1px; height: 20px; background: var(--color-rule); }
-.search__icon { flex: none; width: 18px; height: 18px; color: var(--color-muted); }
-.search__input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); }
-.search__input::placeholder { color: var(--color-muted); }
-.search__input:focus { outline: none; }
-.search__btn { flex: none; border: 0; background: transparent; color: var(--color-accent-deep); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
 
 /* 筛选 chip 横滑 */
-.filters { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter); overflow-x: auto; scrollbar-width: none; }
-.filters::-webkit-scrollbar { display: none; }
-.filter { flex: none; display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 32px; padding: 0 var(--space-md); border-radius: var(--radius-pill); border: 1px solid transparent; background: var(--color-paper-3); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; }
-.filter.is-on { background: var(--color-soft-pink); border-color: var(--color-alert-strong); color: var(--color-alert-strong); font-weight: 600; }
-.filter--more { padding: 0 var(--space-sm); }
-.filter--more svg { width: 16px; height: 16px; }
 
 /* 商户卡 */
 .list { display: flex; flex-direction: column; gap: var(--space-sm); padding: 0 var(--page-gutter); }
@@ -159,25 +144,25 @@ body { background: var(--color-page-bg); }
 
 <main class="app">
   <header class="page-head page-head--soft">
-    <div class="search">
-      <button class="search__city" type="button" data-tip="城市选择在后续版本开放">
+    <div class="search-bar">
+      <button class="search-bar__city" type="button" data-tip="城市选择在后续版本开放">
         未知城市
         <svg class="icon" aria-hidden="true"><use href="#i-62"/></svg>
       </button>
-      <span class="search__divider"></span>
-      <svg class="search__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <input class="search__input" type="search" placeholder="请搜索商户姓名" aria-label="搜索商户姓名">
-      <button class="search__btn" type="button" data-tip="商户搜索在后续版本开放">搜索</button>
+      <span class="search-bar__divider"></span>
+      <svg class="search-bar__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <input class="search-bar__input" type="search" placeholder="请搜索商户姓名" aria-label="搜索商户姓名">
+      <button class="search-bar__btn" type="button" data-tip="商户搜索在后续版本开放">搜索</button>
     </div>
   </header>
 
-  <div class="filters" role="tablist" aria-label="商户筛选">
-    <button class="filter is-on" type="button" data-tip="当前选中：热门推荐">热门推荐</button>
-    <button class="filter" type="button" data-tip="调理筛选在后续版本开放">调理</button>
-    <button class="filter" type="button" data-tip="保健筛选在后续版本开放">保健</button>
-    <button class="filter" type="button" data-tip="免出行费筛选在后续版本开放">免出行费</button>
-    <button class="filter" type="button" data-tip="极速达筛选在后续版本开放">极速</button>
-    <button class="filter filter--more" type="button" aria-label="更多筛选" data-tip="更多筛选在后续版本开放">
+  <div class="chips chips--scroll" role="tablist" aria-label="商户筛选">
+    <button class="chip chip--lg is-on" type="button" data-tip="当前选中：热门推荐">热门推荐</button>
+    <button class="chip chip--lg" type="button" data-tip="调理筛选在后续版本开放">调理</button>
+    <button class="chip chip--lg" type="button" data-tip="保健筛选在后续版本开放">保健</button>
+    <button class="chip chip--lg" type="button" data-tip="免出行费筛选在后续版本开放">免出行费</button>
+    <button class="chip chip--lg" type="button" data-tip="极速达筛选在后续版本开放">极速</button>
+    <button class="chip chip--lg chip--more" type="button" aria-label="更多筛选" data-tip="更多筛选在后续版本开放">
       <svg class="icon" aria-hidden="true"><use href="#i-62"/></svg>
     </button>
   </div>

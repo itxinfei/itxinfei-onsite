@@ -28,7 +28,7 @@ body { background: var(--color-page-bg); }
 .hero { position: relative; padding: var(--space-md) var(--page-gutter) 0; background: linear-gradient(180deg, oklch(100% 0 0 / 0) 0%, oklch(100% 0 0 / 0.22) 100%), var(--color-accent-gradient); color: var(--color-ink-inverse); overflow: hidden; border-radius: 0 0 50% 50% / 0 0 9px 9px; }
 /* 复刻心飞真机：绿头顺序「品牌名 → 背书数据 → 金刚条」，真机首屏无城市行与搜索框。
    36 §1 三秒区（城市/搜索/消息/订单）在此折叠保留；恢复时删掉下面这行即可。 */
-.hero .top__bar.hero__aux, .hero .search.hero__aux { display: none; }
+.hero .top__bar.hero__aux, .hero .search-entry.hero__aux { display: none; }
 
 /* 真机绿头顶部为最深的纯翠绿 (36,194,114)，无径向白光；原 ::before 的 14% 白高光会
    把顶部抬亮、抹掉 L1 的纵向渐变，故移除。右下角 ::after 柔光保留（立绘区亮度过渡）。 */
@@ -47,9 +47,7 @@ body { background: var(--color-page-bg); }
 .top__actions .icon-btn { color: var(--color-ink-inverse); }
 
 /* 搜索框（压在绿头下缘） */
-.search { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--space-xs); margin: var(--space-sm) 0 0; padding: 0 var(--space-sm); min-height: var(--control-h); border-radius: var(--radius-pill); background: oklch(100% 0 0); color: var(--color-muted); text-decoration: none; font-size: var(--text-md); }
-.search svg { flex: none; color: var(--color-muted); }
-.search__near { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-accent-ink); font-weight: 600; font-size: var(--text-xs); }
+.hero .search-entry { position: relative; z-index: 1; margin: var(--space-sm) 0 0; }
 
 /* 品牌心智 + 数据背书（右侧给代言人立绘留位，文字区不越界）
    规格按 reference/screenshots/home.png 真机 1:1 对齐（1080→390px, 比例 0.3611）：
@@ -318,10 +316,10 @@ body { background: var(--color-page-bg); }
       </div>
     </div>
 
-    <a class="search hero__aux" href="#search">
+    <a class="search-entry hero__aux" href="#search">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span>搜索技师、肩颈推拿或商圈</span>
-      <span class="search__near">
+      <span class="search-entry__near">
         <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-65"/></svg>
         附近
       </span>

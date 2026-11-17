@@ -17,13 +17,10 @@ body { background: var(--color-page-bg); }
 
 /* ============ 顶栏：返回 + 搜索 + 筛选 ============ */
 
-.search-box {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-xs);
   min-height: 36px; padding: 0 var(--space-sm); border-radius: var(--radius-pill);
   background: var(--color-paper-3); color: var(--color-muted); text-decoration: none; font-size: var(--text-sm);
 }
-.search-box svg { flex: none; width: 16px; height: 16px; }
-.search-box__near { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-accent-ink); font-weight: 600; font-size: var(--text-xs); }
 
 .filter-btn { flex: none; position: relative; display: inline-flex; align-items: center; gap: var(--space-2xs); height: 34px; padding: 0 var(--space-sm); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 .filter-btn svg { width: 16px; height: 16px; }
@@ -194,10 +191,10 @@ body { background: var(--color-page-bg); }
     <button class="head-back" type="button" aria-label="返回" data-tip="返回上一页">
       <svg class="icon" aria-hidden="true"><use href="#i-40"/></svg>
     </button>
-    <a class="search-box" href="#search">
+    <a class="search-entry" href="#search">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span>搜索技师或商圈</span>
-      <span class="search-box__near">
+      <span class="search-entry__near">
         <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-65"/></svg>
         附近
       </span>

@@ -115,6 +115,27 @@ strong, b { font-weight: 600; }
 .stack--xs { gap: var(--space-xs); }
 .stack--sm { gap: var(--space-sm); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.chip--lg { min-height: var(--control-h-sm); padding: 0 var(--space-md); font-size: var(--text-sm); }
+.chip--more { padding: 0 var(--space-sm); }
+.chip--more svg { width: var(--icon-sm); height: var(--icon-sm); }
+.chips--scroll { flex-wrap: nowrap; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter); overflow-x: auto; scrollbar-width: none; }
+.chips--scroll::-webkit-scrollbar { display: none; }
+
+/* 页头搜索入口（首页 / 技师列表共用；2026-11-17 第 156 批唯一来源） */
+.search-entry { position: relative; display: flex; align-items: center; gap: var(--space-xs); min-height: var(--control-h); padding: 0 var(--space-sm); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-muted); text-decoration: none; font-size: var(--text-md); }
+.search-entry svg { flex: none; width: var(--icon-sm); height: var(--icon-sm); color: var(--color-muted); }
+.search-entry__near { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-accent-ink); font-weight: 600; font-size: var(--text-xs); }
+
+/* 顶部搜索表单（商户列表；同上） */
+.search-bar { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: 0 var(--page-gutter); border: 1.5px solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); }
+.search-bar__city { display: inline-flex; align-items: center; gap: var(--space-2xs); border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
+.search-bar__city svg { width: 12px; height: 12px; color: var(--color-muted); }
+.search-bar__divider { width: 1px; height: 20px; background: var(--color-rule); }
+.search-bar__icon { flex: none; width: 18px; height: 18px; color: var(--color-muted); }
+.search-bar__input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); }
+.search-bar__input::placeholder { color: var(--color-muted); }
+.search-bar__input:focus { outline: none; }
+.search-bar__btn { flex: none; border: 0; background: transparent; color: var(--color-accent-deep); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
 .center { text-align: center; }
 
 /* ============ 页面内容容器（.page-body）· 共享原语
@@ -450,11 +471,11 @@ strong, b { font-weight: 600; }
 .topbar__user::after { inset: -4px 0; }
 /* 扩展名单（第二批，a11y 全量扫描补充）：覆盖登录/商详/消息/列表页的小热区控件 */
 .service-card__book, .tt-back, .tt-search, .field__clear, .field__resend, .asset-more, .head-action,
-.head-demo, .gift__more, .search__city, .search__btn, .filter, .head-clear, .head-manage,
+.head-demo, .gift__more, .search-bar__city, .search-bar__btn, .head-clear, .head-manage,
 .news-link, .modal__close, .demo-btn { position: relative; }
 .service-card__book::after, .tt-back::after, .tt-search::after, .field__clear::after, .field__resend::after,
 .asset-more::after, .head-action::after, .head-demo::after, .gift__more::after,
-.search__city::after, .search__btn::after, .filter::after, .head-clear::after,
+.search-bar__city::after, .search-bar__btn::after, .head-clear::after,
 .head-manage::after, .news-link::after, .modal__close::after, .demo-btn::after,
 .tab-btn::after, .upload-tile__del::after, .hero__close::after, .hero__back::after,
 .hero__feed::after, .profile__fav::after, .agreement a::after, .agree a::after { content: ""; position: absolute; border-radius: inherit; }
@@ -469,8 +490,8 @@ strong, b { font-weight: 600; }
 .upload-tile__del::after { inset: -12px; }
 .head-demo::after, .head-clear::after { inset: -8px 0; }
 .gift__more::after { inset: -12px 0; }
-.search__city::after, .head-manage::after { inset: -10px 0; }
-.search__btn::after { inset: -10px -2px; }
+.search-bar__city::after, .head-manage::after { inset: -10px 0; }
+.search-bar__btn::after { inset: -10px -2px; }
 .filter::after { inset: -6px -1px; }
 .news-link::after { inset: -8px 0; }
 .modal__close::after { inset: -7px; }
@@ -480,10 +501,10 @@ strong, b { font-weight: 600; }
 .agreement a::after, .agree a::after { inset: -13px 0; }
 /* 扩展名单（第三批）：列表排序/排班/技师工作台/预约页承诺条款 */
 .stage__link, .sort-item, .month-bar__btn, .month-bar__today, .head-share,
-.profile__follow, .cta-btn, .search-box, .tt-header__filter, .tt-refresh,
+.profile__follow, .cta-btn, .search-entry, .tt-header__filter, .tt-refresh,
 .day-detail__edit, .tt-rest { position: relative; }
 .stage__link::after, .sort-item::after, .month-bar__btn::after, .month-bar__today::after,
-.head-share::after, .profile__follow::after, .cta-btn::after, .search-box::after,
+.head-share::after, .profile__follow::after, .cta-btn::after, .search-entry::after,
 .filter-btn::after, .tt-header__filter::after, .tt-refresh::after,
 .day-detail__edit::after, .tt-rest::after { content: ""; position: absolute; border-radius: inherit; }
 .stage__link::after { inset: -13px 0; }
@@ -492,7 +513,7 @@ strong, b { font-weight: 600; }
 .month-bar__today::after { inset: -7px 0; }
 .head-share::after { inset: -5px; }
 .profile__follow::after, .cta-btn::after { inset: -2px; }
-.search-box::after { inset: -2px 0; }
+.search-entry::after { inset: -2px 0; }
 .filter-btn::after { inset: -5px 0; }
 .tt-header__filter::after { inset: -6px; }
 .tt-refresh::after { inset: -5px 0; }

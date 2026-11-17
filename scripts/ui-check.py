@@ -254,7 +254,11 @@ SHARED_CLASSES = [
     "upload-", "upload-grid", "upload-grid--loose", "upload-tile", "upload-tile--add", "upload-tile__del",
     "upload-tile__img",
     # 第 153 批（技师端顶栏钮 / 登录输入框附属钮，外观已上移共享层）
-    "tt-action", "tt-rest", "tt-header__filter", "tt-refresh", "field__clear", "field__resend", "agreement", "agreement__check"
+    "tt-action", "tt-rest", "tt-header__filter", "tt-refresh", "field__clear", "field__resend", "agreement", "agreement__check",
+    # 组件化后漏登记（2026-11-17 第 155 批补齐，页面均已改用 marker 或共享层定义）
+    
+    # 第 155/156 批（商户筛选并入 .chip、C 端搜索拆 .search-entry / .search-bar）
+    "search-entry", "search-entry__near", "search-bar", "search-bar__city", "search-bar__divider", "search-bar__icon", "search-bar__input", "search-bar__btn", "chip--lg", "chip--more", "chips--scroll",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
@@ -840,7 +844,7 @@ def a11y() -> None:
     from playwright.sync_api import sync_playwright
 
     files = sorted(ROOT.glob("*.html"))
-    hit_ext = sorted({"head-back", "icon-btn", "star-btn", "chip", "tab-item", "btn",
+    hit_ext = sorted({"head-back", "icon-btn", "star-btn", "chip", "btn",
                       "coupon__use", "proj-row__cta", "merchant__action", "topbar__user", "proj-tab",
                       "service-card__book", "tt-back", "hero__close", "hero__back", "hero__feed",
                       "profile__fav", "field__clear", "field__resend", "asset-more", "head-action",
