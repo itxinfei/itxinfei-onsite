@@ -114,6 +114,7 @@ strong, b { font-weight: 600; }
 .row--sm { gap: var(--space-sm); }
 .stack--xs { gap: var(--space-xs); }
 .stack--sm { gap: var(--space-sm); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .center { text-align: center; }
 
 /* ============ 页面内容容器（.page-body）· 共享原语

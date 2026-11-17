@@ -95,6 +95,8 @@ node scripts/audit-prototype-layout.mjs docs/prototypes
 
 **2026-11-17 第 141 批（C 端补页新增，均已在 `app.css` 落地，页面直接复用）**：`.page-body`（内容区容器：纵向 + `--space-sm` 卡间距 + `--page-gutter` 页边距；`--flush` 顶贴页头 / `--tight` 底部接 `.submit-bar` 时收窄。**页面禁再自写容器类**）· `.sec-title`（内容区分组名）· `.list-group` / `.list-row`（设置、个人信息、地址簿、保单、费用明细共用；行最小高 `--control-h-lg` 46，行间 1px `--color-rule` 分隔；修饰 `--static` / `--alert`，子项 `__label` / `__value` / `__chevron`）· `.form-row`（`__label` / `__hint`）· `.radio`（`.is-on` 选中态）· `.result`（结果页：`__icon` 64 圆盘 + `--alert` / `--brand`、`__title`、`__desc`）· `.pay-amount`（金额大字 24·800·`--color-alert-cta`）· `.head-action`（页头右侧操作药丸：**2026-11-17 第 145 批统一为 74×32**——`min-width: 74px` 写在基类内、内容居中、`gap` 4、`--icon-md` 20px 图标 + 2 字文案，5 个实例（新增 / 清空 / 客服 ×2 / 保存）实测全为 74×32、右缘 564＝内容右缘；**必须有图标**，页面禁止给页头动作钮写 width / padding，禁止再造纯文本形态；**与 `c-mine` 竖排图标钮 `.head-icon-action` 是两种语义，后者留在该页，勿混用**）· 工具修饰 `.row--xs` / `.row--sm` / `.stack--xs` / `.stack--sm` / `.center`。命名避撞：金额类**不得**再用 `.amount`（`o-marketing` 已有同名自有类）、行类**不得**再用 `.set-row`（`t-mine` 已有同名自有类）。
 
+**2026-11-17 第 146 批（C 端补充页）**：`.chips`（标签组容器：`display:flex` + `flex-wrap:wrap` + `--space-xs` 间距，配合既有 `.chip` 用于搜索页最近搜索 / 热门搜索；**页面禁再自写 wrap 容器或 `flex-wrap`**）。本批其余部分零新增共享件（我的评价 / 我的收藏全部由 `.card` / `.list-group` / `.list-row` / `.tag` / `.rule` / `.page-body` 拼装；搜索页搜索框直接复用 `.input`，不另立搜索框组件）。
+
 `pc.css`：`.page-head`、`.kpi`、`.kpi-tape`（`--6` + 四档响应式）、`.table` / `.table-wrap`、`.panel` / `.panel__body` / `.panel-head`、`.toast`、`.topbar`、`.nav`、`.statebox`。
 
 新增组件前先在这里登记，避免第二个来源。
