@@ -77,8 +77,8 @@ body { background: var(--color-page-bg); }
 .stat-card__v--accent { color: var(--color-accent-ink); }
 
 /* 操作按钮 */
-.actions { display: flex; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-lg); }
-.actions .btn { flex: 1; min-height: 46px; font-size: var(--text-base); }
+.schedule-actions { display: flex; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-lg); }
+.schedule-actions .btn { flex: 1; min-height: var(--control-h-lg); font-size: var(--text-base); }
 
 </style>
 </head>
@@ -307,7 +307,7 @@ body { background: var(--color-page-bg); }
   </div>
 
   <!-- 操作按钮 -->
-  <div class="actions">
+  <div class="schedule-actions">
     <button class="btn btn--primary" type="button" data-tip="保存排班（POST /api/v1/therapist/schedule/batch-update）">保存排班</button>
     <button class="btn" type="button" data-tip="一键将本周排班复制到下周">继承下周</button>
     <button class="btn btn--quiet" type="button" data-tip="清空本周排班（需确认）">清空本周</button>

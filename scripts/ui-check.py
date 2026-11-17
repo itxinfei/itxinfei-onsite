@@ -304,6 +304,9 @@ SHARED_CLASSES = [
     # 第 176 批（技师端卡片块 / 操作日志行）
     "card-block", "card-block--raised", "card-block__head",
     "log-line", "log-text", "log-time",
+    # 第 177 批（P0 告警条 / 图表容器）
+    "p0", "p0__tag", "p0__tag-text", "p0__text", "p0__sla", "p0__fuse",
+    "chart", "chart--wide", "chart__axis",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，

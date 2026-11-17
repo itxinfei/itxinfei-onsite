@@ -15,18 +15,7 @@
  * states: full, loading, empty (队列清空), error (见 states.html) · 动效：仅悬停反馈，P0 点为静态实心，禁用 reduced-motion */
 
 /* signature: P0 watch strip */
-.p0 { position: sticky; top: var(--topbar); z-index: var(--z-sticky); display: flex; align-items: center; gap: var(--space-md); min-height: 48px; padding: var(--space-2xs) var(--space-lg); background: var(--color-alert-strong); color: var(--color-ink-inverse); }
-.p0__tag { display: flex; align-items: center; gap: var(--space-xs); flex: none; font-size: var(--text-sm); font-weight: 700; }
-.p0__tag-text { font: inherit; letter-spacing: 0; }
-.p0__tag i { width: 9px; height: 9px; border-radius: 50%; background: var(--color-ink-inverse); }
 @media (prefers-reduced-motion: reduce) { .p0__tag i { animation: none; } }
-.p0__text { display: flex; align-items: baseline; gap: var(--space-md); min-width: 0; font-size: var(--text-sm); color: color-mix(in oklab, var(--color-ink-inverse) 88%, transparent); }
-.p0__text b { font-weight: 600; color: var(--color-ink-inverse); }
-.p0__sla { margin-left: auto; display: flex; align-items: center; gap: var(--space-sm); flex: none; font-size: var(--text-xs); }
-.p0__fuse { display: flex; gap: var(--space-2xs); }
-.p0__fuse i { width: var(--space-lg); height: var(--space-tight); border-radius: 2px; background: color-mix(in oklab, var(--color-ink-inverse) 26%, transparent); }
-.p0__fuse i.is-on { background: var(--color-ink-inverse); }
-.p0__sla b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
 .btn--on-alert { flex: none; background: transparent; border-color: color-mix(in oklab, var(--color-ink-inverse) 55%, transparent); color: var(--color-ink-inverse); }
 .btn--on-alert:hover { background: color-mix(in oklab, var(--color-ink-inverse) 12%, transparent); border-color: var(--color-ink-inverse); }
 
@@ -34,10 +23,6 @@
 
 /* charts */
 .charts--ops { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: var(--space-md); margin-top: var(--space-md); }
-.chart { padding: var(--space-md) var(--space-lg) var(--space-lg); }
-.chart h2 { font-size: var(--text-md); font-weight: 600; }
-.chart svg { width: 100%; height: auto; margin-top: var(--space-xs); }
-.chart__axis { font-size: var(--text-xs); fill: var(--color-muted); }
 .donut { display: flex; align-items: center; gap: var(--space-lg); }
 .donut__chart { position: relative; flex: none; width: 148px; }
 .donut__chart svg { display: block; width: 148px; height: 148px; }
@@ -77,12 +62,8 @@
 @media (max-width: 1180px) {
   .charts--ops { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 900px) {
-  .p0__text { display: none; }
-}
+
 @media (max-width: 620px) {
-  .p0 { flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); padding-block: var(--space-xs); }
-  .p0__sla { margin-left: 0; }
   .donut { flex-direction: column; align-items: flex-start; }
 }
 
@@ -329,7 +310,7 @@
       </section>
 
       <div class="charts--ops">
-        <section class="panel chart" aria-labelledby="gmv-title">
+        <section class="panel chart chart--wide" aria-labelledby="gmv-title">
           <div class="panel-head">
             <h2 id="gmv-title">近 7 日 GMV 趋势</h2>
             <span>单位：元</span>
@@ -362,7 +343,7 @@
           </svg>
         </section>
 
-        <section class="panel chart" aria-labelledby="ticket-title">
+        <section class="panel chart chart--wide" aria-labelledby="ticket-title">
           <div class="panel-head">
             <h2 id="ticket-title">未结工单</h2>
             <span>16 件</span>

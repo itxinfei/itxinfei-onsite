@@ -21,11 +21,11 @@
 .login-title { margin-top: var(--space-lg); font-size: var(--text-2xl); font-weight: 600; }
 .login-sub { margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
 .login-form { margin-top: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-md); }
-.field { display: flex; flex-direction: column; gap: var(--space-2xs); }
-.field label { font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
-.field .input-wrap { position: relative; display: flex; align-items: center; }
-.field .input-wrap svg { position: absolute; left: var(--space-sm); color: var(--color-muted); pointer-events: none; }
-.field .input { padding-left: 40px; }
+.login-cell { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.login-cell label { font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
+.login-cell .input-wrap { position: relative; display: flex; align-items: center; }
+.login-cell .input-wrap svg { position: absolute; left: var(--space-sm); color: var(--color-muted); pointer-events: none; }
+.login-cell .input { padding-left: var(--control-h); }
 .login-actions { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-2xs); }
 .login-actions .remember { display: flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); color: var(--color-ink-2); cursor: pointer; }
 .login-actions a { margin-left: auto; font-size: var(--text-sm); color: var(--color-accent-deep); text-decoration: none; }
@@ -139,14 +139,14 @@
     <p class="login-sub">使用账号密码登录后台，管理订单、技师与经营数据</p>
 
     <form class="login-form" onsubmit="return false">
-      <div class="field">
+      <div class="login-cell">
         <label for="m-account">账号</label>
         <div class="input-wrap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           <input class="input" type="text" id="m-account" placeholder="手机号或商户账号" autocomplete="username">
         </div>
       </div>
-      <div class="field">
+      <div class="login-cell">
         <label for="m-password">密码</label>
         <div class="input-wrap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg>

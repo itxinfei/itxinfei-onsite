@@ -27,7 +27,7 @@ body { background: var(--color-login-bg); }
 .welcome__sub { font-size: var(--text-md); color: var(--color-accent-ink); opacity: 0.7; letter-spacing: 0.06em; }
 
 /* 按钮区 */
-.actions { display: flex; flex-direction: column; gap: var(--space-sm); padding: 0 var(--space-md) var(--space-sm); }
+.wechat-actions { display: flex; flex-direction: column; gap: var(--space-sm); padding: 0 var(--space-md) var(--space-sm); }
 .btn--block { width: 100%; min-height: 48px; padding: 0 var(--space-lg); font-weight: 600; }
 .btn--wechat { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); box-shadow: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5); }
 .btn--wechat:active { background: var(--color-accent-deep); }
@@ -141,7 +141,7 @@ body { background: var(--color-login-bg); }
     <p class="welcome__sub">上门推拿 · 康养调理</p>
   </div>
 
-  <div class="actions">
+  <div class="wechat-actions">
     <button class="btn btn--wechat btn--block" type="button" data-tip="微信一键登录：调起 wx.login 换取 token，授权失败自动降级到手机号登录" id="wechat-btn" disabled>
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 4C5.4 4 3 6.2 3 9.2c0 1.7.9 3.2 2.4 4.2L5 16l2.6-1.3c.8.2 1.6.3 2.5.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 14.8c0-2.4-2.2-4.3-5-4.3s-5 1.9-5 4.3 2.2 4.3 5 4.3c.7 0 1.4-.1 2-.3l2 1-.5-1.8c1.2-.8 2-2 2-3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.2" cy="9" r="0.9" fill="currentColor"/><circle cx="11.5" cy="9" r="0.9" fill="currentColor"/><circle cx="13.8" cy="14.8" r="0.9" fill="currentColor"/><circle cx="17.5" cy="14.8" r="0.9" fill="currentColor"/></svg>
       微信一键登录

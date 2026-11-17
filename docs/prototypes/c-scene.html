@@ -32,12 +32,12 @@ body { background: var(--color-page-bg); }
 /* 场景补充表单 */
 .scene-form { margin-top: var(--space-sm); }
 .scene-form[hidden] { display: none; }
-.field { margin-bottom: var(--space-md); }
+.form-block { margin-bottom: var(--space-md); }
 .field:last-child { margin-bottom: 0; }
 .field-label { display: flex; align-items: center; gap: var(--space-2xs); margin-bottom: var(--space-2xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
 .field-label .req { color: var(--color-alert); }
 .field-label .opt { margin-left: auto; font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); }
-.field .input { min-height: 40px; }
+.form-block .input { min-height: var(--control-h); }
 .scene-note { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-sm); background: var(--color-accent-soft-2); color: var(--color-accent-ink); }
 .scene-note svg { width: 20px; height: 20px; flex: none; margin-top: var(--space-3xs); }
 .scene-note p { font-size: var(--text-sm); line-height: 1.5; }
@@ -211,15 +211,15 @@ body { background: var(--color-page-bg); }
 
     <!-- 酒店上门（2） -->
     <div class="scene-form" data-form="2" hidden>
-      <div class="field">
+      <div class="form-block">
         <p class="field-label">酒店名称 <span class="req">*</span></p>
         <input class="input" type="text" placeholder="请输入酒店名称" aria-label="酒店名称">
       </div>
-      <div class="field">
+      <div class="form-block">
         <p class="field-label">房间号 <span class="req">*</span></p>
         <input class="input" type="text" placeholder="请输入房间号" aria-label="房间号">
       </div>
-      <div class="field">
+      <div class="form-block">
         <p class="field-label">入住时间 <span class="opt">选填</span></p>
         <input class="input" type="text" placeholder="如：18:00 后入住" aria-label="入住时间">
       </div>
@@ -227,11 +227,11 @@ body { background: var(--color-page-bg); }
 
     <!-- 写字楼（3） -->
     <div class="scene-form" data-form="3" hidden>
-      <div class="field">
+      <div class="form-block">
         <p class="field-label">公司名称 <span class="req">*</span></p>
         <input class="input" type="text" placeholder="请输入公司名称" aria-label="公司名称">
       </div>
-      <div class="field">
+      <div class="form-block">
         <p class="field-label">楼层 / 工号 <span class="req">*</span></p>
         <input class="input" type="text" placeholder="如：18 楼 · 工号 1024" aria-label="楼层工号">
       </div>
@@ -239,11 +239,11 @@ body { background: var(--color-page-bg); }
 
     <!-- 医院·康复（4） -->
     <div class="scene-form" data-form="4" hidden>
-      <div class="field">
+      <div class="form-block">
         <p class="field-label">科室 / 病区 <span class="req">*</span></p>
         <input class="input" type="text" placeholder="请输入科室或病区" aria-label="科室病区">
       </div>
-      <div class="field">
+      <div class="form-block">
         <p class="field-label">床号 <span class="opt">选填</span></p>
         <input class="input" type="text" placeholder="如有请填写床号" aria-label="床号">
       </div>
@@ -251,7 +251,7 @@ body { background: var(--color-page-bg); }
 
     <!-- 其他（5） -->
     <div class="scene-form" data-form="5" hidden>
-      <div class="field">
+      <div class="form-block">
         <p class="field-label">场景描述 <span class="req">*</span> <span class="opt">≤30 字</span></p>
         <textarea class="input" id="sceneDesc" placeholder="请简要描述服务场景" aria-label="场景描述"></textarea>
         <div class="scene-count" id="sceneCount">0 / 30 字</div>

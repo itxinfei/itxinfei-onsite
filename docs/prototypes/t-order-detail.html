@@ -47,7 +47,6 @@ body { background: var(--color-page-bg); }
 .tl__step { padding-top: var(--space-3xs); font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-xs); font-weight: 600; color: var(--color-muted); text-align: right; }
 
 /* 操作按钮区 */
-.actions { margin: var(--space-sm); padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
 .actions__group { display: flex; align-items: center; gap: var(--space-sm); }
 .actions__group + .actions__group { margin-top: var(--space-sm); }
 .actions__btn { flex: 1; min-height: 46px; border: 0; border-radius: var(--radius-pill); font: inherit; font-size: var(--text-base); font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: var(--space-xs); }
@@ -292,7 +291,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 操作按钮区（按演示态切换，对齐 25 §2 技师动作 + 31 §4 履约全流程） -->
-  <section class="actions" id="actionPanel" aria-label="履约操作">
+  <section class="card-block" id="actionPanel" aria-label="履约操作">
     <div class="actions__group" data-action="2">
       <button class="actions__btn actions__btn--primary" type="button" data-tip="确定已出发？出发后将实时向用户公开您的位置（二次确认后 2→3，GPS 上报 30s 高频 · POST /therapist/order/{orderNo}/depart）">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h12m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -347,7 +346,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 联系客户 / 取消订单 -->
-  <section class="actions" aria-label="其他操作">
+  <section class="card-block" aria-label="其他操作">
     <div class="actions__group">
       <button class="actions__btn actions__btn--ghost" type="button" data-tip="拉起虚拟号联系客户（中间号模式）">
         <svg class="icon" aria-hidden="true"><use href="#i-59"/></svg>
