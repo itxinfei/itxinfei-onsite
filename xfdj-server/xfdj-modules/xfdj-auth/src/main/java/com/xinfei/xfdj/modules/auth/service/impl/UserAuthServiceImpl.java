@@ -21,6 +21,7 @@ import com.xinfei.xfdj.modules.auth.service.UserAuthService;
 import com.xinfei.xfdj.modules.user.api.UserApi;
 import com.xinfei.xfdj.modules.user.api.dto.UserDTO;
 import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RAtomicLong;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
@@ -121,7 +122,7 @@ public class UserAuthServiceImpl implements UserAuthService {
         }
         // 校验通过：一次性删除验证码与失败计数
         codeBucket.delete();
-        redissonClient.getBucket(SMS_FAIL_KEY + mobile).delete();
+        redissonClient.getAtomicLong(SMS_FAIL_KEY + mobile).delete();
 
         UserDTO user = findByMobile(mobile);
         boolean isNew = false;
@@ -182,11 +183,11 @@ public class UserAuthServiceImpl implements UserAuthService {
     }
 
     private int incrFail(String mobile) {
-        RBucket<Integer> bucket = redissonClient.getBucket(SMS_FAIL_KEY + mobile);
-        Integer fail = bucket.get();
-        int next = (fail == null ? 0 : fail) + 1;
-        bucket.set(next, Duration.ofSeconds(SMS_CODE_TTL));
-        return next;
+        // 原子自增：RBucket get-then-set 在并发失败下会丢计数（M1 审查修复）
+        RAtomicLong atomic = redissonClient.getAtomicLong(SMS_FAIL_KEY + mobile);
+        long next = atomic.incrementAndGet();
+        atomic.expire(Duration.ofSeconds(SMS_CODE_TTL));
+        return (int) next;
     }
 
     private UserDTO buildUser(long id, String mobile, String openid, String nickname, String avatar) {

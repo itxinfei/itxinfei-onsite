@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.redisson.api.RAtomicLong;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
@@ -165,7 +166,7 @@ public class TherapistAuthServiceImpl implements TherapistAuthService {
                     "验证码错误，剩余 " + (SMS_MAX_FAIL - fail) + " 次");
         }
         codeBucket.delete();
-        redissonClient.getBucket(SMS_FAIL_KEY + mobile).delete();
+        redissonClient.getAtomicLong(SMS_FAIL_KEY + mobile).delete();
     }
 
     /**
@@ -186,11 +187,11 @@ public class TherapistAuthServiceImpl implements TherapistAuthService {
     }
 
     private int incrFail(String mobile) {
-        RBucket<Integer> bucket = redissonClient.getBucket(SMS_FAIL_KEY + mobile);
-        Integer fail = bucket.get();
-        int next = (fail == null ? 0 : fail) + 1;
-        bucket.set(next, Duration.ofSeconds(SMS_CODE_TTL));
-        return next;
+        // 原子自增：RBucket get-then-set 在并发失败下会丢计数（M1 审查修复）
+        RAtomicLong atomic = redissonClient.getAtomicLong(SMS_FAIL_KEY + mobile);
+        long next = atomic.incrementAndGet();
+        atomic.expire(Duration.ofSeconds(SMS_CODE_TTL));
+        return (int) next;
     }
 
     private String randomCode() {

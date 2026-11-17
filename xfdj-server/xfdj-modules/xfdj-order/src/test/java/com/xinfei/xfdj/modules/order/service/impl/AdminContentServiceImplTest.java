@@ -60,6 +60,7 @@ class AdminContentServiceImplTest {
     @Test
     void auditReviewHidesWhenVisibleFalse() {
         when(reviewMapper.selectById(1L)).thenReturn(new Review());
+        when(reviewMapper.update(any(), any())).thenReturn(1);
 
         service.auditReview(1L, new ReviewAuditReq(false));
 
@@ -72,12 +73,26 @@ class AdminContentServiceImplTest {
     @Test
     void auditReviewShowsWhenVisibleTrue() {
         when(reviewMapper.selectById(2L)).thenReturn(new Review());
+        when(reviewMapper.update(any(), any())).thenReturn(1);
 
         service.auditReview(2L, new ReviewAuditReq(true));
 
         ArgumentCaptor<Review> captor = ArgumentCaptor.forClass(Review.class);
         verify(reviewMapper).update(captor.capture(), any());
         assertThat(captor.getValue().getIsVisible()).isEqualTo(1);
+    }
+
+    /** 并发：is_visible 已被他人变更 → CAS 影响 0 行，抛状态冲突。 */
+    @Test
+    void auditReviewThrowsWhenConcurrentlyModified() {
+        Review review = new Review();
+        review.setIsVisible(1);
+        when(reviewMapper.selectById(3L)).thenReturn(review);
+        when(reviewMapper.update(any(), any())).thenReturn(0); // CAS 冲突
+
+        assertThatThrownBy(() -> service.auditReview(3L, new ReviewAuditReq(false)))
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("已变更");
     }
 
     /** 异常：评价不存在 → ParamException(10002) 兜底。 */
@@ -94,6 +109,7 @@ class AdminContentServiceImplTest {
     @Test
     void handleComplaintUpdatesStatusAndHandler() {
         when(reviewComplaintMapper.selectById(1L)).thenReturn(new ReviewComplaint());
+        when(reviewComplaintMapper.update(any(), any())).thenReturn(1);
 
         service.handleComplaint(1L, new ComplaintHandleReq(2, "已协商和解"), 9L);
 
@@ -104,6 +120,19 @@ class AdminContentServiceImplTest {
         assertThat(update.getHandlerId()).isEqualTo(9L);
         assertThat(update.getHandleResult()).isEqualTo("已协商和解");
         assertThat(update.getHandledAt()).isNotNull();
+    }
+
+    /** 并发：status 已被他人变更 → CAS 影响 0 行，抛状态冲突。 */
+    @Test
+    void handleComplaintThrowsWhenConcurrentlyModified() {
+        ReviewComplaint complaint = new ReviewComplaint();
+        complaint.setStatus(0);
+        when(reviewComplaintMapper.selectById(3L)).thenReturn(complaint);
+        when(reviewComplaintMapper.update(any(), any())).thenReturn(0); // CAS 冲突
+
+        assertThatThrownBy(() -> service.handleComplaint(3L, new ComplaintHandleReq(2, "x"), 9L))
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("已变更");
     }
 
     /** 异常：投诉单不存在 → ParamException(10002) 兜底。 */

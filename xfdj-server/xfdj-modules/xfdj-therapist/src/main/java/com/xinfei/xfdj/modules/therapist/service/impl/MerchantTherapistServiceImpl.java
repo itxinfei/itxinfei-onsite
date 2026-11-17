@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
 import com.xinfei.xfdj.modules.therapist.dto.MerchantTherapistResp;
@@ -78,8 +79,16 @@ public class MerchantTherapistServiceImpl implements MerchantTherapistService {
             throw new ParamException("驳回时审核备注必填");
         }
 
-        therapist.setStatus(Boolean.TRUE.equals(req.approved()) ? 1 : 3);
-        therapistMapper.updateById(therapist);
+        // CAS：WHERE status=0 防并发重复审核（M1 审查修复）
+        int targetStatus = Boolean.TRUE.equals(req.approved()) ? 1 : 3;
+        Therapist update = new Therapist();
+        update.setStatus(targetStatus);
+        int rows = therapistMapper.update(update, new LambdaUpdateWrapper<Therapist>()
+                .eq(Therapist::getId, therapistId)
+                .eq(Therapist::getStatus, 0));
+        if (rows != 1) {
+            throw new ParamException("技师状态已变更，请刷新后重试: " + therapistId);
+        }
 
         log.info("技师审核完成 merchantId={} therapistId={} approved={} remark={}",
                 merchantId, therapistId, req.approved(), req.auditRemark());

@@ -61,6 +61,9 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     /** 标准时长折扣系数（25 §4：实际时长 ≥ 标准×0.8）。 */
     private static final double DURATION_DISCOUNT = 0.8;
 
+    /** 验收超时阈值（小时，25 §2.1：服务结束 24h 未确认默认通过）。 */
+    private static final int CONFIRM_TIMEOUT_HOURS = 24;
+
     private final OrderMapper orderMapper;
     private final OrderItemMapper orderItemMapper;
     private final OrderTrackMapper trackMapper;
@@ -156,6 +159,31 @@ public class FulfillmentServiceImpl implements FulfillmentService {
         update.setConfirmEndTime(now);
         update.setCompleteTime(now);
         orderMapper.updateById(update);
+    }
+
+    @Override
+    public int autoConfirmTimeout() {
+        LocalDateTime threshold = LocalDateTime.now().minusHours(CONFIRM_TIMEOUT_HOURS);
+        List<Order> pending = orderMapper.selectList(new LambdaQueryWrapper<Order>()
+                .eq(Order::getStatus, 6)
+                .lt(Order::getFulfillTime, threshold));
+        int count = 0;
+        for (Order order : pending) {
+            try {
+                stateMachine.fire(order.getOrderNo(), OrderEvent.CONFIRM_TIMEOUT,
+                        OperatorType.SYSTEM, 0L, "验收超时" + CONFIRM_TIMEOUT_HOURS + "h默认通过");
+                Order update = new Order();
+                update.setId(order.getId());
+                update.setConfirmStatus(3);
+                update.setCompleteTime(LocalDateTime.now());
+                orderMapper.updateById(update);
+                count++;
+            } catch (Exception e) {
+                // CAS 冲突=用户已确认，属正常；其余异常单单兜底不阻断批量
+                log.warn("验收超时兜底失败 orderNo={}: {}", order.getOrderNo(), e.getMessage());
+            }
+        }
+        return count;
     }
 
     /** 内部轨迹查询（仅 trackForUser/trackForMerchant 归属校验后调用，无独立入口）。 */

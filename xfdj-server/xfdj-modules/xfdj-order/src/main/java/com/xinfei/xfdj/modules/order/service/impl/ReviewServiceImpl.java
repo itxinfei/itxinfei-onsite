@@ -74,6 +74,12 @@ public class ReviewServiceImpl implements ReviewService {
     /** feed 默认头像占位（不露评价者真实头像，PIPL 19 §数据分级；前端按 UI 规范展示默认图）。 */
     private static final String DEFAULT_AVATAR = "";
 
+    /** 评价超时阈值（小时，25 §2.1：完成 48h 未评价默认五星好评）。 */
+    private static final int REVIEW_TIMEOUT_HOURS = 48;
+
+    /** 超时默认评价文案。 */
+    private static final String AUTO_REVIEW_CONTENT = "服务很满意，系统默认好评。";
+
     private final ReviewMapper reviewMapper;
     private final OrderMapper orderMapper;
     private final OrderStateMachine stateMachine;
@@ -348,6 +354,49 @@ public class ReviewServiceImpl implements ReviewService {
                 .map(this::toTherapistReviewResp)
                 .toList();
         return PageResult.of(result.getTotal(), page, pageSize, list);
+    }
+
+    @Override
+    public int autoReviewTimeout() {
+        LocalDateTime threshold = LocalDateTime.now().minusHours(REVIEW_TIMEOUT_HOURS);
+        List<Order> completed = orderMapper.selectList(new LambdaQueryWrapper<Order>()
+                .eq(Order::getStatus, OrderStatus.COMPLETED.getValue())
+                .lt(Order::getCompleteTime, threshold));
+        int count = 0;
+        for (Order order : completed) {
+            try {
+                // 已有评价则跳过（uk_order 唯一键双保险）
+                long exists = reviewMapper.selectCount(new LambdaQueryWrapper<Review>()
+                        .eq(Review::getOrderId, order.getId()));
+                if (exists > 0) {
+                    continue;
+                }
+                // fire AUTO_REVIEW_TIMEOUT 7→7 自环（写 order_status_log 留痕）
+                stateMachine.fire(order.getOrderNo(), OrderEvent.AUTO_REVIEW_TIMEOUT,
+                        OperatorType.SYSTEM, 0L, "评价超时" + REVIEW_TIMEOUT_HOURS + "h默认五星好评");
+                // 落库默认五星评价
+                Review review = new Review();
+                review.setOrderId(order.getId());
+                review.setUserId(order.getUserId());
+                review.setTherapistId(order.getTherapistId());
+                review.setOverallRating(5);
+                review.setSkillRating(5);
+                review.setServiceRating(5);
+                review.setPunctualRating(5);
+                review.setContent(AUTO_REVIEW_CONTENT);
+                review.setIsAnonymous(1);
+                review.setIsVisible(1);
+                reviewMapper.insert(review);
+                // 增量更新技师综合评分
+                if (order.getTherapistId() != null) {
+                    therapistApi.updateRating(order.getTherapistId(), 5);
+                }
+                count++;
+            } catch (Exception e) {
+                log.warn("评价超时兜底失败 orderNo={}: {}", order.getOrderNo(), e.getMessage());
+            }
+        }
+        return count;
     }
 
     /**

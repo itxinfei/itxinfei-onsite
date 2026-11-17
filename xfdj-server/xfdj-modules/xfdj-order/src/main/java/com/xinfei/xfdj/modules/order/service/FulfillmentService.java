@@ -104,4 +104,15 @@ public interface FulfillmentService {
      * @return 轨迹点列表（按时间升序）
      */
     List<TrackPointResp> trackForMerchant(Long merchantId, String orderNo);
+
+    /**
+     * 验收超时兜底（25 §2.1 CONFIRM_TIMEOUT：6→7 默认通过）。
+     *
+     * <p>巡检 status=6 且服务结束时间（fulfill_time）超过 24h 的订单，
+     * 逐单 fire CONFIRM_TIMEOUT + confirm_status=3 + complete_time=now。
+     * 单单失败不阻断批量（CAS 冲突=用户已确认，属正常）。
+     *
+     * @return 本轮超时通过订单数
+     */
+    int autoConfirmTimeout();
 }

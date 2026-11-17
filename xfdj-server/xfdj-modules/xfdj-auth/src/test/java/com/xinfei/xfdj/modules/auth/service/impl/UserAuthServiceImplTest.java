@@ -20,6 +20,7 @@ import java.time.Duration;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.redisson.api.RAtomicLong;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
 
@@ -99,17 +100,18 @@ class UserAuthServiceImplTest {
         RBucket<String> codeBucket = mock(RBucket.class);
         doReturn(codeBucket).when(redissonClient).getBucket("xfdj:sms:code:" + MOBILE);
         when(codeBucket.get()).thenReturn("123456");
-        RBucket<Integer> failBucket = mock(RBucket.class);
-        doReturn(failBucket).when(redissonClient).getBucket("xfdj:sms:fail:" + MOBILE);
-        when(failBucket.get()).thenReturn(null); // 首次失败
+        RAtomicLong failAtomic = mock(RAtomicLong.class);
+        doReturn(failAtomic).when(redissonClient).getAtomicLong("xfdj:sms:fail:" + MOBILE);
+        when(failAtomic.incrementAndGet()).thenReturn(1L); // 首次失败
 
         assertThatThrownBy(() -> service.mobileLogin(new MobileLoginReq(MOBILE, "000000")))
                 .isInstanceOf(BusinessException.class)
                 .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
                         .isEqualTo(UserAuthErrorCode.SMS_CODE_ERROR))
                 .hasMessageContaining("剩余 4 次");
-        // 失败计数写入 Redis
-        verify(failBucket).set(eq(1), eq(Duration.ofSeconds(300)));
+        // 失败计数原子自增并刷新 TTL
+        verify(failAtomic).incrementAndGet();
+        verify(failAtomic).expire(eq(Duration.ofSeconds(300)));
         // 未达上限不删验证码
         verify(codeBucket, never()).delete();
     }
@@ -119,9 +121,9 @@ class UserAuthServiceImplTest {
         RBucket<String> codeBucket = mock(RBucket.class);
         doReturn(codeBucket).when(redissonClient).getBucket("xfdj:sms:code:" + MOBILE);
         when(codeBucket.get()).thenReturn("123456");
-        RBucket<Integer> failBucket = mock(RBucket.class);
-        doReturn(failBucket).when(redissonClient).getBucket("xfdj:sms:fail:" + MOBILE);
-        when(failBucket.get()).thenReturn(4); // 第 5 次失败触发作废
+        RAtomicLong failAtomic = mock(RAtomicLong.class);
+        doReturn(failAtomic).when(redissonClient).getAtomicLong("xfdj:sms:fail:" + MOBILE);
+        when(failAtomic.incrementAndGet()).thenReturn(5L); // 第 5 次失败触发作废
 
         assertThatThrownBy(() -> service.mobileLogin(new MobileLoginReq(MOBILE, "000000")))
                 .isInstanceOf(BusinessException.class);

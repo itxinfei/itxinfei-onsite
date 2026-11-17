@@ -78,20 +78,24 @@ public class MerchantFinanceServiceImpl implements MerchantFinanceService {
 
     @Override
     public List<MerchantSettlementResp> settlements(Long merchantId) {
-        // 1. 取商户全部订单（order_no → order 映射）
+        // 1. 取商户近期订单（order_no → order 映射；LIMIT 500 防大结果集，M1 审查修复）
         List<Order> orders = orderMapper.selectList(
-                new LambdaQueryWrapper<Order>().eq(Order::getMerchantId, merchantId));
+                new LambdaQueryWrapper<Order>()
+                        .eq(Order::getMerchantId, merchantId)
+                        .orderByDesc(Order::getCreatedAt)
+                        .last("LIMIT 500"));
         if (orders.isEmpty()) {
             return List.of();
         }
         Map<String, Order> orderByNo = orders.stream()
                 .collect(Collectors.toMap(Order::getOrderNo, o -> o));
 
-        // 2. 按 order_no 批量查 split_record
+        // 2. 按 order_no 批量查 split_record（LIMIT 500 防大结果集）
         List<SplitRecord> splits = splitRecordMapper.selectList(
                 new LambdaQueryWrapper<SplitRecord>()
                         .in(SplitRecord::getOrderNo, orderByNo.keySet())
-                        .orderByDesc(SplitRecord::getCreatedAt));
+                        .orderByDesc(SplitRecord::getCreatedAt)
+                        .last("LIMIT 500"));
         if (splits.isEmpty()) {
             return List.of();
         }
@@ -99,7 +103,9 @@ public class MerchantFinanceServiceImpl implements MerchantFinanceService {
         // 3. 批量查 order_item 回填 serviceName
         Set<Long> orderIds = orders.stream().map(Order::getId).collect(Collectors.toSet());
         Map<Long, String> serviceNameByOrderId = orderItemMapper.selectList(
-                        new LambdaQueryWrapper<OrderItem>().in(OrderItem::getOrderId, orderIds))
+                        new LambdaQueryWrapper<OrderItem>()
+                                .in(OrderItem::getOrderId, orderIds)
+                                .last("LIMIT 500"))
                 .stream()
                 .collect(Collectors.toMap(OrderItem::getOrderId,
                         oi -> oi.getServiceName() == null ? "" : oi.getServiceName(),
@@ -126,7 +132,7 @@ public class MerchantFinanceServiceImpl implements MerchantFinanceService {
 
     @Override
     public List<MerchantFinanceEntryResp> entries(Long merchantId) {
-        // M1 从 order 投影：已完成→收入 / 已退款→退款
+        // M1 从 order 投影：已完成→收入 / 已退款→退款（LIMIT 500 防大结果集，M1 审查修复）
         List<Order> orders = orderMapper.selectList(
                 new LambdaQueryWrapper<Order>()
                         .eq(Order::getMerchantId, merchantId)
@@ -135,7 +141,8 @@ public class MerchantFinanceServiceImpl implements MerchantFinanceService {
                                 OrderStatus.SPLIT_PENDING.getValue(),
                                 OrderStatus.REFUNDED.getValue(),
                                 OrderStatus.SPLIT_DONE.getValue()))
-                        .orderByDesc(Order::getCreatedAt));
+                        .orderByDesc(Order::getCreatedAt)
+                        .last("LIMIT 500"));
 
         List<MerchantFinanceEntryResp> result = new ArrayList<>();
         for (Order order : orders) {
@@ -178,23 +185,14 @@ public class MerchantFinanceServiceImpl implements MerchantFinanceService {
 
     // ==================== 内部方法 ====================
 
-    /** 已结算金额=sum(merchant_amount) where is_split_done=2 且订单归属本商户。 */
+    /**
+     * 已结算金额=sum(merchant_amount) where is_split_done=2 且订单归属本商户。
+     *
+     * <p>DB 侧聚合（{@link SplitRecordMapper#sumMerchantSettledAmount}），
+     * 替代原 Java 全量拉取求和——金额正确且防大结果集（M1 审查修复）。
+     */
     private long sumSettledMerchantAmount(Long merchantId) {
-        List<Order> orders = orderMapper.selectList(
-                new LambdaQueryWrapper<Order>()
-                        .eq(Order::getMerchantId, merchantId)
-                        .select(Order::getOrderNo));
-        if (orders.isEmpty()) {
-            return 0L;
-        }
-        Set<String> orderNos = orders.stream().map(Order::getOrderNo).collect(Collectors.toSet());
-        List<SplitRecord> splits = splitRecordMapper.selectList(
-                new LambdaQueryWrapper<SplitRecord>()
-                        .in(SplitRecord::getOrderNo, orderNos)
-                        .eq(SplitRecord::getIsSplitDone, 2));
-        return splits.stream()
-                .mapToLong(s -> s.getMerchantAmount() == null ? 0L : s.getMerchantAmount())
-                .sum();
+        return splitRecordMapper.sumMerchantSettledAmount(merchantId);
     }
 
     /** 聚合结果数值化（覆盖 Long / BigDecimal / Integer）。 */

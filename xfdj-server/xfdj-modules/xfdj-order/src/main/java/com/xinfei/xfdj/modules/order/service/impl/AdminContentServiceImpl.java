@@ -73,9 +73,20 @@ public class AdminContentServiceImpl implements AdminContentService {
         if (review == null) {
             throw new ParamException("评价不存在: " + id);
         }
+        int targetVisible = Boolean.TRUE.equals(req.visible()) ? 1 : 0;
         Review update = new Review();
-        update.setIsVisible(Boolean.TRUE.equals(req.visible()) ? 1 : 0);
-        reviewMapper.update(update, new LambdaUpdateWrapper<Review>().eq(Review::getId, id));
+        update.setIsVisible(targetVisible);
+        // CAS：仅当 is_visible 仍为读取时的值才更新，防并发重复审核（M1 审查修复）
+        LambdaUpdateWrapper<Review> wrapper = new LambdaUpdateWrapper<Review>().eq(Review::getId, id);
+        if (review.getIsVisible() == null) {
+            wrapper.isNull(Review::getIsVisible);
+        } else {
+            wrapper.eq(Review::getIsVisible, review.getIsVisible());
+        }
+        int rows = reviewMapper.update(update, wrapper);
+        if (rows != 1) {
+            throw new ParamException("评价可见状态已变更，请刷新后重试: " + id);
+        }
     }
 
     @Override
@@ -111,7 +122,17 @@ public class AdminContentServiceImpl implements AdminContentService {
         update.setHandlerId(adminId);
         update.setHandleResult(req.handleResult());
         update.setHandledAt(LocalDateTime.now());
-        reviewComplaintMapper.update(update,
-                new LambdaUpdateWrapper<ReviewComplaint>().eq(ReviewComplaint::getId, id));
+        // CAS：仅当 status 仍为读取时的值才更新，防并发重复处理（M1 审查修复）
+        LambdaUpdateWrapper<ReviewComplaint> wrapper =
+                new LambdaUpdateWrapper<ReviewComplaint>().eq(ReviewComplaint::getId, id);
+        if (complaint.getStatus() == null) {
+            wrapper.isNull(ReviewComplaint::getStatus);
+        } else {
+            wrapper.eq(ReviewComplaint::getStatus, complaint.getStatus());
+        }
+        int rows = reviewComplaintMapper.update(update, wrapper);
+        if (rows != 1) {
+            throw new ParamException("投诉工单状态已变更，请刷新后重试: " + id);
+        }
     }
 }

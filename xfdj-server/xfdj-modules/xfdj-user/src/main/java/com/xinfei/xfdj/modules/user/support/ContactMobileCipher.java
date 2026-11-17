@@ -18,6 +18,8 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * 联系人手机号 AES-256-GCM 加密器（08 §5.28「手机号 AES-256+KMS 加密存储」）。
  *
@@ -31,6 +33,7 @@ import org.springframework.stereotype.Component;
  * @author xfdj
  * @since 1.0.0
  */
+@Slf4j
 @Component
 public class ContactMobileCipher {
 
@@ -93,6 +96,7 @@ public class ContactMobileCipher {
             return key;
         }
         // dev 兜底：种子 SHA-256 派生 256bit（非真实凭据，M2 接 KMS 移除）
+        log.warn("[ContactMobileCipher] 环境变量 {} 未配置，使用 dev 兜底种子派生密钥（仅本地开发，M2 接 KMS 移除）", KEY_ENV);
         try {
             return MessageDigest.getInstance("SHA-256").digest(DEV_SEED.getBytes(StandardCharsets.UTF_8));
         } catch (Exception e) {

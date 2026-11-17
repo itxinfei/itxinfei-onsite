@@ -104,11 +104,12 @@ class MerchantTherapistServiceImplTest {
     void auditApproveSetsStatusOnDuty() {
         when(therapistMapper.selectById(THERAPIST_A))
                 .thenReturn(pendingTherapist(MERCHANT_A));
+        when(therapistMapper.update(any(), any())).thenReturn(1);
 
         service.audit(MERCHANT_A, THERAPIST_A, new TherapistAuditReq(true, null));
 
         ArgumentCaptor<Therapist> captor = ArgumentCaptor.forClass(Therapist.class);
-        verify(therapistMapper).updateById(captor.capture());
+        verify(therapistMapper).update(captor.capture(), any());
         assertThat(captor.getValue().getStatus()).isEqualTo(1);
     }
 
@@ -116,13 +117,27 @@ class MerchantTherapistServiceImplTest {
     void auditRejectSetsStatusOffline() {
         when(therapistMapper.selectById(THERAPIST_A))
                 .thenReturn(pendingTherapist(MERCHANT_A));
+        when(therapistMapper.update(any(), any())).thenReturn(1);
 
         service.audit(MERCHANT_A, THERAPIST_A,
                 new TherapistAuditReq(false, "资料不全"));
 
         ArgumentCaptor<Therapist> captor = ArgumentCaptor.forClass(Therapist.class);
-        verify(therapistMapper).updateById(captor.capture());
+        verify(therapistMapper).update(captor.capture(), any());
         assertThat(captor.getValue().getStatus()).isEqualTo(3);
+    }
+
+    /** 并发：status 已被他人变更 → CAS 影响 0 行，抛状态冲突。 */
+    @Test
+    void auditThrowsWhenConcurrentlyModified() {
+        when(therapistMapper.selectById(THERAPIST_A))
+                .thenReturn(pendingTherapist(MERCHANT_A));
+        when(therapistMapper.update(any(), any())).thenReturn(0); // CAS 冲突
+
+        assertThatThrownBy(() -> service.audit(MERCHANT_A, THERAPIST_A,
+                new TherapistAuditReq(true, null)))
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("已变更");
     }
 
     @Test

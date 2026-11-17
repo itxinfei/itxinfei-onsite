@@ -91,4 +91,15 @@ public interface ReviewService {
      * @return 分页评价列表
      */
     PageResult<TherapistReviewResp> listByTherapist(Long therapistId, int page, int pageSize);
+
+    /**
+     * 评价超时兜底（25 §2.1 AUTO_REVIEW_TIMEOUT：7→7 默认五星好评）。
+     *
+     * <p>巡检 status=7 且完成时间（complete_time）超过 48h 且无评价的订单，
+     * 逐单 fire AUTO_REVIEW_TIMEOUT 自环 + insert 默认五星评价 + 更新技师评分。
+     * 单单失败不阻断批量。
+     *
+     * @return 本轮超时默认评价订单数
+     */
+    int autoReviewTimeout();
 }
