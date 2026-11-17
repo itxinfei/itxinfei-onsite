@@ -72,13 +72,7 @@
 .dispatch__note { margin-top: var(--space-xs); font-size: var(--text-2xs); color: var(--color-muted); }
 .dispatch .btn { width: 100%; margin-top: var(--space-sm); }
 
-.feed { padding: var(--space-md) var(--space-lg); }
-.feed__row { display: flex; gap: var(--space-xs); padding: var(--space-xs) 0; border-top: 1px solid var(--color-rule); font-size: var(--text-xs); }
-.feed__row:first-of-type { border-top: 0; }
-.feed__time { flex: none; width: 42px; font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--color-muted); }
-.feed__text { color: var(--color-ink-2); }
-.feed__text b { color: var(--color-ink); font-weight: 600; }
-.feed__text .tag { margin-right: var(--space-2xs); }
+.log-panel { padding: var(--space-md) var(--space-lg); }
 
 @media (max-width: 1180px) {
   .charts--ops { grid-template-columns: minmax(0, 1fr); }
@@ -488,11 +482,11 @@
               <h2 id="feed-title" style="font-size: var(--text-md)">实时消息</h2>
               <span>30 秒刷新</span>
             </div>
-            <div class="feed__row"><span class="feed__time">14:35</span><span class="feed__text"><span class="tag tag--alert">升级</span>工单 <b>#7721</b> 已推送值班主管</span></div>
-            <div class="feed__row"><span class="feed__time">14:32</span><span class="feed__text"><span class="tag tag--alert">P0</span>报警触发，订单 <b>#10042</b></span></div>
-            <div class="feed__row"><span class="feed__time">14:28</span><span class="feed__text">商户 <b>XX 推拿馆</b> 提交入驻审核</span></div>
-            <div class="feed__row"><span class="feed__time">14:15</span><span class="feed__text">分账批次 <b>#1109-02</b> 成功，238 单</span></div>
-            <div class="feed__row"><span class="feed__time">14:02</span><span class="feed__text">风控规则 <b>#12</b> 更新上线</span></div>
+            <div class="log-line"><span class="log-time">14:35</span><span class="log-text"><span class="tag tag--alert">升级</span>工单 <b>#7721</b> 已推送值班主管</span></div>
+            <div class="log-line"><span class="log-time">14:32</span><span class="log-text"><span class="tag tag--alert">P0</span>报警触发，订单 <b>#10042</b></span></div>
+            <div class="log-line"><span class="log-time">14:28</span><span class="log-text">商户 <b>XX 推拿馆</b> 提交入驻审核</span></div>
+            <div class="log-line"><span class="log-time">14:15</span><span class="log-text">分账批次 <b>#1109-02</b> 成功，238 单</span></div>
+            <div class="log-line"><span class="log-time">14:02</span><span class="log-text">风控规则 <b>#12</b> 更新上线</span></div>
           </section>
         </div>
       </div>

@@ -48,7 +48,6 @@ body { background: var(--color-page-bg); }
 .commission__note { margin-top: var(--space-sm); line-height: var(--leading-body); }
 
 /* 今日收入流水 */
-.flow { margin: var(--space-sm); padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
 .flow__head { display: flex; align-items: baseline; gap: var(--space-xs); }
 .flow__head h2 { font-size: var(--text-lg); font-weight: 700; }
 .flow__head span { font-size: var(--text-xs); color: var(--color-muted); }
@@ -57,8 +56,8 @@ body { background: var(--color-page-bg); }
 
 .flow__list { display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-md); }
 .flow__date { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-xs); font-weight: 600; color: var(--color-muted); padding: var(--space-xs) 0; }
-.flow__row { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-rule); }
-.flow__row:last-child { border-bottom: 0; }
+.card-block__row { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-rule); }
+.card-block__row:last-child { border-bottom: 0; }
 .flow__icon { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .flow__icon svg { width: 18px; height: 18px; }
 .flow__icon--deduct { background: var(--color-alert-soft); color: var(--color-alert-text); }
@@ -235,7 +234,7 @@ body { background: var(--color-page-bg); }
   </section>
 
   <!-- 今日收入流水 -->
-  <section class="flow" aria-labelledby="flow-title">
+  <section class="card-block" aria-labelledby="flow-title">
     <div class="flow__head">
       <h2 id="flow-title">今日收入</h2>
       <span>11 月 15 日</span>
@@ -244,7 +243,7 @@ body { background: var(--color-page-bg); }
     </div>
     <div class="flow__list">
       <p class="flow__date">2026-11-15 周日</p>
-      <div class="flow__row">
+      <div class="card-block__row">
         <span class="flow__icon" aria-hidden="true">
           <svg class="icon"><use href="#i-47"/></svg>
         </span>
@@ -254,7 +253,7 @@ body { background: var(--color-page-bg); }
         </div>
         <span class="flow__amount flow__amount--plus">+¥216</span>
       </div>
-      <div class="flow__row">
+      <div class="card-block__row">
         <span class="flow__icon" aria-hidden="true">
           <svg class="icon"><use href="#i-47"/></svg>
         </span>
@@ -266,7 +265,7 @@ body { background: var(--color-page-bg); }
       </div>
 
       <p class="flow__date">2026-11-14 周六</p>
-      <div class="flow__row">
+      <div class="card-block__row">
         <span class="flow__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 4 21 19H3L12 4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1" fill="currentColor"/></svg>
         </span>
@@ -276,7 +275,7 @@ body { background: var(--color-page-bg); }
         </div>
         <span class="flow__amount flow__amount--minus">−¥50</span>
       </div>
-      <div class="flow__row">
+      <div class="card-block__row">
         <span class="flow__icon" aria-hidden="true">
           <svg class="icon"><use href="#i-47"/></svg>
         </span>
@@ -286,7 +285,7 @@ body { background: var(--color-page-bg); }
         </div>
         <span class="flow__amount flow__amount--plus">+¥168</span>
       </div>
-      <div class="flow__row">
+      <div class="card-block__row">
         <span class="flow__icon" aria-hidden="true">
           <svg class="icon"><use href="#i-63"/></svg>
         </span>
@@ -296,7 +295,7 @@ body { background: var(--color-page-bg); }
         </div>
         <span class="flow__amount flow__amount--plus">+¥80</span>
       </div>
-      <div class="flow__row">
+      <div class="card-block__row">
         <span class="flow__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
@@ -306,7 +305,7 @@ body { background: var(--color-page-bg); }
         </div>
         <span class="flow__amount flow__amount--plus">+¥10</span>
       </div>
-      <div class="flow__row">
+      <div class="card-block__row">
         <span class="flow__icon" aria-hidden="true">
           <svg class="icon"><use href="#i-63"/></svg>
         </span>

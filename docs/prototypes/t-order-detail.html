@@ -20,12 +20,6 @@ body { background: var(--color-page-bg); }
 .tt-header__status i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
 
 /* 订单信息卡 */
-.sheet { margin: var(--space-sm); padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
-.sheet + .sheet { margin-top: var(--space-sm); }
-.sheet__head { display: flex; align-items: baseline; gap: var(--space-xs); }
-.sheet__head h2 { font-size: var(--text-lg); font-weight: 700; }
-.sheet__head span { font-size: var(--text-xs); color: var(--color-muted); }
-.sheet__head .spacer { flex: 1; }
 
 .order-proj { margin-top: var(--space-sm); display: flex; align-items: flex-start; gap: var(--space-sm); }
 .order-proj__cover { flex: none; width: 60px; height: 60px; border-radius: var(--radius-sm); background: var(--color-cover); display: grid; place-items: center; color: var(--color-ink-inverse); }
@@ -195,8 +189,8 @@ body { background: var(--color-page-bg); }
   </div>
 
   <!-- 订单信息卡 -->
-  <section class="sheet" aria-labelledby="proj-title">
-    <div class="sheet__head">
+  <section class="card-block" aria-labelledby="proj-title">
+    <div class="card-block__head">
       <h2 id="proj-title">服务信息</h2>
       <span>全身推拿 90 min</span>
     </div>
@@ -248,8 +242,8 @@ body { background: var(--color-page-bg); }
   </div>
 
   <!-- 流程时间轴 -->
-  <section class="sheet" aria-labelledby="tl-title">
-    <div class="sheet__head">
+  <section class="card-block" aria-labelledby="tl-title">
+    <div class="card-block__head">
       <h2 id="tl-title">履约流程</h2>
       <span id="tlHead">当前：出发</span>
     </div>

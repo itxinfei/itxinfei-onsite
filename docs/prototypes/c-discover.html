@@ -24,7 +24,7 @@ body { background: var(--color-page-bg); }
 .cat-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--space-xs); border-radius: var(--radius-pill); background: var(--color-accent-mid); z-index: -1; }
 
 /* 双列瀑布流 */
-.feed { columns: 2; column-gap: var(--space-sm); padding: 0 var(--space-sm); }
+.masonry { columns: 2; column-gap: var(--space-sm); padding: 0 var(--space-sm); }
 .card--feed { break-inside: avoid; margin-bottom: var(--space-sm); overflow: hidden; }
 /* 六卡等宽等高：封面统一引用原型现有几何令牌 --geo-discover-cover（175px），标题固定两行高、作者行固定高，消除一行标题 / 不同封面造成的塌高 */
 .card__cover { position: relative; width: 100%; height: var(--geo-discover-cover); display: grid; place-items: center; }
@@ -148,7 +148,7 @@ body { background: var(--color-page-bg); }
     </div>
   </header>
 
-  <section class="feed" aria-label="发现图文流">
+  <section class="masonry" aria-label="发现图文流">
     <article class="card card--feed" data-tip="文章详情在后续版本开放">
       <div class="card__cover">
         <img src="assets/discover/cover-a.jpg" alt="" loading="lazy">
@@ -156,7 +156,7 @@ body { background: var(--color-page-bg); }
       <div class="card__body">
         <h3 class="card__title">步履不停，终见花开：我在心飞的淬炼与新生</h3>
         <div class="card__meta">
-          <span class="card__avatar"><svg class="icon"><use href="#i-41"/></svg></span>
+          <span class="card__avatar"><svg class="icon" aria-hidden="true"><use href="#i-41"/></svg></span>
           <span class="card__author">唐安欣</span>
           <span class="card__tag">可服务</span>
           <span class="card__views"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>438.9w</span>
@@ -171,7 +171,7 @@ body { background: var(--color-page-bg); }
       <div class="card__body">
         <h3 class="card__title">手心生温，脚下有根</h3>
         <div class="card__meta">
-          <span class="card__avatar"><svg class="icon"><use href="#i-41"/></svg></span>
+          <span class="card__avatar"><svg class="icon" aria-hidden="true"><use href="#i-41"/></svg></span>
           <span class="card__author">张涵馨</span>
           <span class="card__tag">可服务</span>
           <span class="card__views"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>10.5w</span>
@@ -200,7 +200,7 @@ body { background: var(--color-page-bg); }
       <div class="card__body">
         <h3 class="card__title">“狂飙”之路：心飞岁月里的笑与泪</h3>
         <div class="card__meta">
-          <span class="card__avatar"><svg class="icon"><use href="#i-41"/></svg></span>
+          <span class="card__avatar"><svg class="icon" aria-hidden="true"><use href="#i-41"/></svg></span>
           <span class="card__author">陈佩</span>
           <span class="card__tag">可服务</span>
           <span class="card__views"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>296.7w</span>
@@ -228,7 +228,7 @@ body { background: var(--color-page-bg); }
       <div class="card__body">
         <h3 class="card__title">出彩手艺人：讲心飞姑娘的真实故事</h3>
         <div class="card__meta">
-          <span class="card__avatar"><svg class="icon"><use href="#i-41"/></svg></span>
+          <span class="card__avatar"><svg class="icon" aria-hidden="true"><use href="#i-41"/></svg></span>
           <span class="card__author">手艺人合集</span>
           <span class="card__tag">可服务</span>
           <span class="card__views"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>86.2w</span>

@@ -375,6 +375,24 @@ strong, b { font-weight: 600; }
 .login-btn { width: 100%; min-height: 52px; margin-top: var(--space-xl); border: 0; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-ink-inverse); font: inherit; font-size: var(--text-lg); font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px -6px oklch(55% 0.16 155 / 0.5); }
 .login-btn[aria-disabled="true"] { background: var(--color-login-btn); color: var(--color-muted); box-shadow: none; cursor: not-allowed; }
 
+/* 技师端卡片块（第 176 批：t-order-detail / technician / t-earnings） */
+.card-block { margin: var(--space-sm); padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.card-block--raised { margin-top: calc(-1 * var(--space-lg)); }
+.card-block + .card-block { margin-top: var(--space-sm); }
+.card-block__head { display: flex; align-items: baseline; gap: var(--space-xs); }
+.card-block__head h2 { font-size: var(--text-lg); font-weight: 700; }
+.card-block__head span { font-size: var(--text-xs); color: var(--color-muted); }
+.card-block__head .spacer { flex: 1; }
+.card-block__head a { margin-left: auto; font-size: var(--text-sm); color: var(--color-accent-ink); text-decoration: none; }
+
+/* 操作日志行（第 176 批：merchant / operator 原 .feed__*） */
+.log-line { display: flex; gap: var(--space-xs); padding: var(--space-xs) 0; border-top: 1px solid var(--color-rule); font-size: var(--text-xs); }
+.log-line:first-of-type { border-top: 0; }
+.log-text { color: var(--color-ink-2); }
+.log-text b { color: var(--color-ink); font-weight: 600; }
+.log-text .tag { margin-right: var(--space-2xs); }
+.log-time { flex: none; width: 42px; font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--color-muted); }
+
 /* 行程 / 订单进度时间轴（第 175 批：t-order-detail / technician） */
 .tl__item { position: relative; display: grid; grid-template-columns: var(--tl-lead, 32px) 20px minmax(0, 1fr); gap: 0 var(--space-xs); padding-bottom: var(--space-md); }
 .tl__item:last-child { padding-bottom: 0; }

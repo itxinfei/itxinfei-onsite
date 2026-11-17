@@ -46,12 +46,6 @@ body { background: var(--color-paper-2); }
 .tt-cta .btn--dark { background: oklch(100% 0 0 / 0.12); border-color: oklch(100% 0 0 / 0.45); color: var(--color-ink-inverse); }
 
 /* sheet that overlaps the header */
-.sheet { position: relative; z-index: 1; margin: calc(-1 * var(--space-lg)) var(--space-sm) 0; padding: var(--space-md); border: 1px solid var(--card-border); border-radius: var(--radius-lg); background: var(--color-paper); box-shadow: var(--shadow-card); }
-.sheet + .sheet { margin-top: var(--space-sm); }
-.sheet__head { display: flex; align-items: baseline; gap: var(--space-xs); }
-.sheet__head h2 { font-size: var(--text-lg); font-weight: 700; }
-.sheet__head span { font-size: var(--text-xs); color: var(--color-muted); }
-.sheet__head a { margin-left: auto; font-size: var(--text-sm); color: var(--color-accent-ink); text-decoration: none; }
 
 /* timeline */
 .tl { margin-top: var(--space-md); }
@@ -257,8 +251,8 @@ body { background: var(--color-paper-2); }
     </div>
   </header>
 
-  <section class="sheet" aria-labelledby="tl-title">
-    <div class="sheet__head">
+  <section class="card-block card-block--raised" aria-labelledby="tl-title">
+    <div class="card-block__head">
       <h2 id="tl-title">今日动线</h2>
       <span>3 单 · 已完成 2 单</span>
     </div>
@@ -325,8 +319,8 @@ body { background: var(--color-paper-2); }
     </div>
   </section>
 
-  <section class="sheet" aria-labelledby="income-title">
-    <div class="sheet__head">
+  <section class="card-block card-block--raised" aria-labelledby="income-title">
+    <div class="card-block__head">
       <h2 id="income-title">收入</h2>
       <span>每日 00:00 更新</span>
       <a href="#earnings">明细</a>
@@ -353,8 +347,8 @@ body { background: var(--color-paper-2); }
     </div>
   </section>
 
-  <section class="sheet" aria-labelledby="quick-title">
-    <div class="sheet__head">
+  <section class="card-block card-block--raised" aria-labelledby="quick-title">
+    <div class="card-block__head">
       <h2 id="quick-title">快捷操作</h2>
     </div>
     <div class="quick">
@@ -377,8 +371,8 @@ body { background: var(--color-paper-2); }
     </div>
   </section>
 
-  <section class="sheet" aria-labelledby="msg-title">
-    <div class="sheet__head">
+  <section class="card-block card-block--raised" aria-labelledby="msg-title">
+    <div class="card-block__head">
       <h2 id="msg-title">待处理</h2>
       <span>1 条客诉 · 1 条通知</span>
     </div>

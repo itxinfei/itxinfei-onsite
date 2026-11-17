@@ -35,8 +35,8 @@
 .detail__sec { margin-top: var(--space-md); }
 .detail__sec:first-of-type { margin-top: 0; }
 .detail__sec h3 { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); margin-bottom: var(--space-xs); }
-.flow { display: flex; flex-direction: column; gap: var(--space-xs); }
-.flow__row { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); }
+.event-flow { display: flex; flex-direction: column; gap: var(--space-xs); }
+.event-flow__row { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); }
 .flow__ch { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-xs); background: var(--color-paper-2); }
 .flow__ch.ok { background: var(--color-success-soft); color: var(--color-success-text); }
 .flow__ch.fail { background: var(--color-alert-soft); color: var(--color-alert-text); }
@@ -358,12 +358,12 @@
 
           <div class="detail__sec">
             <h3>验收记录</h3>
-            <div class="flow">
-              <div class="flow__row">
+            <div class="event-flow">
+              <div class="event-flow__row">
                 <span class="flow__ch" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
                 <span class="flow__txt"><b>11-15 14:35</b> · 用户发起验收确认（confirm-start，6→6a）</span>
               </div>
-              <div class="flow__row">
+              <div class="event-flow__row">
                 <span class="flow__ch grey" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/></svg></span>
                 <span class="flow__txt"><b>待发生</b> · 用户完成确认（confirm-end，6a→7）或 24h 超时默认通过</span>
               </div>
@@ -372,16 +372,16 @@
 
           <div class="detail__sec">
             <h3>通知发送流水</h3>
-            <div class="flow">
-              <div class="flow__row">
+            <div class="event-flow">
+              <div class="event-flow__row">
                 <span class="flow__ch ok" aria-hidden="true"><svg class="icon" width="14" height="14"><use href="#i-70"/></svg></span>
                 <span class="flow__txt">站内信 → <b>DISPATCHER / MANAGER</b> · 已送达</span>
               </div>
-              <div class="flow__row">
+              <div class="event-flow__row">
                 <span class="flow__ch ok" aria-hidden="true"><svg class="icon" width="14" height="14"><use href="#i-70"/></svg></span>
                 <span class="flow__txt">企业微信 → <b>DISPATCHER / MANAGER</b> · 已送达</span>
               </div>
-              <div class="flow__row">
+              <div class="event-flow__row">
                 <span class="flow__ch fail" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
                 <span class="flow__txt">短信 → <b>用户</b> · 发送失败</span>
                 <button class="btn btn--sm flow__retry" type="button" data-tip="重发失败通道的通知">重发</button>

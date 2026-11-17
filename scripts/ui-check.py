@@ -301,6 +301,9 @@ SHARED_CLASSES = [
     "side-panel", "side-panel__head", "side-panel__body", "side-panel__sec",
     "side-panel__actions", "sla",
     "tl__item", "tl__dot", "tl__body", "tl__title", "tl__meta", "tl--wide",
+    # 第 176 批（技师端卡片块 / 操作日志行）
+    "card-block", "card-block--raised", "card-block__head",
+    "log-line", "log-text", "log-time",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
