@@ -6,6 +6,7 @@ import type { IOrderListItem } from '@/api/types/order'
 import { ORDER_STATUS } from '@/api/types/order'
 import { formatPrice } from '@/utils'
 import { useTokenStore } from '@/stores/token'
+import EmptyState from '@/components/empty-state.vue'
 
 defineOptions({ name: 'OrderList' })
 
@@ -146,23 +147,23 @@ onPullDownRefresh(async () => {
     </view>
 
     <!-- 空状态 -->
-    <view v-else-if="!loading" class="empty-state">
-      <text class="empty-icon">📋</text>
-      <text class="empty-text">暂无订单</text>
-      <text class="empty-sub">下单后可在此查看订单进度</text>
-      <navigator url="/pages/index/index" open-type="switchTab" class="empty-btn">
-        去首页看看
-      </navigator>
-    </view>
+    <EmptyState
+      v-else-if="!loading"
+      icon="no-result"
+      text="暂无订单"
+      subtext="下单后可在此查看订单进度"
+    >
+      <template #action>
+        <navigator url="/pages/index/index" open-type="switchTab" class="empty-state__btn">去首页看看</navigator>
+      </template>
+    </EmptyState>
 
     <!-- 未登录 -->
-    <view v-if="!tokenStore.hasLogin" class="empty-state">
-      <text class="empty-icon">🔒</text>
-      <text class="empty-text">请先登录</text>
-      <navigator url="/pages/login/index" class="empty-btn">
-        去登录
-      </navigator>
-    </view>
+    <EmptyState v-if="!tokenStore.hasLogin" icon="lock" text="请先登录">
+      <template #action>
+        <navigator url="/pages/login/index" class="empty-state__btn">去登录</navigator>
+      </template>
+    </EmptyState>
   </view>
 </template>
 
@@ -298,36 +299,5 @@ onPullDownRefresh(async () => {
   }
 }
 
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 200rpx;
-
-  .empty-icon {
-    font-size: 96rpx;
-  }
-
-  .empty-text {
-    margin-top: 24rpx;
-    font-size: 32rpx;
-    font-weight: 600;
-    color: #333;
-  }
-
-  .empty-sub {
-    margin-top: 12rpx;
-    font-size: 26rpx;
-    color: #999;
-  }
-
-  .empty-btn {
-    margin-top: 40rpx;
-    padding: 20rpx 56rpx;
-    font-size: 28rpx;
-    color: #fff;
-    background: linear-gradient(135deg, #0c6b50, #084b39);
-    border-radius: 40rpx;
-  }
-}
+/* 空态样式已上移共享组件 @/components/empty-state.vue（P0 共享组件层） */
 </style>

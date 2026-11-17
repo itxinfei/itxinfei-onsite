@@ -9,6 +9,7 @@ import {
 } from '@/api/notification'
 import type { INotificationItem } from '@/api/notification'
 import { useTokenStore } from '@/stores/token'
+import EmptyState from '@/components/empty-state.vue'
 
 defineOptions({ name: 'MessageList' })
 
@@ -202,20 +203,19 @@ onReachBottom(() => {
     </view>
 
     <!-- 空状态 -->
-    <view v-else-if="!loading" class="empty-state">
-      <text class="empty-icon">🔔</text>
-      <text class="empty-text">暂无消息</text>
-      <text class="empty-sub">订单通知、活动消息将显示在这里</text>
-    </view>
+    <EmptyState
+      v-else-if="!loading"
+      icon="no-message"
+      text="暂无消息"
+      subtext="订单通知、活动消息将显示在这里"
+    />
 
     <!-- 未登录 -->
-    <view v-if="!tokenStore.hasLogin" class="empty-state">
-      <text class="empty-icon">🔒</text>
-      <text class="empty-text">请先登录</text>
-      <navigator url="/pages/login/index" class="empty-btn">
-        去登录
-      </navigator>
-    </view>
+    <EmptyState v-if="!tokenStore.hasLogin" icon="lock" text="请先登录">
+      <template #action>
+        <navigator url="/pages/login/index" class="empty-state__btn">去登录</navigator>
+      </template>
+    </EmptyState>
   </view>
 </template>
 
@@ -366,36 +366,5 @@ onReachBottom(() => {
   }
 }
 
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 200rpx;
-
-  .empty-icon {
-    font-size: 96rpx;
-  }
-
-  .empty-text {
-    margin-top: 24rpx;
-    font-size: 32rpx;
-    font-weight: 600;
-    color: #333;
-  }
-
-  .empty-sub {
-    margin-top: 12rpx;
-    font-size: 26rpx;
-    color: #999;
-  }
-
-  .empty-btn {
-    margin-top: 40rpx;
-    padding: 20rpx 56rpx;
-    font-size: 28rpx;
-    color: #fff;
-    background: linear-gradient(135deg, #0c6b50, #084b39);
-    border-radius: 40rpx;
-  }
-}
+/* 空态样式已上移共享组件 @/components/empty-state.vue（P0 共享组件层） */
 </style>

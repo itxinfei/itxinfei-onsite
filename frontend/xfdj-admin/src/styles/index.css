@@ -1,4 +1,7 @@
 /* 全局样式入口（PC 端 px 布局）：设计令牌见 09 §1，页面布局以 40 为准 */
+/* 设计令牌：移植自 docs/prototypes/tokens.css，四端唯一来源；09 §1.4 权威 */
+@import './tokens.css';
+
 * {
   box-sizing: border-box;
 }

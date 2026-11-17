@@ -60,10 +60,10 @@ function formatTime(dateStr: string) {
 <template>
   <view class="review-list-page">
     <!-- 未登录 -->
-    <EmptyState v-if="!tokenStore.hasLogin" icon="🔒" text="登录后查看我的评价" />
+    <EmptyState v-if="!tokenStore.hasLogin" icon="lock" text="登录后查看我的评价" />
 
     <!-- 空状态 -->
-    <EmptyState v-else-if="!loading && reviews.length === 0" icon="📝" text="暂无评价，完成服务后可以评价哦" />
+    <EmptyState v-else-if="!loading && reviews.length === 0" icon="no-content" text="暂无评价，完成服务后可以评价哦" />
 
     <!-- 评价列表 -->
     <view v-else class="review-list">
