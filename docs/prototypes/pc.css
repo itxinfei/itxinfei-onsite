@@ -208,7 +208,7 @@ body { background: var(--color-paper-2); }
 .side-panel__sec:first-child { margin-top: 0; }
 .side-panel__sec h3 { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); margin-bottom: var(--space-xs); }
 .side-panel__actions { display: flex; gap: var(--space-xs); margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); }
-.side-panel__actions .btn { flex: 1; }
+.side-panel__actions .btn { flex: 1; min-width: 0; }
 @media (max-width: 1180px) { .side-panel { position: static; } }
 
 /* SLA 剩余时长（超时标红加粗） */
