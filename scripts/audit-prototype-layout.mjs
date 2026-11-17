@@ -307,6 +307,9 @@ for (const rule of allRules) {
   if (!/\.btn\b/.test(normAll)) continue;
   if (!rule.decls.has('flex')) continue;
   if (rule.decls.has('min-width')) continue;
+  // flex: none / 0 / 0 0 auto / 0 0 <n> 表示不伸缩，固定宽度不依赖 min-width:0，跳过
+  const fx = (rule.decls.get('flex') ?? '').trim();
+  if (/^(none|0|0\s+0|0\s+0\s+auto|0\s+0\s+[^ ]+)$/.test(fx)) continue;
   warns.push(`${rule.file}:${rule.line}  ${normAll} { flex } 缺 min-width:0：窄屏长文案会把兄弟按钮挤出容器`);
 }
 

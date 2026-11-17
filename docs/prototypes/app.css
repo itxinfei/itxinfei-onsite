@@ -231,7 +231,15 @@ strong, b { font-weight: 600; }
 
 /* 首页推荐区（2026-11-17 恢复 11-16 版几何）：卡与版心齐平、卡高 110 / 封面 90 / 内边距 10 */
 .proj-list--bleed { padding-left: 0; padding-right: 0; }
-.proj-row--home { padding: var(--geo-deal-pad); min-height: var(--geo-deal-row-h); align-items: center; gap: var(--geo-section-gap); }
+.proj-row--home { padding: var(--geo-deal-pad); height: var(--geo-deal-row-h); overflow: hidden; align-items: center; gap: var(--geo-section-gap); }
+
+/* 首页推荐卡内部件（对齐 11-16 版 deal-row 口径：top gap 6 / foot 上距 8 / 时长带左分隔 / 按钮 72x34） */
+.proj-row--home .proj-row__top { gap: 6px; }
+.proj-row--home .proj-row__top .tag--brand { color: var(--color-tag-brand); }
+.proj-row--home .proj-row__foot { margin-top: var(--space-xs); padding-top: 0; }
+.proj-row--home .proj-row__price { gap: 6px; }
+.proj-row--home .proj-row__tagline { font-size: 12px; } /* 11-16 版口径为 12px，不用 --text-sm(13) 以免与昨日视觉差 1px */.proj-row--home .proj-row__price span { font-size: var(--text-sm); color: var(--color-muted); border-left: 1px solid var(--color-rule); padding-left: 8px; }
+.proj-row--home .proj-row__foot .btn { margin-left: auto; flex: none; width: 72px; min-height: 34px; padding: 0; border: 0; border-radius: var(--radius-sm); background: var(--color-cta-grad); font-size: var(--text-sm); font-weight: 600; }
 .proj-row--home .proj-row__cover { width: var(--geo-deal-cover); height: var(--geo-deal-cover); }
 .proj-row--home .proj-row__name { font-size: var(--text-md); color: var(--color-ink-deep); }
 
