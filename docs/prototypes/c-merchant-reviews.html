@@ -26,18 +26,6 @@ body { background: var(--color-page-bg); }
 .stars svg { width: 16px; height: 16px; color: var(--color-star); }
 
 /* 评价卡 */
-.review-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) var(--page-gutter) 0; }
-.review-card { padding: var(--space-md) var(--space-lg); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-.review-card__head { display: flex; align-items: center; gap: var(--space-sm); }
-.review-card__avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--color-accent-mid); }
-.review-card__avatar img { width: 100%; height: 100%; object-fit: cover; }
-.review-card__name { font-size: var(--text-md); font-weight: 700; color: var(--color-ink); }
-.review-card__time { margin-left: auto; font-size: var(--text-xs); color: var(--color-muted); }
-.review-card__stars { display: inline-flex; gap: var(--space-3xs); margin-top: var(--space-2xs); }
-.review-card__stars svg { width: 14px; height: 14px; color: var(--color-star); }
-.review-card__text { margin-top: var(--space-2xs); font-size: var(--text-md); line-height: var(--leading-body); color: var(--color-ink-2); }
-.review-card__tags { display: flex; gap: var(--space-2xs); margin-top: var(--space-2xs); }
-.review-card__tag { padding: var(--space-3xs) var(--space-2xs); border-radius: var(--radius-xs); background: var(--color-accent-soft-2); font-size: var(--text-2xs); color: var(--color-accent-ink); }
 </style>
 </head>
 <body>
@@ -131,13 +119,15 @@ body { background: var(--color-page-bg); }
 </nav>
 
 <main class="app">
+  <!-- @page-head-bar {"mods":"page-head--bar page-head--float","title":"用户评价","backLabel":"返回商户详情","backAttr":" data-page=\"c-merchant-detail.html\" data-tip=\"返回商户详情\"","backIcon":"i-26","sub":"婉娜健康 · 全部评价"} -->
   <header class="page-head page-head--bar page-head--float">
-    <button class="head-back" type="button" data-page="c-merchant-detail.html" data-tip="返回商户详情" aria-label="返回商户详情">
+    <button class="head-back" type="button" aria-label="返回商户详情" data-page="c-merchant-detail.html" data-tip="返回商户详情">
       <svg class="icon" aria-hidden="true"><use href="#i-26"/></svg>
     </button>
     <h1 class="head-title">用户评价</h1>
     <span class="head-sub">婉娜健康 · 全部评价</span>
   </header>
+  <!-- /@page-head-bar -->
 
   <section class="score-card" aria-label="评分汇总">
     <span class="score-card__num">5.0<small> / 5</small></span>
@@ -148,7 +138,8 @@ body { background: var(--color-page-bg); }
     </div>
   </section>
 
-  <section class="review-list" aria-label="评价列表">
+  <section class="review-list review-list--page" aria-label="评价列表">
+    <!-- @review-card {"avatarImg":"assets/avatars/avatar-w1.jpg","avatarAlt":"用户头像","name":"王女士","time":"2026-11-14","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"手法很专业，法式SPA做完整个人都放松了，技师准时到场，全程无推销，下次还约。","tags":"<span class=\"review-card__tag\">手法专业</span><span class=\"review-card__tag\">准时</span>","key":"cmr-01"} -->
     <article class="review-card">
       <div class="review-card__head">
         <span class="review-card__avatar"><img src="assets/avatars/avatar-w1.jpg" alt="用户头像"></span>
@@ -159,7 +150,9 @@ body { background: var(--color-page-bg); }
       <p class="review-card__text">手法很专业，法式SPA做完整个人都放松了，技师准时到场，全程无推销，下次还约。</p>
       <div class="review-card__tags"><span class="review-card__tag">手法专业</span><span class="review-card__tag">准时</span></div>
     </article>
+    <!-- /@review-card -->
 
+    <!-- @review-card {"avatarImg":"assets/avatars/avatar-w2.jpg","avatarAlt":"用户头像","name":"李先生","time":"2026-11-12","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"泰式SPA力度到位，腰腿酸软明显缓解。到店环境干净，和服务描述一致。","tags":"<span class=\"review-card__tag\">力度到位</span><span class=\"review-card__tag\">环境好</span>","key":"cmr-02"} -->
     <article class="review-card">
       <div class="review-card__head">
         <span class="review-card__avatar"><img src="assets/avatars/avatar-w2.jpg" alt="用户头像"></span>
@@ -170,7 +163,9 @@ body { background: var(--color-page-bg); }
       <p class="review-card__text">泰式SPA力度到位，腰腿酸软明显缓解。到店环境干净，和服务描述一致。</p>
       <div class="review-card__tags"><span class="review-card__tag">力度到位</span><span class="review-card__tag">环境好</span></div>
     </article>
+    <!-- /@review-card -->
 
+    <!-- @review-card {"avatarImg":"assets/avatars/avatar-w1.jpg","avatarAlt":"用户头像","name":"陈女士","time":"2026-11-10","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"通络培元做完整个人都轻松了，技师人很好，全程沟通舒服，值得回购。","tags":"<span class=\"review-card__tag\">态度好</span>","key":"cmr-03"} -->
     <article class="review-card">
       <div class="review-card__head">
         <span class="review-card__avatar"><img src="assets/avatars/avatar-w1.jpg" alt="用户头像"></span>
@@ -181,7 +176,9 @@ body { background: var(--color-page-bg); }
       <p class="review-card__text">通络培元做完整个人都轻松了，技师人很好，全程沟通舒服，值得回购。</p>
       <div class="review-card__tags"><span class="review-card__tag">态度好</span></div>
     </article>
+    <!-- /@review-card -->
 
+    <!-- @review-card {"avatarImg":"assets/avatars/avatar-w2.jpg","avatarAlt":"用户头像","name":"赵先生","time":"2026-11-08","stars":"<svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-02\"/></svg>","starsAttr":" aria-label=\"五星好评\"","text":"中式推拿性价比很高，60分钟强度刚好，师傅手上有功夫，缓解了一天的疲劳。","tags":"<span class=\"review-card__tag\">性价比高</span>","key":"cmr-04"} -->
     <article class="review-card">
       <div class="review-card__head">
         <span class="review-card__avatar"><img src="assets/avatars/avatar-w2.jpg" alt="用户头像"></span>
@@ -192,6 +189,7 @@ body { background: var(--color-page-bg); }
       <p class="review-card__text">中式推拿性价比很高，60分钟强度刚好，师傅手上有功夫，缓解了一天的疲劳。</p>
       <div class="review-card__tags"><span class="review-card__tag">性价比高</span></div>
     </article>
+    <!-- /@review-card -->
   </section>
 </main>
 

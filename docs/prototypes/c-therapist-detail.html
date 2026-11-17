@@ -97,16 +97,6 @@ body { background: var(--color-page-bg); }
 .service-card__book { flex: none; min-width: max-content; margin-left: auto; min-height: 32px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-sm); background: var(--color-cta-grad); color: var(--color-on-accent); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
 /* 用户评价 */
-.review-list { display: flex; flex-direction: column; gap: var(--space-sm); }
-.review-card { padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-.review-card__top { display: flex; align-items: center; gap: var(--space-xs); }
-.review-card__avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--color-accent-mid); color: var(--color-accent-ink); display: grid; place-items: center; font-size: var(--text-xs); font-weight: 600; }
-.review-card__user { font-size: var(--text-sm); color: var(--color-ink-2); font-weight: 600; }
-.review-card__stars { margin-left: auto; display: inline-flex; gap: 1px; color: var(--color-star); }
-.review-card__stars svg { width: 13px; height: 13px; }
-.review-card__date { font-size: var(--text-2xs); color: var(--color-muted); margin-top: var(--space-3xs); }
-.review-card__text { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink); line-height: var(--leading-body); }
-.review-card__tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-top: var(--space-xs); }
 
 /* TA的排班 */
 .schedule-card { padding: var(--space-md); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
@@ -392,61 +382,42 @@ body { background: var(--color-page-bg); }
   <!-- Tab: 用户评价 -->
   <div class="tab-panel" id="panel-reviews">
     <div class="review-list">
+      <!-- @review-card {"avatarText":"匿","name":"匿名用户","time":"2026-10-20","stars":"<svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg>","starsAttr":" aria-label=\"5 星\"","text":"手法很好，力道适中，全程很放松。师傅准时到达，服务前会主动确认状态，体验很棒，已回购第三次。","tags":"<span class=\"review-card__tag\">全身推拿</span><span class=\"review-card__tag\">已回购第 3 次</span>","key":"ctd-01"} -->
       <article class="review-card">
-        <div class="review-card__top">
+        <div class="review-card__head">
           <span class="review-card__avatar">匿</span>
-          <span class="review-card__user">匿名用户</span>
-          <span class="review-card__stars">
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-          </span>
+          <span class="review-card__name">匿名用户</span>
+          <span class="review-card__time">2026-10-20</span>
         </div>
-        <p class="review-card__date">2026-10-20</p>
+        <span class="review-card__stars" aria-label="5 星"><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg></span>
         <p class="review-card__text">手法很好，力道适中，全程很放松。师傅准时到达，服务前会主动确认状态，体验很棒，已回购第三次。</p>
-        <div class="review-card__tags">
-          <span class="tag tag--brand">全身推拿</span>
-          <span class="tag">已回购第 3 次</span>
-        </div>
+        <div class="review-card__tags"><span class="review-card__tag">全身推拿</span><span class="review-card__tag">已回购第 3 次</span></div>
       </article>
+      <!-- /@review-card -->
+      <!-- @review-card {"avatarText":"匿","name":"匿名用户","time":"2026-10-18","stars":"<svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg>","starsAttr":" aria-label=\"5 星\"","text":"肩颈这一块师傅拿捏得很到位，按完之后脖子轻松多了，会持续预约。","tags":"<span class=\"review-card__tag\">肩颈专项调理</span>","key":"ctd-02"} -->
       <article class="review-card">
-        <div class="review-card__top">
+        <div class="review-card__head">
           <span class="review-card__avatar">匿</span>
-          <span class="review-card__user">匿名用户</span>
-          <span class="review-card__stars">
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-          </span>
+          <span class="review-card__name">匿名用户</span>
+          <span class="review-card__time">2026-10-18</span>
         </div>
-        <p class="review-card__date">2026-10-18</p>
+        <span class="review-card__stars" aria-label="5 星"><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg></span>
         <p class="review-card__text">肩颈这一块师傅拿捏得很到位，按完之后脖子轻松多了，会持续预约。</p>
-        <div class="review-card__tags">
-          <span class="tag tag--brand">肩颈专项调理</span>
-        </div>
+        <div class="review-card__tags"><span class="review-card__tag">肩颈专项调理</span></div>
       </article>
+      <!-- /@review-card -->
+      <!-- @review-card {"avatarText":"匿","name":"匿名用户","time":"2026-10-15","stars":"<svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg><svg aria-hidden=\"true\"><use href=\"#i-03\"/></svg>","starsAttr":" aria-label=\"5 星\"","text":"泰式拉伸很专业，师傅手法老练，整体体验超出预期，值得推荐。","tags":"<span class=\"review-card__tag\">泰式拉伸 SPA</span>","key":"ctd-03"} -->
       <article class="review-card">
-        <div class="review-card__top">
+        <div class="review-card__head">
           <span class="review-card__avatar">匿</span>
-          <span class="review-card__user">匿名用户</span>
-          <span class="review-card__stars">
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="#i-03"/></svg>
-          </span>
+          <span class="review-card__name">匿名用户</span>
+          <span class="review-card__time">2026-10-15</span>
         </div>
-        <p class="review-card__date">2026-10-15</p>
+        <span class="review-card__stars" aria-label="5 星"><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg><svg aria-hidden="true"><use href="#i-03"/></svg></span>
         <p class="review-card__text">泰式拉伸很专业，师傅手法老练，整体体验超出预期，值得推荐。</p>
-        <div class="review-card__tags">
-          <span class="tag tag--brand">泰式拉伸 SPA</span>
-        </div>
+        <div class="review-card__tags"><span class="review-card__tag">泰式拉伸 SPA</span></div>
       </article>
+      <!-- /@review-card -->
       <p class="load-more">上拉加载更多 · 已加载 3 / 57 条评价</p>
     </div>
   </div>
