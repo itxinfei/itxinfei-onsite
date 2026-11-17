@@ -37,6 +37,7 @@ strong, b { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .btn[aria-busy="true"]::after { animation-duration: 1.6s !important; } }
 
 .chip {
+  position: relative; /* 热区锚定：.chip::after 依赖它；2026-11-17 从 11 个页面补丁收敛到组件本身 */
   display: inline-flex; align-items: center; gap: var(--space-2xs);
   min-height: 28px; padding: 0 var(--space-xs); border-radius: var(--radius-pill);
   border: 1px solid var(--color-rule-strong); background: var(--color-paper); color: var(--color-ink-2);
@@ -147,6 +148,66 @@ strong, b { font-weight: 600; }
 .empty svg { color: var(--color-rule-strong); }
 .error-box { display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); background: var(--color-alert-soft); color: var(--color-alert-text); font-size: var(--text-md); }
 
+/* ============ 底部操作栏（.submit-bar / .action-bar）· 共享组件 ============
+ * 2026-11-17 收敛：.submit-bar 原在 c-complaint / c-refund / c-review / c-scene 四页逐字复制，
+ * 其中 c-refund 只给子项写了 flex:1、父级漏写 display:flex，两个按钮既不并排也不等宽（实机表现为「没对半」）；
+ * .action-bar 又在 c-confirm 另写一套，两套实现分叉。现统一为一份，类名保留，页面 DOM 不动。
+ * 口径（对齐 09 §1.4.22 v1.47 拍板）：主/次按钮并排等宽各半；两侧 padding 一致 = --space-sm，
+ * 否则 flex 等分后视觉仍不等宽；次按钮 8 字实宽 126px，390px 基准 content 130px 刚好容纳，
+ * <=389px 纵向堆叠，任何视口不折行。 */
+.submit-bar, .action-bar {
+  display: flex; gap: var(--space-sm);
+  margin: var(--space-sm) var(--space-md) 0;
+  padding: var(--space-sm);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pin);
+}
+.submit-bar .btn, .action-bar .btn {
+  flex: 1 1 0; min-width: 0; min-height: 46px;
+  padding: 0 var(--space-sm);
+  font-size: var(--text-md); font-weight: 700;
+  white-space: nowrap;
+}
+/* 次级按钮：描边 + 纸底（原 .btn--quiet 透明边框落在纸底卡片上几乎看不见，等宽后左右失衡） */
+.submit-bar .btn--quiet, .action-bar .btn--ghost {
+  border-color: var(--color-rule-strong); background: var(--color-paper); color: var(--color-ink-2);
+}
+@media (max-width: 389px) { .submit-bar, .action-bar { flex-direction: column; } }
+
+/* ============ 页面头（.head-row / .head-back / .head-title）· 共享组件 ============
+ * 2026-11-17 收敛：.head-row 在 10 个 C 端页逐字重复同一条且零变体，先提升为共享组件。
+ * .head-back（9 页 36px / 3 页 38px / 2 页 34px）与 .head-title（8 页带 isolation / 3 页简化）
+ * 存在真实变体，需先定标再收，避免把变体当重复删掉。 */
+.head-row { display: flex; align-items: center; gap: var(--space-sm); }
+
+/* 技师端页头（.tt-header）· 共享组件
+ * 2026-11-17 收敛：8 个 t-* 页逐字相同；technician.html 的落地页头（padding 多一档 + relative + 裁切）
+ * 用 .tt-header--hero 修饰类承载，不再整页覆盖。 */
+.tt-header { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md); background: var(--color-accent-gradient); color: var(--color-ink-inverse); }
+.tt-header--hero { position: relative; padding: var(--space-md) var(--space-md) var(--space-xl); overflow: hidden; }
+
+/* ============ 项目卡（.proj-list / .proj-row）· 共享组件 ============
+ * 原 c-merchant-detail 与 c-merchant-projects 两页逐字各写一套（第 130 批收敛，用户要求「做成组件复用」）。
+ * 唯一差异 = 列表上间距：整页默认 --space-md；商户详情 Tab 下 --geo-proj-list-gap（.modifier 承载，不改结构）。 */
+.proj-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) var(--space-md) 0; }
+.proj-list--tabbed { padding-top: var(--geo-proj-list-gap); }
+.proj-row { display: flex; gap: var(--space-sm); padding: var(--geo-proj-row-pad); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.proj-row__cover { position: relative; flex: none; width: var(--geo-proj-cover); height: var(--geo-proj-cover); border-radius: var(--radius-xs); overflow: hidden; background: var(--color-accent-soft); }
+.proj-row__cover img { width: 100%; height: 100%; object-fit: cover; }
+.proj-row__dur { position: absolute; left: 6px; bottom: 6px; writing-mode: vertical-rl; padding: 3px var(--space-3xs); border-radius: var(--radius-2xs); background: var(--color-accent); color: var(--color-on-accent); font-size: var(--text-xs); line-height: 1.2; }
+.proj-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.proj-row__top { display: flex; align-items: center; gap: var(--space-2xs); }
+.proj-row__name { font-size: var(--text-base); font-weight: 800; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proj-row__line { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
+.proj-row__line span + span::before { content: "|"; margin: 0 var(--space-2xs); }
+.proj-row__foot { display: flex; align-items: center; margin-top: auto; padding-top: var(--space-3xs); }
+.proj-row__price { display: flex; align-items: baseline; gap: var(--space-2xs); }
+.proj-row__price b { font-family: var(--font-num); font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); }
+.proj-row__price s { font-size: var(--text-sm); color: var(--color-muted); }
+.proj-row__cta { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 27px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-kk-top); color: var(--color-on-accent); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
+
 /* toast 轻提示 · 共享原语（原 40 页重复定义收敛于此，各页只引用不重定义）*/
 .toast { position: fixed; left: 50%; bottom: 108px; z-index: var(--z-toast); transform: translate(-50%, var(--space-xs)); padding: 10px var(--space-md); border-radius: var(--radius-pill); background: var(--color-toast-bg); color: var(--color-ink-inverse); font-size: var(--text-sm); opacity: 0; pointer-events: none; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
 /* 运营端深壳 toast 变体（深色控制台：壳底 + 壳内文字，bottom 抬至 --space-xl）*/
@@ -158,7 +219,8 @@ strong, b { font-weight: 600; }
 
 /* ============ 触控热区扩展（a11y，§1.4.18） ============
  * 视觉零变化：用透明 ::after 把命中区外扩至 ≥44×44（iOS HIG 44pt / WCAG 2.5.8）。
- * icon-btn / chip / tab-item 各页已带定位（relative/absolute），不重复设 position；
+ * icon-btn / tab-item 各页已带定位（relative/absolute），不重复设 position；
+ * .chip 的 position:relative 已并入 .chip 组件规则（原 11 页逐页补丁，2026-11-17 收敛），此处不再重复设；
  * 其余类统一 relative 以承载伪元素。星级行间距 4px，横向外扩会与相邻星重叠 → 仅纵向扩展。 */
 .head-back, .star-btn, .btn, .coupon__use, .proj-row__cta, .merchant__action, .topbar__user, .proj-tab, .proj-more__link { position: relative; }
 .head-back::after, .icon-btn::after, .star-btn::after, .chip::after, .tab-item::after, .btn::after,

@@ -14,8 +14,6 @@
  * 左事件流（发起验收/验收通过/超时通过 3 类）+ 右事件详情（confirm_status/通知流水/操作）
  * 事件源：25 §2 状态机 + 23 §2.2 MQ 广播 · 催办/标记异常/转工单（09 §6.2.12） */
 
-.kpi-tape { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
-.kpi { padding: var(--space-sm) var(--space-lg); border-left: 1px solid var(--color-rule); }
 .kpi:first-child { border-left: 0; }
 
 .filters { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-md); flex-wrap: wrap; }
@@ -73,8 +71,6 @@
 
 /* toast 占位交互（data-tip 提示，同其余控制台页口径） */
 
-/* 触控热区扩展锚定：chip 在本页为 static，伪元素会飞到远祖先 → 补 relative（无偏移、零视觉变化） */
-.chip { position: relative; }
 </style>
 </head>
 <body>

@@ -67,22 +67,7 @@ body { background: var(--color-page-bg); }
 .proj-tab.is-on { position: relative; color: var(--color-ink); font-weight: 800; }
 .proj-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: var(--radius-pill); background: var(--color-accent-mid); z-index: -1; }
 
-/* 项目横卡（详情版：无人数，描述灰字一行） */
-.proj-list { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--geo-proj-list-gap) var(--space-md) 0; }
-.proj-row { display: flex; gap: var(--space-sm); padding: var(--geo-proj-row-pad); background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-.proj-row__cover { position: relative; flex: none; width: var(--geo-proj-cover); height: var(--geo-proj-cover); border-radius: var(--radius-xs); overflow: hidden; background: var(--color-accent-soft); }
-.proj-row__cover img { width: 100%; height: 100%; object-fit: cover; }
-.proj-row__dur { position: absolute; left: 6px; bottom: 6px; writing-mode: vertical-rl; padding: 3px var(--space-3xs); border-radius: var(--radius-2xs); background: var(--color-accent); color: var(--color-on-accent); font-size: var(--text-xs); line-height: 1.2; }
-.proj-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.proj-row__top { display: flex; align-items: center; gap: var(--space-2xs); }
-.proj-row__name { font-size: var(--text-base); font-weight: 800; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.proj-row__line { margin-top: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
-.proj-row__line span + span::before { content: "|"; margin: 0 var(--space-2xs); }
-.proj-row__foot { display: flex; align-items: center; margin-top: auto; padding-top: var(--space-3xs); }
-.proj-row__price { display: flex; align-items: baseline; gap: var(--space-2xs); }
-.proj-row__price b { font-family: var(--font-num); font-size: var(--text-xl); font-weight: 800; color: var(--color-alert-cta); }
-.proj-row__price s { font-size: var(--text-sm); color: var(--color-muted); }
-.proj-row__cta { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 27px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-kk-top); color: var(--color-on-accent); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer; }
+/* 项目卡 .proj-list/.proj-row 已收敛至共享层 app.css（第 130 批），页内只引用；本段仅保留 Tab 下间距修饰 .proj-list--tabbed */
 
 /* 上滑吸顶导航（真机 merchant-detail-scroll.png：返回 + 姓名 + 收藏，白底）。
    sticky 高度用等量负 margin 抵消，不占文档流，避免推移已收敛的 .hero/.profile 几何。 */
@@ -248,7 +233,7 @@ body { background: var(--color-page-bg); }
     <button class="proj-tab" type="button" data-page="c-merchant-feed.html">商户动态</button>
   </nav>
 
-  <section class="proj-list" aria-label="推荐项目">
+  <section class="proj-list proj-list--tabbed" aria-label="推荐项目">
     <article class="proj-row">
       <div class="proj-row__cover">
         <img src="assets/deals/deal-shoulder.jpg" alt="法式SPA">

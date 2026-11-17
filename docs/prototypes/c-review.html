@@ -19,7 +19,6 @@ body { background: var(--color-page-bg); }
 
 /* 顶栏 */
 .page-head { position: relative; padding: var(--space-md) var(--space-md) 0; background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
-.head-row { display: flex; align-items: center; gap: var(--space-sm); }
 .head-back { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); cursor: pointer; box-shadow: var(--shadow-card); }
 .head-title { position: relative; isolation: isolate; font-size: var(--text-xl); font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
 .head-title::after { content: ""; position: absolute; left: -3px; right: -8px; bottom: 3px; height: 15px; border-radius: var(--radius-2xs); background: var(--color-title-underline); z-index: -1; }
@@ -73,15 +72,11 @@ body { background: var(--color-page-bg); }
 .switch[aria-pressed="true"] { background: var(--color-accent); }
 .switch[aria-pressed="true"]::after { transform: translateX(18px); }
 
-/* 提交区 */
-.submit-bar { margin: var(--space-sm) var(--space-md) 0; padding: var(--space-sm) var(--space-md); background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-card); box-shadow: var(--shadow-pin); }
-.submit-bar .btn { width: 100%; min-height: 44px; font-size: var(--text-lg); font-weight: 700; }
+/* 提交区：样式已收敛至 app.css（.submit-bar 共享组件，2026-11-17），页面不再本地定义 */
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; }
 
 /* 轻提示 toast */
 
-/* 触控热区扩展锚定：chip 在本页为 static，伪元素会飞到远祖先 → 补 relative（无偏移、零视觉变化） */
-.chip { position: relative; }
 </style>
 </head>
 <body>

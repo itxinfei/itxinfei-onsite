@@ -16,7 +16,7 @@
 body { background: var(--color-page-bg); }
 .app {
   width: 100%; max-width: var(--mobile); margin-inline: auto;
-  background: var(--color-page-bg); padding-bottom: 167px; min-height: 100dvh;
+  background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh;
 }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
@@ -113,12 +113,12 @@ body { background: var(--color-page-bg); }
 .promise-row.is-on .promise-row__box svg { opacity: 1; }
 .promise-row a { color: var(--color-accent-deep); text-decoration: none; }
 
-/* ============ 底悬浮支付 ============ */
+/* ============ 流内支付栏 ============ */
+/* 流内卡片：滚到页面底部才出现（09 §1.4.14 第 129 批统一口径，与 c-confirm .action-bar / c-review .submit-bar 对齐）；
+   与上方卡片间距 = margin-top 12px = 卡片间距；底部 TabBar 留白由 .app padding-bottom 92px 统一兜底 */
 .bottom-bar {
-  position: fixed; left: 50%; bottom: var(--tabbar-h); z-index: var(--z-sticky-nav);
-  transform: translateX(-50%); width: 100%; max-width: var(--mobile);
-  padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom));
-  background: var(--color-paper); border-top: 1px solid var(--color-rule); box-shadow: var(--shadow-pin);
+  margin: var(--space-sm) var(--space-md) 0; padding: var(--space-sm);
+  background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-card); box-shadow: var(--shadow-pin);
 }
 .pay-row { display: flex; align-items: center; gap: var(--space-sm); }
 .pay-amount { display: flex; flex-direction: column; gap: 1px; }
@@ -350,18 +350,18 @@ body { background: var(--color-page-bg); }
     </div>
   </section>
 
-</main>
-
-<!-- 底悬浮：立即支付 -->
-<nav class="bottom-bar" aria-label="预约操作">
-  <div class="pay-row">
-    <div class="pay-amount">
-      <span class="pay-amount__label">实付金额</span>
-      <span class="pay-amount__val">¥226</span>
+  <!-- 流内支付栏：立即支付 -->
+  <nav class="bottom-bar" aria-label="预约操作">
+    <div class="pay-row">
+      <div class="pay-amount">
+        <span class="pay-amount__label">实付金额</span>
+        <span class="pay-amount__val">¥226</span>
+      </div>
+      <button class="pay-btn" type="button" id="payBtn" aria-disabled="true" data-tip="协议勾选后激活支付，点击调起微信支付">立即支付</button>
     </div>
-    <button class="pay-btn" type="button" id="payBtn" aria-disabled="true" data-tip="协议勾选后激活支付，点击调起微信支付">立即支付</button>
-  </div>
-</nav>
+  </nav>
+
+</main>
 
 <script>
 (function () {

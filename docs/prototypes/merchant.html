@@ -15,8 +15,6 @@
  * states: full, loading, empty (今日无订单), error (见 states.html) · 动效：链接悬停反馈，禁用 reduced-motion */
 
 /* six figures as one ruled tape */
-.kpi-tape { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
-.kpi { padding: var(--space-sm) var(--space-md); border-left: 1px solid var(--color-rule); }
 .kpi:first-child { border-left: 0; }
 
 /* signature: flow band */
@@ -269,7 +267,7 @@
         </div>
       </div>
 
-      <section class="kpi-tape" aria-label="今日关键指标">
+      <section class="kpi-tape kpi-tape--6" aria-label="今日关键指标">
         <div class="kpi">
           <p class="kpi__k">今日营收</p>
           <p class="kpi__v">¥2,480</p>

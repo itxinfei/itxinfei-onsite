@@ -16,7 +16,7 @@
 body { background: var(--color-page-bg); }
 .app {
   width: 100%; max-width: var(--mobile); margin-inline: auto;
-  background: var(--color-page-bg); padding-bottom: 167px; min-height: 100dvh;
+  background: var(--color-page-bg); padding-bottom: 92px; min-height: 100dvh;
 }
 @media (min-width: 431px) { .app { box-shadow: var(--shadow-lift); } }
 
@@ -139,13 +139,13 @@ body { background: var(--color-page-bg); }
 /* 加载更多 */
 .load-more { text-align: center; padding: var(--space-sm) 0; font-size: var(--text-xs); color: var(--color-muted); }
 
-/* ============ 底悬浮 CTA ============ */
+/* ============ 流内预约栏 ============ */
+/* 流内卡片：滚到页面底部才出现（09 §1.4.14 第 129 批统一口径，与 c-confirm .action-bar / c-review .submit-bar 对齐）；
+   与上方卡片间距 = margin-top 12px = 卡片间距；底部 TabBar 留白由 .app padding-bottom 92px 统一兜底 */
 .bottom-cta {
-  position: fixed; left: 50%; bottom: var(--tabbar-h); z-index: var(--z-sticky-nav);
-  transform: translateX(-50%); width: 100%; max-width: var(--mobile);
+  margin: var(--space-sm) var(--space-md) 0; padding: var(--space-sm);
   display: flex; align-items: center; gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom));
-  background: var(--color-paper); border-top: 1px solid var(--color-rule); box-shadow: var(--shadow-pin);
+  background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-card); box-shadow: var(--shadow-pin);
 }
 .cta-btn { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 40px; padding: 0 var(--space-sm); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-sm); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 500; cursor: pointer; }
 .cta-btn svg { width: 18px; height: 18px; }
@@ -483,22 +483,22 @@ body { background: var(--color-page-bg); }
     </section>
   </div>
 
-</main>
+  <!-- 流内预约栏 -->
+  <nav class="bottom-cta" aria-label="预约操作">
+    <button class="cta-btn" type="button" data-tip="预约后可拨打虚拟号联系技师">
+      <svg class="icon" aria-hidden="true"><use href="#i-58"/></svg>
+      电话
+    </button>
+    <button class="cta-btn cta-btn--disabled" type="button" aria-disabled="true" data-tip="IM 联系 M1 置灰，后续版本接入">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 0 1-8 8c-1.4 0-2.7-.36-3.84-1L4 20l1.03-4.16A8 8 0 1 1 20 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      IM
+    </button>
+    <button class="cta-book" type="button" data-tip="跳转预约下单页，预选该技师">
+      立即预约 <b>¥218</b> 起
+    </button>
+  </nav>
 
-<!-- ⑦ 底悬浮 CTA -->
-<nav class="bottom-cta" aria-label="预约操作">
-  <button class="cta-btn" type="button" data-tip="预约后可拨打虚拟号联系技师">
-    <svg class="icon" aria-hidden="true"><use href="#i-58"/></svg>
-    电话
-  </button>
-  <button class="cta-btn cta-btn--disabled" type="button" aria-disabled="true" data-tip="IM 联系 M1 置灰，后续版本接入">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 0 1-8 8c-1.4 0-2.7-.36-3.84-1L4 20l1.03-4.16A8 8 0 1 1 20 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-    IM
-  </button>
-  <button class="cta-book" type="button" data-tip="跳转预约下单页，预选该技师">
-    立即预约 <b>¥218</b> 起
-  </button>
-</nav>
+</main>
 
 <script>
 (function () {

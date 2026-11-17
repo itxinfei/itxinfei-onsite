@@ -27,4 +27,6 @@ rc=0
 "$PY" "$root/scripts/ui-check.py" assert --staged || rc=1
 # 2) 原型样式：基线检查
 "$PY" "$root/scripts/ui-check.py" assert "$root/docs/prototypes" --baseline || rc=1
+# 3) 原型组件复用：暂存新增行不得复制其他页组件类（单一事实源硬闸门，第 130 批）
+"$PY" "$root/scripts/ui-check.py" dup --staged || rc=1
 exit $rc

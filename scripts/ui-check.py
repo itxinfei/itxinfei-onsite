@@ -5,7 +5,7 @@
 用法见 `python scripts/ui-check.py --help`；设计口径见项目根 `.impeccable.md`。
 
 命令分组：
-  原型侧 —— audit / snapshot / diff / regress / measure / shot
+  原型侧 —— audit / snapshot / diff / regress / measure / shot / dup（跨页重复组件硬闸门）
   工程侧 —— assert（禁硬编码 px/色值，可 --staged 只查新增行）
   视觉回归 —— baseline capture / compare / list（截图基线 + 像素 diff）
 """
@@ -217,6 +217,11 @@ def measure() -> None:
 SHARED_CLASSES = [
     "toast", "tag", "btn", "card", "chip", "input", "badge", "avatar",
     "panel", "rule", "muted", "small", "xs", "strong", "stack", "row", "spacer",
+    # 项目卡组件（第 130 批收敛至 app.css；页面只引用，重定义即散乱）
+    "proj-list", "proj-list--tabbed",
+    "proj-row", "proj-row__cover", "proj-row__dur", "proj-row__body",
+    "proj-row__top", "proj-row__name", "proj-row__line", "proj-row__foot",
+    "proj-row__price", "proj-row__cta",
 ]
 
 # 共享层文件：原语定义处，px/色值属合法定义，不纳入散写扫描。
@@ -428,6 +433,83 @@ def cmd_assert(targets, staged=False, baseline=False):
         return 0
     print("断言通过。")
     return None
+
+
+# ---------- dup：跨页重复组件定义（组件单一事实源硬闸门，第 130 批） ----------
+
+def _page_class_defs() -> dict:
+    """扫描原型页页内 <style>，返回 {类名: {页文件名}}（仅页内定义，不含共享层）。"""
+    defs = collections.defaultdict(set)
+    for p in sorted(ROOT.glob("*.html")):
+        html = p.read_text(encoding="utf-8", errors="replace")
+        for block in re.findall(r"<style[^>]*>(.*?)</style>", html, re.S):
+            for line in block.splitlines():
+                s = line.strip()
+                m = re.match(r"^\.([A-Za-z][\w-]*)", s)
+                if m:
+                    defs[m.group(1)].add(p.name)
+    return defs
+
+
+def _shared_class_defs() -> set:
+    """共享层（app.css/base.css/pc.css/tokens.css）已定义的类名集合。"""
+    names = set()
+    for f in SHARED_LAYER:
+        p = ROOT / f
+        if not p.exists():
+            continue
+        for m in re.finditer(r"\.([A-Za-z][\w-]*)", p.read_text(encoding="utf-8", errors="replace")):
+            names.add(m.group(1))
+    return names
+
+
+def _is_full_rule(s: str) -> bool:
+    """完整重定义（≥2 条声明且闭合）；单属性覆盖不算，避免误伤后代选择器覆盖。"""
+    s = s.strip()
+    if "{" not in s or "}" not in s:
+        return False
+    body = s.split("{", 1)[1].rsplit("}", 1)[0]
+    return len([d for d in body.split(";") if d.strip()]) >= 2
+
+
+def cmd_dup(staged=False):
+    """组件复用断言：
+    --staged 增量模式（pre-commit 用）：本次暂存新增行里「完整重定义」的类，
+      若属共享层已有组件，或其他页也定义 → 判定复制组件，阻断；
+    全量模式：列出跨页重复定义的存量清单（不阻断，供分批收敛）。
+    仅检查行首主类，后代选择器内的单属性覆盖（如 .deal-row__foot .btn）不误伤。
+    """
+    defs = _page_class_defs()
+    if staged:
+        shared = _shared_class_defs()
+        hits = []
+        for path, ln, text in staged_added_lines():
+            if not path.endswith(".html"):
+                continue
+            s = text.strip()
+            m = re.match(r"^\.([A-Za-z][\w-]*)", s)
+            if not m or not _is_full_rule(s):
+                continue
+            c = m.group(1)
+            others = defs.get(c, set()) - {pathlib.Path(path).name}
+            if c in shared:
+                hits.append((path, ln, c, ["共享层 " + "/".join(sorted(SHARED_LAYER))]))
+            elif others:
+                hits.append((path, ln, c, sorted(others)))
+        print(f"=== 组件复用断言（暂存新增行）：命中 {len(hits)} 条 ===")
+        for path, ln, c, where in hits:
+            print(f"  {path}:{ln} | .{c} 已在 {', '.join(where)} 定义 | 组件须收敛共享层 app.css 复用，禁止页内复制")
+        if hits:
+            print("\n断言未通过：本次新增行复制了已有组件类，请收敛到 app.css 后重新提交。")
+            return 1
+        print("断言通过。")
+        return None
+    cross = {c: ps for c, ps in defs.items() if len(ps) >= 2}
+    print(f"=== 跨页重复组件定义（全量存量）：{len(cross)} 个类 ===")
+    for c, ps in sorted(cross.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        print(f"  .{c}  ({len(ps)}页)  {', '.join(sorted(ps))}")
+    print("存量不阻断；新增/复制将由 dup --staged 阻断。")
+    return 0
 
 
 # ---------- baseline：截图基线（视觉回归） ----------
@@ -768,6 +850,8 @@ def main() -> None:
     s_assert.add_argument("targets", nargs="*", help="文件或目录；空 + --staged 扫暂存新增行")
     s_assert.add_argument("--staged", action="store_true", help="只扫 git 暂存新增行（pre-commit 用）")
     s_assert.add_argument("--baseline", action="store_true", help="原型样式基线检查（存量登记不阻断，新增散乱阻断）")
+    s_dup = sub.add_parser("dup", help="跨页重复组件定义检查（--staged 增量阻断，组件单一事实源）")
+    s_dup.add_argument("--staged", action="store_true", help="只查暂存新增行（pre-commit 用）")
     s_bl = sub.add_parser("baseline", help="截图基线（视觉回归）")
     s_bl.add_argument("action", choices=["capture", "compare", "list"])
     s_bl.add_argument("url", nargs="?")
@@ -781,6 +865,7 @@ def main() -> None:
         "regress": regress, "measure": measure, "edges": edges, "cardpad": cardpad,
         "type": typecheck, "icon": iconcheck, "a11y": a11y, "shot": lambda: shot(args.names),
         "assert": lambda: cmd_assert(args.targets, args.staged, args.baseline),
+        "dup": lambda: cmd_dup(args.staged),
         "baseline": lambda: cmd_baseline(args.action, args.url, args.name, args.width, args.height, args.threshold),
     }
     rc = dispatch[args.cmd]()

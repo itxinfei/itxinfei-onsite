@@ -21,8 +21,6 @@
 .worktabs .count { margin-left: var(--space-2xs); padding: 0 var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-paper-3); color: var(--color-muted); font-size: var(--text-2xs); font-weight: 500; }
 .worktabs .count.is-alert { background: var(--color-alert-soft); color: var(--color-alert-text); }
 
-.kpi-tape { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
-.kpi { padding: var(--space-sm) var(--space-lg); border-left: 1px solid var(--color-rule); }
 .kpi:first-child { border-left: 0; }
 
 .filters { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-md); flex-wrap: wrap; }
@@ -78,8 +76,6 @@
 
 /* toast 占位交互（data-tip 提示，同其余控制台页口径） */
 
-/* 触控热区扩展锚定：chip 在本页为 static，伪元素会飞到远祖先 → 补 relative（无偏移、零视觉变化） */
-.chip { position: relative; }
 </style>
 </head>
 <body>

@@ -50,8 +50,14 @@ body { background: var(--color-paper-2); }
 .panel-head a { margin-left: auto; font-size: var(--text-sm); color: var(--color-accent-deep); text-decoration: none; }
 .panel-head a:hover { text-decoration: underline; }
 
+/* 指标带 · 共享组件（原 9 个后台页各自重复定义，2026-11-17 收敛）
+   默认 4 列；商户首页 6 列用 .kpi-tape--6（卡片变窄，内边距同步收紧）。 */
+.kpi-tape { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
+.kpi-tape--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.kpi-tape--6 .kpi { padding: var(--space-sm) var(--space-md); }
 .kpi__k { display: flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
-.kpi { position: relative; overflow: hidden; }
+/* 2026-11-17 收敛：内边距与分隔线原在 9 个页面各写一份，统一并入组件；6 列变体由 .kpi-tape--6 收紧 */
+.kpi { position: relative; overflow: hidden; padding: var(--space-sm) var(--space-lg); border-left: 1px solid var(--color-rule); }
 .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: transparent; }
 .kpi--alert::before { background: var(--color-alert-strong); }
 .kpi--warn::before { background: var(--color-warn); }
@@ -97,8 +103,10 @@ body { background: var(--color-paper-2); }
   .topbar { padding-inline: var(--space-md); }
 }
 
-/* toast 轻提示 · 后台深壳（对齐 app.css 口径，供 data-tip 点击反馈） */
-.toast { position: fixed; left: 50%; bottom: 24px; z-index: 2000; transform: translate(-50%, 8px); padding: 10px var(--space-md); border-radius: var(--radius-pill); background: var(--color-ink-deep); color: #fff; font-size: var(--text-sm); opacity: 0; pointer-events: none; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+/* toast 轻提示 · 后台深壳（对齐 app.css 口径，供 data-tip 点击反馈）
+   2026-11-17 收敛：位置统一 32px（原 24px 与 7 个页面各自写的 32px 冲突，以页面实际口径为准），
+   各页不再本地覆盖 bottom。 */
+.toast { position: fixed; left: 50%; bottom: 32px; z-index: 2000; transform: translate(-50%, 8px); padding: 10px var(--space-md); border-radius: var(--radius-pill); background: var(--color-ink-deep); color: #fff; font-size: var(--text-sm); opacity: 0; pointer-events: none; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
 /* 空态 · 通用（对齐 states.html 口径；列表为空时由 data-empty 切换显示） */

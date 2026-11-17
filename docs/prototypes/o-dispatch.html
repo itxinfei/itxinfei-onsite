@@ -30,8 +30,6 @@
 .btn--on-alert { flex: none; background: transparent; border-color: color-mix(in oklab, var(--color-ink-inverse) 55%, transparent); color: var(--color-ink-inverse); }
 .btn--on-alert:hover { background: color-mix(in oklab, var(--color-ink-inverse) 12%, transparent); border-color: var(--color-ink-inverse); }
 
-.kpi-tape { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
-.kpi { padding: var(--space-sm) var(--space-lg); border-left: 1px solid var(--color-rule); }
 .kpi:first-child { border-left: 0; }
 
 /* 派单监控大屏 */
@@ -102,8 +100,6 @@ tr.is-late td { border-bottom-color: var(--color-alert-soft); }
 
 /* toast 占位交互（data-tip 提示，同其余控制台页口径） */
 
-/* 触控热区扩展锚定：chip 在本页为 static，伪元素会飞到远祖先 → 补 relative（无偏移、零视觉变化） */
-.chip { position: relative; }
 </style>
 </head>
 <body>

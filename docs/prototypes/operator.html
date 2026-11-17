@@ -31,8 +31,6 @@
 .btn--on-alert:hover { background: color-mix(in oklab, var(--color-ink-inverse) 12%, transparent); border-color: var(--color-ink-inverse); }
 
 /* four figures, one ruled tape */
-.kpi-tape { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
-.kpi { padding: var(--space-sm) var(--space-lg); border-left: 1px solid var(--color-rule); }
 .kpi:first-child { border-left: 0; }
 
 /* charts */
@@ -56,7 +54,7 @@
 /* tickets + rails */
 .grid-main { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); gap: var(--space-md); margin-top: var(--space-md); align-items: start; }
 .tickets { padding: var(--space-md) var(--space-lg) var(--space-sm); }
-.table-wrap { margin-top: var(--space-xs); overflow-x: auto; }
+.table-wrap { margin-top: var(--space-xs); }
 .queue { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .queue th { padding: var(--space-xs) var(--space-sm); text-align: left; font-size: var(--text-2xs); font-weight: 500; color: var(--color-muted); border-bottom: 1px solid var(--color-rule); white-space: nowrap; }
 .queue td { padding: var(--space-sm); border-bottom: 1px solid var(--color-rule); vertical-align: middle; white-space: nowrap; }
@@ -105,8 +103,6 @@
   .donut { flex-direction: column; align-items: flex-start; }
 }
 
-/* 触控热区扩展锚定：chip 在本页为 static，伪元素会飞到远祖先 → 补 relative（无偏移、零视觉变化） */
-.chip { position: relative; }
 </style>
 </head>
 <body>

@@ -14,8 +14,6 @@
  * 保单列表 + 状态 6 态（0 核保中/1 生效/2 到期/3 理赔中/4 已赔付/5 拒赔，09 §6.2.10 权威口径）
  * 详情侧滑：保单全字段 + 理赔单 + 回调时间线 · 理赔申请入口（44 §9） */
 
-.kpi-tape { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
-.kpi { padding: var(--space-sm) var(--space-lg); border-left: 1px solid var(--color-rule); }
 .kpi:first-child { border-left: 0; }
 
 .filters { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-md); flex-wrap: wrap; }
@@ -71,8 +69,6 @@
 
 /* toast 占位交互（data-tip 提示，同其余控制台页口径） */
 
-/* 触控热区扩展锚定：chip 在本页为 static，伪元素会飞到远祖先 → 补 relative（无偏移、零视觉变化） */
-.chip { position: relative; }
 </style>
 </head>
 <body>

@@ -19,13 +19,12 @@ body { background: var(--color-page-bg); }
 
 /* 顶栏 */
 .page-head { position: relative; padding: var(--space-md) var(--space-md) 0; background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%); }
-.head-row { display: flex; align-items: center; gap: var(--space-sm); }
 .head-back { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); cursor: pointer; box-shadow: var(--shadow-card); }
 .head-title { position: relative; isolation: isolate; font-size: var(--text-xl); font-weight: 800; letter-spacing: -0.01em; color: var(--color-ink-deep); }
 .head-title::after { content: ""; position: absolute; left: -3px; right: -8px; bottom: 3px; height: 15px; border-radius: var(--radius-2xs); background: var(--color-title-underline); z-index: -1; }
 
-/* 页面主体 */
-.confirm-body { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-lg); }
+/* 页面主体（底部留白 0：按钮栏与上方卡片间距 = .action-bar margin-top 12px，与卡片间距一致；底部空间由 .app padding-bottom 92px 兜底） */
+.confirm-body { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) 0; }
 
 /* 状态横幅 */
 .banner { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-accent-soft); border: 1px solid var(--card-border); }
@@ -105,13 +104,12 @@ body { background: var(--color-page-bg); }
 .timeline li.is-todo .tl-name { color: var(--color-muted); font-weight: 500; }
 .timeline .tl-time { font-size: var(--text-xs); color: var(--color-muted); }
 
-/* 流内确认栏：滚到页面底部才出现（09 §1.4.22 v1.47 用户拍板，对齐 c-review/c-refund/c-scene/c-complaint 口径），
-   主/次按钮并排等宽各半（两侧 padding 必须一致，否则 flex 等分后仍不等宽）；次按钮文案 8 字实宽 126px，
-   半栏在 390px 基准下 content 130px 刚好容纳，低于 390px（375/360/320 老机型）降级堆叠，任何视口不折行 */
-.action-bar { display: flex; gap: var(--space-sm); margin: var(--space-sm) var(--space-md) 0; padding: var(--space-sm); background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-card); box-shadow: var(--shadow-pin); }
-.action-bar .btn { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--space-sm); font-size: var(--text-md); }
-.action-bar .btn--ghost { border-color: var(--color-rule-strong); color: var(--color-ink-2); background: var(--color-paper); }
-@media (max-width: 389px) { .action-bar { flex-direction: column; } }
+/* 流内确认栏：样式已收敛至 app.css（.submit-bar / .action-bar 共享组件，2026-11-17）。
+   口径保留在此备查（09 §1.4.22 v1.47 用户拍板）：滚到底部才出现；主/次按钮并排等宽各半，
+   两侧 padding 必须一致否则 flex 等分后视觉仍不等宽；次按钮文案 8 字实宽 126px，390px 基准半栏
+   content 130px 刚好容纳，<=389px 降级纵向堆叠，任何视口不折行；卡片内边距 12px（--space-sm，
+   v1.57 第 127 批回退）；与上方卡片间距 = margin-top 12px = 卡片间距（.confirm-body padding-bottom
+   24→0，避免 24+12=36px 叠加；用户反馈「btn--primary 和 timeline-card 距离太大」「边距要一样大」）。 */
 
 /* 轻提示 toast */
 </style>
