@@ -365,6 +365,11 @@ strong, b { font-weight: 600; }
 .login-field input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); }
 .login-field input::placeholder { color: var(--color-muted); font-weight: 400; }
 .login-field input:focus { outline: none; }
+/* 小节标题（.sec-label）：四页逐字重复，统一到 app.css；图标统一 20（原 c-review 写 18，违规档位） */
+.sec-label { display: flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-md); font-weight: 700; color: var(--color-ink-deep); }
+.sec-label .req { color: var(--color-alert); }
+.sec-label .sec-hint { margin-left: auto; font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); }
+.sec-label svg { width: var(--icon-md); height: var(--icon-md); color: var(--color-accent-ink); }
 
 /* 登录输入框附属钮（C 端 + 技师端登录唯一来源；2026-11-17 第 153 批上移共享层） */
 .field__clear { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--color-control-bg); color: var(--color-ink-inverse); cursor: pointer; }

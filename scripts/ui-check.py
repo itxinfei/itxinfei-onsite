@@ -275,6 +275,14 @@ SHARED_CLASSES = [
     "login-hero", "login-hero__wrap", "login-hero__text", "login-hero__hello", "login-hero__sub", "login-hero__art", "login-hero__close",
     # 第 166 批（空态紧凑变体）
     "empty-state--compact", "login-field",
+    # 清单脱节清理：app.css 已定义、页面私有定义已删净、且无结构后缀的漏登项。
+    # 带 -list/-row/-card/-item 后缀的（list-row/review-card/order-card/tab-item 等）
+    # 按踩坑记录①故意不登记，靠脱节检查排除后缀类解决，避免污染 SHARED_STEMS 误报。
+    # asset-more/coupon__use/hero__feed/news-link 页面仍有同名私有定义，属真债，
+    # 需先上移页面外观定义到 app.css 再登记，留待独立批次，此处不登记。
+    "filter", "pay-amount",
+    # 第 168 批（PC 分页条 / C 端小节标题）
+    "pagination", "sec-label",
 ]
 
 # 结构后缀碰撞守卫（规则二）：从 SHARED_CLASSES 派生已占用的结构后缀，
@@ -460,7 +468,10 @@ def check_manifest_drift() -> int:
     app_classes = _extract_primary_classes(
         app_css.read_text(encoding="utf-8", errors="replace")
     )
-    drift = sorted(app_classes - set(SHARED_CLASSES))
+    # 结构后缀类（-list/-row/-card/-item）按规约故意不登记进 SHARED_CLASSES：
+    # 登记会污染 SHARED_STEMS，令同义组件守卫把全站同类后缀误判为重复（踩坑记录①）。
+    # 因此脱节检查同样排除它们，只要求非后缀类登记，与规则二口径保持一致。
+    drift = sorted(c for c in (app_classes - set(SHARED_CLASSES)) if _class_stem(c) is None)
     if drift:
         print(f"=== 清单脱节：app.css 共享类未登记进 SHARED_CLASSES（{len(drift)} 项）===")
         for c in drift:
