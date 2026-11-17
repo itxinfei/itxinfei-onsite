@@ -110,6 +110,65 @@ strong, b { font-weight: 600; }
 .row { display: flex; align-items: center; }
 .spacer { flex: 1; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.row--xs { gap: var(--space-xs); }
+.row--sm { gap: var(--space-sm); }
+.stack--xs { gap: var(--space-xs); }
+.stack--sm { gap: var(--space-sm); }
+.center { text-align: center; }
+
+/* ============ 页面内容容器（.page-body）· 共享原语
+ * 2026-11-17 第 141 批（C 端补页）：内容区统一为 纵向 + --space-sm 卡间距 + --page-gutter 页边距 + 底部呼吸。
+ * 页面禁再自写「容器」类（原 order-list / proj-list / merchant-list 各写一份 padding+gap 即历史债）。
+ * 紧贴页头时用 --flush。 */
+.page-body { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--page-gutter) var(--space-lg); }
+.page-body--flush { padding-top: 0; }
+/* 页面末尾接 .submit-bar 时用：底部留白收窄，避免 24 + 12 叠成 36（底栏自带 margin-top 12） */
+.page-body--tight { padding-bottom: var(--space-md); }
+
+/* 小节标题：内容区分组名（「常用地址」「支付方式」），与页头 .head-title 不同级 */
+.sec-title { font-size: var(--text-md); font-weight: 700; color: var(--color-ink-deep); }
+
+/* ============ 分组纸卡与信息行（.list-group / .list-row）· 共享原语
+ * 一张纸卡装一组行：设置、个人信息、地址簿、保单、费用明细共用同一套几何。
+ * 行最小高 = --control-h-lg（46，触控达标）；行间分隔走 1px 描边例外，不是尺寸。 */
+.list-group { overflow: hidden; background: var(--color-paper); border: 1px solid var(--card-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.list-row { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: var(--control-h-lg); padding: var(--space-xs) var(--space-md); border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-md); text-align: left; cursor: pointer; }
+.list-row + .list-row { border-top: 1px solid var(--color-rule); }
+.list-row--static { cursor: default; }
+.list-row--alert { color: var(--color-alert-text); }
+.list-row__label { flex: none; }
+.list-row__value { flex: 1 1 auto; min-width: 0; color: var(--color-ink-2); font-size: var(--text-sm); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-row__chevron { flex: none; margin-left: auto; width: var(--icon-md); height: var(--icon-md); color: var(--color-muted); }
+
+/* ============ 表单行（.form-row）· 共享原语
+ * 上 label 下控件；控件本身复用 .input / .chip，页面禁自写 label 字号与行距。 */
+.form-row { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.form-row__label { font-size: var(--text-sm); color: var(--color-ink-2); }
+.form-row__hint { font-size: var(--text-xs); color: var(--color-muted); }
+
+/* ============ 单选圆点（.radio）· 共享原语（收银台支付方式 / 协议单选） */
+.radio { flex: none; width: var(--icon-md); height: var(--icon-md); border-radius: var(--radius-pill); border: 2px solid var(--color-rule-strong); background: var(--color-paper); }
+.radio.is-on { border-color: var(--color-accent); background: var(--color-accent); box-shadow: inset 0 0 0 3px var(--color-paper); }
+
+/* ============ 结果页（.result）· 共享原语
+ * 支付结果 / 提交成功 / 认证结果共用：圆形图标盘 + 标题 + 说明。 */
+.result { display: grid; place-items: center; gap: var(--space-sm); padding: var(--space-xl) var(--page-gutter) var(--space-sm); text-align: center; }
+.result__icon { display: grid; place-items: center; width: var(--space-3xl); height: var(--space-3xl); border-radius: var(--radius-pill); background: var(--color-success-soft); color: var(--color-success-text); }
+.result__icon svg { width: var(--icon-lg); height: var(--icon-lg); }
+.result__icon--alert { background: var(--color-alert-soft); color: var(--color-alert-text); }
+.result__icon--brand { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.result__title { font-size: var(--text-xl); font-weight: 800; color: var(--color-ink-deep); }
+.result__desc { max-width: 26em; font-size: var(--text-sm); color: var(--color-muted); }
+
+/* ============ 金额大字（.amount）· 共享原语（收银台/结果页/明细合计） */
+.pay-amount { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-2xl); font-weight: 800; color: var(--color-alert-cta); }
+
+/* ============ 页头右侧操作药丸（.head-action）· 共享原语
+ * 2026-11-17 第 141 批：c-order-list 与 c-order-detail 逐字相同的 2 份 → 提升共享（高度按原 32px 走 --space-xl，视觉零变化；
+ * 图标由原页 18px 归到 --icon-md 20，18 不在图标刻度）。
+ * c-mine 的同名类是「图标上文字下」的竖排钮，语义不同，改名 head-icon-action（无前导点写法，避免被共享层扫描误收录）留在该页。 */
+.head-action { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2xs); height: var(--space-xl); padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; box-shadow: var(--shadow-card); }
+.head-action svg { width: var(--icon-md); height: var(--icon-md); }
 
 /* tab bar — the app shell：5 入口，中置凸起预约钮，对齐东郊到家 */
 .tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: var(--z-sticky-nav); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: var(--mobile); padding: var(--space-xs) var(--space-xs) calc(var(--space-xs) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); background: color-mix(in oklab, var(--color-paper) 96%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow-pin); }

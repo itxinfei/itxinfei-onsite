@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心飞到家 C 端收银台：待支付金额、支付方式选择（微信 JSAPI / 余额）、费用明细与确认支付（08 pay/wechat-jsapi、pay/balance-pay）。">
+<title>心飞到家 · 收银台</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./app.css">
+<style>
+/* 心飞到家 · C 端收银台
+ * nav: 返回顶栏 · signature: 金额大字 + 支付方式单选组 + 费用明细
+ * 本页零自定义：金额走 .amount、单选圆点走 .radio、分组走 .list-group/.list-row、底栏走 .submit-bar；
+ * 页面不写任何尺寸、颜色、圆角、阴影（见 STYLE-RULES §1/§6）。 */
+body { background: var(--color-page-bg); }
+</style>
+</head>
+<body>
+<svg class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-36" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol><symbol id="i-35" viewBox="0 0 24 24" fill="none"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9" cy="11" r="1.1" fill="currentColor"/><circle cx="12.5" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/></symbol><symbol id="i-16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c0-3.3 3.1-5.4 7-5.4s7 2.1 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<nav class="proto-bar" aria-label="页面导航">
+  <span class="proto-brand">心飞到家</span>
+  <a href="index.html">总览</a>
+  <details class="proto-group" name="proto-nav">
+    <summary>C 端</summary>
+    <div class="proto-menu">
+      <a href="c-home.html">C 端首页</a>
+      <a href="c-launch.html">启动页</a>
+      <a href="c-wechat-login.html">微信登录</a>
+      <a href="c-login.html">登录</a>
+      <a href="c-discover.html">发现</a>
+      <a href="c-merchants.html">商户</a>
+      <a href="c-merchant-detail.html">商户详情</a>
+      <a href="c-merchant-projects.html">商户项目</a>
+      <a href="c-merchant-reviews.html">商户评价</a>
+      <a href="c-merchant-feed.html">商户动态</a>
+      <a href="c-therapist-list.html">技师列表</a>
+      <a href="c-therapist-detail.html">技师详情</a>
+      <a href="c-service-detail.html">项目详情</a>
+      <a href="c-booking.html">预约下单</a>
+      <a href="c-order-list.html">订单列表</a>
+      <a href="c-order-detail.html">订单详情</a>
+      <a href="c-review.html">评价</a>
+      <a href="c-complaint.html">投诉工单</a>
+      <a href="c-refund.html">退款申请</a>
+      <a href="c-scene.html">服务场景</a>
+      <a href="c-night-rule.html">夜间校验</a>
+      <a href="c-confirm.html">验收双确认</a>
+      <a href="c-emergency-contact.html">紧急联系人</a>
+      <a href="c-message.html">消息</a>
+      <a href="c-mine.html">我的</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>技师端</summary>
+    <div class="proto-menu">
+      <a href="technician.html">技师端/工作台</a>
+      <a href="t-orders.html">订单中心</a>
+      <a href="t-order-detail.html">订单详情</a>
+      <a href="t-grab.html">抢单大厅</a>
+      <a href="t-schedule.html">排班日历</a>
+      <a href="t-earnings.html">收入明细</a>
+      <a href="t-mine.html">我的</a>
+      <a href="t-message.html">消息中心</a>
+      <a href="t-onboard.html">技师入驻</a>
+      <a href="t-login.html">技师登录</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>商户端</summary>
+    <div class="proto-menu">
+      <a href="merchant.html">商户端</a>
+      <a href="m-login.html">商户登录</a>
+      <a href="m-technician.html">技师管理</a>
+      <a href="m-orders.html">订单派单</a>
+      <a href="m-finance.html">财务报表</a>
+      <a href="m-contract.html">合同签署</a>
+      <a href="m-empower.html">商户赋能</a>
+    </div>
+  </details>
+  <details class="proto-group" name="proto-nav">
+    <summary>运营端</summary>
+    <div class="proto-menu">
+      <a href="operator.html">运营端</a>
+      <a href="o-login.html">运营登录</a>
+      <a href="o-merchant-audit.html">商户审核</a>
+      <a href="o-dispatch.html">派单监控</a>
+      <a href="o-marketing.html">营销配置</a>
+      <a href="o-rbac.html">角色权限</a>
+      <a href="o-insurance.html">保单管理</a>
+      <a href="o-alert.html">预警队列</a>
+      <a href="o-event.html">验收事件</a>
+    </div>
+  </details>
+  <a href="states.html">状态</a>
+</nav>
+
+<main class="app">
+  <header class="page-head">
+    <div class="head-row">
+      <button class="head-back" type="button" aria-label="返回上一页" data-tip="返回上一页">
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+      </button>
+      <h1 class="head-title">收银台</h1>
+    </div>
+  </header>
+
+  <section class="page-body" aria-label="收银台">
+
+    <div class="card center stack stack--xs">
+      <p class="xs muted">应付金额</p>
+      <p class="pay-amount">¥226.00</p>
+      <p class="xs muted">请在 14:58 内完成支付，超时订单自动取消（35 支付超时口径）</p>
+    </div>
+
+    <h2 class="sec-title">支付方式</h2>
+    <div class="list-group" role="radiogroup" aria-label="支付方式">
+      <button class="list-row" type="button" role="radio" aria-checked="true" data-pay="wechat">
+        <span class="list-row__label">微信支付</span>
+        <span class="list-row__value">推荐</span>
+        <span class="radio is-on" aria-hidden="true"></span>
+      </button>
+      <button class="list-row" type="button" role="radio" aria-checked="false" data-pay="balance">
+        <span class="list-row__label">余额支付</span>
+        <span class="list-row__value">余额 ¥0.00，不足</span>
+        <span class="radio" aria-hidden="true"></span>
+      </button>
+      <button class="list-row" type="button" role="radio" aria-checked="false" data-pay="card">
+        <span class="list-row__label">服务卡</span>
+        <span class="list-row__value">未开通</span>
+        <span class="radio" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <h2 class="sec-title">费用明细</h2>
+    <div class="list-group" aria-label="费用明细">
+      <div class="list-row list-row--static">
+        <span class="list-row__label">项目费用</span>
+        <span class="list-row__value num">¥218.00</span>
+      </div>
+      <div class="list-row list-row--static">
+        <span class="list-row__label">出行费</span>
+        <span class="list-row__value num">¥8.00</span>
+      </div>
+      <div class="list-row list-row--static">
+        <span class="list-row__label">优惠</span>
+        <span class="list-row__value num">-¥0.00</span>
+      </div>
+      <div class="list-row list-row--static">
+        <span class="list-row__label strong">合计</span>
+        <span class="list-row__value num strong">¥226.00</span>
+      </div>
+    </div>
+
+    <p class="xs muted">点击「确认支付」即表示同意《心飞到家服务协议》与《退款规则》；M1 阶段为 Mock 支付，不产生真实扣款。</p>
+  </section>
+
+  <div class="submit-bar">
+    <button class="btn btn--primary" type="button" data-tip="发起微信 JSAPI 预支付（pay/wechat-jsapi，M1 Mock）">确认支付 ¥226.00</button>
+  </div>
+</main>
+
+<script>
+(function () {
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  var timer = null;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('is-on'); }, 1900);
+  }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); say(el.dataset.tip); });
+  });
+
+  /* 支付方式单选：切换 .radio 的 .is-on，互斥 */
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.list-row[data-pay]'));
+  rows.forEach(function (row) {
+    row.addEventListener('click', function () {
+      rows.forEach(function (r) {
+        var on = r === row;
+        r.setAttribute('aria-checked', on ? 'true' : 'false');
+        var dot = r.querySelector('.radio');
+        if (dot) { dot.classList.toggle('is-on', on); }
+      });
+    });
+  });
+})();
+</script>
+
+<nav class="tabbar" aria-label="底部导航">
+  <button class="tab" type="button" data-page="c-home.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-36"/></svg>
+    </span>
+    首页
+  </button>
+  <button class="tab" type="button" data-page="c-discover.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
+    </span>
+    发现
+  </button>
+  <button class="tab__cta" type="button" data-page="c-merchants.html" aria-label="查看商户">
+    <span class="cta-disc">预约</span>
+  </button>
+  <button class="tab" type="button" data-page="c-message.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-35"/></svg>
+    </span>
+    消息
+  </button>
+  <button class="tab" type="button" data-page="c-mine.html">
+    <span class="tab__wrap">
+      <svg class="icon" aria-hidden="true"><use href="#i-16"/></svg>
+    </span>
+    我的
+  </button>
+</nav>
+
+<script>
+(function () {
+  document.querySelectorAll('.tabbar .tab, .tabbar .tab__cta').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var page = t.dataset.page;
+      if (page) { location.href = page; }
+    });
+  });
+})();
+</script>
+</body>
+</html>
