@@ -88,7 +88,7 @@ onMounted(() => {
   })
 })
 // #endif
-const activeColor = 'var(--wot-color-theme, #1890ff)'
+const activeColor = 'var(--wot-color-theme, var(--color-icon-blue))'
 const inactiveColor = '#666'
 function getColorByIndex(index: number) {
   return tabbarStore.curIdx === index ? activeColor : inactiveColor
@@ -144,7 +144,7 @@ function getColorByIndex(index: number) {
   height: 250rpx;
   border-radius: 50%;
   background-color: #fff;
-  box-shadow: inset 0 0 0 1px #fefefe;
+  box-shadow: inset 0 0 0 1px var(--color-paper);
 
   &:active {
     // opacity: 0.8;

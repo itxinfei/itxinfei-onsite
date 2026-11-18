@@ -193,7 +193,7 @@ async function handleSubmit() {
     <view class="section-card anon-card">
       <text class="anon-label">匿名评价</text>
       <text class="anon-sub">开启后其他用户将看不到您的昵称和头像</text>
-      <switch :checked="isAnonymous" color="#0c6b50" @change="isAnonymous = $event.detail.value" />
+      <switch :checked="isAnonymous" color="var(--color-accent-ink)" @change="isAnonymous = $event.detail.value" />
     </view>
 
     <!-- 提交按钮 -->
@@ -212,45 +212,45 @@ async function handleSubmit() {
 <style lang="scss" scoped>
 .review-page {
   min-height: 100vh;
-  padding-bottom: 60rpx;
-  background: #f5f6f8;
+  padding-bottom: $space-xl;
+  background: var(--color-page-bg);
 }
 
 .service-card {
-  padding: 32rpx;
-  background: linear-gradient(135deg, #0c6b50, #084b39);
+  padding: $space-md;
+  background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
 
   .service-name {
-    font-size: 32rpx;
+    font-size: $text-base;
     font-weight: 600;
     color: #fff;
   }
 
   .order-no {
     display: block;
-    margin-top: 8rpx;
-    font-size: 24rpx;
+    margin-top: $space-2xs;
+    font-size: $text-xs;
     color: rgba(255, 255, 255, 0.7);
   }
 }
 
 .section-card {
-  margin: 24rpx 32rpx 0;
-  padding: 28rpx 32rpx;
+  margin: $space-sm $space-md 0;
+  padding: $space-md $space-md;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .section-title {
-    font-size: 30rpx;
+    font-size: $text-control;
     font-weight: 600;
-    color: #1a1a1a;
+    color: var(--color-ink);
 
     .required {
-      color: #e8730c;
+      color: var(--color-alert-cta);
     }
 
     .optional {
-      font-size: 24rpx;
+      font-size: $text-xs;
       font-weight: 400;
       color: #999;
     }
@@ -260,24 +260,24 @@ async function handleSubmit() {
 .rating-row {
   display: flex;
   align-items: center;
-  margin-top: 20rpx;
+  margin-top: $space-snug;
 
   .star {
-    margin-right: 12rpx;
-    font-size: 56rpx;
-    color: #e0e0e0;
+    margin-right: $space-tight;
+    font-size: $text-3xl;
+    color: var(--color-rule);
     transition: color 0.2s;
 
     &--active {
-      color: #f5a623;
+      color: var(--color-star);
     }
   }
 
   .rating-label {
-    margin-left: 16rpx;
-    font-size: 28rpx;
+    margin-left: $space-xs;
+    font-size: $text-md;
     font-weight: 500;
-    color: #f5a623;
+    color: var(--color-star);
   }
 }
 
@@ -285,10 +285,10 @@ async function handleSubmit() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 24rpx;
+  margin-top: $space-sm;
 
   .sub-label {
-    font-size: 28rpx;
+    font-size: $text-md;
     color: #666;
   }
 
@@ -296,12 +296,12 @@ async function handleSubmit() {
     display: flex;
 
     .star {
-      margin-left: 8rpx;
-      font-size: 40rpx;
-      color: #e0e0e0;
+      margin-left: $space-2xs;
+      font-size: $text-xl;
+      color: var(--color-rule);
 
       &--active {
-        color: #f5a623;
+        color: var(--color-star);
       }
     }
   }
@@ -310,21 +310,21 @@ async function handleSubmit() {
 .tag-wrap {
   display: flex;
   flex-wrap: wrap;
-  gap: 16rpx;
-  margin-top: 20rpx;
+  gap: $space-xs;
+  margin-top: $space-snug;
 
   .tag {
-    padding: 12rpx 28rpx;
-    font-size: 26rpx;
+    padding: $space-tight $space-md;
+    font-size: $text-sm;
     color: #666;
-    background: #f5f6f8;
+    background: var(--color-page-bg);
     border: 1rpx solid transparent;
-    border-radius: 32rpx;
+    border-radius: $radius-pill;
 
     &--active {
-      color: #0c6b50;
-      background: #e8f5ef;
-      border-color: #0c6b50;
+      color: var(--color-accent-ink);
+      background: var(--color-accent-mid);
+      border-color: var(--color-accent-ink);
     }
   }
 }
@@ -332,18 +332,18 @@ async function handleSubmit() {
 .review-textarea {
   width: 100%;
   height: 240rpx;
-  margin-top: 20rpx;
-  padding: 20rpx;
-  font-size: 28rpx;
+  margin-top: $space-snug;
+  padding: $space-snug;
+  font-size: $text-md;
   line-height: 1.6;
-  background: #f5f6f8;
-  border-radius: 12rpx;
+  background: var(--color-page-bg);
+  border-radius: $radius-2xs;
 }
 
 .char-count {
   display: block;
-  margin-top: 8rpx;
-  font-size: 24rpx;
+  margin-top: $space-2xs;
+  font-size: $text-xs;
   color: #ccc;
   text-align: right;
 }
@@ -353,31 +353,31 @@ async function handleSubmit() {
   align-items: center;
 
   .anon-label {
-    font-size: 30rpx;
+    font-size: $text-control;
     font-weight: 600;
-    color: #1a1a1a;
+    color: var(--color-ink);
   }
 
   .anon-sub {
     flex: 1;
-    margin-left: 16rpx;
-    font-size: 24rpx;
+    margin-left: $space-xs;
+    font-size: $text-xs;
     color: #999;
   }
 }
 
 .submit-section {
-  margin: 48rpx 32rpx;
+  margin: $space-lg $space-md;
 
   .submit-btn {
     height: 96rpx;
-    font-size: 32rpx;
+    font-size: $text-base;
     font-weight: 600;
     line-height: 96rpx;
     color: #fff;
     text-align: center;
-    background: linear-gradient(135deg, #0c6b50, #084b39);
-    border-radius: 48rpx;
+    background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
+    border-radius: $radius-pill;
 
     &--disabled {
       opacity: 0.5;

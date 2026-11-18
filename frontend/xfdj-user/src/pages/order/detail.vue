@@ -378,42 +378,42 @@ onPullDownRefresh(async () => {
 <style lang="scss" scoped>
 .detail-page {
   min-height: 100vh;
-  padding-bottom: 160rpx;
-  background: #f5f6f8;
+  padding-bottom: $space-4xl;
+  background: var(--color-page-bg);
 }
 
 .loading-wrap {
   display: flex;
   justify-content: center;
-  padding-top: 200rpx;
+  padding-top: $space-4xl;
 
   .loading-text {
-    font-size: 28rpx;
+    font-size: $text-md;
     color: #999;
   }
 }
 
 .status-card {
-  padding: calc(env(safe-area-inset-top) + 32rpx) 32rpx 32rpx;
-  background: linear-gradient(135deg, #0c6b50, #084b39);
+  padding: calc(env(safe-area-inset-top) + $space-md) $space-md $space-md;
+  background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
 
   .status-label {
-    font-size: 40rpx;
+    font-size: $text-xl;
     font-weight: 700;
     color: #fff;
   }
 
   .order-no {
     display: block;
-    margin-top: 12rpx;
-    font-size: 24rpx;
+    margin-top: $space-tight;
+    font-size: $text-xs;
     color: rgba(255, 255, 255, 0.7);
   }
 }
 
 .steps {
   display: flex;
-  margin-top: 32rpx;
+  margin-top: $space-md;
 
   .step {
     position: relative;
@@ -424,7 +424,7 @@ onPullDownRefresh(async () => {
       width: 40rpx;
       height: 40rpx;
       margin: 0 auto;
-      font-size: 22rpx;
+      font-size: $text-2xs;
       line-height: 40rpx;
       color: rgba(255, 255, 255, 0.5);
       text-align: center;
@@ -438,8 +438,8 @@ onPullDownRefresh(async () => {
 
     .step-label {
       display: block;
-      margin-top: 8rpx;
-      font-size: 20rpx;
+      margin-top: $space-2xs;
+      font-size: $text-2xs;
       color: rgba(255, 255, 255, 0.6);
     }
 
@@ -453,7 +453,7 @@ onPullDownRefresh(async () => {
     }
 
     &--active .step-dot {
-      color: #0c6b50;
+      color: var(--color-accent-ink);
       background: #fff;
     }
 
@@ -480,16 +480,16 @@ onPullDownRefresh(async () => {
 }
 
 .section-card {
-  margin: 24rpx 32rpx 0;
-  padding: 28rpx 32rpx;
+  margin: $space-sm $space-md 0;
+  padding: $space-md $space-md;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .section-title {
-    margin-bottom: 20rpx;
-    font-size: 30rpx;
+    margin-bottom: $space-snug;
+    font-size: $text-control;
     font-weight: 600;
-    color: #1a1a1a;
+    color: var(--color-ink);
   }
 }
 
@@ -505,30 +505,30 @@ onPullDownRefresh(async () => {
   }
 
   .therapist-info {
-    margin-left: 20rpx;
+    margin-left: $space-snug;
 
     .therapist-name {
-      font-size: 30rpx;
+      font-size: $text-control;
       font-weight: 600;
       color: #333;
     }
 
     .therapist-mobile {
       display: block;
-      margin-top: 8rpx;
-      font-size: 26rpx;
+      margin-top: $space-2xs;
+      font-size: $text-sm;
       color: #999;
     }
   }
 }
 
 .timeline {
-  padding-left: 8rpx;
+  padding-left: $space-2xs;
 
   .timeline-item {
     position: relative;
-    padding-left: 36rpx;
-    padding-bottom: 32rpx;
+    padding-left: $space-md;
+    padding-bottom: $space-md;
 
     &:not(:last-child)::before {
       position: absolute;
@@ -536,7 +536,7 @@ onPullDownRefresh(async () => {
       left: 9rpx;
       width: 2rpx;
       height: 100%;
-      background: #e0e0e0;
+      background: var(--color-rule);
       content: '';
     }
 
@@ -550,22 +550,22 @@ onPullDownRefresh(async () => {
       left: 0;
       width: 20rpx;
       height: 20rpx;
-      background: #0c6b50;
-      border: 4rpx solid #d4ede4;
+      background: var(--color-accent-ink);
+      border: 4rpx solid var(--color-accent-mid);
       border-radius: 50%;
     }
 
     .timeline-content {
       .timeline-event {
-        font-size: 28rpx;
+        font-size: $text-md;
         font-weight: 500;
         color: #333;
       }
 
       .timeline-time {
         display: block;
-        margin-top: 6rpx;
-        font-size: 24rpx;
+        margin-top: $space-tight;
+        font-size: $text-xs;
         color: #999;
       }
     }
@@ -574,40 +574,40 @@ onPullDownRefresh(async () => {
 
 .info-row {
   display: flex;
-  padding: 12rpx 0;
+  padding: $space-tight 0;
 
   .info-label {
     flex-shrink: 0;
     width: 160rpx;
-    font-size: 26rpx;
+    font-size: $text-sm;
     color: #999;
   }
 
   .info-value {
     flex: 1;
-    font-size: 26rpx;
+    font-size: $text-sm;
     color: #333;
     word-break: break-all;
 
     &--danger {
-      color: #e8730c;
+      color: var(--color-alert-cta);
     }
 
     &--discount {
-      color: #e8730c;
+      color: var(--color-alert-cta);
     }
 
     &--total {
-      font-size: 34rpx;
+      font-size: $text-lg;
       font-weight: 700;
-      color: #1a1a1a;
+      color: var(--color-ink);
     }
   }
 
   &--total {
-    padding-top: 20rpx;
-    margin-top: 12rpx;
-    border-top: 1rpx solid #f5f5f5;
+    padding-top: $space-snug;
+    margin-top: $space-tight;
+    border-top: 1rpx solid var(--color-paper-2);
   }
 }
 
@@ -618,25 +618,25 @@ onPullDownRefresh(async () => {
   left: 0;
   z-index: 100;
   display: flex;
-  gap: 20rpx;
+  gap: $space-snug;
   justify-content: flex-end;
-  padding: 20rpx 32rpx calc(env(safe-area-inset-bottom) + 20rpx);
+  padding: $space-snug $space-md calc(env(safe-area-inset-bottom) + $space-snug);
   background: #fff;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
 
   .btn {
-    padding: 18rpx 48rpx;
-    font-size: 28rpx;
-    border-radius: 40rpx;
+    padding: $space-xs $space-lg;
+    font-size: $text-md;
+    border-radius: $radius-pill;
 
     &--primary {
       color: #fff;
-      background: linear-gradient(135deg, #0c6b50, #084b39);
+      background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
     }
 
     &--ghost {
       color: #666;
-      border: 1rpx solid #ddd;
+      border: 1rpx solid var(--color-rule);
     }
   }
 }
@@ -652,47 +652,47 @@ onPullDownRefresh(async () => {
 
   .modal-content {
     width: 600rpx;
-    padding: 40rpx;
+    padding: $space-lg;
     background: #fff;
-    border-radius: 24rpx;
+    border-radius: $radius-card;
 
     .modal-title {
-      font-size: 32rpx;
+      font-size: $text-base;
       font-weight: 600;
-      color: #1a1a1a;
+      color: var(--color-ink);
       text-align: center;
     }
 
     .modal-textarea {
       width: 100%;
       height: 200rpx;
-      margin-top: 24rpx;
-      padding: 20rpx;
-      font-size: 26rpx;
-      background: #f5f6f8;
-      border-radius: 12rpx;
+      margin-top: $space-sm;
+      padding: $space-snug;
+      font-size: $text-sm;
+      background: var(--color-page-bg);
+      border-radius: $radius-2xs;
     }
 
     .modal-actions {
       display: flex;
-      gap: 24rpx;
-      margin-top: 32rpx;
+      gap: $space-sm;
+      margin-top: $space-md;
 
       .btn {
         flex: 1;
-        padding: 20rpx 0;
-        font-size: 28rpx;
+        padding: $space-snug 0;
+        font-size: $text-md;
         text-align: center;
-        border-radius: 40rpx;
+        border-radius: $radius-pill;
 
         &--primary {
           color: #fff;
-          background: linear-gradient(135deg, #0c6b50, #084b39);
+          background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
         }
 
         &--ghost {
           color: #666;
-          border: 1rpx solid #ddd;
+          border: 1rpx solid var(--color-rule);
         }
       }
     }

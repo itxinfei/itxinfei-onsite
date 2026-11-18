@@ -225,7 +225,7 @@ onLoad((options) => {
 <style lang="scss" scoped>
 .pay-page {
   min-height: 100vh;
-  background: #f5f6f8;
+  background: var(--color-page-bg);
 }
 
 // A 顶栏
@@ -233,7 +233,7 @@ onLoad((options) => {
   display: flex;
   align-items: center;
   height: 88rpx;
-  padding: 0 24rpx;
+  padding: 0 $space-sm;
   padding-top: env(safe-area-inset-top);
   background: #fff;
 
@@ -245,7 +245,7 @@ onLoad((options) => {
     height: 64rpx;
 
     .back-icon {
-      font-size: 48rpx;
+      font-size: $text-2xl;
       font-weight: 300;
       color: #333;
     }
@@ -253,9 +253,9 @@ onLoad((options) => {
 
   .nav-title {
     flex: 1;
-    font-size: 32rpx;
+    font-size: $text-base;
     font-weight: 600;
-    color: #1a1a1a;
+    color: var(--color-ink);
     text-align: center;
   }
 
@@ -269,17 +269,17 @@ onLoad((options) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-top: 200rpx;
+  padding-top: $space-4xl;
 
   .status-text {
-    font-size: 28rpx;
+    font-size: $text-md;
     color: #999;
   }
 }
 
 // 收银台
 .cashier {
-  padding: 24rpx;
+  padding: $space-sm;
 }
 
 // 金额卡
@@ -287,67 +287,67 @@ onLoad((options) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 60rpx 24rpx 48rpx;
+  padding: $space-xl $space-sm $space-lg;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .amount-label {
-    font-size: 26rpx;
+    font-size: $text-sm;
     color: #999;
   }
 
   .amount-row {
     display: flex;
     align-items: baseline;
-    margin-top: 16rpx;
+    margin-top: $space-xs;
 
     .amount-symbol {
-      font-size: 36rpx;
+      font-size: $text-lg;
       font-weight: 700;
-      color: #1a1a1a;
+      color: var(--color-ink);
     }
 
     .amount-value {
-      font-size: 72rpx;
+      font-size: $text-display-xl;
       font-weight: 700;
-      color: #1a1a1a;
+      color: var(--color-ink);
       line-height: 1.1;
     }
   }
 
   .amount-order-no {
-    margin-top: 20rpx;
-    font-size: 22rpx;
+    margin-top: $space-snug;
+    font-size: $text-2xs;
     color: #bbb;
   }
 }
 
 // 支付方式
 .method-card {
-  margin-top: 20rpx;
-  padding: 24rpx;
+  margin-top: $space-snug;
+  padding: $space-sm;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .section-title {
-    font-size: 30rpx;
+    font-size: $text-control;
     font-weight: 700;
-    color: #1a1a1a;
-    margin-bottom: 20rpx;
+    color: var(--color-ink);
+    margin-bottom: $space-snug;
   }
 }
 
 .method-item {
   display: flex;
   align-items: center;
-  padding: 20rpx;
-  background: #f8f9fa;
+  padding: $space-snug;
+  background: var(--color-paper-2);
   border: 2rpx solid transparent;
-  border-radius: 16rpx;
+  border-radius: $radius-xs;
 
   &--selected {
-    background: #e8f5ef;
-    border-color: #0c6b50;
+    background: var(--color-accent-mid);
+    border-color: var(--color-accent-ink);
   }
 
   .method-icon {
@@ -356,12 +356,12 @@ onLoad((options) => {
     justify-content: center;
     width: 72rpx;
     height: 72rpx;
-    margin-right: 20rpx;
-    background: #07c160;
-    border-radius: 16rpx;
+    margin-right: $space-snug;
+    background: var(--color-success);
+    border-radius: $radius-xs;
 
     .method-icon-text {
-      font-size: 32rpx;
+      font-size: $text-base;
       font-weight: 700;
       color: #fff;
     }
@@ -371,15 +371,15 @@ onLoad((options) => {
     flex: 1;
 
     .method-name {
-      font-size: 28rpx;
+      font-size: $text-md;
       font-weight: 600;
       color: #333;
     }
 
     .method-desc {
       display: block;
-      margin-top: 4rpx;
-      font-size: 22rpx;
+      margin-top: $space-3xs;
+      font-size: $text-2xs;
       color: #999;
     }
   }
@@ -390,11 +390,11 @@ onLoad((options) => {
     justify-content: center;
     width: 40rpx;
     height: 40rpx;
-    background: #0c6b50;
+    background: var(--color-accent-ink);
     border-radius: 50%;
 
     .check-icon {
-      font-size: 24rpx;
+      font-size: $text-xs;
       font-weight: 700;
       color: #fff;
     }
@@ -403,15 +403,15 @@ onLoad((options) => {
 
 // Mock 提示
 .mock-notice {
-  margin-top: 20rpx;
-  padding: 20rpx 24rpx;
-  background: #fff8e6;
-  border-radius: 12rpx;
+  margin-top: $space-snug;
+  padding: $space-snug $space-sm;
+  background: var(--color-warn-soft);
+  border-radius: $radius-2xs;
 
   .notice-text {
-    font-size: 24rpx;
+    font-size: $text-xs;
     line-height: 1.6;
-    color: #b88230;
+    color: var(--color-gold-ink);
   }
 }
 
@@ -421,20 +421,20 @@ onLoad((options) => {
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  padding: $space-xs $space-sm calc($space-xs + env(safe-area-inset-bottom));
   background: #fff;
-  border-top: 1rpx solid #f0f0f0;
+  border-top: 1rpx solid var(--color-rule);
 
   .pay-btn {
     display: flex;
     align-items: center;
     justify-content: center;
     height: 88rpx;
-    background: #0c6b50;
-    border-radius: 44rpx;
+    background: var(--color-accent-ink);
+    border-radius: $radius-pill;
 
     .btn-text {
-      font-size: 32rpx;
+      font-size: $text-base;
       font-weight: 700;
       color: #fff;
     }
@@ -450,7 +450,7 @@ onLoad((options) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 120rpx;
+  padding-top: $space-3xl;
 
   .result-icon {
     display: flex;
@@ -461,63 +461,63 @@ onLoad((options) => {
     border-radius: 50%;
 
     &--success {
-      background: #e8f5ef;
+      background: var(--color-accent-mid);
 
       .result-check {
-        font-size: 72rpx;
+        font-size: $text-display-xl;
         font-weight: 700;
-        color: #0c6b50;
+        color: var(--color-accent-ink);
       }
     }
 
     &--error {
-      background: #fef0f0;
+      background: var(--color-alert-soft);
 
       .result-x {
-        font-size: 64rpx;
+        font-size: $text-3xl;
         font-weight: 700;
-        color: #f56c6c;
+        color: var(--color-alert-text);
       }
     }
   }
 
   .result-title {
-    margin-top: 32rpx;
-    font-size: 36rpx;
+    margin-top: $space-md;
+    font-size: $text-lg;
     font-weight: 700;
-    color: #1a1a1a;
+    color: var(--color-ink);
 
     &--error {
-      color: #f56c6c;
+      color: var(--color-alert-text);
     }
   }
 
   .result-amount {
-    margin-top: 16rpx;
-    font-size: 48rpx;
+    margin-top: $space-xs;
+    font-size: $text-2xl;
     font-weight: 700;
-    color: #1a1a1a;
+    color: var(--color-ink);
   }
 
   .result-desc {
-    margin-top: 16rpx;
-    font-size: 26rpx;
+    margin-top: $space-xs;
+    font-size: $text-sm;
     color: #999;
     text-align: center;
-    padding: 0 48rpx;
+    padding: 0 $space-lg;
   }
 
   .result-order-no {
-    margin-top: 12rpx;
-    font-size: 22rpx;
+    margin-top: $space-tight;
+    font-size: $text-2xs;
     color: #bbb;
   }
 
   .result-actions {
     display: flex;
-    gap: 24rpx;
-    margin-top: 60rpx;
-    padding: 0 48rpx;
+    gap: $space-sm;
+    margin-top: $space-xl;
+    padding: 0 $space-lg;
   }
 
   .result-btn {
@@ -526,24 +526,24 @@ onLoad((options) => {
     justify-content: center;
     width: 260rpx;
     height: 80rpx;
-    border-radius: 40rpx;
+    border-radius: $radius-pill;
 
     &--primary {
-      background: #0c6b50;
+      background: var(--color-accent-ink);
     }
 
     &--ghost {
       background: #fff;
-      border: 2rpx solid #0c6b50;
+      border: 2rpx solid var(--color-accent-ink);
     }
 
     .result-btn-text {
-      font-size: 28rpx;
+      font-size: $text-md;
       font-weight: 600;
       color: #fff;
 
       &--ghost {
-        color: #0c6b50;
+        color: var(--color-accent-ink);
       }
     }
   }

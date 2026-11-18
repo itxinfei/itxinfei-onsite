@@ -76,8 +76,8 @@ function goPay(orderNo: string) {
 
 // 状态颜色
 function statusColor(s: number): string {
-  if (s === ORDER_STATUS.PENDING_PAY) return '#e8730c'
-  if (s >= ORDER_STATUS.PENDING_ACCEPT && s <= ORDER_STATUS.IN_SERVICE) return '#0c6b50'
+  if (s === ORDER_STATUS.PENDING_PAY) return 'var(--color-alert-cta)'
+  if (s >= ORDER_STATUS.PENDING_ACCEPT && s <= ORDER_STATUS.IN_SERVICE) return 'var(--color-accent-ink)'
   if (s === ORDER_STATUS.COMPLETED) return '#333'
   return '#999'
 }
@@ -170,7 +170,7 @@ onPullDownRefresh(async () => {
 <style lang="scss" scoped>
 .order-list-page {
   min-height: 100vh;
-  background: #f5f6f8;
+  background: var(--color-page-bg);
 }
 
 .tab-bar {
@@ -179,22 +179,22 @@ onPullDownRefresh(async () => {
   z-index: 10;
   display: flex;
   background: #fff;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid var(--color-rule);
 
   .tab-item {
     position: relative;
     flex: 1;
-    padding: 24rpx 0;
+    padding: $space-sm 0;
     text-align: center;
 
     .tab-label {
-      font-size: 28rpx;
+      font-size: $text-md;
       color: #666;
     }
 
     &--active .tab-label {
       font-weight: 600;
-      color: #0c6b50;
+      color: var(--color-accent-ink);
     }
 
     .tab-indicator {
@@ -203,22 +203,22 @@ onPullDownRefresh(async () => {
       left: 50%;
       width: 48rpx;
       height: 6rpx;
-      background: #0c6b50;
-      border-radius: 3rpx;
+      background: var(--color-accent-ink);
+      border-radius: $radius-2xs;
       transform: translateX(-50%);
     }
   }
 }
 
 .order-list {
-  padding: 24rpx 32rpx;
+  padding: $space-sm $space-md;
 }
 
 .order-card {
-  margin-bottom: 24rpx;
-  padding: 28rpx 32rpx;
+  margin-bottom: $space-sm;
+  padding: $space-md $space-md;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .card-header {
     display: flex;
@@ -226,23 +226,23 @@ onPullDownRefresh(async () => {
     justify-content: space-between;
 
     .service-name {
-      font-size: 32rpx;
+      font-size: $text-base;
       font-weight: 600;
-      color: #1a1a1a;
+      color: var(--color-ink);
     }
 
     .status-label {
-      font-size: 26rpx;
+      font-size: $text-sm;
       font-weight: 500;
     }
   }
 
   .card-body {
-    margin-top: 20rpx;
+    margin-top: $space-snug;
 
     .info-row {
       display: flex;
-      margin-bottom: 12rpx;
+      margin-bottom: $space-tight;
 
       &:last-child {
         margin-bottom: 0;
@@ -250,13 +250,13 @@ onPullDownRefresh(async () => {
 
       .info-label {
         width: 140rpx;
-        font-size: 26rpx;
+        font-size: $text-sm;
         color: #999;
       }
 
       .info-value {
         flex: 1;
-        font-size: 26rpx;
+        font-size: $text-sm;
         color: #333;
       }
     }
@@ -266,34 +266,34 @@ onPullDownRefresh(async () => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 24rpx;
-    padding-top: 24rpx;
-    border-top: 1rpx solid #f5f5f5;
+    margin-top: $space-sm;
+    padding-top: $space-sm;
+    border-top: 1rpx solid var(--color-paper-2);
 
     .amount {
-      font-size: 36rpx;
+      font-size: $text-lg;
       font-weight: 700;
-      color: #1a1a1a;
+      color: var(--color-ink);
     }
 
     .actions {
       display: flex;
-      gap: 16rpx;
+      gap: $space-xs;
     }
 
     .btn {
-      padding: 12rpx 32rpx;
-      font-size: 26rpx;
-      border-radius: 32rpx;
+      padding: $space-tight $space-md;
+      font-size: $text-sm;
+      border-radius: $radius-pill;
 
       &--primary {
         color: #fff;
-        background: linear-gradient(135deg, #0c6b50, #084b39);
+        background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
       }
 
       &--ghost {
-        color: #0c6b50;
-        border: 1rpx solid #0c6b50;
+        color: var(--color-accent-ink);
+        border: 1rpx solid var(--color-accent-ink);
       }
     }
   }

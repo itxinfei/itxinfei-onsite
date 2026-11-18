@@ -19,32 +19,48 @@ function getImageByIndex(index: number, item: CustomTabBarItem) {
 
 <template>
   <view class="flex flex-col items-center justify-center">
-    <template v-if="item.iconType === 'uiLib'">
-      <!-- TODO: 以下内容请根据选择的UI库自行替换 -->
-      <!-- 如：<wd-icon name="home" /> (https://wot-design-uni.cn/component/icon.html) -->
-      <!-- 如：<uv-icon name="home" /> (https://www.uvui.cn/components/icon.html) -->
-      <!-- 如：<sar-icon name="image" /> (https://sard.wzt.zone/sard-uniapp-docs/components/icon)(sar没有home图标^_^) -->
-      <!-- <wd-icon :name="item.icon" size="20" /> -->
+    <!-- 鼓包项：原型为纯文字绿盘（预约），不渲染图标 -->
+    <template v-if="isBulge">
+      <text class="bulge-text">{{ item.text }}</text>
     </template>
-    <template v-if="item.iconType === 'unocss' || item.iconType === 'iconfont'">
-      <view :class="[item.icon, isBulge ? 'text-80px' : 'text-20px']" />
-    </template>
-    <template v-if="item.iconType === 'image'">
-      <image :src="getImageByIndex(index, item)" mode="scaleToFill" :class="isBulge ? 'h-80px w-80px' : 'h-24px w-24px'" />
-    </template>
-    <view v-if="!isBulge" class="mt-2px text-12px">
-      {{ item.text }}
-    </view>
-    <!-- 角标显示 -->
-    <view v-if="item.badge">
-      <template v-if="item.badge === 'dot'">
-        <view class="absolute right-0 top-0 h-2 w-2 rounded-full bg-#f56c6c" />
+    <template v-else>
+      <template v-if="item.iconType === 'uiLib'">
+        <!-- TODO: 以下内容请根据选择的UI库自行替换 -->
+        <!-- 如：<wd-icon name="home" /> (https://wot-design-uni.cn/component/icon.html) -->
+        <!-- 如：<uv-icon name="home" /> (https://www.uvui.cn/components/icon.html) -->
+        <!-- 如：<sar-icon name="image" /> (https://sard.wzt.zone/sard-uniapp-docs/components/icon)(sar没有home图标^_^) -->
+        <!-- <wd-icon :name="item.icon" size="20" /> -->
       </template>
-      <template v-else>
-        <view class="absolute top-0 box-border h-5 min-w-5 center rounded-full bg-#f56c6c px-1 text-center text-xs text-white -right-3">
-          {{ item.badge > 99 ? '99+' : item.badge }}
-        </view>
+      <template v-if="item.iconType === 'unocss' || item.iconType === 'iconfont'">
+        <view :class="[item.icon, 'text-20px']" />
       </template>
-    </view>
+      <template v-if="item.iconType === 'image'">
+        <image :src="getImageByIndex(index, item)" mode="scaleToFill" class="h-24px w-24px" />
+      </template>
+      <view class="mt-2px text-12px">
+        {{ item.text }}
+      </view>
+      <!-- 角标显示 -->
+      <view v-if="item.badge">
+        <template v-if="item.badge === 'dot'">
+          <view class="absolute right-0 top-0 h-2 w-2 rounded-full bg-var(--color-alert-text)" />
+        </template>
+        <template v-else>
+          <view class="absolute top-0 box-border h-5 min-w-5 center rounded-full bg-var(--color-alert-text) px-1 text-center text-xs text-white -right-3">
+            {{ item.badge > 99 ? '99+' : item.badge }}
+          </view>
+        </template>
+      </view>
+    </template>
   </view>
 </template>
+
+<style scoped lang="scss">
+/* 鼓包文字（原型 .tab__cta .cta-disc：绿盘白字 14px/700） */
+.bulge-text {
+  font-size: $text-md;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-on-accent);
+}
+</style>

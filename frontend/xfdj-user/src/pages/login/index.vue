@@ -150,7 +150,7 @@ function handleAgreement(type: 'user' | 'privacy') {
             :maxlength="11"
             placeholder="请输入手机号"
             class="flex-1 text-base"
-            placeholder-class="text-[#C0C4CC]"
+            placeholder-class="text-[var(--color-rule-strong)]"
           />
         </view>
       </view>
@@ -167,7 +167,7 @@ function handleAgreement(type: 'user' | 'privacy') {
             :maxlength="6"
             placeholder="请输入验证码"
             class="flex-1 text-base"
-            placeholder-class="text-[#C0C4CC]"
+            placeholder-class="text-[var(--color-rule-strong)]"
           />
           <view
             class="code-btn"
@@ -223,43 +223,43 @@ function handleAgreement(type: 'user' | 'privacy') {
 
 <style lang="scss" scoped>
 .login-page {
-  padding: 0 48rpx;
-  padding-top: calc(env(safe-area-inset-top) + 120rpx);
+  padding: 0 $space-lg;
+  padding-top: calc(env(safe-area-inset-top) + $space-3xl);
 }
 
 .brand-area {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 80rpx;
+  margin-bottom: $space-2xl;
 
   .brand-logo {
     width: 140rpx;
     height: 140rpx;
-    margin-bottom: 24rpx;
+    margin-bottom: $space-sm;
   }
 
   .brand-name {
-    font-size: 44rpx;
+    font-size: $text-title-xl;
     font-weight: 700;
-    color: #084b39;
+    color: var(--color-accent-ink);
     letter-spacing: 4rpx;
   }
 
   .brand-slogan {
-    margin-top: 12rpx;
-    font-size: 26rpx;
-    color: #5b6b65;
+    margin-top: $space-tight;
+    font-size: $text-sm;
+    color: var(--color-muted);
   }
 }
 
 .form-area {
   .input-group {
-    margin-bottom: 40rpx;
+    margin-bottom: $space-lg;
 
     .input-label {
-      margin-bottom: 16rpx;
-      font-size: 28rpx;
+      margin-bottom: $space-xs;
+      font-size: $text-md;
       font-weight: 500;
       color: #333;
     }
@@ -267,43 +267,43 @@ function handleAgreement(type: 'user' | 'privacy') {
     .input-row {
       display: flex;
       align-items: center;
-      padding: 24rpx 0;
+      padding: $space-sm 0;
       border-bottom: 1rpx solid #eee;
 
       input {
         flex: 1;
         height: 48rpx;
-        font-size: 32rpx;
+        font-size: $text-base;
       }
     }
   }
 
   .code-btn {
     flex-shrink: 0;
-    margin-left: 24rpx;
-    padding: 12rpx 24rpx;
-    font-size: 26rpx;
-    color: #0c6b50;
+    margin-left: $space-sm;
+    padding: $space-tight $space-sm;
+    font-size: $text-sm;
+    color: var(--color-accent-ink);
     white-space: nowrap;
-    border: 1rpx solid #0c6b50;
-    border-radius: 12rpx;
+    border: 1rpx solid var(--color-accent-ink);
+    border-radius: $radius-2xs;
 
     &--disabled {
-      color: #c0c4cc;
-      border-color: #e4e7ed;
+      color: var(--color-rule-strong);
+      border-color: var(--color-rule);
     }
   }
 
   .login-btn {
-    margin-top: 48rpx;
+    margin-top: $space-lg;
     height: 96rpx;
-    font-size: 32rpx;
+    font-size: $text-base;
     font-weight: 600;
     line-height: 96rpx;
     color: #fff;
     text-align: center;
-    background: linear-gradient(135deg, #0c6b50, #084b39);
-    border-radius: 48rpx;
+    background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
+    border-radius: $radius-pill;
 
     &--disabled {
       opacity: 0.4;
@@ -313,7 +313,7 @@ function handleAgreement(type: 'user' | 'privacy') {
   .divider {
     display: flex;
     align-items: center;
-    margin: 48rpx 0 32rpx;
+    margin: $space-lg 0 $space-md;
 
     .divider-line {
       flex: 1;
@@ -322,8 +322,8 @@ function handleAgreement(type: 'user' | 'privacy') {
     }
 
     .divider-text {
-      margin: 0 24rpx;
-      font-size: 24rpx;
+      margin: 0 $space-sm;
+      font-size: $text-xs;
       color: #999;
     }
   }
@@ -333,20 +333,20 @@ function handleAgreement(type: 'user' | 'privacy') {
     align-items: center;
     justify-content: center;
     height: 96rpx;
-    font-size: 30rpx;
+    font-size: $text-control;
     color: #333;
-    background: #f5f5f5;
-    border-radius: 48rpx;
+    background: var(--color-paper-2);
+    border-radius: $radius-pill;
 
     .wx-icon {
       width: 44rpx;
       height: 44rpx;
-      margin-right: 12rpx;
-      font-size: 24rpx;
+      margin-right: $space-tight;
+      font-size: $text-xs;
       line-height: 44rpx;
       color: #fff;
       text-align: center;
-      background: #07c160;
+      background: var(--color-success);
       border-radius: 50%;
     }
   }
@@ -364,18 +364,18 @@ function handleAgreement(type: 'user' | 'privacy') {
     flex-shrink: 0;
     width: 32rpx;
     height: 32rpx;
-    margin-right: 12rpx;
-    border: 2rpx solid #c0c4cc;
+    margin-right: $space-tight;
+    border: 2rpx solid var(--color-rule-strong);
     border-radius: 50%;
 
     &--checked {
-      background: #0c6b50;
-      border-color: #0c6b50;
+      background: var(--color-accent-ink);
+      border-color: var(--color-accent-ink);
     }
 
     .checkbox-icon {
       display: block;
-      font-size: 22rpx;
+      font-size: $text-2xs;
       line-height: 32rpx;
       color: #fff;
       text-align: center;
@@ -383,11 +383,11 @@ function handleAgreement(type: 'user' | 'privacy') {
   }
 
   .agreement-text {
-    font-size: 24rpx;
+    font-size: $text-xs;
     color: #999;
 
     .agreement-link {
-      color: #0c6b50;
+      color: var(--color-accent-ink);
     }
   }
 }

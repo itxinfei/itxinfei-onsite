@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # UI 静态断言（客观规则，替代人工看图）：
 #   1) 工程代码：只扫暂存新增行（硬编码 px/色值）
-#   2) 原型样式：基线检查（存量登记不阻断，新增散乱阻断）
+#   2) 工程代码：全量基线闸门（rpx/色值，存量冻结+新增阻断，13 §19.0，第 151 批）
+#   3) 原型样式：基线检查（存量登记不阻断，新增散乱阻断）
+#   4) 原型组件复用：暂存新增行不得复制其他页组件类（单一事实源）
+#   5) 图标单一来源 / 组件模板校验
 # 与 pre-commit 的机密扫描互补；规则与口径见 .impeccable.md「UI 事实源与冻结规则」。
 #
 # 退出码：0 通过；1 命中违规。由 pre-commit 捕获输出统一阻断。
@@ -25,13 +28,15 @@ PY="$(detect_py)" || { echo "无可用 Python，跳过 UI 断言"; exit 0; }
 rc=0
 # 1) 工程代码：暂存新增行
 "$PY" "$root/scripts/ui-check.py" assert --staged || rc=1
-# 2) 原型样式：基线检查
+# 2) 工程代码：全量基线闸门（rpx/色值，存量冻结+新增阻断，13 §19.0，第 151 批）
+"$PY" "$root/scripts/ui-check.py" assert-engine || rc=1
+# 3) 原型样式：基线检查
 "$PY" "$root/scripts/ui-check.py" assert "$root/docs/prototypes" --baseline || rc=1
-# 3) 原型组件复用：暂存新增行不得复制其他页组件类（单一事实源硬闸门，第 130 批）
+# 4) 原型组件复用：暂存新增行不得复制其他页组件类（单一事实源硬闸门，第 130 批）
 "$PY" "$root/scripts/ui-check.py" dup --staged || rc=1
-# 4) 图标单一来源：use 引用 ⊂ 本页 sprite ⊂ 权威库 icons-sprite.inc，禁止手抄重复图形（第 185 批）
+# 5) 图标单一来源：use 引用 ⊂ 本页 sprite ⊂ 权威库 icons-sprite.inc，禁止手抄重复图形（第 185 批）
 "$PY" "$root/scripts/ui-check.py" icon || rc=1
-# 5) 原型组件模板：页面区块必须与 _partials 模板一致，marker 外不得手抄组件结构（第 148 批）
+# 6) 原型组件模板：页面区块必须与 _partials 模板一致，marker 外不得手抄组件结构（第 148 批）
 if command -v node >/dev/null 2>&1; then
   node "$root/scripts/build-prototypes.mjs" --check || rc=1
 else

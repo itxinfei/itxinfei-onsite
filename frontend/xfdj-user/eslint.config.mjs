@@ -24,10 +24,12 @@ export default uniHelper({
   // https://eslint-config.antfu.me/rules
   rules: {
     'no-useless-return': 'off',
-    'no-console': 'off',
-    'no-unused-vars': 'off',
+    // 前端质量红线（13 §19，第 151 批）：禁止 console / 未使用变量 / 未使用导入
+    'no-console': 'error',
+    'no-unused-vars': 'error',
+    'unused-imports/no-unused-vars': 'error',
+    'unused-imports/no-unused-imports': 'error',
     'vue/no-unused-refs': 'off',
-    'unused-imports/no-unused-vars': 'off',
     'eslint-comments/no-unlimited-disable': 'off',
     'jsdoc/check-param-names': 'off',
     'jsdoc/require-returns-description': 'off',

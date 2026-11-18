@@ -97,6 +97,9 @@
   --color-success-text: var(--color-accent-ink); /* 收敛：完成态文字 → 深墨绿（原同值） */
   --color-success-soft: var(--color-accent-mid); /* 收敛：完成态软底 → 浅绿底（原 96% 0.03 148） */
   --color-star: oklch(85% 0.155 88);
+  --color-gender-male: #4A90D9;   /* 性别男徽章底（第 151 批：承接页面散写值 → 令牌） */
+  --color-gender-female: #E8739E; /* 性别女徽章底（第 151 批：承接页面散写值 → 令牌） */
+  --color-tag-purple: #722ED1;    /* 活动消息标签紫（第 151 批：承接页面散写值 → 令牌） */
   --color-ink-inverse: oklch(99% 0 0);
   --color-shade: oklch(4% 0.02 40);
 

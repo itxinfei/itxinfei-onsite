@@ -17,10 +17,10 @@ definePage({
 // ============ 常量 ============
 const LEVEL_LABELS: Record<number, string> = { 1: '新人', 2: '资深', 3: '专家', 4: '金牌' }
 const ONLINE_STATUS: Record<number, { label: string, color: string }> = {
-  0: { label: '离线', color: '#c0c4cc' },
-  1: { label: '空闲', color: '#52c41a' },
-  2: { label: '服务中', color: '#faad14' },
-  3: { label: '忙碌', color: '#ff4d4f' },
+  0: { label: '离线', color: 'var(--color-rule-strong)' },
+  1: { label: '空闲', color: 'var(--color-success)' },
+  2: { label: '服务中', color: 'var(--color-star)' },
+  3: { label: '忙碌', color: 'var(--color-alert)' },
 }
 
 // ============ 状态 ============
@@ -383,7 +383,7 @@ onLoad((options) => {
 <style lang="scss" scoped>
 .detail-page {
   min-height: 100vh;
-  background: #f5f6f8;
+  background: var(--color-page-bg);
   padding-bottom: 0;
 }
 
@@ -392,7 +392,7 @@ onLoad((options) => {
   display: flex;
   align-items: center;
   height: 88rpx;
-  padding: 0 24rpx;
+  padding: 0 $space-sm;
   padding-top: env(safe-area-inset-top);
   background: #fff;
   position: sticky;
@@ -407,7 +407,7 @@ onLoad((options) => {
     height: 64rpx;
 
     .back-icon {
-      font-size: 48rpx;
+      font-size: $text-2xl;
       font-weight: 300;
       color: #333;
     }
@@ -415,9 +415,9 @@ onLoad((options) => {
 
   .nav-title {
     flex: 1;
-    font-size: 32rpx;
+    font-size: $text-base;
     font-weight: 600;
-    color: #1a1a1a;
+    color: var(--color-ink);
     text-align: center;
   }
 
@@ -429,11 +429,11 @@ onLoad((options) => {
     height: 64rpx;
 
     .fav-icon {
-      font-size: 40rpx;
+      font-size: $text-xl;
       color: #ccc;
 
       &--active {
-        color: #f5a623;
+        color: var(--color-star);
       }
     }
   }
@@ -444,13 +444,13 @@ onLoad((options) => {
   align-items: center;
   justify-content: center;
   height: 400rpx;
-  font-size: 28rpx;
+  font-size: $text-md;
   color: #999;
 }
 
 // ① 基本信息区
 .hero-section {
-  padding: 32rpx;
+  padding: $space-md;
   background: #fff;
 
   .hero-main {
@@ -459,12 +459,12 @@ onLoad((options) => {
     .hero-avatar-wrap {
       position: relative;
       flex-shrink: 0;
-      margin-right: 24rpx;
+      margin-right: $space-sm;
 
       .hero-avatar {
         width: 160rpx;
         height: 160rpx;
-        border-radius: 24rpx;
+        border-radius: $radius-card;
       }
 
       .online-dot {
@@ -485,25 +485,25 @@ onLoad((options) => {
       .hero-name-row {
         display: flex;
         align-items: center;
-        gap: 12rpx;
+        gap: $space-tight;
 
         .hero-name {
-          font-size: 36rpx;
+          font-size: $text-lg;
           font-weight: 700;
-          color: #1a1a1a;
+          color: var(--color-ink);
         }
 
         .hero-level {
-          padding: 4rpx 14rpx;
-          font-size: 22rpx;
-          color: #b8860b;
-          background: #fef6e0;
-          border-radius: 8rpx;
+          padding: $space-3xs $space-xs;
+          font-size: $text-2xs;
+          color: var(--color-gold-ink);
+          background: var(--color-gold);
+          border-radius: $radius-2xs;
         }
 
         .hero-online-tag {
           margin-left: auto;
-          font-size: 24rpx;
+          font-size: $text-xs;
           font-weight: 600;
         }
       }
@@ -511,21 +511,21 @@ onLoad((options) => {
       .hero-rating-row {
         display: flex;
         align-items: center;
-        gap: 8rpx;
-        margin-top: 12rpx;
+        gap: $space-2xs;
+        margin-top: $space-tight;
 
         .rating-star {
-          font-size: 26rpx;
+          font-size: $text-sm;
         }
 
         .rating-value {
-          font-size: 32rpx;
+          font-size: $text-base;
           font-weight: 700;
-          color: #f5a623;
+          color: var(--color-star);
         }
 
         .rating-count {
-          font-size: 24rpx;
+          font-size: $text-xs;
           color: #999;
         }
       }
@@ -533,23 +533,23 @@ onLoad((options) => {
       .hero-stats {
         display: flex;
         align-items: center;
-        margin-top: 16rpx;
+        margin-top: $space-xs;
 
         .stat-item {
           display: flex;
           flex-direction: column;
           align-items: center;
-          padding: 0 20rpx;
+          padding: 0 $space-snug;
 
           .stat-num {
-            font-size: 28rpx;
+            font-size: $text-md;
             font-weight: 700;
             color: #333;
           }
 
           .stat-label {
-            margin-top: 4rpx;
-            font-size: 20rpx;
+            margin-top: $space-3xs;
+            font-size: $text-2xs;
             color: #999;
           }
         }
@@ -565,37 +565,37 @@ onLoad((options) => {
 
   .auth-badges {
     display: flex;
-    gap: 24rpx;
-    margin-top: 24rpx;
-    padding-top: 24rpx;
-    border-top: 1rpx solid #f5f5f5;
+    gap: $space-sm;
+    margin-top: $space-sm;
+    padding-top: $space-sm;
+    border-top: 1rpx solid var(--color-paper-2);
 
     .auth-badge {
       display: flex;
       align-items: center;
-      gap: 6rpx;
+      gap: $space-tight;
 
       .auth-icon {
-        font-size: 24rpx;
+        font-size: $text-xs;
       }
 
       .auth-text {
-        font-size: 22rpx;
+        font-size: $text-2xs;
         color: #999;
       }
 
       &--ok .auth-text {
-        color: #0c6b50;
+        color: var(--color-accent-ink);
         font-weight: 500;
       }
     }
   }
 
   .hero-intro {
-    margin-top: 20rpx;
+    margin-top: $space-snug;
 
     .intro-text {
-      font-size: 26rpx;
+      font-size: $text-sm;
       line-height: 1.6;
       color: #666;
     }
@@ -604,15 +604,15 @@ onLoad((options) => {
   .hero-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 12rpx;
-    margin-top: 16rpx;
+    gap: $space-tight;
+    margin-top: $space-xs;
 
     .hero-tag {
-      padding: 6rpx 16rpx;
-      font-size: 22rpx;
-      color: #0c6b50;
-      background: #e8f5ef;
-      border-radius: 8rpx;
+      padding: $space-tight $space-xs;
+      font-size: $text-2xs;
+      color: var(--color-accent-ink);
+      background: var(--color-accent-mid);
+      border-radius: $radius-2xs;
     }
   }
 }
@@ -622,37 +622,37 @@ onLoad((options) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 32rpx 32rpx 20rpx;
+  padding: $space-md $space-md $space-snug;
 
   .section-title {
-    font-size: 32rpx;
+    font-size: $text-base;
     font-weight: 700;
-    color: #1a1a1a;
+    color: var(--color-ink);
   }
 
   .section-count {
-    font-size: 24rpx;
+    font-size: $text-xs;
     color: #999;
   }
 }
 
 // ④ 擅长项目
 .service-section {
-  margin-top: 20rpx;
+  margin-top: $space-snug;
   background: #fff;
 
   .service-list {
-    padding: 0 32rpx 32rpx;
+    padding: 0 $space-md $space-md;
   }
 
   .service-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 24rpx;
-    margin-bottom: 16rpx;
-    background: #f8f9fa;
-    border-radius: 16rpx;
+    padding: $space-sm;
+    margin-bottom: $space-xs;
+    background: var(--color-paper-2);
+    border-radius: $radius-xs;
 
     &:last-child {
       margin-bottom: 0;
@@ -660,15 +660,15 @@ onLoad((options) => {
 
     .service-info {
       .service-name {
-        font-size: 30rpx;
+        font-size: $text-control;
         font-weight: 600;
         color: #333;
       }
 
       .service-duration {
         display: block;
-        margin-top: 6rpx;
-        font-size: 24rpx;
+        margin-top: $space-tight;
+        font-size: $text-xs;
         color: #999;
       }
     }
@@ -677,16 +677,16 @@ onLoad((options) => {
       text-align: right;
 
       .service-price {
-        font-size: 32rpx;
+        font-size: $text-base;
         font-weight: 700;
-        color: #e8730c;
+        color: var(--color-alert-cta);
       }
 
       .service-action {
         display: block;
-        margin-top: 4rpx;
-        font-size: 22rpx;
-        color: #0c6b50;
+        margin-top: $space-3xs;
+        font-size: $text-2xs;
+        color: var(--color-accent-ink);
       }
     }
   }
@@ -694,7 +694,7 @@ onLoad((options) => {
 
 // ⑥ 可约时段
 .schedule-section {
-  margin-top: 20rpx;
+  margin-top: $space-snug;
   background: #fff;
 
   .day-scroll {
@@ -703,8 +703,8 @@ onLoad((options) => {
 
   .day-list {
     display: flex;
-    gap: 16rpx;
-    padding: 0 32rpx 20rpx;
+    gap: $space-xs;
+    padding: 0 $space-md $space-snug;
   }
 
   .day-item {
@@ -715,23 +715,23 @@ onLoad((options) => {
     justify-content: center;
     width: 110rpx;
     height: 90rpx;
-    background: #f5f6f8;
-    border-radius: 12rpx;
+    background: var(--color-page-bg);
+    border-radius: $radius-2xs;
 
     .day-label {
-      font-size: 26rpx;
+      font-size: $text-sm;
       font-weight: 600;
       color: #333;
     }
 
     .day-sub {
-      margin-top: 4rpx;
-      font-size: 20rpx;
+      margin-top: $space-3xs;
+      font-size: $text-2xs;
       color: #999;
     }
 
     &--active {
-      background: #0c6b50;
+      background: var(--color-accent-ink);
 
       .day-label {
         color: #fff;
@@ -746,8 +746,8 @@ onLoad((options) => {
   .slot-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 16rpx;
-    padding: 0 32rpx 32rpx;
+    gap: $space-xs;
+    padding: 0 $space-md $space-md;
   }
 
   .slot-item {
@@ -757,28 +757,28 @@ onLoad((options) => {
     justify-content: center;
     width: 140rpx;
     height: 72rpx;
-    border-radius: 12rpx;
+    border-radius: $radius-2xs;
 
     .slot-time {
-      font-size: 26rpx;
+      font-size: $text-sm;
       font-weight: 600;
     }
 
     .slot-taken-text {
-      font-size: 18rpx;
+      font-size: $text-2xs;
     }
 
     &--available {
-      background: #e8f5ef;
-      border: 2rpx solid #0c6b50;
+      background: var(--color-accent-mid);
+      border: 2rpx solid var(--color-accent-ink);
 
       .slot-time {
-        color: #0c6b50;
+        color: var(--color-accent-ink);
       }
     }
 
     &--taken {
-      background: #f5f5f5;
+      background: var(--color-paper-2);
       border: 2rpx solid #eee;
 
       .slot-time {
@@ -793,8 +793,8 @@ onLoad((options) => {
 
   .schedule-loading,
   .schedule-empty {
-    padding: 40rpx 0;
-    font-size: 26rpx;
+    padding: $space-lg 0;
+    font-size: $text-sm;
     color: #999;
     text-align: center;
   }
@@ -812,8 +812,8 @@ onLoad((options) => {
   right: 0;
   display: flex;
   align-items: center;
-  gap: 20rpx;
-  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  gap: $space-snug;
+  padding: $space-xs $space-md calc($space-xs + env(safe-area-inset-bottom));
   background: #fff;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
 
@@ -824,16 +824,16 @@ onLoad((options) => {
     justify-content: center;
     width: 100rpx;
     height: 88rpx;
-    background: #f5f6f8;
-    border-radius: 16rpx;
+    background: var(--color-page-bg);
+    border-radius: $radius-xs;
 
     .im-icon {
-      font-size: 32rpx;
+      font-size: $text-base;
     }
 
     .im-text {
-      margin-top: 2rpx;
-      font-size: 20rpx;
+      margin-top: -3xs;
+      font-size: $text-2xs;
       color: #999;
     }
   }
@@ -844,11 +844,11 @@ onLoad((options) => {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #0c6b50, #084b39);
-    border-radius: 44rpx;
+    background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
+    border-radius: $radius-pill;
 
     .cta-book-text {
-      font-size: 32rpx;
+      font-size: $text-base;
       font-weight: 700;
       color: #fff;
     }

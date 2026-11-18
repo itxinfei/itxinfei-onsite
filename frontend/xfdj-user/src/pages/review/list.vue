@@ -108,16 +108,16 @@ function formatTime(dateStr: string) {
 <style lang="scss" scoped>
 .review-list-page {
   min-height: 100vh;
-  padding: 24rpx 32rpx;
-  background: #f5f6f8;
+  padding: $space-sm $space-md;
+  background: var(--color-page-bg);
 }
 
 .review-list {
   .review-card {
-    margin-bottom: 24rpx;
-    padding: 28rpx;
+    margin-bottom: $space-sm;
+    padding: $space-md;
     background: #fff;
-    border-radius: 20rpx;
+    border-radius: $radius-card;
   }
 }
 
@@ -128,15 +128,15 @@ function formatTime(dateStr: string) {
 
   .therapist-info {
     .therapist-name {
-      font-size: 30rpx;
+      font-size: $text-control;
       font-weight: 600;
       color: #333;
     }
 
     .review-time {
       display: block;
-      margin-top: 6rpx;
-      font-size: 24rpx;
+      margin-top: $space-tight;
+      font-size: $text-xs;
       color: #999;
     }
   }
@@ -146,15 +146,15 @@ function formatTime(dateStr: string) {
     align-items: center;
 
     .stars {
-      font-size: 26rpx;
-      color: #f5a623;
+      font-size: $text-sm;
+      color: var(--color-star);
     }
 
     .rating-num {
-      margin-left: 8rpx;
-      font-size: 26rpx;
+      margin-left: $space-2xs;
+      font-size: $text-sm;
       font-weight: 600;
-      color: #f5a623;
+      color: var(--color-star);
     }
   }
 }
@@ -162,59 +162,59 @@ function formatTime(dateStr: string) {
 .sub-ratings {
   display: flex;
   flex-wrap: wrap;
-  gap: 12rpx;
-  margin-top: 16rpx;
+  gap: $space-tight;
+  margin-top: $space-xs;
 
   .sub-tag {
-    padding: 4rpx 16rpx;
-    font-size: 22rpx;
-    color: #0c6b50;
+    padding: $space-3xs $space-xs;
+    font-size: $text-2xs;
+    color: var(--color-accent-ink);
     background: rgba(12, 107, 80, 0.08);
-    border-radius: 8rpx;
+    border-radius: $radius-2xs;
   }
 }
 
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 12rpx;
-  margin-top: 16rpx;
+  gap: $space-tight;
+  margin-top: $space-xs;
 
   .tag {
-    padding: 4rpx 16rpx;
-    font-size: 22rpx;
+    padding: $space-3xs $space-xs;
+    font-size: $text-2xs;
     color: #666;
-    background: #f5f5f5;
-    border-radius: 8rpx;
+    background: var(--color-paper-2);
+    border-radius: $radius-2xs;
   }
 }
 
 .review-content {
   display: block;
-  margin-top: 16rpx;
-  font-size: 28rpx;
+  margin-top: $space-xs;
+  font-size: $text-md;
   line-height: 1.6;
   color: #333;
 }
 
 .reply-box {
   display: flex;
-  margin-top: 16rpx;
-  padding: 16rpx 20rpx;
-  background: #f9f9f9;
-  border-radius: 12rpx;
+  margin-top: $space-xs;
+  padding: $space-xs $space-snug;
+  background: var(--color-paper-2);
+  border-radius: $radius-2xs;
 
   .reply-label {
     flex-shrink: 0;
-    margin-right: 12rpx;
-    font-size: 24rpx;
+    margin-right: $space-tight;
+    font-size: $text-xs;
     font-weight: 600;
-    color: #0c6b50;
+    color: var(--color-accent-ink);
   }
 
   .reply-content {
     flex: 1;
-    font-size: 24rpx;
+    font-size: $text-xs;
     line-height: 1.5;
     color: #666;
   }

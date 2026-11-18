@@ -105,6 +105,9 @@
   --color-shell-ink-2: oklch(86% 0.03 60);
   --color-shell-ink-3: oklch(78% 0.035 60);
   --color-shell-rule: oklch(45% 0.06 30);
+  /* admin sidebar — antd 经典深蓝壳层（第 151 批：承接页面散写值 → 令牌） */
+  --color-sider-bg: #001529;      /* 侧边栏深蓝底 */
+  --color-sider-bg-dark: #000c17; /* 侧边栏选中/更深底 */
 
   --font-display: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
   --font-body: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;

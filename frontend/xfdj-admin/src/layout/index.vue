@@ -185,7 +185,7 @@ onMounted(() => {
 }
 
 .layout__aside {
-  background: #001529;
+  background: var(--color-sider-bg);
   transition: width 0.2s;
   overflow-x: hidden;
 }
@@ -203,7 +203,7 @@ onMounted(() => {
 
 .layout__menu {
   border-right: none;
-  background: #001529;
+  background: var(--color-sider-bg);
 }
 
 .layout__menu :deep(.el-menu-item),
@@ -218,12 +218,12 @@ onMounted(() => {
 }
 
 .layout__menu :deep(.el-menu-item.is-active) {
-  background: #1677ff;
+  background: var(--color-accent);
   color: #fff;
 }
 
 .layout__menu :deep(.el-sub-menu .el-menu) {
-  background: #000c17;
+  background: var(--color-sider-bg-dark);
 }
 
 .layout__header {

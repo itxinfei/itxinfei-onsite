@@ -572,7 +572,7 @@ onLoad((options) => {
 <style lang="scss" scoped>
 .create-page {
   min-height: 100vh;
-  background: #f5f6f8;
+  background: var(--color-page-bg);
 }
 
 // A 顶栏
@@ -580,7 +580,7 @@ onLoad((options) => {
   display: flex;
   align-items: center;
   height: 88rpx;
-  padding: 0 24rpx;
+  padding: 0 $space-sm;
   padding-top: env(safe-area-inset-top);
   background: #fff;
 
@@ -592,7 +592,7 @@ onLoad((options) => {
     height: 64rpx;
 
     .back-icon {
-      font-size: 48rpx;
+      font-size: $text-2xl;
       font-weight: 300;
       color: #333;
     }
@@ -600,9 +600,9 @@ onLoad((options) => {
 
   .nav-title {
     flex: 1;
-    font-size: 32rpx;
+    font-size: $text-base;
     font-weight: 600;
-    color: #1a1a1a;
+    color: var(--color-ink);
     text-align: center;
   }
 
@@ -616,15 +616,15 @@ onLoad((options) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24rpx 40rpx;
+  padding: $space-sm $space-lg;
   background: #fff;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid var(--color-rule);
 
   .step {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6rpx;
+    gap: $space-tight;
 
     .step-dot {
       display: flex;
@@ -632,79 +632,79 @@ onLoad((options) => {
       justify-content: center;
       width: 48rpx;
       height: 48rpx;
-      font-size: 24rpx;
+      font-size: $text-xs;
       font-weight: 700;
       color: #ccc;
-      background: #f5f6f8;
+      background: var(--color-page-bg);
       border-radius: 50%;
     }
 
     .step-label {
-      font-size: 22rpx;
+      font-size: $text-2xs;
       color: #999;
     }
 
     &--active .step-dot {
       color: #fff;
-      background: #0c6b50;
+      background: var(--color-accent-ink);
     }
 
     &--active .step-label {
-      color: #0c6b50;
+      color: var(--color-accent-ink);
       font-weight: 600;
     }
 
     &--done .step-dot {
       color: #fff;
-      background: #52c41a;
+      background: var(--color-success);
     }
   }
 
   .step-line {
     width: 80rpx;
     height: 4rpx;
-    margin: 0 16rpx;
-    margin-bottom: 28rpx;
+    margin: 0 $space-xs;
+    margin-bottom: $space-md;
     background: #eee;
 
     &--done {
-      background: #52c41a;
+      background: var(--color-success);
     }
   }
 }
 
 // Step 内容
 .step-content {
-  padding: 20rpx 24rpx;
+  padding: $space-snug $space-sm;
 }
 
 // 技师简卡
 .therapist-brief {
   display: flex;
   align-items: center;
-  padding: 24rpx;
-  margin-bottom: 20rpx;
+  padding: $space-sm;
+  margin-bottom: $space-snug;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .brief-avatar {
     width: 96rpx;
     height: 96rpx;
-    margin-right: 20rpx;
-    border-radius: 16rpx;
+    margin-right: $space-snug;
+    border-radius: $radius-xs;
   }
 
   .brief-info {
     .brief-name {
-      font-size: 30rpx;
+      font-size: $text-control;
       font-weight: 600;
-      color: #1a1a1a;
+      color: var(--color-ink);
     }
 
     .brief-meta {
       display: block;
-      margin-top: 8rpx;
-      font-size: 24rpx;
+      margin-top: $space-2xs;
+      font-size: $text-xs;
       color: #999;
     }
   }
@@ -712,16 +712,16 @@ onLoad((options) => {
 
 // 通用 section
 .section {
-  margin-bottom: 20rpx;
-  padding: 24rpx;
+  margin-bottom: $space-snug;
+  padding: $space-sm;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .section-title {
-    font-size: 30rpx;
+    font-size: $text-control;
     font-weight: 700;
-    color: #1a1a1a;
-    margin-bottom: 20rpx;
+    color: var(--color-ink);
+    margin-bottom: $space-snug;
   }
 }
 
@@ -730,19 +730,19 @@ onLoad((options) => {
   .service-option {
     display: flex;
     align-items: center;
-    padding: 20rpx;
-    margin-bottom: 12rpx;
-    background: #f8f9fa;
+    padding: $space-snug;
+    margin-bottom: $space-tight;
+    background: var(--color-paper-2);
     border: 2rpx solid transparent;
-    border-radius: 16rpx;
+    border-radius: $radius-xs;
 
     &:last-child {
       margin-bottom: 0;
     }
 
     &--selected {
-      background: #e8f5ef;
-      border-color: #0c6b50;
+      background: var(--color-accent-mid);
+      border-color: var(--color-accent-ink);
     }
 
     .service-check {
@@ -751,43 +751,43 @@ onLoad((options) => {
       justify-content: center;
       width: 40rpx;
       height: 40rpx;
-      margin-right: 16rpx;
-      border: 3rpx solid #ddd;
+      margin-right: $space-xs;
+      border: 3rpx solid var(--color-rule);
       border-radius: 50%;
 
       .check-icon {
-        font-size: 24rpx;
+        font-size: $text-xs;
         font-weight: 700;
         color: #fff;
       }
     }
 
     &--selected .service-check {
-      background: #0c6b50;
-      border-color: #0c6b50;
+      background: var(--color-accent-ink);
+      border-color: var(--color-accent-ink);
     }
 
     .service-detail {
       flex: 1;
 
       .service-name {
-        font-size: 28rpx;
+        font-size: $text-md;
         font-weight: 600;
         color: #333;
       }
 
       .service-meta {
         display: block;
-        margin-top: 4rpx;
-        font-size: 22rpx;
+        margin-top: $space-3xs;
+        font-size: $text-2xs;
         color: #999;
       }
     }
 
     .service-price {
-      font-size: 30rpx;
+      font-size: $text-control;
       font-weight: 700;
-      color: #e8730c;
+      color: var(--color-alert-cta);
     }
   }
 }
@@ -797,12 +797,12 @@ onLoad((options) => {
   .remark-input {
     width: 100%;
     min-height: 100rpx;
-    padding: 16rpx;
-    font-size: 26rpx;
+    padding: $space-xs;
+    font-size: $text-sm;
     line-height: 1.5;
     color: #333;
-    background: #f8f9fa;
-    border-radius: 12rpx;
+    background: var(--color-paper-2);
+    border-radius: $radius-2xs;
   }
 }
 
@@ -813,8 +813,8 @@ onLoad((options) => {
 
 .day-list {
   display: flex;
-  gap: 16rpx;
-  margin-bottom: 20rpx;
+  gap: $space-xs;
+  margin-bottom: $space-snug;
 }
 
 .day-item {
@@ -825,23 +825,23 @@ onLoad((options) => {
   justify-content: center;
   width: 110rpx;
   height: 90rpx;
-  background: #f5f6f8;
-  border-radius: 12rpx;
+  background: var(--color-page-bg);
+  border-radius: $radius-2xs;
 
   .day-label {
-    font-size: 26rpx;
+    font-size: $text-sm;
     font-weight: 600;
     color: #333;
   }
 
   .day-sub {
-    margin-top: 4rpx;
-    font-size: 20rpx;
+    margin-top: $space-3xs;
+    font-size: $text-2xs;
     color: #999;
   }
 
   &--active {
-    background: #0c6b50;
+    background: var(--color-accent-ink);
 
     .day-label {
       color: #fff;
@@ -857,7 +857,7 @@ onLoad((options) => {
 .slot-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 16rpx;
+  gap: $space-xs;
 }
 
 .slot-item {
@@ -866,25 +866,25 @@ onLoad((options) => {
   justify-content: center;
   width: 140rpx;
   height: 72rpx;
-  border-radius: 12rpx;
+  border-radius: $radius-2xs;
 
   .slot-time {
-    font-size: 26rpx;
+    font-size: $text-sm;
     font-weight: 600;
   }
 
   &--available {
-    background: #e8f5ef;
-    border: 2rpx solid #0c6b50;
+    background: var(--color-accent-mid);
+    border: 2rpx solid var(--color-accent-ink);
 
     .slot-time {
-      color: #0c6b50;
+      color: var(--color-accent-ink);
     }
   }
 
   &--selected {
-    background: #0c6b50;
-    border: 2rpx solid #0c6b50;
+    background: var(--color-accent-ink);
+    border: 2rpx solid var(--color-accent-ink);
 
     .slot-time {
       color: #fff;
@@ -892,7 +892,7 @@ onLoad((options) => {
   }
 
   &--taken {
-    background: #f5f5f5;
+    background: var(--color-paper-2);
     border: 2rpx solid #eee;
 
     .slot-time {
@@ -902,19 +902,19 @@ onLoad((options) => {
 }
 
 .schedule-status {
-  padding: 30rpx 0;
-  font-size: 26rpx;
+  padding: $space-md 0;
+  font-size: $text-sm;
   color: #999;
   text-align: center;
 }
 
 .selected-time {
-  margin-top: 16rpx;
-  padding: 12rpx 20rpx;
-  font-size: 24rpx;
-  color: #0c6b50;
-  background: #e8f5ef;
-  border-radius: 8rpx;
+  margin-top: $space-xs;
+  padding: $space-tight $space-snug;
+  font-size: $text-xs;
+  color: var(--color-accent-ink);
+  background: var(--color-accent-mid);
+  border-radius: $radius-2xs;
 }
 
 // 地址
@@ -922,19 +922,19 @@ onLoad((options) => {
   .address-item {
     display: flex;
     align-items: flex-start;
-    padding: 20rpx;
-    margin-bottom: 12rpx;
-    background: #f8f9fa;
+    padding: $space-snug;
+    margin-bottom: $space-tight;
+    background: var(--color-paper-2);
     border: 2rpx solid transparent;
-    border-radius: 16rpx;
+    border-radius: $radius-xs;
 
     &:last-child {
       margin-bottom: 0;
     }
 
     &--selected {
-      background: #e8f5ef;
-      border-color: #0c6b50;
+      background: var(--color-accent-mid);
+      border-color: var(--color-accent-ink);
     }
 
     .address-check {
@@ -943,21 +943,21 @@ onLoad((options) => {
       justify-content: center;
       width: 40rpx;
       height: 40rpx;
-      margin-right: 16rpx;
-      margin-top: 4rpx;
-      border: 3rpx solid #ddd;
+      margin-right: $space-xs;
+      margin-top: $space-3xs;
+      border: 3rpx solid var(--color-rule);
       border-radius: 50%;
 
       .check-icon {
-        font-size: 24rpx;
+        font-size: $text-xs;
         font-weight: 700;
         color: #fff;
       }
     }
 
     &--selected .address-check {
-      background: #0c6b50;
-      border-color: #0c6b50;
+      background: var(--color-accent-ink);
+      border-color: var(--color-accent-ink);
     }
 
     .address-info {
@@ -966,32 +966,32 @@ onLoad((options) => {
       .address-row-1 {
         display: flex;
         align-items: center;
-        gap: 12rpx;
+        gap: $space-tight;
 
         .address-name {
-          font-size: 28rpx;
+          font-size: $text-md;
           font-weight: 600;
           color: #333;
         }
 
         .address-mobile {
-          font-size: 24rpx;
+          font-size: $text-xs;
           color: #999;
         }
 
         .address-default {
-          padding: 2rpx 10rpx;
-          font-size: 18rpx;
-          color: #0c6b50;
-          background: #e8f5ef;
-          border-radius: 6rpx;
+          padding: $space-3xs $space-tight;
+          font-size: $text-2xs;
+          color: var(--color-accent-ink);
+          background: var(--color-accent-mid);
+          border-radius: $radius-2xs;
         }
       }
 
       .address-text {
         display: block;
-        margin-top: 8rpx;
-        font-size: 24rpx;
+        margin-top: $space-2xs;
+        font-size: $text-xs;
         line-height: 1.5;
         color: #666;
       }
@@ -1000,36 +1000,36 @@ onLoad((options) => {
 }
 
 .address-empty {
-  padding: 40rpx 0;
+  padding: $space-lg 0;
   text-align: center;
 
   .empty-text {
-    font-size: 26rpx;
+    font-size: $text-sm;
     color: #999;
   }
 }
 
 // Step 3 确认卡
 .confirm-card {
-  margin-bottom: 20rpx;
-  padding: 24rpx;
+  margin-bottom: $space-snug;
+  padding: $space-sm;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .confirm-row {
     display: flex;
-    padding: 12rpx 0;
+    padding: $space-tight 0;
 
     .confirm-label {
       flex-shrink: 0;
       width: 120rpx;
-      font-size: 26rpx;
+      font-size: $text-sm;
       color: #999;
     }
 
     .confirm-value {
       flex: 1;
-      font-size: 26rpx;
+      font-size: $text-sm;
       color: #333;
     }
 
@@ -1041,14 +1041,14 @@ onLoad((options) => {
 
 // 费用卡
 .fee-card {
-  margin-bottom: 20rpx;
-  padding: 24rpx;
+  margin-bottom: $space-snug;
+  padding: $space-sm;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .fee-loading {
-    padding: 30rpx 0;
-    font-size: 26rpx;
+    padding: $space-md 0;
+    font-size: $text-sm;
     color: #999;
     text-align: center;
   }
@@ -1057,37 +1057,37 @@ onLoad((options) => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10rpx 0;
+    padding: $space-tight 0;
 
     .fee-label {
-      font-size: 26rpx;
+      font-size: $text-sm;
       color: #666;
     }
 
     .fee-value {
-      font-size: 26rpx;
+      font-size: $text-sm;
       color: #333;
     }
 
     .fee-value--discount {
-      color: #52c41a;
+      color: var(--color-success);
     }
 
     &--total {
-      padding-top: 20rpx;
-      margin-top: 10rpx;
-      border-top: 1rpx solid #f0f0f0;
+      padding-top: $space-snug;
+      margin-top: $space-tight;
+      border-top: 1rpx solid var(--color-rule);
 
       .fee-label {
-        font-size: 28rpx;
+        font-size: $text-md;
         font-weight: 600;
-        color: #1a1a1a;
+        color: var(--color-ink);
       }
 
       .fee-value--total {
-        font-size: 36rpx;
+        font-size: $text-lg;
         font-weight: 700;
-        color: #e8730c;
+        color: var(--color-alert-cta);
       }
     }
   }
@@ -1097,22 +1097,22 @@ onLoad((options) => {
 .guarantee-section {
   display: flex;
   justify-content: space-around;
-  margin-bottom: 20rpx;
-  padding: 24rpx;
+  margin-bottom: $space-snug;
+  padding: $space-sm;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .guarantee-item {
     display: flex;
     align-items: center;
-    gap: 8rpx;
+    gap: $space-2xs;
 
     .guarantee-icon {
-      font-size: 28rpx;
+      font-size: $text-md;
     }
 
     .guarantee-text {
-      font-size: 24rpx;
+      font-size: $text-xs;
       color: #666;
     }
   }
@@ -1122,7 +1122,7 @@ onLoad((options) => {
 .agreement-row {
   display: flex;
   align-items: center;
-  padding: 24rpx;
+  padding: $space-sm;
 
   .agreement-check {
     display: flex;
@@ -1130,24 +1130,24 @@ onLoad((options) => {
     justify-content: center;
     width: 36rpx;
     height: 36rpx;
-    margin-right: 12rpx;
-    border: 3rpx solid #ddd;
+    margin-right: $space-tight;
+    border: 3rpx solid var(--color-rule);
     border-radius: 50%;
 
     .check-icon {
-      font-size: 22rpx;
+      font-size: $text-2xs;
       font-weight: 700;
       color: #fff;
     }
 
     &--checked {
-      background: #0c6b50;
-      border-color: #0c6b50;
+      background: var(--color-accent-ink);
+      border-color: var(--color-accent-ink);
     }
   }
 
   .agreement-text {
-    font-size: 24rpx;
+    font-size: $text-xs;
     color: #666;
   }
 }
@@ -1164,8 +1164,8 @@ onLoad((options) => {
   right: 0;
   display: flex;
   align-items: center;
-  gap: 24rpx;
-  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  gap: $space-sm;
+  padding: $space-xs $space-md calc($space-xs + env(safe-area-inset-bottom));
   background: #fff;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
 
@@ -1173,13 +1173,13 @@ onLoad((options) => {
     flex: 1;
 
     .bottom-price {
-      font-size: 36rpx;
+      font-size: $text-lg;
       font-weight: 700;
-      color: #e8730c;
+      color: var(--color-alert-cta);
     }
 
     .bottom-hint {
-      font-size: 26rpx;
+      font-size: $text-sm;
       color: #666;
     }
   }
@@ -1190,11 +1190,11 @@ onLoad((options) => {
     justify-content: center;
     width: 280rpx;
     height: 88rpx;
-    background: linear-gradient(135deg, #0c6b50, #084b39);
-    border-radius: 44rpx;
+    background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
+    border-radius: $radius-pill;
 
     .btn-text {
-      font-size: 30rpx;
+      font-size: $text-control;
       font-weight: 700;
       color: #fff;
     }

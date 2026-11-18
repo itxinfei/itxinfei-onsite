@@ -387,40 +387,40 @@ function avatarUrl(avatar: string | null | undefined): string {
 <style lang="scss" scoped>
 .home-page {
   min-height: 100vh;
-  background: #f5f6f8;
+  background: var(--color-page-bg);
 }
 
 // §1 顶部
 .header {
-  padding: calc(env(safe-area-inset-top) + 20rpx) 32rpx 24rpx;
-  background: linear-gradient(180deg, #084b39 0%, #0c6b50 100%);
+  padding: calc(env(safe-area-inset-top) + $space-snug) $space-md $space-sm;
+  background: linear-gradient(180deg, var(--color-accent-ink) 0%, var(--color-accent-ink) 100%);
 
   .header-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 20rpx;
+    margin-bottom: $space-snug;
 
     .city-tag {
       display: flex;
       align-items: center;
-      font-size: 30rpx;
+      font-size: $text-control;
       font-weight: 600;
       color: #fff;
 
       .city-arrow {
-        margin-left: 6rpx;
-        font-size: 22rpx;
+        margin-left: $space-tight;
+        font-size: $text-2xs;
       }
     }
 
     .header-actions {
       display: flex;
-      gap: 24rpx;
+      gap: $space-sm;
 
       .action-icon {
         .icon-text {
-          font-size: 36rpx;
+          font-size: $text-lg;
         }
       }
     }
@@ -430,17 +430,17 @@ function avatarUrl(avatar: string | null | undefined): string {
     display: flex;
     align-items: center;
     height: 72rpx;
-    padding: 0 24rpx;
+    padding: 0 $space-sm;
     background: #fff;
-    border-radius: 36rpx;
+    border-radius: $radius-pill;
 
     .search-icon {
-      margin-right: 12rpx;
-      font-size: 28rpx;
+      margin-right: $space-tight;
+      font-size: $text-md;
     }
 
     .search-placeholder {
-      font-size: 28rpx;
+      font-size: $text-md;
       color: #999;
     }
   }
@@ -448,41 +448,41 @@ function avatarUrl(avatar: string | null | undefined): string {
 
 // §1b 首屏
 .hero-section {
-  padding: 48rpx 32rpx 40rpx;
+  padding: $space-lg $space-md $space-lg;
   text-align: center;
-  background: linear-gradient(180deg, #0c6b50 0%, #f5f6f8 100%);
+  background: linear-gradient(180deg, var(--color-accent-ink) 0%, var(--color-page-bg) 100%);
 
   .hero-title {
-    font-size: 40rpx;
+    font-size: $text-xl;
     font-weight: 700;
     color: #fff;
     letter-spacing: 2rpx;
   }
 
   .hero-subtitle {
-    margin-top: 16rpx;
-    font-size: 24rpx;
+    margin-top: $space-xs;
+    font-size: $text-xs;
     color: rgba(255, 255, 255, 0.85);
   }
 
   .time-slots {
     display: flex;
     justify-content: center;
-    gap: 20rpx;
-    margin-top: 36rpx;
+    gap: $space-snug;
+    margin-top: $space-md;
 
     .slot-btn {
-      padding: 16rpx 36rpx;
-      font-size: 28rpx;
+      padding: $space-xs $space-md;
+      font-size: $text-md;
       color: #fff;
       background: rgba(255, 255, 255, 0.2);
       border: 1rpx solid rgba(255, 255, 255, 0.4);
-      border-radius: 32rpx;
+      border-radius: $radius-pill;
 
       &--active {
-        color: #084b39;
-        background: #d4f0e5;
-        border-color: #d4f0e5;
+        color: var(--color-accent-ink);
+        background: var(--color-accent-mid);
+        border-color: var(--color-accent-mid);
       }
     }
   }
@@ -490,30 +490,30 @@ function avatarUrl(avatar: string | null | undefined): string {
   .hero-cta {
     width: 80%;
     height: 96rpx;
-    margin: 36rpx auto 0;
-    font-size: 34rpx;
+    margin: $space-md auto 0;
+    font-size: $text-lg;
     font-weight: 700;
     line-height: 96rpx;
-    color: #084b39;
+    color: var(--color-accent-ink);
     background: #fff;
-    border-radius: 48rpx;
+    border-radius: $radius-pill;
     box-shadow: 0 8rpx 24rpx rgba(8, 75, 57, 0.25);
   }
 
   .hero-note {
-    margin-top: 20rpx;
-    font-size: 22rpx;
+    margin-top: $space-snug;
+    font-size: $text-2xs;
     color: rgba(255, 255, 255, 0.7);
   }
 }
 
 // §2 Banner
 .banner-section {
-  margin: 0 32rpx;
+  margin: 0 $space-md;
 
   .banner-swiper {
     height: 280rpx;
-    border-radius: 20rpx;
+    border-radius: $radius-card;
     overflow: hidden;
 
     .banner-img {
@@ -525,15 +525,15 @@ function avatarUrl(avatar: string | null | undefined): string {
 
 // §3 金刚区
 .kingkong-section {
-  margin: 32rpx 32rpx 0;
-  padding: 32rpx 0;
+  margin: $space-md $space-md 0;
+  padding: $space-md 0;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .kingkong-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    row-gap: 32rpx;
+    row-gap: $space-md;
 
     .kingkong-item {
       display: flex;
@@ -546,9 +546,9 @@ function avatarUrl(avatar: string | null | undefined): string {
         justify-content: center;
         width: 88rpx;
         height: 88rpx;
-        margin-bottom: 12rpx;
-        background: #f0f7f4;
-        border-radius: 24rpx;
+        margin-bottom: $space-tight;
+        background: var(--color-accent-mid);
+        border-radius: $radius-card;
 
         .kk-icon-img {
           width: 56rpx;
@@ -556,20 +556,20 @@ function avatarUrl(avatar: string | null | undefined): string {
         }
 
         .kk-icon-emoji {
-          font-size: 44rpx;
+          font-size: $text-title-xl;
         }
       }
 
       .kingkong-name {
-        font-size: 26rpx;
+        font-size: $text-sm;
         font-weight: 500;
         color: #333;
       }
 
       .kingkong-sub {
-        margin-top: 4rpx;
-        font-size: 20rpx;
-        color: #c0c4cc;
+        margin-top: $space-3xs;
+        font-size: $text-2xs;
+        color: var(--color-rule-strong);
       }
 
       &--disabled {
@@ -581,22 +581,22 @@ function avatarUrl(avatar: string | null | undefined): string {
 
 // §4 技师区
 .therapist-section {
-  margin: 32rpx 0 0;
+  margin: $space-md 0 0;
 
   .section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 32rpx 20rpx;
+    padding: 0 $space-md $space-snug;
 
     .section-title {
-      font-size: 32rpx;
+      font-size: $text-base;
       font-weight: 700;
-      color: #1a1a1a;
+      color: var(--color-ink);
     }
 
     .section-more {
-      font-size: 26rpx;
+      font-size: $text-sm;
       color: #999;
     }
   }
@@ -607,27 +607,27 @@ function avatarUrl(avatar: string | null | undefined): string {
 
   .therapist-cards {
     display: flex;
-    gap: 20rpx;
-    padding: 0 32rpx;
+    gap: $space-snug;
+    padding: 0 $space-md;
   }
 
   .therapist-card {
     flex-shrink: 0;
     width: 240rpx;
-    padding: 24rpx;
+    padding: $space-sm;
     text-align: center;
     background: #fff;
-    border-radius: 20rpx;
+    border-radius: $radius-card;
 
     .t-avatar {
       width: 120rpx;
       height: 120rpx;
-      margin: 0 auto 12rpx;
+      margin: 0 auto $space-tight;
       border-radius: 50%;
     }
 
     .t-name {
-      font-size: 28rpx;
+      font-size: $text-md;
       font-weight: 600;
       color: #333;
     }
@@ -636,17 +636,17 @@ function avatarUrl(avatar: string | null | undefined): string {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4rpx;
-      margin-top: 8rpx;
+      gap: $space-3xs;
+      margin-top: $space-2xs;
 
       .t-star {
-        font-size: 22rpx;
+        font-size: $text-2xs;
       }
 
       .t-score {
-        font-size: 24rpx;
+        font-size: $text-xs;
         font-weight: 600;
-        color: #f5a623;
+        color: var(--color-star);
       }
     }
 
@@ -654,50 +654,50 @@ function avatarUrl(avatar: string | null | undefined): string {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8rpx;
-      margin-top: 10rpx;
+      gap: $space-2xs;
+      margin-top: $space-tight;
 
       .t-tag {
-        padding: 4rpx 12rpx;
-        font-size: 20rpx;
-        color: #0c6b50;
-        background: #e8f5ef;
-        border-radius: 6rpx;
+        padding: $space-3xs $space-tight;
+        font-size: $text-2xs;
+        color: var(--color-accent-ink);
+        background: var(--color-accent-mid);
+        border-radius: $radius-2xs;
       }
     }
 
     .t-book-btn {
       height: 56rpx;
-      margin-top: 16rpx;
-      font-size: 24rpx;
+      margin-top: $space-xs;
+      font-size: $text-xs;
       font-weight: 600;
       line-height: 56rpx;
       color: #fff;
-      background: linear-gradient(135deg, #0c6b50, #084b39);
-      border-radius: 28rpx;
+      background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
+      border-radius: $radius-pill;
     }
   }
 }
 
 // §7 评价区
 .review-section {
-  margin: 32rpx 32rpx 0;
+  margin: $space-md $space-md 0;
 
   .section-header {
-    padding-bottom: 20rpx;
+    padding-bottom: $space-snug;
 
     .section-title {
-      font-size: 32rpx;
+      font-size: $text-base;
       font-weight: 700;
-      color: #1a1a1a;
+      color: var(--color-ink);
     }
   }
 
   .review-card {
-    margin-bottom: 20rpx;
-    padding: 28rpx;
+    margin-bottom: $space-snug;
+    padding: $space-md;
     background: #fff;
-    border-radius: 20rpx;
+    border-radius: $radius-card;
 
     .review-header {
       display: flex;
@@ -712,55 +712,55 @@ function avatarUrl(avatar: string | null | undefined): string {
 
       .r-info {
         flex: 1;
-        margin-left: 16rpx;
+        margin-left: $space-xs;
 
         .r-nickname {
-          font-size: 26rpx;
+          font-size: $text-sm;
           font-weight: 500;
           color: #333;
         }
 
         .r-stars {
-          margin-top: 4rpx;
+          margin-top: $space-3xs;
 
           .r-star {
-            margin-right: 2rpx;
-            font-size: 22rpx;
-            color: #ddd;
+            margin-right: $space-3xs;
+            font-size: $text-2xs;
+            color: var(--color-rule);
 
             &--filled {
-              color: #f5a623;
+              color: var(--color-star);
             }
           }
         }
       }
 
       .r-time {
-        font-size: 22rpx;
-        color: #c0c4cc;
+        font-size: $text-2xs;
+        color: var(--color-rule-strong);
       }
     }
 
     .r-content {
       display: -webkit-box;
-      margin-top: 16rpx;
+      margin-top: $space-xs;
       overflow: hidden;
-      font-size: 28rpx;
+      font-size: $text-md;
       line-height: 1.6;
-      color: #555;
+      color: var(--color-ink-2);
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
     }
 
     .r-images {
       display: flex;
-      gap: 12rpx;
-      margin-top: 16rpx;
+      gap: $space-tight;
+      margin-top: $space-xs;
 
       .r-img {
         width: 160rpx;
         height: 160rpx;
-        border-radius: 12rpx;
+        border-radius: $radius-2xs;
       }
     }
 
@@ -768,20 +768,20 @@ function avatarUrl(avatar: string | null | undefined): string {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 16rpx;
-      padding: 16rpx 20rpx;
-      background: #f8f9fa;
-      border-radius: 12rpx;
+      margin-top: $space-xs;
+      padding: $space-xs $space-snug;
+      background: var(--color-paper-2);
+      border-radius: $radius-2xs;
 
       .r-service-name {
-        font-size: 24rpx;
+        font-size: $text-xs;
         color: #666;
       }
 
       .r-service-price {
-        font-size: 28rpx;
+        font-size: $text-md;
         font-weight: 700;
-        color: #e8730c;
+        color: var(--color-alert-cta);
       }
     }
   }
@@ -789,8 +789,8 @@ function avatarUrl(avatar: string | null | undefined): string {
   .review-empty,
   .review-loading,
   .review-end {
-    padding: 40rpx 0;
-    font-size: 26rpx;
+    padding: $space-lg 0;
+    font-size: $text-sm;
     color: #999;
     text-align: center;
   }

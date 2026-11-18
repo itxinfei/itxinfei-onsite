@@ -125,11 +125,11 @@ function typeLabel(type: number): string {
 
 function typeColor(type: number): string {
   const map: Record<number, string> = {
-    1: '#e8730c',
-    2: '#1890ff',
-    3: '#722ed1',
-    4: '#0c6b50',
-    5: '#f5222d',
+    1: 'var(--color-alert-cta)',
+    2: 'var(--color-icon-blue)',
+    3: 'var(--color-tag-purple)',
+    4: 'var(--color-accent-ink)',
+    5: 'var(--color-alert)',
   }
   return map[type] || '#999'
 }
@@ -222,7 +222,7 @@ onReachBottom(() => {
 <style lang="scss" scoped>
 .message-page {
   min-height: 100vh;
-  background: #f5f6f8;
+  background: var(--color-page-bg);
 }
 
 .tab-bar {
@@ -231,22 +231,22 @@ onReachBottom(() => {
   z-index: 10;
   display: flex;
   background: #fff;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid var(--color-rule);
 
   .tab-item {
     position: relative;
     flex: 1;
-    padding: 24rpx 0;
+    padding: $space-sm 0;
     text-align: center;
 
     .tab-label {
-      font-size: 26rpx;
+      font-size: $text-sm;
       color: #666;
     }
 
     &--active .tab-label {
       font-weight: 600;
-      color: #0c6b50;
+      color: var(--color-accent-ink);
     }
 
     .tab-indicator {
@@ -255,8 +255,8 @@ onReachBottom(() => {
       left: 50%;
       width: 40rpx;
       height: 6rpx;
-      background: #0c6b50;
-      border-radius: 3rpx;
+      background: var(--color-accent-ink);
+      border-radius: $radius-2xs;
       transform: translateX(-50%);
     }
   }
@@ -266,46 +266,46 @@ onReachBottom(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 24rpx 32rpx 0;
-  padding: 20rpx 28rpx;
+  margin: $space-sm $space-md 0;
+  padding: $space-snug $space-md;
   background: #fff;
-  border-radius: 16rpx;
+  border-radius: $radius-xs;
 
   .unread-badge {
-    font-size: 26rpx;
-    color: #e8730c;
+    font-size: $text-sm;
+    color: var(--color-alert-cta);
   }
 
   .read-all-btn {
-    font-size: 26rpx;
-    color: #0c6b50;
+    font-size: $text-sm;
+    color: var(--color-accent-ink);
   }
 }
 
 .message-list {
-  padding: 24rpx 32rpx;
+  padding: $space-sm $space-md;
 }
 
 .message-card {
   display: flex;
-  margin-bottom: 20rpx;
-  padding: 24rpx 28rpx;
+  margin-bottom: $space-snug;
+  padding: $space-sm $space-md;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   &--unread {
-    border-left: 6rpx solid #0c6b50;
+    border-left: 6rpx solid var(--color-accent-ink);
   }
 
   .card-left {
     flex-shrink: 0;
-    margin-right: 20rpx;
+    margin-right: $space-snug;
 
     .type-badge {
-      padding: 8rpx 16rpx;
-      font-size: 22rpx;
+      padding: $space-2xs $space-xs;
+      font-size: $text-2xs;
       color: #fff;
-      border-radius: 8rpx;
+      border-radius: $radius-2xs;
     }
   }
 
@@ -320,9 +320,9 @@ onReachBottom(() => {
       .msg-title {
         flex: 1;
         overflow: hidden;
-        font-size: 28rpx;
+        font-size: $text-md;
         font-weight: 600;
-        color: #1a1a1a;
+        color: var(--color-ink);
         text-overflow: ellipsis;
         white-space: nowrap;
       }
@@ -331,8 +331,8 @@ onReachBottom(() => {
         flex-shrink: 0;
         width: 16rpx;
         height: 16rpx;
-        margin-left: 12rpx;
-        background: #f5222d;
+        margin-left: $space-tight;
+        background: var(--color-alert);
         border-radius: 50%;
       }
     }
@@ -340,8 +340,8 @@ onReachBottom(() => {
     .msg-body {
       display: -webkit-box;
       overflow: hidden;
-      margin-top: 10rpx;
-      font-size: 26rpx;
+      margin-top: $space-tight;
+      font-size: $text-sm;
       color: #666;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -349,19 +349,19 @@ onReachBottom(() => {
 
     .msg-time {
       display: block;
-      margin-top: 12rpx;
-      font-size: 22rpx;
+      margin-top: $space-tight;
+      font-size: $text-2xs;
       color: #bbb;
     }
   }
 }
 
 .load-more {
-  padding: 24rpx 0;
+  padding: $space-sm 0;
   text-align: center;
 
   .load-text {
-    font-size: 24rpx;
+    font-size: $text-xs;
     color: #999;
   }
 }

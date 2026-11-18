@@ -293,7 +293,7 @@ onReachBottom(() => {
 <style lang="scss" scoped>
 .therapist-list-page {
   min-height: 100vh;
-  background: #f5f6f8;
+  background: var(--color-page-bg);
 }
 
 // A 顶栏
@@ -301,7 +301,7 @@ onReachBottom(() => {
   display: flex;
   align-items: center;
   height: 88rpx;
-  padding: 0 24rpx;
+  padding: 0 $space-sm;
   padding-top: env(safe-area-inset-top);
   background: #fff;
 
@@ -313,7 +313,7 @@ onReachBottom(() => {
     height: 64rpx;
 
     .back-icon {
-      font-size: 48rpx;
+      font-size: $text-2xl;
       font-weight: 300;
       color: #333;
     }
@@ -321,9 +321,9 @@ onReachBottom(() => {
 
   .nav-title {
     flex: 1;
-    font-size: 32rpx;
+    font-size: $text-base;
     font-weight: 600;
-    color: #1a1a1a;
+    color: var(--color-ink);
     text-align: center;
   }
 
@@ -337,19 +337,19 @@ onReachBottom(() => {
   display: flex;
   height: 80rpx;
   background: #fff;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid var(--color-rule);
 
   .sort-item {
     display: flex;
     flex: 1;
     align-items: center;
     justify-content: center;
-    font-size: 28rpx;
+    font-size: $text-md;
     color: #666;
     position: relative;
 
     &--active {
-      color: #0c6b50;
+      color: var(--color-accent-ink);
       font-weight: 600;
 
       &::after {
@@ -360,8 +360,8 @@ onReachBottom(() => {
         transform: translateX(-50%);
         width: 48rpx;
         height: 6rpx;
-        background: #0c6b50;
-        border-radius: 3rpx;
+        background: var(--color-accent-ink);
+        border-radius: $radius-2xs;
       }
     }
   }
@@ -369,40 +369,40 @@ onReachBottom(() => {
 
 // D 筛选条
 .filter-bar {
-  padding: 16rpx 24rpx;
+  padding: $space-xs $space-sm;
   background: #fff;
 
   .filter-scroll {
     width: 100%;
 
     &:not(:last-child) {
-      margin-bottom: 12rpx;
+      margin-bottom: $space-tight;
     }
   }
 
   .filter-group {
     display: flex;
     align-items: center;
-    gap: 16rpx;
+    gap: $space-xs;
 
     .filter-label {
       flex-shrink: 0;
-      font-size: 24rpx;
+      font-size: $text-xs;
       color: #999;
     }
 
     .filter-chip {
       flex-shrink: 0;
-      padding: 8rpx 24rpx;
-      font-size: 24rpx;
-      color: #555;
-      background: #f5f6f8;
-      border-radius: 24rpx;
+      padding: $space-2xs $space-sm;
+      font-size: $text-xs;
+      color: var(--color-ink-2);
+      background: var(--color-page-bg);
+      border-radius: $radius-card;
 
       &--active {
-        color: #0c6b50;
+        color: var(--color-accent-ink);
         font-weight: 600;
-        background: #e8f5ef;
+        background: var(--color-accent-mid);
       }
     }
   }
@@ -410,26 +410,26 @@ onReachBottom(() => {
 
 // 技师卡列表
 .card-list {
-  padding: 20rpx 24rpx;
+  padding: $space-snug $space-sm;
 }
 
 .therapist-card {
   display: flex;
   align-items: center;
-  margin-bottom: 20rpx;
-  padding: 24rpx;
+  margin-bottom: $space-snug;
+  padding: $space-sm;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
 
   .card-avatar-wrap {
     position: relative;
     flex-shrink: 0;
-    margin-right: 20rpx;
+    margin-right: $space-snug;
 
     .card-avatar {
       width: 120rpx;
       height: 120rpx;
-      border-radius: 16rpx;
+      border-radius: $radius-xs;
     }
 
     .gender-badge {
@@ -438,7 +438,7 @@ onReachBottom(() => {
       bottom: -8rpx;
       width: 36rpx;
       height: 36rpx;
-      font-size: 20rpx;
+      font-size: $text-2xs;
       font-weight: 600;
       line-height: 36rpx;
       text-align: center;
@@ -447,11 +447,11 @@ onReachBottom(() => {
       border: 3rpx solid #fff;
 
       &--male {
-        background: #4a90d9;
+        background: var(--color-gender-male);
       }
 
       &--female {
-        background: #e8739e;
+        background: var(--color-gender-female);
       }
     }
   }
@@ -463,20 +463,20 @@ onReachBottom(() => {
     .card-row-1 {
       display: flex;
       align-items: center;
-      gap: 10rpx;
+      gap: $space-tight;
 
       .card-name {
-        font-size: 30rpx;
+        font-size: $text-control;
         font-weight: 600;
-        color: #1a1a1a;
+        color: var(--color-ink);
       }
 
       .card-level {
-        padding: 2rpx 10rpx;
-        font-size: 20rpx;
-        color: #b8860b;
-        background: #fef6e0;
-        border-radius: 6rpx;
+        padding: $space-3xs $space-tight;
+        font-size: $text-2xs;
+        color: var(--color-gold-ink);
+        background: var(--color-gold);
+        border-radius: $radius-2xs;
       }
 
       .card-rating {
@@ -485,14 +485,14 @@ onReachBottom(() => {
         margin-left: auto;
 
         .rating-star {
-          font-size: 22rpx;
+          font-size: $text-2xs;
         }
 
         .rating-value {
-          margin-left: 4rpx;
-          font-size: 26rpx;
+          margin-left: $space-3xs;
+          font-size: $text-sm;
           font-weight: 700;
-          color: #f5a623;
+          color: var(--color-star);
         }
       }
     }
@@ -500,16 +500,16 @@ onReachBottom(() => {
     .card-row-2 {
       display: flex;
       align-items: center;
-      gap: 16rpx;
-      margin-top: 10rpx;
+      gap: $space-xs;
+      margin-top: $space-tight;
 
       .card-distance {
-        font-size: 24rpx;
-        color: #0c6b50;
+        font-size: $text-xs;
+        color: var(--color-accent-ink);
       }
 
       .card-tags-text {
-        font-size: 22rpx;
+        font-size: $text-2xs;
         color: #999;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -520,26 +520,26 @@ onReachBottom(() => {
     .card-services {
       display: flex;
       flex-wrap: wrap;
-      gap: 10rpx;
-      margin-top: 12rpx;
+      gap: $space-tight;
+      margin-top: $space-tight;
 
       .service-chip {
         display: flex;
         align-items: center;
-        gap: 6rpx;
-        padding: 6rpx 14rpx;
-        background: #f8f9fa;
-        border-radius: 8rpx;
+        gap: $space-tight;
+        padding: $space-tight $space-xs;
+        background: var(--color-paper-2);
+        border-radius: $radius-2xs;
 
         .service-name {
-          font-size: 22rpx;
+          font-size: $text-2xs;
           color: #666;
         }
 
         .service-price {
-          font-size: 22rpx;
+          font-size: $text-2xs;
           font-weight: 600;
-          color: #e8730c;
+          color: var(--color-alert-cta);
         }
       }
     }
@@ -547,17 +547,17 @@ onReachBottom(() => {
 
   .card-action {
     flex-shrink: 0;
-    margin-left: 16rpx;
+    margin-left: $space-xs;
     width: 96rpx;
     height: 64rpx;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #0c6b50, #084b39);
-    border-radius: 32rpx;
+    background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
+    border-radius: $radius-pill;
 
     .action-text {
-      font-size: 26rpx;
+      font-size: $text-sm;
       font-weight: 600;
       color: #fff;
     }
@@ -566,8 +566,8 @@ onReachBottom(() => {
 
 // 列表状态
 .list-status {
-  padding: 30rpx 0;
-  font-size: 24rpx;
+  padding: $space-md 0;
+  font-size: $text-xs;
   color: #999;
   text-align: center;
 }
@@ -576,23 +576,23 @@ onReachBottom(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 120rpx 0;
+  padding: $space-3xl 0;
 
   .empty-icon {
-    font-size: 80rpx;
+    font-size: $text-display-xl;
   }
 
   .empty-text {
-    margin-top: 20rpx;
-    font-size: 30rpx;
+    margin-top: $space-snug;
+    font-size: $text-control;
     font-weight: 600;
     color: #666;
   }
 
   .empty-sub {
-    margin-top: 8rpx;
-    font-size: 24rpx;
-    color: #c0c4cc;
+    margin-top: $space-2xs;
+    font-size: $text-xs;
+    color: var(--color-rule-strong);
   }
 }
 

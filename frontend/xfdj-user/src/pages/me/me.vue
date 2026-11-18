@@ -105,12 +105,12 @@ function handleMenuTap(item: typeof menuItems[0]) {
 <style lang="scss" scoped>
 .me-page {
   min-height: 100vh;
-  background: #f5f6f8;
+  background: var(--color-page-bg);
 }
 
 .profile-section {
-  padding: calc(env(safe-area-inset-top) + 32rpx) 32rpx 32rpx;
-  background: linear-gradient(180deg, #084b39 0%, #0c6b50 100%);
+  padding: calc(env(safe-area-inset-top) + $space-md) $space-md $space-md;
+  background: linear-gradient(180deg, var(--color-accent-ink) 0%, var(--color-accent-ink) 100%);
 
   .profile-card {
     display: flex;
@@ -126,10 +126,10 @@ function handleMenuTap(item: typeof menuItems[0]) {
 
     .profile-info {
       flex: 1;
-      margin-left: 24rpx;
+      margin-left: $space-sm;
 
       .nickname {
-        font-size: 36rpx;
+        font-size: $text-lg;
         font-weight: 700;
         color: #fff;
 
@@ -140,65 +140,65 @@ function handleMenuTap(item: typeof menuItems[0]) {
 
       .mobile {
         display: block;
-        margin-top: 8rpx;
-        font-size: 26rpx;
+        margin-top: $space-2xs;
+        font-size: $text-sm;
         color: rgba(255, 255, 255, 0.75);
       }
     }
 
     .arrow {
-      font-size: 40rpx;
+      font-size: $text-xl;
       color: rgba(255, 255, 255, 0.5);
     }
   }
 }
 
 .menu-section {
-  margin: 24rpx 32rpx;
+  margin: $space-sm $space-md;
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: $radius-card;
   overflow: hidden;
 
   .menu-item {
     display: flex;
     align-items: center;
-    padding: 32rpx;
-    border-bottom: 1rpx solid #f5f5f5;
+    padding: $space-md;
+    border-bottom: 1rpx solid var(--color-paper-2);
 
     &:last-child {
       border-bottom: none;
     }
 
     .menu-icon {
-      margin-right: 20rpx;
-      font-size: 36rpx;
+      margin-right: $space-snug;
+      font-size: $text-lg;
     }
 
     .menu-label {
       flex: 1;
-      font-size: 30rpx;
+      font-size: $text-control;
       color: #333;
     }
 
     .menu-arrow {
-      font-size: 32rpx;
+      font-size: $text-base;
       color: #ccc;
     }
   }
 }
 
 .logout-section {
-  margin: 48rpx 32rpx;
+  margin: $space-lg $space-md;
 
   .logout-btn {
     height: 96rpx;
-    font-size: 32rpx;
+    font-size: $text-base;
     font-weight: 600;
     line-height: 96rpx;
-    color: #e8730c;
+    color: var(--color-alert-cta);
     text-align: center;
     background: #fff;
-    border-radius: 48rpx;
+    border-radius: $radius-pill;
   }
 }
 </style>
