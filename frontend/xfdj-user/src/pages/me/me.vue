@@ -50,7 +50,7 @@ function handleService() {
 }
 
 function handleSettings() {
-  toast('设置')
+  uni.navigateTo({ url: '/pages/settings/index' })
 }
 
 function handleAssetMore() {
@@ -79,11 +79,18 @@ function goHome() {
 
 function handleFn(page: string) {
   const map: Record<string, string> = {
-    favorites: '收藏',
-    footprint: '足迹',
-    complaint: '投诉工单',
+    favorites: '/pages/favorites/index',
+    footprint: '/pages/footprint/index',
+    complaint: '/pages/complaint/index',
+    merchants: '/pages/merchant/list',
+    discover: '/pages/discover/index',
   }
-  toast(`${map[page] || page}页面开发中`)
+  const url = map[page]
+  if (url) {
+    uni.navigateTo({ url })
+    return
+  }
+  toast(`${page}页面开发中`)
 }
 </script>
 

@@ -82,7 +82,7 @@ const catPeople = [
 
 /* ============ 交互（M1 占位） ============ */
 function handleSearch() {
-  uni.navigateTo({ url: '/pages/therapist/list' })
+  uni.navigateTo({ url: '/pages/search/index' })
 }
 function handleCity() {
   uni.showToast({ title: '武汉单城运营中', icon: 'none' })
