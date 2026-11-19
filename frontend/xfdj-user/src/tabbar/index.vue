@@ -128,7 +128,6 @@ onMounted(() => {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   width: 100%;
-  max-width: var(--mobile);
   padding: var(--space-xs) var(--space-xs) calc(var(--space-xs) + env(safe-area-inset-bottom));
   background: color-mix(in oklab, var(--color-paper) 96%, transparent);
   border-top: 1px solid var(--color-rule);

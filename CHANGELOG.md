@@ -52,3 +52,5 @@
 
 2026-11-19 | frontend/xfdj-admin（运营后台 PC） | 修复 localStorage token 无过期时间：setToken 写入 24h 兜底 TTL，getToken 过期即清理并返回 null，响应 401 的 toLogin 链路不变 | 心飞为你飞
 2026-11-19 | frontend/xfdj-merchant（商户端 PC） | 同上，token 存储加 24h 兜底过期时间，对齐 myrule §二/§六「localStorage 必须设置过期时间」 | 心飞为你飞
+2026-11-19 | xfdj-user / frontend/xfdj-admin | A3 用户管理（08 §5.3）：新增 AdminUserController/Service/DTO（列表脱敏+画像+冻结解冻，就近放 user 模块）+ 前端用户管理页/路由/菜单；{id}/orders 因 OrderApi 未就绪（O-68）暂空页占位；含 7 个单测 | 心飞为你飞
+2026-11-19 | xfdj-merchant / xfdj-therapist / frontend/xfdj-admin | A2 入驻审核（08 §5.2）：新增 AdminMerchantAuditController + AdminTherapistAuditController（就近放各自模块，审核队列+通过/驳回，资质 audit_status 联动主表 status）+ 前端审核页双 Tab/路由/菜单；含 8 个单测 | 心飞为你飞

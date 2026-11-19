@@ -1207,7 +1207,6 @@ onLoad(() => {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: var(--mobile);
   max-height: 86vh;
   background: var(--color-paper);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;

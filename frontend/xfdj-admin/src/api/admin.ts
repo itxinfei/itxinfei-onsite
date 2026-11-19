@@ -572,3 +572,111 @@ export interface IAlertItemResp {
 export function getAlertList() {
   return request.get<IAlertItemResp[]>('/api/v1/admin/alerts')
 }
+
+// ======================== 用户管理（08 §5.3） ========================
+export interface IAdminUserQuery {
+  keyword?: string
+  status?: number
+  page?: number
+  pageSize?: number
+}
+
+export interface IAdminUserListResp {
+  id: string
+  mobile: string
+  nickname: string
+  realName: string
+  gender: number
+  faceVerify: number
+  status: number
+  cancelStatus: number
+  registerCityId: number
+  lastLoginAt: string
+  createdAt: string
+}
+
+export interface IAdminUserDetailResp {
+  id: string
+  mobile: string
+  nickname: string
+  avatar: string
+  gender: number
+  realName: string
+  realNameVerified: number
+  faceVerify: number
+  status: number
+  cancelStatus: number
+  registerCityId: number
+  firstLoginAt: string
+  lastLoginAt: string
+  createdAt: string
+  orderCount: number
+  totalSpent: string
+}
+
+export function getAdminUserList(params: IAdminUserQuery) {
+  return request.get<PageResult<IAdminUserListResp>>('/api/v1/admin/user/list', params)
+}
+
+export function getAdminUserDetail(id: string) {
+  return request.get<IAdminUserDetailResp>(`/api/v1/admin/user/${id}/detail`)
+}
+
+export function changeAdminUserStatus(id: string, status: number) {
+  return request.post<void>(`/api/v1/admin/user/${id}/status`, undefined, { params: { status } })
+}
+
+export function getAdminUserOrders(id: string, page = 1, pageSize = 20) {
+  return request.get<PageResult<Record<string, unknown>>>(`/api/v1/admin/user/${id}/orders`, { page, pageSize })
+}
+
+// ======================== 入驻审核（08 §5.2） ========================
+export interface IAdminAuditQuery {
+  page?: number
+  pageSize?: number
+}
+
+export interface IAdminMerchantAuditResp {
+  id: string
+  merchantName: string
+  merchantType: number
+  mobile: string
+  contactName: string
+  cityId: number
+  status: number
+  pendingQualificationCount: number
+  createdAt: string
+}
+
+export interface IAdminTherapistAuditResp {
+  id: string
+  name: string
+  gender: number
+  mobile: string
+  level: number
+  merchantId: number | null
+  status: number
+  pendingQualificationCount: number
+  createdAt: string
+}
+
+export interface IAuditReq {
+  approved: boolean
+  auditRemark?: string
+}
+
+export function getMerchantAuditQueue(params: IAdminAuditQuery) {
+  return request.get<PageResult<IAdminMerchantAuditResp>>('/api/v1/admin/audit/merchants', params)
+}
+
+export function auditMerchant(id: string, data: IAuditReq) {
+  return request.post<void>(`/api/v1/admin/merchant/${id}/audit`, data)
+}
+
+export function getTherapistAuditQueue(params: IAdminAuditQuery) {
+  return request.get<PageResult<IAdminTherapistAuditResp>>('/api/v1/admin/audit/therapists', params)
+}
+
+export function auditTherapist(id: string, data: IAuditReq) {
+  return request.post<void>(`/api/v1/admin/therapist/${id}/audit`, data)
+}

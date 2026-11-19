@@ -120,6 +120,12 @@ onMounted(() => {
           <template #title>
             <span>系统管理</span>
           </template>
+          <el-menu-item index="/audit">
+            入驻审核
+          </el-menu-item>
+          <el-menu-item index="/user/list">
+            用户管理
+          </el-menu-item>
           <el-menu-item index="/sys/user">
             运营账号
           </el-menu-item>

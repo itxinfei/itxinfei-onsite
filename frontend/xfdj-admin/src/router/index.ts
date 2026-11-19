@@ -115,7 +115,20 @@ const router = createRouter({
           component: () => import('@/views/alert/index.vue'),
           meta: { title: '预警中心' },
         },
+        // ---- 入驻审核 ----
+        {
+          path: 'audit',
+          name: 'admin-audit',
+          component: () => import('@/views/audit/index.vue'),
+          meta: { title: '入驻审核' },
+        },
         // ---- 系统管理 ----
+        {
+          path: 'user/list',
+          name: 'admin-user',
+          component: () => import('@/views/user/list.vue'),
+          meta: { title: '用户管理' },
+        },
         {
           path: 'sys/user',
           name: 'sys-user',

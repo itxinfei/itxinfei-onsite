@@ -21,7 +21,8 @@
 /* uni-app H5 运行时会按屏宽改写 html 的 font-size（公式：width / 23.4375），
  * 于是 rem 与 rpx 全部随屏宽等比放大（如 512 宽窗口 → 1.365 倍），页面脱离 375 设计稿。
  * 这里固定 16px：rpx 按 750rpx = 375px 换算（1rpx = 0.5px），rem 即设计稿 px，
- * 与 docs/prototypes 的 1:1 口径一致（.app max-width 390 见 tokens --mobile）。 */
+ * 与 docs/prototypes 的 1:1 口径一致（.app 宽度占满视口，见 app-shell.scss，
+ * 手机视口下即原型 390 宽；桌面预览不再限宽留白）。 */
 html {
   font-size: 16px !important;
 }

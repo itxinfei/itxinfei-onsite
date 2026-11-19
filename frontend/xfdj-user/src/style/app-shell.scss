@@ -2,11 +2,11 @@
 // （第 14-21、192-195、296-302、346、437、487-491、500-535、628-632 行）+ base.css。
 // 各页只做「使用」，不再各自复制一份（原首页/登录/我的三份 .app 已收敛到这里）。
 
+/* App 面向手机视口：宽度始终占满设备屏（不设 max-width，避免桌面浏览器预览时
+ * 内容被限制在 390 宽、左右出现大留白）。 */
 .app {
   width: 100%;
-  max-width: var(--mobile);
   min-height: 100vh;
-  margin-inline: auto;
   padding-bottom: 92px;
   overflow: hidden;
   background: var(--color-page-bg);
