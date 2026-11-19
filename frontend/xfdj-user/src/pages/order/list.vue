@@ -48,6 +48,8 @@ const DEMO_ORDERS: IDemoOrder[] = [
 
 definePage({
   style: {
+    // 原型 page-head 自带返回 + 标题，需自定义导航避免出现双层标题栏
+    navigationStyle: 'custom',
     navigationBarTitleText: '我的订单',
     enablePullDownRefresh: true,
   },
