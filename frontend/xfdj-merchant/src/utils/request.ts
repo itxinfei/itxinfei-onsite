@@ -6,19 +6,33 @@ import { ElMessage } from 'element-plus'
 import router from '@/router'
 
 const TOKEN_KEY = 'xfdj_token'
+const TOKEN_EXPIRE_KEY = 'xfdj_token_expire'
+// 修改点：localStorage 存 token 必须带过期时间（个人强制规范 §二/§六），兜底 TTL 24h；
+// 服务端 Sa-Token 仍有自身有效期，客户端过期仅为兜底，请求 401 触发 toLogin 仍有效。
+const TOKEN_TTL_MS = 24 * 60 * 60 * 1000
 // 24：用户未登录或 token 已失效（HTTP 401 与业务码并存，08 §1.4）
 const UNAUTHORIZED_CODES = [20001]
 
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY)
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (!token)
+    return null
+  const expireAt = Number(localStorage.getItem(TOKEN_EXPIRE_KEY))
+  if (!expireAt || Date.now() >= expireAt) {
+    clearToken()
+    return null
+  }
+  return token
 }
 
 export function setToken(token: string) {
   localStorage.setItem(TOKEN_KEY, token)
+  localStorage.setItem(TOKEN_EXPIRE_KEY, String(Date.now() + TOKEN_TTL_MS))
 }
 
 export function clearToken() {
   localStorage.removeItem(TOKEN_KEY)
+  localStorage.removeItem(TOKEN_EXPIRE_KEY)
 }
 
 function toLogin() {
