@@ -17,12 +17,10 @@ definePage({
   },
 })
 
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
+
 function say(msg: string) {
-  toast.value = { visible: true, text: msg }
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => { toast.value.visible = false }, 1900)
+  toastRef.value?.show(msg)
 }
 
 // ---- 分类 Tab（原型 5 项，仅推荐可用）----
@@ -163,9 +161,7 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
       </view>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      <text>{{ toast.text }}</text>
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

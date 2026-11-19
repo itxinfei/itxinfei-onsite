@@ -30,15 +30,10 @@ const detail = ref<IOrderDetail | null>(null)
 const track = ref<IOrderTrack | null>(null)
 
 // 轻提示 toast（与全站口径一致：1900ms 自动消失）
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
-function say(text: string) {
-  toast.value = { visible: true, text }
-  if (toastTimer)
-    clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
+
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 async function loadData() {
@@ -553,7 +548,7 @@ onPullDownRefresh(async () => {
     </view>
 
     <!-- 轻提示 toast -->
-    <view class="toast" :class="{ 'is-on': toast.visible }">{{ toast.text }}</view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 
@@ -561,10 +556,6 @@ onPullDownRefresh(async () => {
 /* 心飞到家 · C 端订单详情 · 口径唯一来源 docs/prototypes/c-order-detail.html <style>
  * 共享类（.page-head/.head-row/.head-title/.head-action/.head-back/.avatar/.icon-btn/
  * .btn/.btn--quiet/.fee-line/.step-track/.timeline-card）已迁全局 style/，此处只写页面私有组件。 */
-
-.page-head {
-  // 基类全局；此处仅补 head-action 与标题间距（原型 head-row gap sm）
-}
 
 .state-head {
   margin: var(--space-sm) var(--page-gutter) 0;

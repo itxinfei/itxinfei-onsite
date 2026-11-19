@@ -16,16 +16,10 @@ definePage({
  * 样式来源：c-settings.html <style>（仅 body 底色）+ app.css 共享类
  * ============================================================ */
 
-const toast = ref({ visible: false, text: '' })
-let timer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
 function say(msg: string) {
-  toast.value = { visible: true, text: msg }
-  if (timer)
-    clearTimeout(timer)
-  timer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+  toastRef.value?.show(msg)
 }
 
 // data-page 目标页 → 已存在 src/pages/ 的路由；其余按原型占位提示
@@ -119,8 +113,6 @@ function go(page: string) {
       <text class="xs muted center">心飞到家 v1.0.0 · M1 原型</text>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>

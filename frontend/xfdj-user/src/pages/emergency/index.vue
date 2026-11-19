@@ -19,16 +19,10 @@ definePage({
  *       #i-45（加号）无同名文件 → i-plus-accent.svg
  * ============================================================ */
 
-const toast = ref({ visible: false, text: '' })
-let timer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
 function say(msg: string) {
-  toast.value = { visible: true, text: msg }
-  if (timer)
-    clearTimeout(timer)
-  timer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+  toastRef.value?.show(msg)
 }
 
 interface Contact {
@@ -153,9 +147,7 @@ function handleAdd() {
       </view>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

@@ -398,6 +398,13 @@
   height: var(--icon-md);
 }
 
+/* 压在封面大图左上的返回钮（原型 app.css:484 .head-back--hero） */
+.head-back--hero {
+  position: absolute;
+  left: var(--space-md);
+  top: var(--space-lg);
+}
+
 /* ── 视觉隐藏（h1 语义保留） ── */
 .visually-hidden {
   position: absolute;

@@ -17,16 +17,10 @@ definePage({
  * 图标：原型 #i-45（加号）在 /static/proto/icons 无同名文件，按语义最近取 i-plus-ink2.svg
  * ============================================================ */
 
-const toast = ref({ visible: false, text: '' })
-let timer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
 function say(msg: string) {
-  toast.value = { visible: true, text: msg }
-  if (timer)
-    clearTimeout(timer)
-  timer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+  toastRef.value?.show(msg)
 }
 
 interface Address {
@@ -122,8 +116,6 @@ const addresses: Address[] = [
       </view>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>

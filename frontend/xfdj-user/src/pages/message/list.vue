@@ -97,16 +97,10 @@ const groups = computed(() => {
     .filter(g => g.items.length > 0)
 })
 
-const toast = reactive({ text: '', visible: false })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
-function say(text: string) {
-  toast.text = text
-  toast.visible = true
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.visible = false
-  }, 1900)
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 /** 分类宫格：再次点击取消选中 → 回到真机空态；在线客服为后续版本入口 */
@@ -210,7 +204,7 @@ function handleManage() {
     </view>
 
     <!-- 轻提示 -->
-    <view v-if="toast.visible" class="toast is-on">{{ toast.text }}</view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

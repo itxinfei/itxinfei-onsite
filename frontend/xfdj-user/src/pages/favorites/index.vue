@@ -17,16 +17,10 @@ definePage({
  * 图标：#i-heart 无同名文件 → i-heart-ink2.svg
  * ============================================================ */
 
-const toast = ref({ visible: false, text: '' })
-let timer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
 function say(msg: string) {
-  toast.value = { visible: true, text: msg }
-  if (timer)
-    clearTimeout(timer)
-  timer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+  toastRef.value?.show(msg)
 }
 
 interface FavoriteRow {
@@ -135,8 +129,6 @@ function go(page: string) {
       <text class="xs muted">左滑或长按可取消收藏（08 user/favorite/toggle）；商户下架后自动从列表移除。</text>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>

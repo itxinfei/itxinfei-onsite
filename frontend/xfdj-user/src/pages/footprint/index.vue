@@ -17,16 +17,10 @@ definePage({
  * 图标：#i-trash 无同名文件 → msg-clear-ink2.svg（垃圾桶同义）
  * ============================================================ */
 
-const toast = ref({ visible: false, text: '' })
-let timer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
 function say(msg: string) {
-  toast.value = { visible: true, text: msg }
-  if (timer)
-    clearTimeout(timer)
-  timer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+  toastRef.value?.show(msg)
 }
 
 interface FootprintRow {
@@ -113,8 +107,6 @@ function go(page: string) {
       <text class="xs muted">足迹仅本人可见，保留 90 天；关闭记录后不再产生新足迹（08 footprint/list、privacy/data-summary）。</text>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>

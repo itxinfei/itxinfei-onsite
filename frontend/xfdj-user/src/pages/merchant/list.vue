@@ -133,13 +133,10 @@ const list = ref<IMerchant[]>([
 ])
 
 /* ============ 交互 ============ */
-const toast = ref({ visible: false, text: '' })
-let timer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
 function say(msg: string) {
-  toast.value = { visible: true, text: msg }
-  clearTimeout(timer)
-  timer = setTimeout(() => { toast.value.visible = false }, 1900)
+  toastRef.value?.show(msg)
 }
 </script>
 
@@ -230,7 +227,7 @@ function say(msg: string) {
     </section>
 
     <!-- 轻提示 -->
-    <view v-if="toast.visible" class="toast is-on">{{ toast.text }}</view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

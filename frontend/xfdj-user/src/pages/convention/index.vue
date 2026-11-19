@@ -15,16 +15,10 @@ definePage({
  * 1:1 复刻 docs/prototypes/c-convention.html（结构 / 文案 / 素材）
  * ============================================================ */
 
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
-function say(text: string) {
-  toast.value = { visible: true, text }
-  if (toastTimer)
-    clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 function handleBack() {
@@ -67,9 +61,7 @@ function handleBack() {
       <text class="doc-doc__p">可通过订单详情内的投诉入口、消息中心在线客服或页面公示的举报入口提交，平台按流程核实处理。</text>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

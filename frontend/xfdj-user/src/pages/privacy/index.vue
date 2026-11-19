@@ -15,16 +15,10 @@ definePage({
  * 1:1 复刻 docs/prototypes/c-privacy.html（结构 / 文案 / 素材）
  * ============================================================ */
 
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
-function say(text: string) {
-  toast.value = { visible: true, text }
-  if (toastTimer)
-    clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 function handleBack() {
@@ -69,9 +63,7 @@ function handleBack() {
       <text class="doc-doc__p">隐私相关疑问可通过消息中心的在线客服提交，我们将在收到后按流程答复。</text>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

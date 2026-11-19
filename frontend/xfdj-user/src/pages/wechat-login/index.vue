@@ -16,16 +16,10 @@ definePage({
  * 交互：协议勾选切换；未勾选时微信一键登录不可用（原型 disabled）
  * ============================================================ */
 
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
-function say(text: string) {
-  toast.value = { visible: true, text }
-  if (toastTimer)
-    clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 const agreed = ref(false)
@@ -93,9 +87,7 @@ function handlePhoneLogin() {
 
     <text class="fallback-tip">微信授权失败时自动降级到手机号登录</text>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

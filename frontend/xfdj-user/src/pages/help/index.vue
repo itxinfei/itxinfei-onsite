@@ -27,16 +27,10 @@ interface IFaqItem {
   a: string
 }
 
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
-function say(text: string) {
-  toast.value = { visible: true, text }
-  if (toastTimer)
-    clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 function handleBack() {
@@ -191,9 +185,7 @@ function isOpen(index: number) {
       <text class="empty-state__text">{{ '该分类下暂无相关问题\n换个分类看看？' }}</text>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

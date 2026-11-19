@@ -56,12 +56,10 @@ definePage({
 })
 
 const tokenStore = useTokenStore()
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
-function say(text: string) {
-  toast.value = { visible: true, text }
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => { toast.value.visible = false }, 1900)
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
+
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 // ---- 状态 Tab（原型 5 组） ----
@@ -351,16 +349,9 @@ onPullDownRefresh(async () => {
       </template>
     </EmptyState>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">{{ toast.text }}</view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 
-<style lang="scss" scoped>
-/* 共享类（page-head/head-back/head-action/filter-tabs/order-card/meta-row/avatar/tag 变体）
- * 已迁全局 style/，此处仅保留页面私有的图标尺寸。 */
-.head-back .icon,
-.head-action .icon {
-  width: var(--icon-md);
-  height: var(--icon-md);
-}
-</style>
+<!-- 样式统一：共享类（page-head/head-back/head-action 及其 icon 尺寸/filter-tabs/order-card/
+ * meta-row/avatar/tag 变体）全部由全局 style/ 提供，本页无页面私有样式。 -->

@@ -76,13 +76,10 @@ const tabs: ITag[] = [
 ]
 
 /* ============ 交互 ============ */
-const toast = ref({ visible: false, text: '' })
-let timer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
 function say(msg: string) {
-  toast.value = { visible: true, text: msg }
-  clearTimeout(timer)
-  timer = setTimeout(() => { toast.value.visible = false }, 1900)
+  toastRef.value?.show(msg)
 }
 
 function handleBack() {
@@ -221,7 +218,7 @@ onPageScroll((e) => {
     </section>
 
     <!-- 轻提示 -->
-    <view v-if="toast.visible" class="toast is-on">{{ toast.text }}</view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 
@@ -584,12 +581,7 @@ onPageScroll((e) => {
 }
 
 /* ============ 共享层补充（uni-app 适配） ============ */
-/* app.css:484 .head-back--hero：压在封面大图左上（共享层未收录） */
-.head-back--hero {
-  position: absolute;
-  left: var(--space-md);
-  top: var(--space-lg);
-}
+/* .head-back--hero 已收录进全局 style/controls.scss（原型 app.css:484） */
 
 /* .app 的 overflow:hidden 会让 .detail-nav 的 sticky 失效（粘性容器变成 .app 自身），
  * 本页封面自身已 overflow:hidden，放开 .app 裁切不影响任何视觉。 */

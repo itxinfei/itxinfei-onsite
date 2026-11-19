@@ -17,16 +17,10 @@ definePage({
  *        .doc-doc / .doc-doc__meta / .toast）见全局样式。
  * ============================================================ */
 
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
-function say(text: string) {
-  toast.value = { visible: true, text }
-  if (toastTimer)
-    clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 function handleBack() {
@@ -80,9 +74,7 @@ function handleBack() {
       <text class="doc-doc__p">因本协议产生的争议，双方应友好协商；协商不成的，按中华人民共和国法律在有管辖权的人民法院解决。</text>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

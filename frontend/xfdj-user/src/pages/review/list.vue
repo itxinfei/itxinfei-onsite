@@ -63,12 +63,10 @@ function useDemo(reason: string) {
   console.warn('评价列表回落原型示例数据：', reason)
 }
 
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
+
 function say(msg: string) {
-  toast.value = { visible: true, text: msg }
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => { toast.value.visible = false }, 1900)
+  toastRef.value?.show(msg)
 }
 
 async function loadData() {
@@ -238,17 +236,10 @@ function handleReply(item: ReviewItem) {
       </template>
     </EmptyState>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">{{ toast.text }}</view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 
-<style lang="scss" scoped>
-/* 共享类（page-head 及 head 前缀类、card、row、row--sm、spacer、stack、stack--xs、
-* rule、sec-title、tag--brand、small、strong、xs、muted、num、btn--sm、btn--quiet）
-* 已迁全局 style/，此处仅保留页面私有的图标尺寸。 */
-.head-back .icon,
-.head-action .icon {
-  width: var(--icon-md);
-  height: var(--icon-md);
-}
-</style>
+<!-- 样式统一：共享类（page-head 及 head 前缀类、card、row、row--sm、spacer、stack、stack--xs、
+ * rule、sec-title、tag--brand、small、strong、xs、muted、num、btn--sm、btn--quiet）
+ * 全部由全局 style/ 提供，本页无页面私有样式。 -->

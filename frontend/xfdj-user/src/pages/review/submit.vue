@@ -22,14 +22,10 @@ onLoad((options) => {
 })
 
 // ============ 轻提示（原型 toast） ============
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
+
 function say(msg: string) {
-  toast.value = { visible: true, text: msg }
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+  toastRef.value?.show(msg)
 }
 
 // ============ 星级评分（总体 + 分项，原型默认 5/5/5/4） ============
@@ -304,7 +300,7 @@ async function handleSubmit() {
       <view class="btn btn--primary" @tap="handleSubmit">提交评价</view>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">{{ toast.text }}</view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

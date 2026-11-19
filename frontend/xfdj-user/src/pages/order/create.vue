@@ -40,15 +40,10 @@ const calcLoading = ref(false)
 const agreed = ref(false)
 const submitting = ref(false)
 
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
-function say(text: string) {
-  toast.value = { visible: true, text }
-  if (toastTimer)
-    clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
+
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 // ============ 计算属性 ============
@@ -483,7 +478,7 @@ onLoad((options) => {
       </view>
     </nav>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">{{ toast.text }}</view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

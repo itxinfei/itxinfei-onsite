@@ -21,17 +21,12 @@ definePage({
 
 const tokenStore = useTokenStore()
 
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
 let jumpTimer: ReturnType<typeof setTimeout> | undefined
 
-function say(text: string) {
-  toast.value = { visible: true, text }
-  if (toastTimer)
-    clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
+
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 onLoad((options) => {
@@ -64,9 +59,7 @@ onLoad((options) => {
       <text class="launch__foot">启动页展示 1.5s 后自动跳转（无 token → 登录页 / 有 token → 首页）</text>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

@@ -122,12 +122,10 @@ const slots = ref<ITimeSlot[]>([
 const minPrice = computed(() => '¥218')
 
 // ============ 轻提示 ============
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
-function say(text: string) {
-  toast.value = { visible: true, text }
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => { toast.value.visible = false }, 1900)
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
+
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 // ============ 交互 ============
@@ -395,7 +393,7 @@ onLoad((options) => {
       </view>
     </nav>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">{{ toast.text }}</view>
+    <app-toast ref="toastRef" />
   </view>
 </template>
 

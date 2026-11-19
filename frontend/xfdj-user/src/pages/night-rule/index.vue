@@ -17,16 +17,10 @@ definePage({
  * 注：原型按钮为 <button>，uni-app 用 <view> 不可聚焦，焦点圈定未复刻（见交付说明）
  * ============================================================ */
 
-const toast = ref({ visible: false, text: '' })
-let toastTimer: ReturnType<typeof setTimeout> | undefined
+const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
-function say(text: string) {
-  toast.value = { visible: true, text }
-  if (toastTimer)
-    clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value.visible = false
-  }, 1900)
+function say(msg: string) {
+  toastRef.value?.show(msg)
 }
 
 /* 弹层常驻 DOM、加载即显示；关闭/改约白天隐藏（遮罩不响应点击，强制二选一） */
@@ -107,9 +101,7 @@ const slots = [
       </view>
     </view>
 
-    <view class="toast" :class="{ 'is-on': toast.visible }">
-      {{ toast.text }}
-    </view>
+    <app-toast ref="toastRef" />
   </view>
 
   <!-- 模态：夜间服务提示 -->
