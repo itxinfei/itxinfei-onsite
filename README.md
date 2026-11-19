@@ -6,6 +6,21 @@
 
 <p><code>M1 施工中</code>　Spring Boot 4.1.2 + JDK 25　uni-app / Vue 3 + TypeScript　MySQL 8.0</p>
 
+<p>
+  <a href="https://gitee.com/itxinfei/xfdj/stargazers"><img src="https://gitee.com/itxinfei/xfdj/badge/star.svg?theme=gvp" alt="star" /></a>
+  <a href="https://gitee.com/itxinfei/xfdj/members"><img src="https://gitee.com/itxinfei/xfdj/badge/fork.svg?theme=gvp" alt="fork" /></a>
+  <img src="https://img.shields.io/badge/license-BUSL--1.1-blue" alt="License" />
+  <img src="https://img.shields.io/badge/stage-M1%20in%20progress-yellow" alt="Stage" />
+  <img src="https://img.shields.io/badge/business-home%20care-important" alt="Business" />
+  <br>
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.1.2-brightgreen?logo=springboot&logoColor=white" alt="Spring Boot" />
+  <img src="https://img.shields.io/badge/JDK-25%20LTS-orange?logo=openjdk&logoColor=white" alt="JDK" />
+  <img src="https://img.shields.io/badge/uni--app-Vue3-2B9939" alt="uni-app" />
+  <img src="https://img.shields.io/badge/Vue-3.5-42b883?logo=vue.js&logoColor=white" alt="Vue" />
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white" alt="MySQL" />
+</p>
+
 </div>
 
 ---
