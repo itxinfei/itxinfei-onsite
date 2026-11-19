@@ -6,6 +6,8 @@
  */
 package com.xinfei.xfdj.modules.therapist.controller;
 
+import java.util.List;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.xinfei.xfdj.common.error.ParamException;
 import com.xinfei.xfdj.common.web.R;
 import com.xinfei.xfdj.modules.therapist.dto.ScheduleBatchUpdateReq;
 import com.xinfei.xfdj.modules.therapist.dto.ScheduleDayResp;
@@ -40,10 +43,25 @@ public class TherapistScheduleController {
     private final TherapistScheduleService scheduleService;
     private final TherapistContext therapistContext;
 
-    /** 查询某日排班。 */
+    /**
+     * 查询排班（08 §3.6 GET /schedule）。
+     *
+     * <p>两种入参：{@code date} 单日；或 {@code startDate + endDate} 区间（≤31 天，周视图用）。
+     * 出参统一为「每日排班数组」，单日查询返回长度为 1 的数组，前端只需一套渲染逻辑。
+     */
     @GetMapping
-    public R<ScheduleDayResp> getSchedules(@RequestParam String date) {
-        return R.ok(scheduleService.getSchedules(therapistContext.requireTherapistId(), date));
+    public R<List<ScheduleDayResp>> getSchedules(
+            @RequestParam(required = false) String date,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        long therapistId = therapistContext.requireTherapistId();
+        if (date != null && !date.isBlank()) {
+            return R.ok(List.of(scheduleService.getSchedules(therapistId, date)));
+        }
+        if (startDate == null || startDate.isBlank() || endDate == null || endDate.isBlank()) {
+            throw new ParamException("请传 date，或同时传 startDate 与 endDate");
+        }
+        return R.ok(scheduleService.getScheduleRange(therapistId, startDate, endDate));
     }
 
     /** 批量设置排班（按日覆盖）。 */

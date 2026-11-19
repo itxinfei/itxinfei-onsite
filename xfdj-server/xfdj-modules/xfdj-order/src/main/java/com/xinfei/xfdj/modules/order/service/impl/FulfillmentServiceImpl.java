@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,18 +19,23 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
 import com.xinfei.xfdj.modules.order.dto.ArriveReq;
+import com.xinfei.xfdj.modules.order.dto.ExtendReq;
+import com.xinfei.xfdj.modules.order.dto.ExtendResp;
 import com.xinfei.xfdj.modules.order.dto.OrderTrackResp;
 import com.xinfei.xfdj.modules.order.dto.TrackPointResp;
 import com.xinfei.xfdj.modules.order.entity.Order;
 import com.xinfei.xfdj.modules.order.entity.OrderItem;
 import com.xinfei.xfdj.modules.order.entity.OrderTrack;
+import com.xinfei.xfdj.modules.order.entity.PayRecord;
 import com.xinfei.xfdj.modules.order.enums.OperatorType;
 import com.xinfei.xfdj.modules.order.enums.OrderEvent;
+import com.xinfei.xfdj.modules.order.enums.OrderStatus;
 import com.xinfei.xfdj.modules.order.error.DispatchErrorCode;
 import com.xinfei.xfdj.modules.order.error.OrderErrorCode;
 import com.xinfei.xfdj.modules.order.mapper.OrderItemMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderTrackMapper;
+import com.xinfei.xfdj.modules.order.mapper.PayRecordMapper;
 import com.xinfei.xfdj.modules.order.service.FulfillmentService;
 import com.xinfei.xfdj.modules.order.statemachine.OrderStateMachine;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
@@ -64,9 +70,13 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     /** 验收超时阈值（小时，25 §2.1：服务结束 24h 未确认默认通过）。 */
     private static final int CONFIRM_TIMEOUT_HOURS = 24;
 
+    /** 加钟补差价单 pay_no 前缀（与主支付单区分，便于按前缀检索待支付加钟）。 */
+    private static final String EXTEND_PAY_NO_PREFIX = "EX";
+
     private final OrderMapper orderMapper;
     private final OrderItemMapper orderItemMapper;
     private final OrderTrackMapper trackMapper;
+    private final PayRecordMapper payRecordMapper;
     private final OrderStateMachine stateMachine;
     private final TherapistApi therapistApi;
     private final TherapistContext therapistContext;
@@ -74,12 +84,14 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     public FulfillmentServiceImpl(OrderMapper orderMapper,
                                   OrderItemMapper orderItemMapper,
                                   OrderTrackMapper trackMapper,
+                                  PayRecordMapper payRecordMapper,
                                   OrderStateMachine stateMachine,
                                   TherapistApi therapistApi,
                                   TherapistContext therapistContext) {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.trackMapper = trackMapper;
+        this.payRecordMapper = payRecordMapper;
         this.stateMachine = stateMachine;
         this.therapistApi = therapistApi;
         this.therapistContext = therapistContext;
@@ -148,10 +160,39 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     @Transactional(rollbackFor = Exception.class)
     public void confirmEnd(Long userId, String orderNo) {
         Order order = requireUserOrder(userId, orderNo);
-        if (order.getConfirmStatus() == null || order.getConfirmStatus() != 1) {
-            throw new ParamException("请先发起验收确认");
+        applyConfirmEnd(order, OperatorType.USER, userId, "用户完成验收确认");
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void confirmEndAsTherapist(Long therapistId, String orderNo) {
+        Order order = requireTherapistOrder(therapistId, orderNo);
+        applyConfirmEnd(order, OperatorType.THERAPIST, therapistId, "技师端代用户完成验收确认");
+    }
+
+    /**
+     * G9 验收完成公共路径（C 端 confirm-end 与技师端 user-confirm-end 共用）。
+     *
+     * <p>幂等兜底（08 §2.5）：confirm_status=0/1 语义等价——0 时自动补发
+     * confirm-start(0→1) 后立即 confirm-end(1→2)；已完成（2/3）直接幂等返回。
+     */
+    private void applyConfirmEnd(Order order, OperatorType operatorType, Long operatorId, String reason) {
+        Integer confirmStatus = order.getConfirmStatus() == null ? 0 : order.getConfirmStatus();
+        if (confirmStatus == 2 || confirmStatus == 3) {
+            // 已验收/超时默认通过：幂等返回，不重复推进状态
+            return;
         }
-        stateMachine.fire(orderNo, OrderEvent.CONFIRM_END, OperatorType.USER, userId, "用户完成验收确认");
+        if (confirmStatus == 0) {
+            // 补发 confirm-start（6→6 自环，confirm_status 0→1）
+            stateMachine.fire(order.getOrderNo(), OrderEvent.CONFIRM_START,
+                    operatorType, operatorId, "自动补发验收确认发起");
+            Order startUpdate = new Order();
+            startUpdate.setId(order.getId());
+            startUpdate.setConfirmStatus(1);
+            startUpdate.setConfirmStartTime(LocalDateTime.now());
+            orderMapper.updateById(startUpdate);
+        }
+        stateMachine.fire(order.getOrderNo(), OrderEvent.CONFIRM_END, operatorType, operatorId, reason);
         Order update = new Order();
         update.setId(order.getId());
         update.setConfirmStatus(2);
@@ -159,6 +200,100 @@ public class FulfillmentServiceImpl implements FulfillmentService {
         update.setConfirmEndTime(now);
         update.setCompleteTime(now);
         orderMapper.updateById(update);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ExtendResp extend(Long therapistId, String orderNo, ExtendReq req) {
+        // 05 §7 第 7 批⑯：加钟仅技师本人发起，商户代操作不在授权范围
+        if (therapistContext.isMerchantDelegate()) {
+            throw new ParamException("商户代操作不支持发起加钟，请由技师本人在技师端操作");
+        }
+        if (req.addMinutes() % 15 != 0) {
+            throw new ParamException("加钟时长须为 15 分钟的整数倍");
+        }
+        Order order = requireTherapistOrder(therapistId, orderNo);
+        if (order.getStatus() == null || order.getStatus() != OrderStatus.IN_SERVICE.getValue()) {
+            throw new BusinessException(OrderErrorCode.ORDER_STATUS_INVALID,
+                    "仅服务中订单可发起加钟");
+        }
+
+        // 折算差价：原服务项目单价 × 追加时长（38 §3.4，无独立加钟配置键）
+        OrderItem base = firstOrderItem(order.getId());
+        if (base == null || base.getDuration() == null || base.getDuration() <= 0 || base.getPrice() == null) {
+            throw new ParamException("缺少服务时长/价格快照，无法折算加钟差价");
+        }
+        long amount = Math.max(1L,
+                Math.round(base.getPrice() * 1.0 * req.addMinutes() / base.getDuration()));
+
+        // 同一订单同时只允许一张待支付补差价单，避免重复加钟叠加
+        Long pending = payRecordMapper.selectCount(new LambdaQueryWrapper<PayRecord>()
+                .eq(PayRecord::getOrderNo, orderNo)
+                .eq(PayRecord::getPayStatus, 0)
+                .likeRight(PayRecord::getPayNo, EXTEND_PAY_NO_PREFIX));
+        if (pending != null && pending > 0) {
+            throw new ParamException("已有待用户确认的加钟补差价单，请等待用户支付");
+        }
+
+        Operator operator = resolveOperator(therapistId);
+        stateMachine.fire(orderNo, OrderEvent.EXTEND, operator.type(), operator.id(),
+                "技师发起加钟 " + req.addMinutes() + " 分钟，补差价 " + amount + " 分");
+
+        PayRecord record = new PayRecord();
+        record.setPayNo(EXTEND_PAY_NO_PREFIX + UUID.randomUUID().toString().replace("-", ""));
+        record.setOrderNo(orderNo);
+        record.setPayAmount(amount);
+        record.setPayType(1);
+        record.setPayStatus(0);
+        record.setThirdCallback("{\"extendMinutes\":" + req.addMinutes() + "}");
+        payRecordMapper.insert(record);
+
+        return new ExtendResp(orderNo, req.addMinutes(), String.valueOf(amount));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void extendConfirm(Long userId, String orderNo) {
+        Order order = requireUserOrder(userId, orderNo);
+        PayRecord pending = payRecordMapper.selectOne(new LambdaQueryWrapper<PayRecord>()
+                .eq(PayRecord::getOrderNo, orderNo)
+                .eq(PayRecord::getPayStatus, 0)
+                .likeRight(PayRecord::getPayNo, EXTEND_PAY_NO_PREFIX)
+                .orderByDesc(PayRecord::getCreatedAt)
+                .last("LIMIT 1"));
+        if (pending == null) {
+            throw new ParamException("没有待支付的加钟补差价单");
+        }
+
+        stateMachine.fire(orderNo, OrderEvent.EXTEND_CONFIRM, OperatorType.USER, userId,
+                "用户确认加钟补差价 " + pending.getPayAmount() + " 分");
+
+        // 落加钟明细（45 T4 承载表 = order_item）
+        int addMinutes = parseExtendMinutes(pending.getThirdCallback());
+        OrderItem base = firstOrderItem(order.getId());
+        OrderItem extendItem = new OrderItem();
+        extendItem.setOrderId(order.getId());
+        extendItem.setServiceId(base != null ? base.getServiceId() : order.getServiceId());
+        extendItem.setServiceName("加钟 +" + addMinutes + "min");
+        extendItem.setDuration(addMinutes);
+        extendItem.setPrice(pending.getPayAmount());
+        extendItem.setQuantity(1);
+        orderItemMapper.insert(extendItem);
+
+        // M1 Mock 通道：补差价单直接置为已支付
+        PayRecord paid = new PayRecord();
+        paid.setId(pending.getId());
+        paid.setPayStatus(2);
+        paid.setPaidAt(LocalDateTime.now());
+        paid.setThirdPayNo("MOCK-" + pending.getPayNo());
+        payRecordMapper.updateById(paid);
+
+        // 补差价计入订单实付（29 §4.1 佣金基数 = 服务费 + 加项 + 加钟）
+        long basePayAmount = order.getPayAmount() == null ? 0L : order.getPayAmount();
+        Order orderUpdate = new Order();
+        orderUpdate.setId(order.getId());
+        orderUpdate.setPayAmount(basePayAmount + pending.getPayAmount());
+        orderMapper.updateById(orderUpdate);
     }
 
     @Override
@@ -295,6 +430,27 @@ public class FulfillmentServiceImpl implements FulfillmentService {
             throw new BusinessException(OrderErrorCode.ORDER_NOT_FOUND);
         }
         return order;
+    }
+
+    /** 取订单首个服务项（加钟折算基准；order_item 无排序字段，按 ID 升序取原始项）。 */
+    private OrderItem firstOrderItem(Long orderId) {
+        return orderItemMapper.selectOne(new LambdaQueryWrapper<OrderItem>()
+                .eq(OrderItem::getOrderId, orderId)
+                .orderByAsc(OrderItem::getId)
+                .last("LIMIT 1"));
+    }
+
+    /** 从补差价单 third_callback 解析加钟分钟数（M1 写值格式 {"extendMinutes":N}）。 */
+    private int parseExtendMinutes(String thirdCallback) {
+        if (thirdCallback == null) {
+            throw new ParamException("加钟补差价单缺少时长信息");
+        }
+        try {
+            String value = thirdCallback.replaceAll("[^0-9]", "");
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new ParamException("加钟补差价单时长信息非法");
+        }
     }
 
     /**

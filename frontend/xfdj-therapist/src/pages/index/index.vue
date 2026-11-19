@@ -1,32 +1,503 @@
 <script lang="ts" setup>
-defineOptions({
-  name: 'Home',
-})
+/**
+ * 工作台 —— 38 §2 首页（状态顶栏 / 下一单 / 实时收入 / 快捷操作 / 待处理消息 / 浮动 SOS）
+ * 数据：08 §3.3 workbench + §3.4 dispatch-list + §3.8 profile
+ */
+import type { IDispatchOrder, ITherapistProfile, IWorkbench } from '@/api/therapist/types'
+import { computed, ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+import { getDispatchList } from '@/api/therapist/order'
+import { getProfile } from '@/api/therapist/profile'
+import { getWorkbench, goOffline, goOnline } from '@/api/therapist/workbench'
+import { formatHm, formatMd, formatPrice } from '@/utils'
+
+defineOptions({ name: 'Workbench' })
+
 definePage({
-  // 使用 type: "home" 属性设置首页，其他页面不需要设置，默认为page
   type: 'home',
   style: {
-    // 'custom' 表示开启自定义导航栏，默认 'default'
     navigationStyle: 'custom',
-    navigationBarTitleText: '首页',
+    navigationBarTitleText: '工作台',
   },
 })
+
+const profile = ref<ITherapistProfile | null>(null)
+const workbench = ref<IWorkbench | null>(null)
+const dispatchList = ref<IDispatchOrder[]>([])
+
+/** 在线接单中：online_status 1 空闲 / 2 服务中 均视为在线 */
+const online = computed(() => profile.value?.onlineStatus === 1 || profile.value?.onlineStatus === 2)
+const onlineLabel = computed(() => {
+  if (!profile.value)
+    return '状态未知'
+  switch (profile.value.onlineStatus) {
+    case 1: return '在线接单中'
+    case 2: return '服务中'
+    case 3: return '忙碌'
+    default: return '已休息'
+  }
+})
+const nameInitial = computed(() => (profile.value?.name || '技').slice(0, 1))
+const ratingText = computed(() => {
+  const score = profile.value?.gradeScore
+  return score === null || score === undefined ? '暂无评分' : Number(score).toFixed(1)
+})
+const levelLabel = computed(() => {
+  switch (profile.value?.level) {
+    case 1: return '新人技师'
+    case 2: return '资深技师'
+    case 3: return '专家技师'
+    case 4: return '金牌技师'
+    default: return '技师'
+  }
+})
+const nextOrder = computed(() => dispatchList.value[0] || null)
+const todayOrdersText = computed(() => {
+  if (!workbench.value)
+    return '0'
+  return `${workbench.value.todayOrders}`
+})
+
+async function loadAll() {
+  const [profileRes, workbenchRes, dispatchRes] = await Promise.allSettled([
+    getProfile(),
+    getWorkbench(),
+    getDispatchList(),
+  ])
+  if (profileRes.status === 'fulfilled')
+    profile.value = profileRes.value
+  if (workbenchRes.status === 'fulfilled')
+    workbench.value = workbenchRes.value
+  if (dispatchRes.status === 'fulfilled')
+    dispatchList.value = dispatchRes.value
+}
+
+onShow(() => {
+  loadAll()
+})
+
+async function toggleOnline() {
+  if (!profile.value) {
+    uni.showToast({ icon: 'none', title: '资料加载中，请稍后再试' })
+    return
+  }
+  if (online.value) {
+    uni.showModal({
+      title: '暂停接单',
+      content: '确定切换为休息？休息期间不会被派单。',
+      success: async (res) => {
+        if (!res.confirm)
+          return
+        await goOffline()
+        profile.value = { ...profile.value!, onlineStatus: 0 }
+        uni.showToast({ icon: 'none', title: '已切换为休息' })
+      },
+    })
+    return
+  }
+  await goOnline()
+  profile.value = { ...profile.value!, onlineStatus: 1 }
+  uni.showToast({ icon: 'none', title: '已开始接单' })
+}
+
+function goMe() {
+  uni.switchTab({ url: '/pages/me/me' })
+}
+
+function goOrder() {
+  uni.switchTab({ url: '/pages/order/order' })
+}
+
+function goSchedule() {
+  uni.switchTab({ url: '/pages/schedule/schedule' })
+}
+
+function goIncome() {
+  uni.switchTab({ url: '/pages/income/income' })
+}
+
+/** M1：一键呼救无技师侧 08 契约（45 §8 O-96④），保持置灰提示 */
+function onSos() {
+  uni.showToast({ icon: 'none', title: '一键呼救 M1 未开放' })
+}
+
+function callCustomer() {
+  uni.showToast({ icon: 'none', title: '虚拟号通话 M1 未开放' })
+}
 </script>
 
 <template>
-  <view class="bg-white px-4 pt-safe">
-    <view class="mt-10">
-      <image src="/static/logo-mark.svg" alt="心飞到家" class="mx-auto block h-28 w-28" />
-    </view>
-    <view class="mt-4 text-center text-4xl text-[var(--color-accent-ink)] font-semibold">
-      心飞到家
-    </view>
-    <view class="mb-8 mt-2 text-center text-[15px] tracking-wide text-[var(--color-muted)]">
-      上门推拿 · 康养调理 · 30 分钟到家
+  <view class="page">
+    <!-- ① 状态顶栏 -->
+    <view class="hero">
+      <view class="hero-row">
+        <view class="identity" @click="goMe">
+          <image
+            v-if="profile?.avatar"
+            :src="profile.avatar"
+            mode="aspectFill"
+            class="avatar"
+          />
+          <view v-else class="avatar avatar--fallback">
+            {{ nameInitial }}
+          </view>
+          <view class="identity-text">
+            <view class="name">
+              {{ profile?.name || '技师' }}
+            </view>
+            <view class="meta">
+              ⭐ {{ ratingText }} · {{ levelLabel }} · 累计 {{ profile?.totalOrders ?? 0 }} 单
+            </view>
+          </view>
+        </view>
+        <view class="status-pill" :class="online ? 'status-pill--on' : 'status-pill--off'" @click="toggleOnline">
+          {{ onlineLabel }}
+        </view>
+      </view>
+      <view class="hero-loc">
+        📍 实时位置已上报 · 每 30s 更新
+      </view>
     </view>
 
-    <view class="mt-2 text-center text-[13px] text-[var(--color-muted)]">
-      专业技师 · 全程可追溯 · 就近派单
+    <view class="body">
+      <!-- ② 下一单 -->
+      <view class="card next-card">
+        <view class="card-head">
+          <text class="card-title">下一单</text>
+          <text class="card-extra">{{ nextOrder ? formatMd(nextOrder.appointTime) : '暂无指派' }}</text>
+        </view>
+        <template v-if="nextOrder">
+          <view class="next-line">
+            <text class="next-time">{{ formatHm(nextOrder.appointTime) }}</text>
+            <text class="next-service">{{ nextOrder.serviceName || '上门服务' }}</text>
+          </view>
+          <view class="next-addr">
+            {{ nextOrder.address || '地址待同步' }}
+          </view>
+          <view class="next-actions">
+            <view class="btn btn--ghost" @click="callCustomer">
+              联系用户
+            </view>
+            <view class="btn btn--primary" @click="goOrder">
+              去履约
+            </view>
+          </view>
+        </template>
+        <view v-else class="empty-line">
+          当前没有待履约订单，保持在线即可接收派单
+        </view>
+      </view>
+
+      <!-- ③ 实时收入 -->
+      <view class="card income-card" @click="goIncome">
+        <view class="stat">
+          <text class="stat-num">{{ formatPrice(workbench?.todayIncome, true) }}</text>
+          <text class="stat-label">今日收入</text>
+        </view>
+        <view class="stat-divider" />
+        <view class="stat">
+          <text class="stat-num">{{ todayOrdersText }}</text>
+          <text class="stat-label">今日完成单量</text>
+        </view>
+        <view class="stat-divider" />
+        <view class="stat">
+          <text class="stat-num">{{ workbench?.monthOrders ?? 0 }}</text>
+          <text class="stat-label">本月接单</text>
+        </view>
+      </view>
+
+      <!-- ④ 快捷操作 -->
+      <view class="quick-grid">
+        <view class="quick-item" @click="loadAll">
+          <view class="quick-icon i-carbon-renew" />
+          <text class="quick-text">刷新数据</text>
+        </view>
+        <view class="quick-item" @click="goSchedule">
+          <view class="quick-icon i-carbon-calendar" />
+          <text class="quick-text">查看排班</text>
+        </view>
+        <view class="quick-item" @click="goIncome">
+          <view class="quick-icon i-carbon-wallet" />
+          <text class="quick-text">收入明细</text>
+        </view>
+        <view class="quick-item" @click="toggleOnline">
+          <view class="quick-icon i-carbon-power" />
+          <text class="quick-text">{{ online ? '临时关闭' : '开始接单' }}</text>
+        </view>
+      </view>
+
+      <!-- ⑤ 待处理消息 -->
+      <view class="card notice-card">
+        <view class="card-head">
+          <text class="card-title">待处理</text>
+          <text class="card-extra">{{ workbench?.pendingOrders ?? 0 }} 单进行中</text>
+        </view>
+        <view v-if="workbench && workbench.notifications.length" class="notice-list">
+          <view v-for="(item, idx) in workbench.notifications" :key="idx" class="notice-item">
+            {{ item }}
+          </view>
+        </view>
+        <view v-else class="empty-line">
+          暂无待处理消息（M1 消息中心未开放）
+        </view>
+      </view>
+    </view>
+
+    <!-- 浮动 SOS -->
+    <view class="sos" @click="onSos">
+      SOS
     </view>
   </view>
 </template>
+
+<style lang="scss" scoped>
+.page {
+  min-height: 100vh;
+  background: var(--color-page-bg);
+  padding-bottom: calc(var(--tabbar-h) + var(--space-lg));
+}
+
+/* ① 深墨绿状态顶栏（38 §2.4 视觉稿口径） */
+.hero {
+  background: var(--color-accent-ink);
+  padding: calc(var(--space-lg) + env(safe-area-inset-top)) var(--page-gutter) var(--space-xl);
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+}
+.hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-snug);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-snug);
+  min-width: 0;
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-mid);
+  flex: none;
+}
+.avatar--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent-ink);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.identity-text {
+  min-width: 0;
+}
+.name {
+  color: var(--color-ink-inverse);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+}
+.meta {
+  margin-top: var(--space-3xs);
+  color: var(--color-accent-mid);
+  font-size: var(--text-2xs);
+}
+.status-pill {
+  flex: none;
+  padding: var(--space-tight) var(--space-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+.status-pill--on {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.status-pill--off {
+  background: oklch(100% 0 0 / 0.16);
+  color: var(--color-ink-inverse);
+}
+.hero-loc {
+  margin-top: var(--space-snug);
+  color: var(--color-accent-mid);
+  font-size: var(--text-2xs);
+}
+
+.body {
+  padding: var(--space-sm) var(--page-gutter) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* 通用卡 */
+.card {
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-sm);
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-tight);
+}
+.card-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.card-extra {
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+}
+.empty-line {
+  padding: var(--space-snug) 0;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  line-height: var(--leading-body);
+}
+
+/* ② 下一单 */
+.next-card {
+  margin-top: calc(var(--space-xl) * -1);
+}
+.next-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+.next-time {
+  font-family: var(--font-num);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+}
+.next-service {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+.next-addr {
+  margin-top: var(--space-tight);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.next-actions {
+  margin-top: var(--space-sm);
+  display: flex;
+  gap: var(--space-snug);
+}
+.btn {
+  flex: 1;
+  height: var(--control-h-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.btn--ghost {
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  color: var(--color-ink-2);
+}
+.btn--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* ③ 收入卡 */
+.income-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+.stat-num {
+  font-family: var(--font-num);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.stat-label {
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+}
+.stat-divider {
+  width: var(--rule-hair);
+  height: var(--space-lg);
+  background: var(--color-rule);
+}
+
+/* ④ 快捷操作 */
+.quick-grid {
+  display: flex;
+  gap: var(--space-snug);
+}
+.quick-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-snug) var(--space-2xs);
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.quick-icon {
+  font-size: var(--icon-lg);
+  color: var(--color-accent-ink);
+}
+.quick-text {
+  font-size: var(--text-2xs);
+  color: var(--color-ink-2);
+}
+
+/* ⑤ 待处理 */
+.notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+.notice-item {
+  padding: var(--space-tight) var(--space-xs);
+  border-radius: var(--radius-xs);
+  background: var(--color-accent-mid);
+  color: var(--color-accent-ink);
+  font-size: var(--text-xs);
+}
+
+/* 浮动 SOS */
+.sos {
+  position: fixed;
+  right: var(--space-md);
+  bottom: calc(var(--tabbar-h) + var(--space-lg));
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-alert-strong);
+  color: var(--color-ink-inverse);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  box-shadow: var(--shadow-lift);
+  z-index: var(--z-raised);
+}
+</style>

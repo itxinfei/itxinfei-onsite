@@ -3,9 +3,9 @@ import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import {
   assignOrder,
-  getMerchantOrderList,
   getMerchantTherapistList,
   getNearbyTherapists,
+  getPendingOrders,
   rejectOrder,
 } from '@/api/merchant'
 import type { IDispatchOrderResp, IMerchantTherapistResp, INearbyTherapistResp } from '@/api/merchant'
@@ -33,11 +33,11 @@ const rejectLoading = ref(false)
 const rejectOrderNo = ref('')
 const rejectReason = ref('')
 
-/** 拉取待接单池（pending 后端待实现，fallback list?status=1） */
+/** 拉取待接单池（08 §4.4 GET /pending，后端已实现） */
 async function loadPending() {
   loading.value = true
   try {
-    list.value = await getMerchantOrderList(1)
+    list.value = await getPendingOrders()
   }
   finally {
     loading.value = false

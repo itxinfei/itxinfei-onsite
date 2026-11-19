@@ -131,6 +131,15 @@ public class UserOrderController {
         return R.ok("验收确认完成");
     }
 
+    /** 确认加时/加项补差价（5→5 自环，08 §2.5）。 */
+    @PostMapping("/{orderNo}/extend-confirm")
+    @SaCheckLogin
+    public R<String> extendConfirm(@PathVariable String orderNo) {
+        long userId = StpUtil.getLoginIdAsLong();
+        fulfillmentService.extendConfirm(userId, orderNo);
+        return R.ok("加钟已确认");
+    }
+
     /** 催单（零状态迁移，仅 Redis 频控留痕 + 通知，08 §2.7）。 */
     @PostMapping("/{orderNo}/urge")
     @SaCheckLogin

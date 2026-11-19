@@ -9,6 +9,7 @@ package com.xinfei.xfdj.modules.order.service;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.modules.order.dto.AssignReq;
 import com.xinfei.xfdj.modules.order.dto.DispatchOrderResp;
 import com.xinfei.xfdj.modules.order.dto.OrderDetailResp;
@@ -111,6 +112,21 @@ public interface DispatchService {
      * @return 列表项
      */
     List<DispatchOrderResp> listGrabPool();
+
+    /**
+     * 技师端我的订单列表（按状态筛选，分页；08 §3.4 {@code GET /order/list}）。
+     *
+     * <p>仅返回 {@code therapist_id} = 本技师的订单；status 为空 = 全部。
+     * 订单中心「进行中 / 已完成 / 已取消」三个 Tab 复用本接口，
+     * 分别传 3-6 / 7·8·13 / 9-12（25 §1.1 权威态名）。
+     *
+     * @param therapistId 技师 ID
+     * @param status      状态值（可空=全部）
+     * @param page        页码（从 1 开始）
+     * @param pageSize    每页条数
+     * @return 分页列表项
+     */
+    PageResult<DispatchOrderResp> listByTherapist(Long therapistId, Integer status, int page, int pageSize);
 
     /**
      * Redis GEO 召回附近技师（11 Week5 任务 3，派单辅助）。

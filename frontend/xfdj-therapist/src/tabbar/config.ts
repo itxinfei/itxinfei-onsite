@@ -28,13 +28,31 @@ export const nativeTabbarList: NativeTabBarItem[] = [
     iconPath: 'static/tabbar/home.png',
     selectedIconPath: 'static/tabbar/homeHL.png',
     pagePath: 'pages/index/index',
-    text: '首页',
+    text: '工作台',
+  },
+  {
+    iconPath: 'static/tabbar/order.png',
+    selectedIconPath: 'static/tabbar/orderHL.png',
+    pagePath: 'pages/order/order',
+    text: '订单',
+  },
+  {
+    iconPath: 'static/tabbar/order.png',
+    selectedIconPath: 'static/tabbar/orderHL.png',
+    pagePath: 'pages/schedule/schedule',
+    text: '排班',
+  },
+  {
+    iconPath: 'static/tabbar/order.png',
+    selectedIconPath: 'static/tabbar/orderHL.png',
+    pagePath: 'pages/income/income',
+    text: '收入',
   },
   {
     iconPath: 'static/tabbar/personal.png',
     selectedIconPath: 'static/tabbar/personalHL.png',
     pagePath: 'pages/me/me',
-    text: '个人',
+    text: '我的',
   },
 ]
 
@@ -42,67 +60,37 @@ export const nativeTabbarList: NativeTabBarItem[] = [
 // 如果需要配置鼓包，需要在 'tabbar/store.ts' 里面设置，最后在 `tabbar/index.vue` 里面更改鼓包的图片
 export const customTabbarList: CustomTabBarItem[] = [
   {
-    text: '首页',
+    text: '工作台',
     pagePath: 'pages/index/index',
-    // 品牌图标：81×81 PNG，未选中 #8A8A8A / 选中 #0C6B50，见 docs/logo/tabbar
-    iconType: 'image',
-    icon: '/static/tabbar/home.png',
-    iconActive: '/static/tabbar/homeHL.png',
+    // 38 §1 TabBar 5 入口：工作台 / 订单 / 排班 / 收入 / 我的
+    // 图标走 unocss（carbon 图标集），随 tabbar 选中态自动继承 currentColor，无需维护两套 PNG
+    iconType: 'unocss',
+    icon: 'i-carbon-dashboard',
   },
-  // 鼓包配置示例（2025-12-31）
-  // 中间鼓包tabbarItem配置：通常是扫描按钮、发布按钮、更多按钮等，点击触发业务逻辑
-  // {
-  //   pagePath: 'pages/me/me',
-  //   text: '我的',
-  //   // 1）在fg-tabbar.vue页面上引入一下并注释掉（见tabbar/index.vue代码第2行）
-  //   // 2）配置到 unocss.config.ts 的 safelist 中
-  //   iconType: 'image',
-  //   icon: '/static/tabbar/scan.png',
-  //   isBulge: true,
-  // },
   {
-    pagePath: 'pages/about/about',
-    text: '关于',
-    iconType: 'image',
-    icon: '/static/tabbar/about.png',
-    iconActive: '/static/tabbar/aboutHL.png',
-    // badge: 10,
-    roles: ['admin'],
+    pagePath: 'pages/order/order',
+    text: '订单',
+    iconType: 'unocss',
+    icon: 'i-carbon-list-boxes',
+  },
+  {
+    pagePath: 'pages/schedule/schedule',
+    text: '排班',
+    iconType: 'unocss',
+    icon: 'i-carbon-calendar',
+  },
+  {
+    pagePath: 'pages/income/income',
+    text: '收入',
+    iconType: 'unocss',
+    icon: 'i-carbon-wallet',
   },
   {
     pagePath: 'pages/me/me',
     text: '我的',
-    iconType: 'image',
-    icon: '/static/tabbar/personal.png',
-    iconActive: '/static/tabbar/personalHL.png',
-    // badge: 10,
+    iconType: 'unocss',
+    icon: 'i-carbon-user-avatar',
   },
-
-  // 其他类型演示
-  // 1、uiLib
-  // {
-  //   pagePath: 'pages/index/index',
-  //   text: '首页',
-  //   iconType: 'uiLib',
-  //   icon: 'home',
-  // },
-  // 2、iconfont
-  // {
-  //   pagePath: 'pages/index/index',
-  //   text: '首页',
-  //   // 注意 iconfont 图标需要额外加上 'iconfont'，如下
-  //   iconType: 'iconfont',
-  //   icon: 'iconfont icon-my',
-  // },
-  // 3、image
-  // {
-  //   pagePath: 'pages/index/index',
-  //   text: '首页',
-  //   // 使用 ‘image’时，需要配置 icon + iconActive 2张图片
-  //   iconType: 'image',
-  //   icon: '/static/tabbar/home.png',
-  //   iconActive: '/static/tabbar/homeHL.png',
-  // },
 ]
 
 /**

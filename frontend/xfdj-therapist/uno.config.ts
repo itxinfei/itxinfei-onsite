@@ -79,6 +79,12 @@ export default defineConfig({
     'i-carbon-user',
     'i-carbon-ibm-watson-language-translator',
     'i-carbon-menu',
+    // 技师端 TabBar 5 入口（38 §1，customTabbarList 动态拼接类名）
+    'i-carbon-dashboard',
+    'i-carbon-list-boxes',
+    'i-carbon-calendar',
+    'i-carbon-wallet',
+    'i-carbon-user-avatar',
   ],
   rules: [
     [

@@ -9,8 +9,11 @@ package com.xinfei.xfdj.modules.order.controller;
 import java.util.List;
 
 import com.xinfei.xfdj.common.web.R;
+import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.modules.order.dto.ArriveReq;
 import com.xinfei.xfdj.modules.order.dto.DispatchOrderResp;
+import com.xinfei.xfdj.modules.order.dto.ExtendReq;
+import com.xinfei.xfdj.modules.order.dto.ExtendResp;
 import com.xinfei.xfdj.modules.order.dto.RejectReq;
 import com.xinfei.xfdj.modules.order.service.DispatchService;
 import com.xinfei.xfdj.modules.order.service.FulfillmentService;
@@ -83,6 +86,16 @@ public class TherapistOrderController {
         return R.ok(dispatchService.listGrabPool());
     }
 
+    /** 我的订单列表（按状态筛选，分页；08 §3.4 GET /order/list）。 */
+    @GetMapping("/list")
+    public R<PageResult<DispatchOrderResp>> list(
+            @RequestParam(required = false) Integer status,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        return R.ok(dispatchService.listByTherapist(
+                therapistContext.requireTherapistId(), status, page, pageSize));
+    }
+
     /** 出发（2→3，08 §3.4）。 */
     @PostMapping("/{orderNo}/depart")
     public R<String> depart(@PathVariable String orderNo) {
@@ -109,5 +122,18 @@ public class TherapistOrderController {
     public R<String> complete(@PathVariable String orderNo) {
         fulfillmentService.complete(therapistContext.requireTherapistId(), orderNo);
         return R.ok("服务完成");
+    }
+
+    /** 技师端代用户完成验收确认（G9 透传，08 §3.5）。 */
+    @PostMapping("/{orderNo}/user-confirm-end")
+    public R<String> userConfirmEnd(@PathVariable String orderNo) {
+        fulfillmentService.confirmEndAsTherapist(therapistContext.requireTherapistId(), orderNo);
+        return R.ok("用户验收确认成功");
+    }
+
+    /** 发起加钟（生成补差价单，待用户 extend-confirm 支付后生效，08 §3.5）。 */
+    @PostMapping("/{orderNo}/extend")
+    public R<ExtendResp> extend(@PathVariable String orderNo, @Valid @RequestBody ExtendReq req) {
+        return R.ok(fulfillmentService.extend(therapistContext.requireTherapistId(), orderNo, req));
     }
 }

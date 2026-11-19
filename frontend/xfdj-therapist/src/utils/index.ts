@@ -149,3 +149,51 @@ export const isDoubleTokenMode = import.meta.env.VITE_AUTH_MODE === 'double'
  * 通常为 /pages/index/index
  */
 export const HOME_PAGE = `/${(pages as PageMetaDatum[]).find(page => page.type === 'home')?.path || (pages as PageMetaDatum[])[0].path}`
+
+/**
+ * 分转元展示（金额唯一口径：后端分制 String，10 §1）
+ *
+ * @param cents 分（string 或 number）
+ * @param withSymbol 是否带 ¥ 符号
+ * @returns 如 "158" 或 "¥158"，小数位最多 2 位、尾零省略
+ */
+export function formatPrice(cents: string | number | null | undefined, withSymbol = false): string {
+  if (cents === null || cents === undefined || cents === '')
+    return withSymbol ? '¥0' : '0'
+  const n = Number(cents)
+  if (Number.isNaN(n))
+    return withSymbol ? '¥0' : '0'
+  const yuan = n / 100
+  const str = Number.isInteger(yuan) ? String(yuan) : yuan.toFixed(2)
+  return withSymbol ? `¥${str}` : str
+}
+
+/**
+ * 时间字符串取 HH:mm（后端统一 yyyy-MM-dd HH:mm:ss，Asia/Shanghai）
+ */
+export function formatHm(datetime: string | null | undefined): string {
+  if (!datetime)
+    return ''
+  const matched = datetime.match(/\d{2}:\d{2}/)
+  return matched ? matched[0] : datetime
+}
+
+/**
+ * 时间字符串取 MM-dd（列表日期展示）
+ */
+export function formatMd(datetime: string | null | undefined): string {
+  if (!datetime)
+    return ''
+  const matched = datetime.match(/(\d{4})-(\d{2})-(\d{2})/)
+  return matched ? `${matched[2]}-${matched[3]}` : datetime
+}
+
+/**
+ * 本地日期格式化 yyyy-MM-dd（排班按日维度传参）
+ */
+export function formatYmd(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}

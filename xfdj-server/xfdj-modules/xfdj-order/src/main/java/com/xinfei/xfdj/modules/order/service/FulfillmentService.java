@@ -9,6 +9,8 @@ package com.xinfei.xfdj.modules.order.service;
 import java.util.List;
 
 import com.xinfei.xfdj.modules.order.dto.ArriveReq;
+import com.xinfei.xfdj.modules.order.dto.ExtendReq;
+import com.xinfei.xfdj.modules.order.dto.ExtendResp;
 import com.xinfei.xfdj.modules.order.dto.OrderTrackResp;
 import com.xinfei.xfdj.modules.order.dto.TrackPointResp;
 
@@ -82,6 +84,41 @@ public interface FulfillmentService {
      * @param orderNo 订单编号
      */
     void confirmEnd(Long userId, String orderNo);
+
+    /**
+     * 技师端代用户完成验收确认（G9 透传，08 §3.5 `POST /therapist/order/{orderNo}/user-confirm-end`）。
+     *
+     * <p>场景：用户在现场由技师手机完成「服务完成」确认。归属校验走技师侧，
+     * 状态与验收子态推进复用 C 端 confirm-end 同一路径（幂等兜底同口径）。
+     *
+     * @param therapistId 技师 ID
+     * @param orderNo     订单编号
+     */
+    void confirmEndAsTherapist(Long therapistId, String orderNo);
+
+    /**
+     * 技师发起加钟（5→5 自环，08 §3.5 `POST /therapist/order/{orderNo}/extend`）。
+     *
+     * <p>生成「补差价单」：pay_record 落一条待支付记录（payNo 前缀 EX），
+     * 金额按原服务项目单价折算；需用户 C 端 extend-confirm 确认支付后生效。
+     *
+     * @param therapistId 技师 ID
+     * @param orderNo     订单编号
+     * @param req         加钟时长
+     * @return 补差价单摘要
+     */
+    ExtendResp extend(Long therapistId, String orderNo, ExtendReq req);
+
+    /**
+     * 用户确认加钟补差价（5→5 自环，08 §2.5 `POST /user/order/{orderNo}/extend-confirm`）。
+     *
+     * <p>M1 Mock 通道：待支付补差价单置为已支付，落加钟明细（45 T4：order_item 承载）
+     * 并累加订单实付（29 §4.1 佣金基数含加钟）。
+     *
+     * @param userId  用户 ID
+     * @param orderNo 订单编号
+     */
+    void extendConfirm(Long userId, String orderNo);
 
     /**
      * C 端履约轨迹聚合查询（08 §2.7 `GET /api/v1/user/order/{orderNo}/track`）。

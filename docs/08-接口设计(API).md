@@ -1,6 +1,7 @@
 # 心飞到家 · 接口设计（API）
 
-> 版本 **v1.27**　日期 2026-11-17（第 145 批：现行段旧指针校准——§5.28 data-export 07 v1.24→v1.29、§5.30 标题 07 v1.12→v1.29，纯指针刷新、正文零改动；以下 v1.26 为历史快照）
+> 版本 **v1.28**　日期 2026-11-19（第 154 批：技师端 5 页对接缺口收口——§3.4 补录 `GET /api/v1/therapist/order/list`（订单中心「进行中/已完成/已取消」三 Tab 无列表契约，用户拍板补接口）；§3.6 排班查询补 `date` 单日口径与 ≤31 天区间约束注；§3.5 extend 补入参 `addMinutes`/出参字段注。接口计数 352→**353** HTTP·365→**366** 端点，表 78/WS 13/错误码 125/文档 46/Topic 19/sys_config 53 不变；以下 v1.27 为历史快照）
+> **【历史快照 v1.27】**> 版本 **v1.27**　日期 2026-11-17（第 145 批：现行段旧指针校准——§5.28 data-export 07 v1.24→v1.29、§5.30 标题 07 v1.12→v1.29，纯指针刷新、正文零改动；以下 v1.26 为历史快照）
 > **【历史快照 v1.26】**> 版本 **v1.26**　日期 2026-11-17（第 144 批：§9 AI 开发提示 25 v1.2→v1.12 指针校准，纯指针刷新、正文零改动；以下 v1.25 为历史快照）
 > **【历史快照 v1.25】**> 版本 **v1.25**　日期 2026-11-14（**v1.25 第 72 批 O-82/O-83/O-84 收口：§4.4 补录 merchant `GET /api/v1/merchant/order/nearby-therapists`（O-83）＋ §5.4 补录 admin `GET /api/v1/admin/alerts` 运营预警中心（O-82）；§3 章头双主体留痕口径落地（O-84② 代码侧 `MERCHANT_DELEGATE=6`，07/25 注释同步）；接口计数 350→352 HTTP·363→365 端点/WS 13 不变；以下 v1.24 为历史快照）
 > 版本 **v1.24**　日期 2026-11-14（**v1.24 第 71 批 O-78 收口（第 70 批登记）：§3.1 认证入驻补字段契约（sms-send / login / mini-login / face-verify 四接口，字段全部复用 §2.1 C 端口径、不新增发明字段）；§3 章头 M1 双主体拍板补「商户代操作目标技师 = `X-Therapist-Id` 参数、归属校验失败 30006」实现口径；接口计数 350 HTTP/363 端点/WS 13 全不变；以下 v1.23 为历史快照）
@@ -559,6 +560,7 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 |---|---|---|
 | GET | `/api/v1/therapist/order/new-pool` | 抢单池（可抢订单列表）|
 | GET | `/api/v1/therapist/order/dispatch-list` | 指派给我的订单 |
+| GET | `/api/v1/therapist/order/list?status=&page=1&pageSize=20` | 我的订单列表（分页 · `status` 可空=全部 · 仅返回本技师订单 · 出参 `PageResult<DispatchOrderResp>`；订单中心「进行中/已完成/已取消」三 Tab 复用）|
 | POST | `/api/v1/therapist/order/{orderNo}/accept` | 接单（指派单确认）|
 | POST | `/api/v1/therapist/order/{orderNo}/grab` | 抢单（从抢单池抢）|
 | POST | `/api/v1/therapist/order/{orderNo}/reject` | 拒单 |
@@ -576,7 +578,7 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | POST | `/api/v1/therapist/order/{orderNo}/user-confirm-end` | **用户结束验收确认**（G9：用户点击"服务完成"按钮 · 确认 end_image + 评价星级 + 场景合规（如酒店前台登记照）；与技师 complete 双签；status: 6→7 需双签完成）|
 | POST | `/api/v1/user/order/{orderNo}/confirm-end` | **用户结束验收确认（C端入口）**（G9：等价于技师端透传 · C端用户提交验收确认 + 评价 + end_image；写 order_status_log（event=confirm_end，07 §2）+ 技师端"用户已验收"通知；当 technician complete 已存在时 status 6→7）**·幂等兜底：confirm_status=0 时自动补发 confirm-start(0→1)后立即 confirm-end(1→2)；confirm_status=0/1 语义等价**|
 | POST | `/api/v1/user/order/{orderNo}/confirm-start` | **用户发起验收确认（C端入口）**（G9·**第 7 批冲突②裁决按 25 L122-125 唯一口径**：状态 6 内用户确认服务结果、发起验收流程 → **status: 6→6a（子态）· confirm_status 0→1**；与技师 complete 构成验收双签。**非服务开始授权**——4→5 服务开始唯一触发=技师 start（05 第 7 批⑱）；早期提案「4→5 双签/user_start_image/60s」作废）|
-| POST | `/api/v1/therapist/order/{orderNo}/extend` | 发起加时/加项（生成补差价单，待用户 `extend-confirm` 确认支付后生效）|
+| POST | `/api/v1/therapist/order/{orderNo}/extend` | 发起加时/加项（生成补差价单，待用户 `extend-confirm` 确认支付后生效；入参 `addMinutes` 15–180 分钟、15 的整数倍，差价按原服务项目单价折算；出参 `orderNo`/`addMinutes`/`amount`（分，String））|
 | POST | `/api/v1/therapist/location/report` | GPS 位置上报（后台定时）|
 
 #### `POST /api/v1/therapist/order/{orderNo}/arrive`
@@ -605,7 +607,7 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | `/api/v1/therapist/schedule?startDate=2026-10-27&endDate=2026-11-02` | 本周排班 |
+| GET | `/api/v1/therapist/schedule?startDate=2026-10-27&endDate=2026-11-02` | 本周排班（单日传 `date=yyyy-MM-dd`；区间传 `startDate`+`endDate`，跨度 ≤31 天；出参统一 `List<ScheduleDayResp>`，单日返回长度 1 的数组）|
 | POST | `/api/v1/therapist/schedule/batch-update` | 批量设置可约时间 |
 | POST | `/api/v1/therapist/schedule/rest` | 设置休息日 |
 
@@ -1378,18 +1380,18 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 
 | 端 | C 端 | 技师端 | 商户端 | 运营后台 | 公共 | 合计 |
 |---|---|---|---|---|---|---|
-| HTTP 接口数 | **78**（user 70 + customer 8；**v1.16 +8 C端 safety 同构**） | **41**（therapist，v1.14 前缀统一后） | **31**（merchant；**v1.25 +nearby-therapists**） | **192**（admin；**v1.25 +alerts**） | **10**（common） | **352** |
+| HTTP 接口数 | **78**（user 70 + customer 8；**v1.16 +8 C端 safety 同构**） | **42**（therapist，v1.14 前缀统一后；**v1.28 +order/list**） | **31**（merchant；**v1.25 +nearby-therapists**） | **192**（admin；**v1.25 +alerts**） | **10**（common） | **353** |
 
-> **当前生效计数（v1.25）= 352 个唯一 HTTP 接口 + 13 个 WebSocket 事件 = 365 个服务端点入口**（v1.25 第 72 批 O-82/O-83 关闭 +2：admin `GET /api/v1/admin/alerts` ＋ merchant `GET /api/v1/merchant/order/nearby-therapists`；v1.16 第 8 批 O-6 关闭 +8：§5.28 C 端 user/safety/* 同构接口；v1.15 第 7 批裁决转正 +3：C端 urge + 商户端 urge + home/review-feed；v1.14 逐项清点基线 339/352——旧 §9 明细累计格长期少记 9 行，实测正文 METHOD 行去重 339，原 330 作废；端别交叉 78+41+31+192+10 = 352 ✓）
+> **当前生效计数（v1.28）= 353 个唯一 HTTP 接口 + 13 个 WebSocket 事件 = 366 个服务端点入口**（v1.28 第 154 批 +1：therapist `GET /api/v1/therapist/order/list`；v1.25 第 72 批 O-82/O-83 关闭 +2：admin `GET /api/v1/admin/alerts` ＋ merchant `GET /api/v1/merchant/order/nearby-therapists`；v1.16 第 8 批 O-6 关闭 +8：§5.28 C 端 user/safety/* 同构接口；v1.15 第 7 批裁决转正 +3：C端 urge + 商户端 urge + home/review-feed；v1.14 逐项清点基线 339/352——旧 §9 明细累计格长期少记 9 行，实测正文 METHOD 行去重 339，原 330 作废；端别交叉 78+42+31+192+10 = 353 ✓）
 >
 > 计数轨迹：v1.4 实测存活 162；v1.5 新增 6 → 168；v1.6 M2 补位 59 → 227（含 WS 236）；v1.7 M2 CS 第二批补位 59 → 286（含 WS 299）；v1.8 技师安全中心+退款试算 6接口+§2.5升级 → 292（含 WS 305）；v1.9 个人中心+7（地址设默认1+足迹3+通知3）→ 299（含 WS 312）；v1.10 §5.29 保险/夜间/GPS/商户赋能 11接口 + §3.5 user-confirm-end + §2.5 confirm-start/end + §2.5 user/insurance/policy = +14 → 313（含 WS 326）；v1.11 B3 闭环 +3 C端投诉工单接口（POST创建/GET详情/POST附件）→ 316（含 WS 329）；**v1.13 PIPL 隐私权利 6 + C端理赔 1 · 323→330 · 联动 14 v1.4 新增5字典 + 19 §7 PIPL**；**v1.14 全文正文 METHOD 行 grep/awk 逐项重清点（含去重 `therapist/location/report` §3.5↔§7.1）→ 唯一 339 · 含 WS 端点 352 · 纠偏 330→339**（历史级差 227/286/292/299/313/316/323 各 HTTP 值经逐节复核，差额集中于旧 §9.2 分节行的累计式少记，本次起 §9.2 改为逐节实测值，累计格作废）；**v1.15 第 7 批裁决转正 +3（§2.5 C端 urge + §4.4 商户端 urge + §2.2 home/review-feed）→ 唯一 342 · 含 WS 端点 355**。
 
-### 9.2 节明细（正文方法行实测矩阵，加合 = 唯一 352；v1.14 起改逐节实测，历史累计格作废）
+### 9.2 节明细（正文方法行实测矩阵，加合 = 唯一 353；v1.14 起改逐节实测，历史累计格作废）
 
 | 章节 | 说明 | 接口行数（唯一） |
 |---|---|---|
 | §2 用户端（C） | 2.1 登录+实名 6 + 2.2 首页 6（**v1.15 +review-feed**）+ 2.3 找技师 5（**G11 详情追加**）+ 2.4 服务项目 2（**G12 sku_list**）+ 2.5 下单 12（**G6 scene_type/duration_minutes** + G9 **confirm-start/confirm-end**；**v1.15 +urge**；§2.7 跟踪行载于 §2.5 表内）+ 2.6 支付 2 + 2.8 评价 3 + 2.9 个人中心 23（G5 设默认 1 + G4 足迹 3 + G14 通知 3 + address/coupon 等 + v1.13 PIPL 六权利 6） | **59** |
-| §3 技师端 | 3.1 认证入驻 4 + 3.2 入驻申请 3 + 3.3 工作台 3 + 3.4 接单 5 + 3.5 履约 9（含 G9 用户端 confirm-start/confirm-end 2 行——user 前缀计入 C 端；location/report 与 §7.1 同一接口，按唯一路径归本节计 1）+ 3.6 排班 3 + 3.7 收入 2 + 3.8 资料管理 5 | **34** |
+| §3 技师端 | 3.1 认证入驻 4 + 3.2 入驻申请 3 + 3.3 工作台 3 + 3.4 接单 6（**v1.28 +order/list**）+ 3.5 履约 9（含 G9 用户端 confirm-start/confirm-end 2 行——user 前缀计入 C 端；location/report 与 §7.1 同一接口，按唯一路径归本节计 1）+ 3.6 排班 3 + 3.7 收入 2 + 3.8 资料管理 5 | **35** |
 | §4 商户端 | 4.1-4.7（**v1.15 §4.4 +urge**；**v1.25 §4.4 +nearby-therapists**） | **30** |
 | §5.1-§5.11 运营后台（M1 基线） | 5.1 登录 3 + 5.2 入驻审核 4 + 5.3 用户管理 4 + 5.4 技师与商户管理 9（含 **§5.4 补充 B12 资质预警 expiring/exempt 2** ＋ **v1.25 运营预警中心 alerts 1**）+ 5.5 派单调度 4 + 5.6 订单监控 5 + 5.7 财务管理 5 + 5.8 营销管理 9（**含 §5.8 活动扩展 online/offline/roi 3**）+ 5.9 内容审核 4 + 5.10 风控 5 + 5.11 系统管理 8 | **60** |
 | §5.12 分账触发（内部 T+1） | trigger-split + split-status | **2** |
@@ -1404,9 +1406,9 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 | §5.30 商户合同管理（B11 关闭） | contract 详情/草稿/电子签署/PDF/版本历史 | **5** |
 | §6 公共接口 | 6.1 支付回调 3 + 6.2 文件上传 2 + 6.3 字典 2 + 6.4 地图/位置 2 | **9** |
 | §7.1 技师 GPS 位置上报 | 与 §3.5 location/report 同一接口，去重后计 0 | **0（去重）** |
-| **合计** | 59+34+30+60+2+56+16+8+8+12+25+16+12+5+9+0 = | **352** |
+| **合计** | 59+35+30+60+2+56+16+8+8+12+25+16+12+5+9+0 = | **353** |
 
-> 校验：59+34+30+60+2+56+16+8+8+12+25+16+12+5+9 = **352 唯一 HTTP 接口** ✓（v1.14 基线 grep/awk 逐行实测 339，v1.15 第 7 批 +3，v1.16 第 8 批 +8，v1.25 第 72 批 +2；`therapist/location/report` §3.5↔§7.1 同一接口去重计 1；划线「一期不做」2 行不计入；与 §9.1 端别交叉 78+41+31+192+10 = 352 ✓）。历史累计式（51+7+3+1…=323/330 诸式）因分节归属错位与少记 9 行作废，纠偏见文末 v1.14 变更记录。
+> 校验：59+35+30+60+2+56+16+8+8+12+25+16+12+5+9 = **353 唯一 HTTP 接口** ✓（v1.14 基线 grep/awk 逐行实测 339，v1.15 第 7 批 +3，v1.16 第 8 批 +8，v1.25 第 72 批 +2，v1.28 第 154 批 +1；`therapist/location/report` §3.5↔§7.1 同一接口去重计 1；划线「一期不做」2 行不计入；与 §9.1 端别交叉 78+42+31+192+10 = 353 ✓）。历史累计式（51+7+3+1…=323/330 诸式）因分节归属错位与少记 9 行作废，纠偏见文末 v1.14 变更记录。
 
 > 其它文档同步清单（v1.12：313→323）：00-README / 12-文件管理 / 07 v1.12 / 33 / 40 已联动同步
 
@@ -1439,6 +1441,7 @@ C 端催单（第 7 批 ⑭ 裁决放行转正；复刻东郊到家支付后催�
 
 | 版本 | 日期 | 说明 |
 |---|---|---|
+| v1.28 | 2026-11-19 | **第 154 批 技师端 5 页对接缺口收口（用户拍板补接口；+1 唯一 HTTP：352→353 · 端点 365→366 · WS 13 不变）**：①§3.4 新增 `GET /api/v1/therapist/order/list?status=&page=&pageSize=`——38 §3.3 订单中心「进行中/已完成/已取消」三 Tab 原无数据源（§3.4 仅有 `new-pool`=status 1 与 `dispatch-list`=status 2），复用 `DispatchOrderResp` 出参、仅返回本技师订单、`PageResult` 分页，后端 `DispatchService#listByTherapist` + `TherapistOrderController#list` 同步实现；②§3.6 排班查询补 `date` 单日口径与 `startDate`+`endDate` ≤31 天区间约束注（无新端点，`getScheduleRange` 已实现）；③§3.5 extend 补入参 `addMinutes`（15–180、15 的整数倍）与出参 `orderNo`/`addMinutes`/`amount` 字段注（无新端点）；④§9.1 端别 therapist 41→**42**、合计 352→**353**，§9.2 §3 行 34→**35**、合计/校验式 353 ✓，生效行 366 端点。联动 45 §8 O-96（含收入页「今日/本周」无契约、技师端无登录页/登出契约等 4 项待裁登记） |
 | v1.27 | 2026-11-17 | **第 145 批现行段旧指针校准（无新接口/新表/新错误码/新参数，计数全不变）**：§5.28 data-export 07 v1.24→v1.29、§5.30 标题 07 v1.12→v1.29 机械校准为现行。联动 05 §7、45 §8.2 O-91 |
 | v1.26 | 2026-11-17 | **第 144 批现行段旧指针校准（无新接口/表/错误码/参数，接口计数 352 HTTP/365 端点/WS13 全不变）**：§9 AI 开发提示「对齐 25 v1.2，共 14 态 0-13」→「对齐 25 v1.12」。纯指针刷新、正文零改动。（v1.5–v1.25 均未单列变更行） |
 | v1.3 | 2026-10-26 | 设计文档冲突全量修复第 2 批：①§1.4 错误码表整体作废，改为唯一引用 24-错误码完整字典（旧码迁移映射见 24-§6.1；§10 旧码 1002→20007）；②全文 JSON 示例雪花 ID 字段 String 化（C-15）；③金额字段统一单位「分」+ BIGINT、出参序列化为 String（C07/C-23），含 originalPrice/travelFeeRule/splitAmount 等；④业务单号前缀 XD→XF（C23，§5.12）；⑤§10 状态机对齐 25 v1.2：14 态 0-13、7→8 RocketMQ 定时消息 T+1（24h 无售后自动进入）、6 态 48h 自动 5 星好评、8→13 trigger-split 成功、9 态 complaint-handle 部分退款回环、13→9 售后佣金冲正回退、分账失败保持 8 挂 MANUAL 人工队列；⑥时间示例统一 yyyy-MM-dd HH:mm:ss.SSS；⑦§9 接口计数复核仍为 166（无变化） |

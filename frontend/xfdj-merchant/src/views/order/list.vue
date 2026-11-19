@@ -48,7 +48,7 @@ function handleTabChange() {
 }
 
 function goDetail(orderNo: string) {
-  router.push(`/order/${orderNo}`)
+  router.push(`/order/detail/${orderNo}`)
 }
 
 // ---- 改派弹窗（status=2 已派单） ----

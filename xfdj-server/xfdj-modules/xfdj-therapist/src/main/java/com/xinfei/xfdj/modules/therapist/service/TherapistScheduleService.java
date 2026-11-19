@@ -6,6 +6,8 @@
  */
 package com.xinfei.xfdj.modules.therapist.service;
 
+import java.util.List;
+
 import com.xinfei.xfdj.modules.therapist.dto.ScheduleBatchUpdateReq;
 import com.xinfei.xfdj.modules.therapist.dto.ScheduleDayResp;
 import com.xinfei.xfdj.modules.therapist.dto.ScheduleRestReq;
@@ -29,6 +31,18 @@ public interface TherapistScheduleService {
      * @return 当日全部时段（按开始时间升序）
      */
     ScheduleDayResp getSchedules(Long therapistId, String date);
+
+    /**
+     * 查询日期区间排班（08 §3.6 GET /schedule?startDate=&endDate=，周视图）。
+     *
+     * <p>返回区间内**每一天**（含无排班的空日），供前端日历直接按日渲染。
+     *
+     * @param therapistId 技师 ID
+     * @param startDate   起始日期 yyyy-MM-dd（含）
+     * @param endDate     结束日期 yyyy-MM-dd（含）
+     * @return 按日期升序的每日排班，单日时段按开始时间升序
+     */
+    List<ScheduleDayResp> getScheduleRange(Long therapistId, String startDate, String endDate);
 
     /**
      * 批量设置排班（08 §3.6 POST /schedule/batch-update，按日覆盖）。

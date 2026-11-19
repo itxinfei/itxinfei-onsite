@@ -75,6 +75,17 @@ class TherapistScheduleServiceImplTest {
         return s;
     }
 
+    /** 指定日期的排班时段（区间查询用）。 */
+    private TherapistSchedule slotOn(String date, String start, String end, int available) {
+        TherapistSchedule s = new TherapistSchedule();
+        s.setTherapistId(THERAPIST_A);
+        s.setScheduleDate(LocalDate.parse(date));
+        s.setTimeSlotStart(LocalTime.parse(start));
+        s.setTimeSlotEnd(LocalTime.parse(end));
+        s.setIsAvailable(available);
+        return s;
+    }
+
     // --- getSchedules ---
 
     @Test
@@ -102,6 +113,52 @@ class TherapistScheduleServiceImplTest {
         ScheduleDayResp resp = service.getSchedules(THERAPIST_A, FUTURE_DATE);
 
         assertThat(resp.slots()).isEmpty();
+    }
+
+    // --- getScheduleRange（08 §3.6 区间查询，周视图） ---
+
+    @Test
+    void getScheduleRangeReturnsDailySlotsWithEmptyDays() {
+        // 区间 12-29~12-31 三天，仅 29 与 31 有排班，30 为空日
+        when(scheduleMapper.selectList(any())).thenReturn(List.of(
+                slotOn("2099-12-29", "09:00", "10:00", 1),
+                slotOn("2099-12-31", "14:00", "15:00", 1)));
+
+        List<ScheduleDayResp> days = service.getScheduleRange(THERAPIST_A, "2099-12-29", "2099-12-31");
+
+        assertThat(days).hasSize(3);
+        assertThat(days.get(0).date()).isEqualTo("2099-12-29");
+        assertThat(days.get(0).slots()).hasSize(1);
+        // 空日补齐：12-30 无排班，仍返回空 slots 供前端稳定渲染
+        assertThat(days.get(1).date()).isEqualTo("2099-12-30");
+        assertThat(days.get(1).slots()).isEmpty();
+        assertThat(days.get(2).date()).isEqualTo("2099-12-31");
+        assertThat(days.get(2).slots()).hasSize(1);
+    }
+
+    @Test
+    void getScheduleRangeRejectsEndBeforeStart() {
+        assertThatThrownBy(() -> service.getScheduleRange(THERAPIST_A, "2099-12-31", "2099-12-29"))
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("endDate 不得早于");
+        verify(scheduleMapper, never()).selectList(any());
+    }
+
+    @Test
+    void getScheduleRangeRejectsOverlongRange() {
+        // 2099-11-01~2099-12-31 = 61 天，超过 31 天上限
+        assertThatThrownBy(() -> service.getScheduleRange(THERAPIST_A, "2099-11-01", "2099-12-31"))
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("31 天");
+        verify(scheduleMapper, never()).selectList(any());
+    }
+
+    @Test
+    void getScheduleRangeRejectsInvalidDateFormat() {
+        assertThatThrownBy(() -> service.getScheduleRange(THERAPIST_A, "2099/12/31", "2099-12-31"))
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("格式非法");
+        verify(scheduleMapper, never()).selectList(any());
     }
 
     // --- batchUpdate ---

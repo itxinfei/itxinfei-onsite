@@ -9,9 +9,12 @@ package com.xinfei.xfdj.modules.therapist.service.impl;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,11 +48,14 @@ public class TherapistScheduleServiceImpl implements TherapistScheduleService {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
 
+    /** 区间查询上限（天）：一个月视图足够，防大区间拖库。 */
+    private static final int MAX_RANGE_DAYS = 31;
+
     private final TherapistScheduleMapper scheduleMapper;
 
     @Override
     public ScheduleDayResp getSchedules(Long therapistId, String date) {
-        LocalDate scheduleDate = LocalDate.parse(date, DATE_FMT);
+        LocalDate scheduleDate = parseDate(date, "date");
         List<TherapistSchedule> schedules = scheduleMapper.selectList(
                 new LambdaQueryWrapper<TherapistSchedule>()
                         .eq(TherapistSchedule::getTherapistId, therapistId)
@@ -64,6 +70,44 @@ public class TherapistScheduleServiceImpl implements TherapistScheduleService {
                 .toList();
 
         return new ScheduleDayResp(date, slots);
+    }
+
+    @Override
+    public List<ScheduleDayResp> getScheduleRange(Long therapistId, String startDate, String endDate) {
+        LocalDate start = parseDate(startDate, "startDate");
+        LocalDate end = parseDate(endDate, "endDate");
+        if (end.isBefore(start)) {
+            throw new ParamException("endDate 不得早于 startDate");
+        }
+        if (ChronoUnit.DAYS.between(start, end) > MAX_RANGE_DAYS - 1) {
+            throw new ParamException("排班查询区间不得超过 " + MAX_RANGE_DAYS + " 天");
+        }
+
+        List<TherapistSchedule> schedules = scheduleMapper.selectList(
+                new LambdaQueryWrapper<TherapistSchedule>()
+                        .eq(TherapistSchedule::getTherapistId, therapistId)
+                        .between(TherapistSchedule::getScheduleDate, start, end)
+                        .orderByAsc(TherapistSchedule::getScheduleDate)
+                        .orderByAsc(TherapistSchedule::getTimeSlotStart));
+
+        // 按日分组；区间内无排班的日期也要返回空日，前端周视图才能稳定渲染
+        Map<LocalDate, List<ScheduleDayResp.SlotResp>> byDate = new LinkedHashMap<>();
+        for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
+            byDate.put(d, new ArrayList<>());
+        }
+        for (TherapistSchedule s : schedules) {
+            List<ScheduleDayResp.SlotResp> slots = byDate.get(s.getScheduleDate());
+            if (slots == null) {
+                continue;
+            }
+            slots.add(new ScheduleDayResp.SlotResp(
+                    s.getTimeSlotStart().format(TIME_FMT),
+                    s.getTimeSlotEnd().format(TIME_FMT),
+                    s.getIsAvailable()));
+        }
+        return byDate.entrySet().stream()
+                .map(e -> new ScheduleDayResp(e.getKey().format(DATE_FMT), e.getValue()))
+                .toList();
     }
 
     @Override
@@ -127,16 +171,20 @@ public class TherapistScheduleServiceImpl implements TherapistScheduleService {
     }
 
     private LocalDate parseAndCheckFuture(String date) {
-        LocalDate scheduleDate;
-        try {
-            scheduleDate = LocalDate.parse(date, DATE_FMT);
-        } catch (Exception e) {
-            throw new ParamException("排班日期格式非法，须为 yyyy-MM-dd");
-        }
+        LocalDate scheduleDate = parseDate(date, "date");
         if (scheduleDate.isBefore(LocalDate.now())) {
             throw new BusinessException(TherapistErrorCode.SCHEDULE_DATE_EXPIRED);
         }
         return scheduleDate;
+    }
+
+    /** 解析 yyyy-MM-dd；非法格式统一 10002（与 batch-update 同口径）。 */
+    private LocalDate parseDate(String date, String field) {
+        try {
+            return LocalDate.parse(date, DATE_FMT);
+        } catch (Exception e) {
+            throw new ParamException(field + " 日期格式非法，须为 yyyy-MM-dd");
+        }
     }
 
     private int toMinutes(String hhmm) {

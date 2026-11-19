@@ -2,7 +2,13 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { auditTherapist, fireTherapist, getMerchantTherapistList, hireTherapist } from '@/api/merchant'
+import {
+  auditTherapist,
+  fireTherapist,
+  getMerchantTherapistDetail,
+  getMerchantTherapistList,
+  hireTherapist,
+} from '@/api/merchant'
 import type { IMerchantTherapistResp } from '@/api/merchant'
 import { enumLabel, formatTime, ONLINE_STATUS_MAP, THERAPIST_LEVEL_MAP, THERAPIST_STATUS_MAP } from '@/utils/format'
 
@@ -20,6 +26,10 @@ async function loadList() {
   loading.value = true
   try {
     list.value = await getMerchantTherapistList()
+    // 列表加载后默认选中首项，加载右侧详情
+    const first = list.value[0]
+    if (first && !selectedId.value)
+      onRowClick(first)
   }
   finally {
     loading.value = false
@@ -45,6 +55,26 @@ function onlineTagType(online: number) {
   if (online === 3)
     return 'warning'
   return 'info'
+}
+
+/* ---------- 右侧详情（39 §4 左列表 + 右详情） ---------- */
+const selectedId = ref<string | null>(null)
+const detailLoading = ref(false)
+const detail = ref<IMerchantTherapistResp | null>(null)
+
+async function onRowClick(row: IMerchantTherapistResp) {
+  selectedId.value = row.id
+  detailLoading.value = true
+  detail.value = null
+  try {
+    detail.value = await getMerchantTherapistDetail(row.id)
+  }
+  catch {
+    detail.value = null
+  }
+  finally {
+    detailLoading.value = false
+  }
 }
 
 /* ---------- 审核弹窗 ---------- */
@@ -114,81 +144,140 @@ onMounted(loadList)
 
 <template>
   <div>
-    <!-- 筛选栏 -->
-    <el-card shadow="never" class="filter-bar">
-      <div class="filter-bar__inner">
-        <el-select v-model="statusFilter" placeholder="全部状态" clearable style="width: 160px" @change="filteredList">
-          <el-option label="全部状态" value="" />
-          <el-option
-            v-for="(label, val) in THERAPIST_STATUS_MAP"
-            :key="val"
-            :label="label"
-            :value="Number(val)"
-          />
-        </el-select>
-        <el-button type="primary" @click="openHire">
-          招募技师
-        </el-button>
-      </div>
-    </el-card>
+    <el-row :gutter="16">
+      <!-- 左：筛选 + 列表 -->
+      <el-col :span="14">
+        <el-card shadow="never" class="filter-bar">
+          <div class="filter-bar__inner">
+            <el-select v-model="statusFilter" placeholder="全部状态" clearable style="width: 160px" @change="filteredList">
+              <el-option label="全部状态" value="" />
+              <el-option
+                v-for="(label, val) in THERAPIST_STATUS_MAP"
+                :key="val"
+                :label="label"
+                :value="Number(val)"
+              />
+            </el-select>
+            <el-button type="primary" @click="openHire">
+              招募技师
+            </el-button>
+          </div>
+        </el-card>
 
-    <!-- 列表 -->
-    <el-card shadow="never">
-      <el-table v-loading="loading" :data="filteredList()" stripe>
-        <el-table-column prop="name" label="技师姓名" min-width="100" />
-        <el-table-column prop="mobile" label="手机号" min-width="120" />
-        <el-table-column label="入驻状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusTagType(row.status)" size="small">
-              {{ enumLabel(THERAPIST_STATUS_MAP, row.status) }}
-            </el-tag>
+        <el-card shadow="never">
+          <el-table
+            v-loading="loading"
+            :data="filteredList()"
+            stripe
+            highlight-current-row
+            :row-class-name="({ row }: { row: IMerchantTherapistResp }) => (row.id === selectedId ? 'row-selected' : '')"
+            @row-click="onRowClick"
+          >
+            <el-table-column prop="name" label="技师姓名" min-width="100" />
+            <el-table-column prop="mobile" label="手机号" min-width="120" />
+            <el-table-column label="入驻状态" width="100">
+              <template #default="{ row }">
+                <el-tag :type="statusTagType(row.status)" size="small">
+                  {{ enumLabel(THERAPIST_STATUS_MAP, row.status) }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="在线状态" width="100">
+              <template #default="{ row }">
+                <el-tag :type="onlineTagType(row.onlineStatus)" size="small" effect="plain">
+                  {{ enumLabel(ONLINE_STATUS_MAP, row.onlineStatus) }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="等级" width="80">
+              <template #default="{ row }">
+                {{ enumLabel(THERAPIST_LEVEL_MAP, row.level) }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="totalOrders" label="累计接单" width="90" align="right" />
+            <el-table-column label="操作" width="120" fixed="right">
+              <template #default="{ row }">
+                <el-button
+                  v-if="row.status === 0"
+                  type="primary"
+                  link
+                  @click.stop="openAudit(row)"
+                >
+                  审核
+                </el-button>
+                <el-button
+                  v-if="row.status !== 0"
+                  type="danger"
+                  link
+                  @click.stop="handleFire(row)"
+                >
+                  解绑
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-card>
+      </el-col>
+
+      <!-- 右：详情（39 §4） -->
+      <el-col :span="10">
+        <el-card shadow="never" class="detail-card">
+          <template #header>
+            <span>技师详情</span>
           </template>
-        </el-table-column>
-        <el-table-column label="在线状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="onlineTagType(row.onlineStatus)" size="small" effect="plain">
-              {{ enumLabel(ONLINE_STATUS_MAP, row.onlineStatus) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="等级" width="80">
-          <template #default="{ row }">
-            {{ enumLabel(THERAPIST_LEVEL_MAP, row.level) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="totalOrders" label="累计接单" width="90" align="right" />
-        <el-table-column label="评分" width="80" align="right">
-          <template #default="{ row }">
-            {{ row.rating || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="入驻时间" width="170">
-          <template #default="{ row }">
-            {{ formatTime(row.createdAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="180" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 0"
-              type="primary"
-              link
-              @click="openAudit(row)"
-            >
-              审核
-            </el-button>
-            <el-button
-              v-if="row.status !== 0"
-              type="danger"
-              link
-              @click="handleFire(row)"
-            >
-              解除绑定
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+          <div v-loading="detailLoading">
+            <el-empty v-if="!detailLoading && !detail" description="点击左侧技师查看详情" :image-size="80" />
+            <el-descriptions v-else :column="1" border>
+              <el-descriptions-item label="技师姓名">
+                {{ detail?.name }}
+              </el-descriptions-item>
+              <el-descriptions-item label="手机号">
+                {{ detail?.mobile }}
+              </el-descriptions-item>
+              <el-descriptions-item label="入驻状态">
+                <el-tag :type="detail ? statusTagType(detail.status) : 'info'" size="small">
+                  {{ detail ? enumLabel(THERAPIST_STATUS_MAP, detail.status) : '' }}
+                </el-tag>
+              </el-descriptions-item>
+              <el-descriptions-item label="在线状态">
+                <el-tag v-if="detail" :type="onlineTagType(detail.onlineStatus)" size="small" effect="plain">
+                  {{ enumLabel(ONLINE_STATUS_MAP, detail.onlineStatus) }}
+                </el-tag>
+              </el-descriptions-item>
+              <el-descriptions-item label="等级">
+                {{ detail ? enumLabel(THERAPIST_LEVEL_MAP, detail.level) : '' }}
+              </el-descriptions-item>
+              <el-descriptions-item label="累计接单">
+                {{ detail?.totalOrders ?? '-' }}
+              </el-descriptions-item>
+              <el-descriptions-item label="评分">
+                {{ detail?.rating || '-' }}
+              </el-descriptions-item>
+              <el-descriptions-item label="入驻时间">
+                {{ detail ? formatTime(detail.createdAt) : '' }}
+              </el-descriptions-item>
+            </el-descriptions>
+            <div v-if="detail" class="detail-actions">
+              <el-button
+                v-if="detail.status === 0"
+                type="primary"
+                @click="openAudit(detail)"
+              >
+                审核
+              </el-button>
+              <el-button
+                v-if="detail.status !== 0"
+                type="danger"
+                plain
+                @click="handleFire(detail)"
+              >
+                解除绑定
+              </el-button>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
 
     <!-- 审核弹窗 -->
     <el-dialog v-model="auditVisible" title="技师入驻审核" width="440px">
@@ -265,11 +354,25 @@ onMounted(loadList)
   justify-content: space-between;
 }
 
+.detail-card {
+  min-height: 320px;
+}
+
+.detail-actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 12px;
+}
+
 .audit-form {
   margin-top: 16px;
 }
 
 .hire-tip {
   margin-bottom: 16px;
+}
+
+:deep(.row-selected) {
+  background: var(--color-accent-mid);
 }
 </style>

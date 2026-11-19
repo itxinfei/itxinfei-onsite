@@ -34,8 +34,10 @@ import org.redisson.api.RedissonClient;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import tools.jackson.databind.ObjectMapper;
 import com.xinfei.xfdj.common.error.BusinessException;
+import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.infrastructure.config.ConfigService;
 import com.xinfei.xfdj.modules.order.dto.AssignReq;
 import com.xinfei.xfdj.modules.order.dto.DispatchOrderResp;
@@ -327,5 +329,43 @@ class DispatchServiceImplTest {
         assertThat(list).hasSize(1);
         assertThat(list.get(0).orderNo()).isEqualTo(ORDER_NO);
         assertThat(list.get(0).address()).isEqualTo("北京市朝阳区xx路1号");
+    }
+
+    // ==================== listByTherapist 技师订单列表（08 §3.4 GET /order/list） ====================
+
+    @Test
+    void listByTherapistReturnsPagedOrders() {
+        Order order = merchantOrder();
+        order.setTherapistId(THERAPIST_A);
+        order.setStatus(OrderStatus.IN_SERVICE.getValue());
+        Page<Order> page = new Page<>(2, 10);
+        page.setTotal(21);
+        page.setRecords(List.of(order));
+        when(orderMapper.selectPage(any(), any())).thenReturn(page);
+
+        PageResult<DispatchOrderResp> result =
+                service.listByTherapist(THERAPIST_A, OrderStatus.IN_SERVICE.getValue(), 2, 10);
+
+        assertThat(result.getTotal()).isEqualTo(21);
+        assertThat(result.getPageNum()).isEqualTo(2);
+        assertThat(result.getPageSize()).isEqualTo(10);
+        assertThat(result.getList()).hasSize(1);
+        assertThat(result.getList().get(0).orderNo()).isEqualTo(ORDER_NO);
+        assertThat(result.getList().get(0).status()).isEqualTo(OrderStatus.IN_SERVICE.getValue());
+    }
+
+    @Test
+    void listByTherapistKeepsAllStatusesWhenStatusNull() {
+        Order order = merchantOrder();
+        order.setTherapistId(THERAPIST_A);
+        Page<Order> page = new Page<>(1, 20);
+        page.setTotal(1);
+        page.setRecords(List.of(order));
+        when(orderMapper.selectPage(any(), any())).thenReturn(page);
+
+        PageResult<DispatchOrderResp> result = service.listByTherapist(THERAPIST_A, null, 1, 20);
+
+        assertThat(result.getTotal()).isEqualTo(1);
+        assertThat(result.getList()).hasSize(1);
     }
 }

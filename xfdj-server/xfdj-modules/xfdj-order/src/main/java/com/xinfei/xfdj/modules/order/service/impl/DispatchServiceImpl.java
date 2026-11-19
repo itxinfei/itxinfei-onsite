@@ -19,11 +19,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.SystemErrorCode;
+import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.infrastructure.config.ConfigService;
 import com.xinfei.xfdj.modules.order.dto.AssignReq;
 import com.xinfei.xfdj.modules.order.dto.DispatchOrderResp;
@@ -281,6 +283,18 @@ public class DispatchServiceImpl implements DispatchService {
             wrapper.eq(Order::getStatus, status);
         }
         return toDispatchList(orderMapper.selectList(wrapper));
+    }
+
+    @Override
+    public PageResult<DispatchOrderResp> listByTherapist(Long therapistId, Integer status, int page, int pageSize) {
+        LambdaQueryWrapper<Order> wrapper = new LambdaQueryWrapper<Order>()
+                .eq(Order::getTherapistId, therapistId)
+                .orderByDesc(Order::getCreatedAt);
+        if (status != null) {
+            wrapper.eq(Order::getStatus, status);
+        }
+        Page<Order> result = orderMapper.selectPage(new Page<>(page, pageSize), wrapper);
+        return PageResult.of(result.getTotal(), page, pageSize, toDispatchList(result.getRecords()));
     }
 
     @Override
