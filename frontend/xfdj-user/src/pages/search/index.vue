@@ -67,14 +67,14 @@ function handleResult(target: string) {
   const pages: Record<string, string> = {
     'c-service-detail.html': '/pages/service/detail',
     'c-therapist-detail.html': '/pages/therapist/detail',
+    'c-merchant-detail.html': '/pages/merchant/detail',
   }
   const url = pages[target]
   if (url) {
     uni.navigateTo({ url })
     return
   }
-  // 原型占位：商户详情页不在 xfdj-user 工程（M1 范围外）
-  say('原型占位：商户详情页尚未在本工程实现')
+  say('该入口暂无对应页面')
 }
 </script>
 

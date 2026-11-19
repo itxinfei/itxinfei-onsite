@@ -49,6 +49,8 @@ const day1116: FootprintRow[] = [
 // data-page 目标页 → 已存在 src/pages/ 的路由；其余按原型占位提示
 const PAGE_MAP: Record<string, string> = {
   'c-therapist-detail.html': '/pages/therapist/detail',
+  'c-merchant-detail.html': '/pages/merchant/detail',
+  'c-service-detail.html': '/pages/service/detail',
 }
 
 function go(page: string) {

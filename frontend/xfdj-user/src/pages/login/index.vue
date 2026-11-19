@@ -181,7 +181,7 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
       </view>
 
       <view class="agreement">
-        <view class="agreement__check" @tap="agreed = !agreed">
+        <view class="agreement__check" :class="{ 'is-on': agreed }" @tap="agreed = !agreed">
           <image class="icon" src="/static/proto/icons/i-60-w.svg" mode="aspectFit" />
         </view>
         <text class="agreement__text">
@@ -377,6 +377,10 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
     .icon {
       width: 12px;
       height: 12px;
+    }
+
+    &.is-on {
+      background: var(--color-accent);
     }
   }
 
