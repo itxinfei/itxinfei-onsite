@@ -18,6 +18,7 @@ export const TABBAR_STRATEGY_MAP = {
 export const selectedTabbarStrategy = TABBAR_STRATEGY_MAP.CUSTOM_TABBAR
 
 // 原生 tabbar 不支持运行时按角色动态变更；要按角色动态显示/隐藏，必须切换到自定义 tabbar
+// 口径：对齐心飞真机 / docs/prototypes/c-home.html —— 首页 / 发现 / 预约(鼓包) / 消息 / 我的
 export const nativeTabbarList: NativeTabBarItem[] = [
   {
     iconPath: 'static/tabbar/home.png',
@@ -26,10 +27,16 @@ export const nativeTabbarList: NativeTabBarItem[] = [
     text: '首页',
   },
   {
-    iconPath: 'static/tabbar/order.png',
-    selectedIconPath: 'static/tabbar/orderHL.png',
-    pagePath: 'pages/order/list',
-    text: '订单',
+    iconPath: 'static/tabbar/example.png',
+    selectedIconPath: 'static/tabbar/exampleHL.png',
+    pagePath: 'pages/discover/index',
+    text: '发现',
+  },
+  {
+    iconPath: 'static/tabbar/scan.png',
+    selectedIconPath: 'static/tabbar/scan.png',
+    pagePath: 'pages/therapist/list',
+    text: '预约',
   },
   {
     iconPath: 'static/tabbar/message.png',
@@ -45,35 +52,44 @@ export const nativeTabbarList: NativeTabBarItem[] = [
   },
 ]
 
-// TabBar 权威定义：09 §2.4 首页/订单/消息/我的
+// TabBar 权威定义：09 §2.4 + 心飞真机 5 项（首页/发现/预约/消息/我的）
 export const customTabbarList: CustomTabBarItem[] = [
   {
     text: '首页',
     pagePath: 'pages/index/index',
     iconType: 'image',
-    icon: '/static/tabbar/home.png',
-    iconActive: '/static/tabbar/homeHL.png',
+    icon: '/static/proto/icons/i-36-muted.svg',
+    iconActive: '/static/proto/icons/i-36-accent.svg',
   },
   {
-    text: '订单',
-    pagePath: 'pages/order/list',
+    text: '发现',
+    pagePath: 'pages/discover/index',
     iconType: 'image',
-    icon: '/static/tabbar/order.png',
-    iconActive: '/static/tabbar/orderHL.png',
+    icon: '/static/proto/icons/i-sparkle-muted.svg',
+    iconActive: '/static/proto/icons/i-sparkle-accent.svg',
+  },
+  {
+    text: '预约',
+    // 鼓包项不参与 switchTab：点击走 handleClickBulge → 技师列表（原型预约入口）
+    pagePath: 'pages/therapist/list',
+    iconType: 'image',
+    icon: '/static/proto/icons/i-sparkle-accent.svg',
+    iconActive: '/static/proto/icons/i-sparkle-accent.svg',
+    isBulge: true,
   },
   {
     text: '消息',
     pagePath: 'pages/message/list',
     iconType: 'image',
-    icon: '/static/tabbar/message.png',
-    iconActive: '/static/tabbar/messageHL.png',
+    icon: '/static/proto/icons/i-35-muted.svg',
+    iconActive: '/static/proto/icons/i-35-accent.svg',
   },
   {
     text: '我的',
     pagePath: 'pages/me/me',
     iconType: 'image',
-    icon: '/static/tabbar/personal.png',
-    iconActive: '/static/tabbar/personalHL.png',
+    icon: '/static/proto/icons/i-16-muted.svg',
+    iconActive: '/static/proto/icons/i-16-accent.svg',
   },
 ]
 

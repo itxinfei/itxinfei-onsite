@@ -1,0 +1,810 @@
+// 控件原语：口径唯一来源 docs/prototypes/app.css
+// （.btn 26-41 / .chip 52-61 / .tag 63-72 / .stack 109+395-396 / .search-entry 125-127 /
+//   .sort-btn 223-226 / .filter-btn 229-231 / .more-loading 307-309 / .head-back 350-352）
+// + base.css .visually-hidden。页面只「使用」这些类，不再各自复制一份。
+// 注：原型 <button> 的浏览器默认 padding（1px 6px）只影响 .tab__cta / .head-icon 这类
+// 无显式宽高的元素，已在这两处显式补齐；本文件其余控件均有显式 height/width，无需补。
+
+/* ── 按钮 ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.btn--primary {
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  box-shadow: 0 4px 12px -6px oklch(55% 0.16 155 / 0.5);
+}
+
+.btn--sm {
+  min-height: 30px;
+  padding: 0 var(--space-sm);
+  font-size: var(--text-sm);
+}
+
+/* ── 筛选 chip ── */
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 28px;
+  padding: 0 var(--space-xs);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+/* 选中态：原型用 aria-pressed="true"，vue 侧统一加 .is-on */
+.chip[aria-pressed='true'],
+.chip.is-on {
+  color: var(--color-accent-ink);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-deep);
+}
+
+.chip--sm {
+  min-height: 26px;
+  font-size: var(--text-xs);
+}
+
+/* ── 标签 ── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-3xs) var(--space-xs);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: var(--color-paper-2);
+  border-radius: var(--radius-xs);
+}
+
+.tag--brand {
+  color: var(--color-accent-ink);
+  background: var(--color-accent-soft);
+}
+
+.tag--alert {
+  color: var(--color-alert-text);
+  background: var(--color-alert-soft);
+}
+
+.tag--ok {
+  color: var(--color-success-text);
+  background: var(--color-success-soft);
+}
+
+/* 订单状态标签（原型 app.css:608-612；09 §2.9：待付款橙 / 进行中蓝 / 待确认绿 / 已完成绿 / 退款红） */
+.tag--pay {
+  color: var(--color-warn-text);
+  background: var(--color-warn-soft);
+}
+
+.tag--doing {
+  color: color-mix(in oklab, var(--color-icon-blue) 45%, var(--color-ink));
+  background: var(--color-icon-blue-bg);
+}
+
+.tag--confirm,
+.tag--done {
+  color: var(--color-success-text);
+  background: var(--color-success-soft);
+}
+
+.tag--refund {
+  color: var(--color-alert-text);
+  background: var(--color-alert-soft);
+}
+
+/* ── 卡片行动按钮（技师关注 / 卡内去预约 / 商户卡去下单） ── */
+.card-cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--color-kk-top);
+  color: var(--color-on-accent);
+  border: 0;
+  border-radius: var(--radius-pill);
+}
+
+.card-cta--soft {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+  border: 1px solid var(--color-accent-deep);
+}
+
+.card-cta--inline {
+  margin-left: auto;
+  background: var(--color-cta-grad);
+  border-radius: var(--radius-sm);
+}
+
+.card-cta.is-on {
+  background: var(--color-paper-3);
+  color: var(--color-ink-2);
+  border: 1px solid var(--color-rule-strong);
+}
+
+/* ── 资质 / 证书网格（基类 3 列，--5 用于技师详情 5 张证书） ── */
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.cert-grid--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* ── 用户评价卡（技师详情评价 Tab / 我的评价共用） ── */
+.review-card {
+  padding: var(--space-md);
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.review-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.review-card__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+  background: var(--color-accent-mid);
+  border-radius: 50%;
+}
+
+.review-card__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.review-card__name {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.review-card__time {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.review-card__stars {
+  display: inline-flex;
+  gap: var(--space-3xs);
+  margin-top: var(--space-2xs);
+  color: var(--color-star);
+}
+
+.review-card__stars .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.review-card__text {
+  margin-top: var(--space-2xs);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
+}
+
+.review-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+}
+
+.review-card__tag {
+  padding: var(--space-3xs) var(--space-2xs);
+  font-size: var(--text-2xs);
+  color: var(--color-accent-ink);
+  background: var(--color-accent-soft-2);
+  border-radius: var(--radius-xs);
+}
+
+/* ── 纵向堆叠容器（.gap 12 + 页面左右边距 + 顶部留白） ── */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-inline: var(--page-gutter);
+}
+
+.stack--pad-top {
+  padding-top: var(--space-sm);
+}
+
+/* ── 页头搜索入口（首页 / 技师列表共用） ── */
+.search-entry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--control-h);
+  padding: 0 var(--space-sm);
+  font-size: var(--text-md);
+  color: var(--color-muted);
+  background: var(--color-paper);
+  border-radius: var(--radius-pill);
+}
+
+.search-entry .icon {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--color-muted);
+}
+
+.search-entry__text {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.search-entry__near {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-left: auto;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+}
+
+/* ── 排序条按钮 ── */
+.sort-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: var(--control-h-sm);
+  padding: 0 var(--space-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+}
+
+.sort-btn.is-on {
+  font-weight: 700;
+  color: var(--color-accent-ink);
+}
+
+/* 原型 .sort-btn svg 12×12；uni-image 无尺寸时会按默认大小撑宽 flex 项 */
+.sort-btn .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* ── 筛选入口按钮 ── */
+.filter-btn {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: var(--control-h-sm);
+  padding: 0 var(--space-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-2);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+}
+
+.filter-btn .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.filter-btn__dot {
+  position: absolute;
+  top: var(--space-2xs);
+  right: var(--space-tight);
+  width: 7px;
+  height: 7px;
+  background: var(--color-alert-strong);
+  border-radius: 50%;
+}
+
+/* ── 加载更多 ── */
+.more-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-md) 0;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.more-loading .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  animation: ctrl-spin 700ms linear infinite;
+}
+
+@keyframes ctrl-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── 返回钮（页头左侧） ── */
+.head-back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+}
+
+.head-back .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+/* ── 视觉隐藏（h1 语义保留） ── */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── 勾选行（原型 app.css 203-208 / 708-709） ── */
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: var(--control-h);
+  padding: var(--space-2xs) 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
+}
+
+.check-line__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  margin-top: 1px;
+  background: var(--color-paper);
+  border: 1.5px solid var(--color-rule-strong);
+  border-radius: var(--radius-2xs);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.check-line__box .icon {
+  width: 11px;
+  height: 11px;
+  color: var(--color-on-accent);
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-out);
+}
+
+.check-line.is-on .check-line__box {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.check-line.is-on .check-line__box .icon {
+  opacity: 1;
+}
+
+.check-line a,
+.promise-row a {
+  color: var(--color-accent-deep);
+  text-decoration: none;
+}
+
+/* 承诺条款协议链接扩大点击区（原型 .promise-row a::after inset -13px 0） */
+.promise-row a {
+  position: relative;
+}
+
+.promise-row a::after {
+  content: '';
+  position: absolute;
+  inset: -13px 0;
+}
+
+/* ── 次级按钮（原型 app.css:38 .btn--quiet） ── */
+.btn--quiet {
+  border-color: transparent;
+  background: var(--color-paper-3);
+  color: var(--color-accent-ink);
+}
+
+/* ── 图标钮（原型 app.css:76-77 .icon-btn + .badge） ──
+ * 注：图标尺寸不在基类（各页按刻度自定，如首页 21 / 订单详情履约区 18）。 */
+.icon-btn {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+/* ── 头像（原型 app.css:79-86 .avatar） ── */
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+  background: var(--color-accent-mid);
+  border-radius: 50%;
+}
+
+.avatar--lg {
+  width: 52px;
+  height: 52px;
+  font-size: var(--text-lg);
+}
+
+.avatar--sm {
+  width: 28px;
+  height: 28px;
+  font-size: var(--text-xs);
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* uni-app H5 下 <image> 渲染为 uni-image（默认 320×240 由内部隐藏 img 撑开），
+ * 不显式限尺寸会溢出圆形容器、只露出图片左上角，人物被裁掉 */
+.avatar uni-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* =====================================================================
+ * C 端补页控件层（2026-11-19 第 152 批）
+ * 口径：docs/prototypes/app.css 同名规则逐字搬运。
+ * ===================================================================== */
+
+/* ---- chip 尺寸修饰 ---- */
+.chip--lg {
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-md);
+  font-size: var(--text-sm);
+}
+
+.chip--more {
+  padding: 0 var(--space-sm);
+}
+
+.chip--more .icon,
+.chip--more svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.chip--static {
+  cursor: default;
+}
+
+/* ---- 按钮修饰 ---- */
+.btn--dark {
+  background: transparent;
+  border-color: var(--color-shell-rule);
+  color: var(--color-shell-ink);
+}
+
+.btn--danger {
+  background: transparent;
+  border-color: var(--color-alert-strong);
+  color: var(--color-alert-text);
+  font-weight: 600;
+}
+
+.btn--icon {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+}
+
+/* ---- 语义标签 ---- */
+.tag--warn {
+  background: var(--color-warn-soft);
+  color: var(--color-warn-text);
+}
+
+/* ---- 角标 ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--space-2xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-alert-strong);
+  color: var(--color-ink-inverse);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.icon-btn .badge {
+  position: absolute;
+  top: var(--space-2xs);
+  right: var(--space-2xs);
+}
+
+/* ---- 表单行 ---- */
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.form-row__label {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+
+.form-row__hint {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+/* ---- 搜索条 ---- */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: 0 var(--page-gutter);
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+}
+
+.search-bar__city {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-bar__city .icon,
+.search-bar__city svg {
+  width: 12px;
+  height: 12px;
+  color: var(--color-muted);
+}
+
+.search-bar__divider {
+  width: 1px;
+  height: 20px;
+  background: var(--color-rule);
+}
+
+.search-bar__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--color-muted);
+}
+
+.search-bar__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-md);
+}
+
+.search-bar__input::placeholder {
+  color: var(--color-muted);
+}
+
+.search-bar__input:focus {
+  outline: none;
+}
+
+.search-bar__btn {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-deep);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 搜索条内热区 */
+.search-bar__city,
+.search-bar__btn {
+  position: relative;
+}
+
+.search-bar__city::after,
+.search-bar__btn::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+}
+
+.search-bar__city::after {
+  inset: -10px 0;
+}
+
+.search-bar__btn::after {
+  inset: -10px -2px;
+}
+
+/* ---- 输入框内部按钮 ---- */
+.field__clear {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-control-bg);
+  color: var(--color-ink-inverse);
+  cursor: pointer;
+  position: relative;
+}
+
+.field__clear .icon,
+.field__clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+.field__clear::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: inherit;
+}
+
+.field__resend {
+  flex: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  position: relative;
+}
+
+.field__resend::after {
+  content: "";
+  position: absolute;
+  inset: -11px 0;
+  border-radius: inherit;
+}
+
+/* ---- 触控热区 ---- */
+.tab-item,
+.cta-btn,
+.asset-more,
+.gift__more,
+.profile__fav,
+.profile__follow,
+.merchant__action {
+  position: relative;
+}
+
+.tab-item::after,
+.cta-btn::after,
+.asset-more::after,
+.gift__more::after,
+.profile__fav::after,
+.profile__follow::after,
+.merchant__action::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+}
+
+.tab-item::after {
+  inset: -3px 0;
+}
+
+.cta-btn::after,
+.profile__follow::after {
+  inset: -2px;
+}
+
+.asset-more::after {
+  inset: -12px -7px;
+}
+
+.gift__more::after {
+  inset: -12px 0;
+}
+
+.profile__fav::after {
+  inset: -5px 0;
+}

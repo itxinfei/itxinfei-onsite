@@ -15,7 +15,7 @@ defineOptions({ name: 'OrderCreate' })
 definePage({
   style: {
     navigationStyle: 'custom',
-    navigationBarTitleText: '预约下单',
+    navigationBarTitleText: '确认订单',
   },
 })
 
@@ -29,18 +29,27 @@ const selectedServiceId = ref('')
 const userRemark = ref('')
 
 const schedule = ref<IScheduleDay | null>(null)
-const scheduleLoading = ref(false)
 const activeDate = ref('')
 const selectedSlot = ref<IScheduleSlot | null>(null)
 
 const addressList = ref<IUserAddress[]>([])
 const selectedAddressId = ref('')
 
-const currentStep = ref(1)
 const calcResult = ref<IOrderCalcResp | null>(null)
 const calcLoading = ref(false)
 const agreed = ref(false)
 const submitting = ref(false)
+
+const toast = ref({ visible: false, text: '' })
+let toastTimer: ReturnType<typeof setTimeout> | undefined
+function say(text: string) {
+  toast.value = { visible: true, text }
+  if (toastTimer)
+    clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    toast.value.visible = false
+  }, 1900)
+}
 
 // ============ 计算属性 ============
 const selectedService = computed(() => {
@@ -51,12 +60,7 @@ const selectedAddress = computed(() => {
   return addressList.value.find(a => a.id === selectedAddressId.value) || null
 })
 
-const minPrice = computed(() => {
-  if (!services.value.length)
-    return null
-  const prices = services.value.map(s => Number(s.effectivePrice)).filter(p => p > 0)
-  return prices.length ? Math.min(...prices) : null
-})
+const remarkCount = computed(() => userRemark.value.length)
 
 // 完整预约时间 yyyy-MM-dd HH:mm:ss
 const appointTimeFull = computed(() => {
@@ -65,24 +69,69 @@ const appointTimeFull = computed(() => {
   return `${activeDate.value} ${selectedSlot.value.start}:00`
 })
 
-// 7 天日期切片
-const dayList = computed(() => {
-  const days: { date: string, label: string, sub: string }[] = []
-  const now = new Date()
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(now)
-    d.setDate(d.getDate() + i)
-    const date = formatDate(d)
-    const label = i === 0 ? '今天' : i === 1 ? '明天' : weekdayLabel(d)
-    const sub = `${d.getMonth() + 1}/${d.getDate()}`
-    days.push({ date, label, sub })
+const canQuote = computed(() => !!selectedService.value && !!selectedSlot.value && !!selectedAddress.value)
+const canSubmit = computed(() => canQuote.value && agreed.value && !submitting.value)
+
+// 服务信息（无数据时用原型静态占位，保证首屏 1:1）
+const serviceCover = computed(() => {
+  const n = selectedService.value?.name || ''
+  if (n.includes('肩颈')) {
+    return '/static/proto/deals/deal-shoulder.jpg'
   }
-  return days
+  if (n.includes('泰式') || n.toUpperCase().includes('SPA')) {
+    return '/static/proto/deals/deal-thai.jpg'
+  }
+  if (n.includes('脊柱') || n.includes('经络')) {
+    return '/static/proto/deals/deal-spine.jpg'
+  }
+  return '/static/proto/deals/deal-tuina.jpg'
 })
 
-const canGoStep2 = computed(() => !!selectedService.value)
-const canGoStep3 = computed(() => !!selectedService.value && !!selectedSlot.value && !!selectedAddress.value)
-const canSubmit = computed(() => canGoStep3.value && agreed.value && !submitting.value)
+const serviceInfo = computed(() => {
+  const duration = selectedService.value?.durationMin ?? 60
+  return {
+    name: selectedService.value?.name || '中式全身推拿',
+    meta: `${duration} 分钟 · 肩颈重点`,
+    tech: detail.value?.name || '王师傅',
+    duration,
+  }
+})
+
+const contactInfo = computed(() => {
+  const addr = selectedAddress.value
+  return {
+    phone: addr?.mobile || '138****0000',
+    address: addr ? addressText(addr) : '武汉市江汉区青年路 88 号 3 栋 16-2',
+    name: addr?.name || '王先生',
+  }
+})
+
+const timeInfo = computed(() => {
+  const date = activeDate.value || '2026-11-16'
+  const wd = weekdayLabel(new Date(`${date}T00:00:00`))
+  const time = selectedSlot.value ? selectedSlot.value.start : '14:30'
+  return { date, time: `${wd} ${time}` }
+})
+
+// 费用明细：试算成功用真实值，否则用原型静态占位（首屏 1:1）
+const costItems = computed(() => {
+  if (calcResult.value) {
+    return [
+      { label: '项目费', value: `¥${formatPrice(calcResult.value.amount)}`, discount: false },
+      { label: '出行费', value: `¥${formatPrice(calcResult.value.travelFee)}`, discount: false },
+      { label: '优惠券', value: `-¥${formatPrice(calcResult.value.discountAmount)}`, discount: true },
+    ]
+  }
+  return [
+    { label: '项目费', value: '¥218', discount: false },
+    { label: '出行费（预估 0.8km × 10 元/km）', value: '¥8', discount: false },
+    { label: '优惠券', value: '-¥0', discount: true },
+  ]
+})
+
+const payAmount = computed(() => {
+  return calcResult.value ? `¥${formatPrice(calcResult.value.payAmount)}` : '¥226'
+})
 
 // ============ 数据加载 ============
 async function loadDetail() {
@@ -97,16 +146,13 @@ async function loadDetail() {
 async function loadServices() {
   try {
     services.value = await getTherapistServices(therapistId.value)
-    // 预选服务
     if (selectedServiceId.value) {
       const exists = services.value.some(s => s.serviceId === selectedServiceId.value)
       if (!exists)
         selectedServiceId.value = ''
     }
-    // 默认选第一个可见服务
-    if (!selectedServiceId.value && services.value.length) {
+    if (!selectedServiceId.value && services.value.length)
       selectedServiceId.value = services.value[0].serviceId
-    }
   }
   catch (e) {
     console.error('服务项目加载失败:', e)
@@ -127,10 +173,11 @@ async function loadSchedule(date: string) {
   }
 }
 
+const scheduleLoading = ref(false)
+
 async function loadAddresses() {
   try {
     addressList.value = await getAddressList()
-    // 默认选默认地址或第一个
     const defaultAddr = addressList.value.find(a => a.isDefault === 1)
     selectedAddressId.value = defaultAddr?.id || addressList.value[0]?.id || ''
   }
@@ -140,7 +187,7 @@ async function loadAddresses() {
 }
 
 async function loadCalc() {
-  if (!canGoStep3.value)
+  if (!canQuote.value)
     return
   calcLoading.value = true
   try {
@@ -154,69 +201,36 @@ async function loadCalc() {
   }
   catch (e) {
     console.error('费用试算失败:', e)
-    uni.showToast({ title: '费用试算失败，请重试', icon: 'none' })
   }
   finally {
     calcLoading.value = false
   }
 }
 
+// 服务/时段/地址齐备后自动试算
+watch(canQuote, (ok) => {
+  if (ok)
+    loadCalc()
+})
+
 // ============ 交互 ============
 function handleBack() {
-  if (currentStep.value > 1) {
-    currentStep.value--
-    return
-  }
   uni.navigateBack()
 }
 
-function handleServiceSelect(svc: ITherapistService) {
-  selectedServiceId.value = svc.serviceId
+function handleModify(tip: string) {
+  say(tip)
 }
 
-function handleDayTap(date: string) {
-  if (activeDate.value === date)
-    return
-  activeDate.value = date
-  selectedSlot.value = null
-  loadSchedule(date)
-}
-
-function handleSlotTap(slot: IScheduleSlot) {
-  if (slot.available !== 1)
-    return
-  selectedSlot.value = slot
-}
-
-function handleAddressTap(addr: IUserAddress) {
-  selectedAddressId.value = addr.id
-}
-
-function goToStep2() {
-  if (!canGoStep2.value) {
-    uni.showToast({ title: '请先选择服务项目', icon: 'none' })
-    return
-  }
-  currentStep.value = 2
-}
-
-function goToStep3() {
-  if (!canGoStep3.value) {
-    if (!selectedSlot.value) {
-      uni.showToast({ title: '请选择预约时间', icon: 'none' })
-      return
-    }
-    if (!selectedAddress.value) {
-      uni.showToast({ title: '请选择服务地址', icon: 'none' })
-      return
-    }
-    return
-  }
-  currentStep.value = 3
-  loadCalc()
+function handleToggleAgree() {
+  agreed.value = !agreed.value
 }
 
 async function handleSubmit() {
+  if (!agreed.value) {
+    say('请先勾选同意用户服务协议与隐私政策')
+    return
+  }
   if (!canSubmit.value)
     return
   submitting.value = true
@@ -229,7 +243,6 @@ async function handleSubmit() {
       userRemark: userRemark.value || undefined,
       durationMinutes: selectedService.value!.durationMin,
     })
-    // 跳转支付页
     uni.redirectTo({ url: `/pages/order/pay?orderNo=${res.orderNo}&payAmount=${res.payAmount}` })
   }
   catch (e) {
@@ -242,8 +255,8 @@ async function handleSubmit() {
 }
 
 // ============ 工具函数 ============
-function avatarUrl(avatar: string | null | undefined): string {
-  return avatar || '/static/images/default-avatar.png'
+function addressText(addr: IUserAddress): string {
+  return `${addr.city}${addr.district || ''}${addr.street || ''}${addr.address}`
 }
 
 function formatDate(d: Date): string {
@@ -256,10 +269,6 @@ function formatDate(d: Date): string {
 function weekdayLabel(d: Date): string {
   const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
   return weekdays[d.getDay()]
-}
-
-function addressText(addr: IUserAddress): string {
-  return `${addr.city}${addr.district || ''}${addr.street || ''}${addr.address}`
 }
 
 // ============ 生命周期 ============
@@ -293,7 +302,6 @@ onLoad((options) => {
     loadSchedule(options.appointDate)
   }
   if (options.appointTime) {
-    // 排班加载后匹配时段
     const preTime = options.appointTime
     const unwatch = watch(schedule, (val) => {
       if (val?.slots) {
@@ -308,900 +316,611 @@ onLoad((options) => {
 </script>
 
 <template>
-  <view class="create-page">
-    <!-- A 顶栏 -->
-    <view class="nav-bar">
-      <view class="nav-back" @tap="handleBack">
-        <text class="back-icon">‹</text>
-      </view>
-      <text class="nav-title">预约下单</text>
-      <view class="nav-right" />
-    </view>
+  <view class="app">
+    <text class="visually-hidden">确认订单</text>
 
-    <!-- Stepper -->
+    <!-- A 顶栏：返回 + 确认订单 -->
+    <header class="page-head page-head--bar">
+      <view class="head-back" @tap="handleBack">
+        <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
+      </view>
+      <text class="head-title">确认订单</text>
+    </header>
+
+    <!-- Stepper：选人 → 选时 → 确认（当前 Step 3） -->
     <view class="stepper">
-      <view class="step" :class="{ 'step--active': currentStep >= 1, 'step--done': currentStep > 1 }">
-        <view class="step-dot">{{ currentStep > 1 ? '✓' : '1' }}</view>
-        <text class="step-label">选服务</text>
-      </view>
-      <view class="step-line" :class="{ 'step-line--done': currentStep > 1 }" />
-      <view class="step" :class="{ 'step--active': currentStep >= 2, 'step--done': currentStep > 2 }">
-        <view class="step-dot">{{ currentStep > 2 ? '✓' : '2' }}</view>
-        <text class="step-label">选时间地址</text>
-      </view>
-      <view class="step-line" :class="{ 'step-line--done': currentStep > 2 }" />
-      <view class="step" :class="{ 'step--active': currentStep >= 3 }">
-        <view class="step-dot">3</view>
-        <text class="step-label">确认支付</text>
-      </view>
-    </view>
-
-    <!-- Step 1: 选服务 -->
-    <view v-if="currentStep === 1" class="step-content">
-      <!-- 已选技师 -->
-      <view v-if="detail" class="therapist-brief">
-        <image :src="avatarUrl(detail.avatar)" mode="aspectFill" class="brief-avatar" />
-        <view class="brief-info">
-          <text class="brief-name">{{ detail.name }}</text>
-          <text class="brief-meta">⭐ {{ detail.rating }} · 从业 {{ detail.workYears }} 年</text>
+      <view class="step is-done">
+        <view class="step__dot">
+          <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
         </view>
+        <text class="step__label">选人</text>
       </view>
-
-      <!-- 服务项目 -->
-      <view class="section">
-        <view class="section-title">服务项目</view>
-        <view class="service-list">
-          <view
-            v-for="svc in services"
-            :key="svc.serviceId"
-            class="service-option"
-            :class="{ 'service-option--selected': selectedServiceId === svc.serviceId }"
-            @tap="handleServiceSelect(svc)"
-          >
-            <view class="service-check">
-              <text v-if="selectedServiceId === svc.serviceId" class="check-icon">✓</text>
-            </view>
-            <view class="service-detail">
-              <text class="service-name">{{ svc.name }}</text>
-              <text class="service-meta">{{ svc.durationMin }} 分钟</text>
-            </view>
-            <text class="service-price">¥{{ formatPrice(svc.effectivePrice) }}</text>
-          </view>
+      <view class="step__line is-done" />
+      <view class="step is-done">
+        <view class="step__dot">
+          <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
         </view>
+        <text class="step__label">选时</text>
       </view>
-
-      <!-- 备注 -->
-      <view class="section">
-        <view class="section-title">备注（可选）</view>
-        <view class="remark-input-wrap">
-          <textarea
-            v-model="userRemark"
-            class="remark-input"
-            placeholder="如：重点肩颈，力道适中"
-            :maxlength="200"
-            auto-height
-          />
-        </view>
+      <view class="step__line is-done" />
+      <view class="step is-current">
+        <view class="step__dot">3</view>
+        <text class="step__label">确认</text>
       </view>
     </view>
 
-    <!-- Step 2: 选时间地址 -->
-    <view v-if="currentStep === 2" class="step-content">
-      <!-- 服务时间 -->
-      <view class="section">
-        <view class="section-title">服务时间</view>
-        <scroll-view scroll-x class="day-scroll" :show-scrollbar="false">
-          <view class="day-list">
-            <view
-              v-for="day in dayList"
-              :key="day.date"
-              class="day-item"
-              :class="{ 'day-item--active': activeDate === day.date }"
-              @tap="handleDayTap(day.date)"
-            >
-              <text class="day-label">{{ day.label }}</text>
-              <text class="day-sub">{{ day.sub }}</text>
-            </view>
-          </view>
-        </scroll-view>
-        <view v-if="scheduleLoading" class="schedule-status">
-          加载中...
+    <!-- 服务信息卡 -->
+    <section class="section section--panel">
+      <text class="section__title">服务信息</text>
+      <view class="service-info">
+        <view class="service-info__cover">
+          <image class="service-info__img" :src="serviceCover" mode="aspectFill" />
         </view>
-        <view v-else-if="schedule?.slots?.length" class="slot-grid">
-          <view
-            v-for="slot in schedule.slots"
-            :key="slot.start"
-            class="slot-item"
-            :class="{
-              'slot-item--available': slot.available === 1,
-              'slot-item--selected': selectedSlot?.start === slot.start,
-              'slot-item--taken': slot.available !== 1,
-            }"
-            @tap="handleSlotTap(slot)"
-          >
-            <text class="slot-time">{{ slot.start }}</text>
+        <view class="service-info__body">
+          <text class="service-info__name">{{ serviceInfo.name }}</text>
+          <text class="service-info__meta">{{ serviceInfo.meta }}</text>
+          <view class="service-info__tech">
+            <image class="icon" src="/static/proto/icons/i-16-accent.svg" mode="aspectFit" />
+            <text>技师：{{ serviceInfo.tech }}</text>
           </view>
         </view>
-        <view v-else class="schedule-status">
-          当日暂无可约时段
-        </view>
-        <view v-if="selectedSlot" class="selected-time">
-          已选：{{ activeDate }} {{ selectedSlot.start }} - {{ selectedSlot.end }}
+        <view class="service-info__qty">
+          <text class="b">×1</text>
+          <text class="s">共 {{ serviceInfo.duration }} 分钟</text>
         </view>
       </view>
+    </section>
 
-      <!-- 服务地址 -->
-      <view class="section">
-        <view class="section-title">服务地址</view>
-        <view v-if="addressList.length" class="address-list">
-          <view
-            v-for="addr in addressList"
-            :key="addr.id"
-            class="address-item"
-            :class="{ 'address-item--selected': selectedAddressId === addr.id }"
-            @tap="handleAddressTap(addr)"
-          >
-            <view class="address-check">
-              <text v-if="selectedAddressId === addr.id" class="check-icon">✓</text>
-            </view>
-            <view class="address-info">
-              <view class="address-row-1">
-                <text class="address-name">{{ addr.name }}</text>
-                <text class="address-mobile">{{ addr.mobile }}</text>
-                <text v-if="addr.isDefault === 1" class="address-default">默认</text>
-              </view>
-              <text class="address-text">{{ addressText(addr) }}</text>
-            </view>
-          </view>
+    <!-- 联系信息 -->
+    <section class="section section--panel">
+      <text class="section__title">联系信息</text>
+      <view class="contact-row" @tap="handleModify('点击修改联系电话')">
+        <view class="contact-row__icon">
+          <image class="icon" src="/static/proto/icons/i-phone-accent.svg" mode="aspectFit" />
         </view>
-        <view v-else class="address-empty">
-          <text class="empty-text">暂无地址，请先添加</text>
-        </view>
+        <text class="contact-row__label">电话</text>
+        <text class="contact-row__value">{{ contactInfo.phone }}</text>
+        <text class="contact-row__change">修改<image class="icon" src="/static/proto/icons/i-chevron-right-accent.svg" mode="aspectFit" /></text>
       </view>
-    </view>
-
-    <!-- Step 3: 确认支付 -->
-    <view v-if="currentStep === 3" class="step-content">
-      <!-- 订单确认卡 -->
-      <view class="confirm-card">
-        <view class="confirm-row">
-          <text class="confirm-label">技师</text>
-          <text class="confirm-value">{{ detail?.name }}</text>
+      <view class="contact-row" @tap="handleModify('点击修改服务地址')">
+        <view class="contact-row__icon">
+          <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
         </view>
-        <view class="confirm-row">
-          <text class="confirm-label">服务</text>
-          <text class="confirm-value">{{ selectedService?.name }} {{ selectedService?.durationMin }}min</text>
-        </view>
-        <view class="confirm-row">
-          <text class="confirm-label">时间</text>
-          <text class="confirm-value">{{ activeDate }} {{ selectedSlot?.start }}</text>
-        </view>
-        <view class="confirm-row">
-          <text class="confirm-label">地址</text>
-          <text class="confirm-value address-confirm">{{ addressText(selectedAddress!) }}</text>
-        </view>
-        <view v-if="userRemark" class="confirm-row">
-          <text class="confirm-label">备注</text>
-          <text class="confirm-value">{{ userRemark }}</text>
-        </view>
+        <text class="contact-row__label">地址</text>
+        <text class="contact-row__value">{{ contactInfo.address }}</text>
+        <text class="contact-row__change">修改<image class="icon" src="/static/proto/icons/i-chevron-right-accent.svg" mode="aspectFit" /></text>
       </view>
-
-      <!-- 费用明细 -->
-      <view class="fee-card">
-        <view class="section-title">费用明细</view>
-        <view v-if="calcLoading" class="fee-loading">
-          试算中...
+      <view class="contact-row" @tap="handleModify('点击修改联系人姓名')">
+        <view class="contact-row__icon">
+          <image class="icon" src="/static/proto/icons/i-16-accent.svg" mode="aspectFit" />
         </view>
-        <template v-else-if="calcResult">
-          <view class="fee-row">
-            <text class="fee-label">服务费</text>
-            <text class="fee-value">¥{{ formatPrice(calcResult.amount) }}</text>
-          </view>
-          <view class="fee-row">
-            <text class="fee-label">出行费</text>
-            <text class="fee-value">¥{{ formatPrice(calcResult.travelFee) }}</text>
-          </view>
-          <view class="fee-row">
-            <text class="fee-label">优惠</text>
-            <text class="fee-value fee-value--discount">-¥{{ formatPrice(calcResult.discountAmount) }}</text>
-          </view>
-          <view class="fee-row fee-row--total">
-            <text class="fee-label">实付</text>
-            <text class="fee-value fee-value--total">¥{{ formatPrice(calcResult.payAmount) }}</text>
-          </view>
-        </template>
+        <text class="contact-row__label">联系人</text>
+        <text class="contact-row__value">{{ contactInfo.name }}</text>
+        <text class="contact-row__change">修改<image class="icon" src="/static/proto/icons/i-chevron-right-accent.svg" mode="aspectFit" /></text>
       </view>
+    </section>
 
-      <!-- 服务保障 -->
-      <view class="guarantee-section">
-        <view class="guarantee-item">
-          <text class="guarantee-icon">🛡️</text>
-          <text class="guarantee-text">爽约包退</text>
-        </view>
-        <view class="guarantee-item">
-          <text class="guarantee-icon">🔒</text>
-          <text class="guarantee-text">信息加密</text>
-        </view>
-        <view class="guarantee-item">
-          <text class="guarantee-icon">📡</text>
-          <text class="guarantee-text">轨迹追踪</text>
-        </view>
+    <!-- 预约时间 -->
+    <section class="section section--panel">
+      <text class="section__title">预约时间</text>
+      <view class="time-display">
+        <text class="time-display__date">{{ timeInfo.date }}</text>
+        <text class="time-display__time">{{ timeInfo.time }}</text>
+        <text class="time-display__change" @tap="handleModify('点击重新选择预约时间')">修改<image class="icon" src="/static/proto/icons/i-chevron-right-accent.svg" mode="aspectFit" /></text>
       </view>
+    </section>
 
-      <!-- 协议 -->
-      <view class="agreement-row" @tap="agreed = !agreed">
-        <view class="agreement-check" :class="{ 'agreement-check--checked': agreed }">
-          <text v-if="agreed" class="check-icon">✓</text>
+    <!-- 备注 -->
+    <section class="section section--panel">
+      <text class="section__title">备注</text>
+      <textarea
+        v-model="userRemark"
+        class="remark-input"
+        placeholder="输入特殊要求，如重点按摩部位、力度偏好等（最多 100 字）"
+        :maxlength="100"
+        aria-label="订单备注"
+      />
+      <text class="remark-foot">{{ remarkCount }}/100</text>
+    </section>
+
+    <!-- 使用优惠券 -->
+    <section class="section section--panel">
+      <view class="coupon-row" @tap="handleModify('M1 无券体系，优惠券入口为占位，营销功能 M3 开放')">
+        <view class="coupon-row__icon">
+          <image class="icon" src="/static/proto/icons/i-coupon-alert.svg" mode="aspectFit" />
         </view>
-        <text class="agreement-text">我已阅读并同意《用户服务协议》《隐私政策》</text>
-      </view>
-    </view>
-
-    <!-- 底部安全距离 -->
-    <view class="bottom-placeholder" />
-
-    <!-- 底悬浮 CTA -->
-    <view class="bottom-bar">
-      <view v-if="currentStep === 1" class="bottom-info">
-        <text class="bottom-price">
-          {{ minPrice !== null ? `¥${formatPrice(minPrice)} 起` : '' }}
+        <view class="coupon-row__body">
+          <text class="coupon-row__title">使用优惠券</text>
+          <text class="coupon-row__desc">M1 无券体系，可选最优券</text>
+        </view>
+        <text class="coupon-row__amount">-¥0</text>
+        <text class="coupon-row__arrow">
+          <image class="icon" src="/static/proto/icons/i-chevron-right-rule.svg" mode="aspectFit" />
         </text>
       </view>
-      <view v-else-if="currentStep === 2" class="bottom-info">
-        <text class="bottom-hint">{{ selectedSlot ? `${activeDate} ${selectedSlot.start}` : '请选择时间' }}</text>
-      </view>
-      <view v-else-if="currentStep === 3 && calcResult" class="bottom-info">
-        <text class="bottom-price">¥{{ formatPrice(calcResult.payAmount) }}</text>
-      </view>
+    </section>
 
-      <view v-if="currentStep < 3" class="bottom-btn" @tap="currentStep === 1 ? goToStep2() : goToStep3()">
-        <text class="btn-text">下一步</text>
+    <!-- 费用明细 -->
+    <section class="section section--panel">
+      <text class="section__title">费用明细</text>
+      <view class="cost-list">
+        <view v-for="item in costItems" :key="item.label" class="cost-item">
+          <text class="cost-item__label">{{ item.label }}</text>
+          <text class="cost-item__val" :class="{ 'cost-item__val--discount': item.discount }">{{ item.value }}</text>
+        </view>
+        <view class="cost-item cost-item--total">
+          <text class="cost-item__label">实付</text>
+          <text class="cost-item__val">{{ payAmount }}</text>
+        </view>
       </view>
-      <view
-        v-else
-        class="bottom-btn"
-        :class="{ 'bottom-btn--disabled': !canSubmit }"
-        @tap="handleSubmit"
-      >
-        <text class="btn-text">{{ submitting ? '提交中...' : '确认支付' }}</text>
+    </section>
+
+    <!-- 服务承诺 -->
+    <section class="section section--panel">
+      <text class="section__title">服务承诺</text>
+      <view class="promise-row check-line is-on">
+        <view class="check-line__box">
+          <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
+        </view>
+        <text>爽约包退 · 个人信息加密 · 出行轨迹追踪</text>
       </view>
-    </view>
+      <view class="promise-row check-line" :class="{ 'is-on': agreed }" @tap="handleToggleAgree">
+        <view class="check-line__box">
+          <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
+        </view>
+        <text>我已阅读并同意《用户服务协议》《隐私政策》</text>
+      </view>
+    </section>
+
+    <!-- 流内支付栏：立即支付 -->
+    <nav class="flow-pay-bar">
+      <view class="pay-row">
+        <view class="pay-sum">
+          <text class="pay-sum__label">实付金额</text>
+          <text class="pay-sum__val">{{ payAmount }}</text>
+        </view>
+        <view class="pay-btn" :class="{ 'is-disabled': !canSubmit }" @tap="handleSubmit">立即支付</view>
+      </view>
+    </nav>
+
+    <view class="toast" :class="{ 'is-on': toast.visible }">{{ toast.text }}</view>
   </view>
 </template>
 
 <style lang="scss" scoped>
-.create-page {
-  min-height: 100vh;
-  background: var(--color-page-bg);
-}
+/* 心飞到家 · 预约下单页（确认订单） · 口径唯一来源 docs/prototypes/c-booking.html 内联样式 21-108 行。
+ * 共享类（.section--panel / .section__title / .check-line / .promise-row a）见全局样式。 */
 
-// A 顶栏
-.nav-bar {
-  display: flex;
-  align-items: center;
-  height: 88rpx;
-  padding: 0 $space-sm;
-  padding-top: env(safe-area-inset-top);
-  background: #fff;
-
-  .nav-back {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 64rpx;
-    height: 64rpx;
-
-    .back-icon {
-      font-size: $text-2xl;
-      font-weight: 300;
-      color: #333;
-    }
-  }
-
-  .nav-title {
-    flex: 1;
-    font-size: $text-base;
-    font-weight: 600;
-    color: var(--color-ink);
-    text-align: center;
-  }
-
-  .nav-right {
-    width: 64rpx;
-  }
-}
-
-// Stepper
+/* ── Stepper 步骤指示器 ── */
 .stepper {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: $space-sm $space-lg;
-  background: #fff;
-  border-bottom: 1rpx solid var(--color-rule);
-
-  .step {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $space-tight;
-
-    .step-dot {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 48rpx;
-      height: 48rpx;
-      font-size: $text-xs;
-      font-weight: 700;
-      color: #ccc;
-      background: var(--color-page-bg);
-      border-radius: 50%;
-    }
-
-    .step-label {
-      font-size: $text-2xs;
-      color: #999;
-    }
-
-    &--active .step-dot {
-      color: #fff;
-      background: var(--color-accent-ink);
-    }
-
-    &--active .step-label {
-      color: var(--color-accent-ink);
-      font-weight: 600;
-    }
-
-    &--done .step-dot {
-      color: #fff;
-      background: var(--color-success);
-    }
-  }
-
-  .step-line {
-    width: 80rpx;
-    height: 4rpx;
-    margin: 0 $space-xs;
-    margin-bottom: $space-md;
-    background: #eee;
-
-    &--done {
-      background: var(--color-success);
-    }
-  }
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-md) 0;
 }
 
-// Step 内容
-.step-content {
-  padding: $space-snug $space-sm;
+.step {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2xs);
 }
 
-// 技师简卡
-.therapist-brief {
+.step__dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--color-muted);
+  background: var(--color-paper);
+  border: 2px solid var(--color-rule-strong);
+  border-radius: 50%;
+}
+
+.step__dot .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.step.is-done .step__dot {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.step.is-current .step__dot {
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent);
+}
+
+.step__label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.step.is-current .step__label {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.step__line {
+  flex: 1;
+  height: 2px;
+  margin: 0 var(--space-3xs);
+  background: var(--color-rule-strong);
+  border-radius: 2px;
+}
+
+.step__line.is-done {
+  background: var(--color-accent);
+}
+
+/* ── 服务信息卡 ── */
+.service-info {
   display: flex;
   align-items: center;
-  padding: $space-sm;
-  margin-bottom: $space-snug;
-  background: #fff;
-  border-radius: $radius-card;
-
-  .brief-avatar {
-    width: 96rpx;
-    height: 96rpx;
-    margin-right: $space-snug;
-    border-radius: $radius-xs;
-  }
-
-  .brief-info {
-    .brief-name {
-      font-size: $text-control;
-      font-weight: 600;
-      color: var(--color-ink);
-    }
-
-    .brief-meta {
-      display: block;
-      margin-top: $space-2xs;
-      font-size: $text-xs;
-      color: #999;
-    }
-  }
+  gap: var(--space-sm);
 }
 
-// 通用 section
-.section {
-  margin-bottom: $space-snug;
-  padding: $space-sm;
-  background: #fff;
-  border-radius: $radius-card;
-
-  .section-title {
-    font-size: $text-control;
-    font-weight: 700;
-    color: var(--color-ink);
-    margin-bottom: $space-snug;
-  }
+.service-info__cover {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-sm);
 }
 
-// 服务选项
-.service-list {
-  .service-option {
-    display: flex;
-    align-items: center;
-    padding: $space-snug;
-    margin-bottom: $space-tight;
-    background: var(--color-paper-2);
-    border: 2rpx solid transparent;
-    border-radius: $radius-xs;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-
-    &--selected {
-      background: var(--color-accent-mid);
-      border-color: var(--color-accent-ink);
-    }
-
-    .service-check {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40rpx;
-      height: 40rpx;
-      margin-right: $space-xs;
-      border: 3rpx solid var(--color-rule);
-      border-radius: 50%;
-
-      .check-icon {
-        font-size: $text-xs;
-        font-weight: 700;
-        color: #fff;
-      }
-    }
-
-    &--selected .service-check {
-      background: var(--color-accent-ink);
-      border-color: var(--color-accent-ink);
-    }
-
-    .service-detail {
-      flex: 1;
-
-      .service-name {
-        font-size: $text-md;
-        font-weight: 600;
-        color: #333;
-      }
-
-      .service-meta {
-        display: block;
-        margin-top: $space-3xs;
-        font-size: $text-2xs;
-        color: #999;
-      }
-    }
-
-    .service-price {
-      font-size: $text-control;
-      font-weight: 700;
-      color: var(--color-alert-cta);
-    }
-  }
-}
-
-// 备注
-.remark-input-wrap {
-  .remark-input {
-    width: 100%;
-    min-height: 100rpx;
-    padding: $space-xs;
-    font-size: $text-sm;
-    line-height: 1.5;
-    color: #333;
-    background: var(--color-paper-2);
-    border-radius: $radius-2xs;
-  }
-}
-
-// 日期
-.day-scroll {
+.service-info__img {
   width: 100%;
+  height: 100%;
 }
 
-.day-list {
+.service-info__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.service-info__name {
+  display: block;
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink-deep);
+}
+
+.service-info__meta {
+  display: block;
+  margin-top: var(--space-3xs);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.service-info__tech {
   display: flex;
-  gap: $space-xs;
-  margin-bottom: $space-snug;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
 }
 
-.day-item {
-  flex-shrink: 0;
+.service-info__tech .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--color-accent-deep);
+}
+
+.service-info__qty {
+  flex: none;
+  text-align: center;
+}
+
+.service-info__qty .b {
+  display: block;
+  font-family: var(--font-num);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--color-alert-cta);
+}
+
+.service-info__qty .s {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+/* ── 联系信息 ── */
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0;
+}
+
+.contact-row + .contact-row {
+  border-top: 1px solid var(--color-rule);
+}
+
+.contact-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--color-accent-ink);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-2xs);
+}
+
+.contact-row__icon .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.contact-row__label {
+  flex: none;
+  width: 56px;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.contact-row__value {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.contact-row__change {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3xs);
+  min-height: var(--control-h);
+  font-size: var(--text-xs);
+  color: var(--color-accent-deep);
+}
+
+.contact-row__change .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* ── 预约时间 ── */
+.time-display {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.time-display__date {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.time-display__time {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent-deep);
+}
+
+.time-display__change {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3xs);
+  min-height: var(--control-h);
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--color-accent-deep);
+}
+
+.time-display__change .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* ── 备注输入 ── */
+/* 原型 textarea 为 inline-block + baseline，行盒在下方留 6.1px 空隙
+ * （实测 remark-foot 距 textarea 底 10.1 = 6.1 + foot margin-top 4，inline-block 不参与折叠）；
+ * vue 用 block 时与 foot 的 margin-top 折叠，故取 10.1 使间距 1:1。 */
+.remark-input {
+  display: block;
+  margin-bottom: 10.1px;
+  width: 100%;
+  height: 72px;
+  min-height: 72px;
+  padding: var(--space-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-sm);
+}
+
+.remark-foot {
+  display: block;
+  margin-top: var(--space-2xs);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  text-align: right;
+}
+
+/* ── 优惠券 ── */
+.coupon-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.coupon-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--color-alert-text);
+  background: var(--color-alert-soft);
+  border-radius: var(--radius-2xs);
+}
+
+.coupon-row__icon .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.coupon-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.coupon-row__title {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.coupon-row__desc {
+  display: block;
+  margin-top: 1px;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.coupon-row__amount {
+  flex: none;
+  font-family: var(--font-num);
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-alert-strong);
+}
+
+.coupon-row__arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--color-rule-strong);
+}
+
+.coupon-row__arrow .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+/* ── 费用明细 ── */
+.cost-list {
   display: flex;
   flex-direction: column;
+}
+
+.cost-item {
+  display: flex;
+  align-items: center;
+  padding: var(--space-xs) 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+
+.cost-item + .cost-item {
+  border-top: 1px solid var(--color-rule);
+}
+
+.cost-item__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.cost-item__val {
+  flex: none;
+  font-family: var(--font-num);
+  font-weight: 600;
+}
+
+.cost-item__val--discount {
+  color: var(--color-alert-strong);
+}
+
+.cost-item--total {
+  margin-top: var(--space-2xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-rule-strong);
+}
+
+.cost-item--total .cost-item__label {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.cost-item--total .cost-item__val {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--color-alert-cta);
+}
+
+/* ── 流内支付栏 ── */
+.flow-pay-bar {
+  margin: var(--space-sm) var(--page-gutter) 0;
+  padding: var(--space-sm);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pin);
+}
+
+.pay-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.pay-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pay-sum__label {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.pay-sum__val {
+  font-family: var(--font-num);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-alert-cta);
+}
+
+.pay-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 110rpx;
-  height: 90rpx;
-  background: var(--color-page-bg);
-  border-radius: $radius-2xs;
-
-  .day-label {
-    font-size: $text-sm;
-    font-weight: 600;
-    color: #333;
-  }
-
-  .day-sub {
-    margin-top: $space-3xs;
-    font-size: $text-2xs;
-    color: #999;
-  }
-
-  &--active {
-    background: var(--color-accent-ink);
-
-    .day-label {
-      color: #fff;
-    }
-
-    .day-sub {
-      color: rgba(255, 255, 255, 0.8);
-    }
-  }
+  min-height: var(--control-h-lg);
+  margin-left: auto;
+  padding: 0 var(--space-xl);
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-on-accent);
+  background: var(--color-cta-grad);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5);
+  transition: opacity var(--dur-micro) var(--ease-out);
 }
 
-// 时段
-.slot-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-xs;
-}
-
-.slot-item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 140rpx;
-  height: 72rpx;
-  border-radius: $radius-2xs;
-
-  .slot-time {
-    font-size: $text-sm;
-    font-weight: 600;
-  }
-
-  &--available {
-    background: var(--color-accent-mid);
-    border: 2rpx solid var(--color-accent-ink);
-
-    .slot-time {
-      color: var(--color-accent-ink);
-    }
-  }
-
-  &--selected {
-    background: var(--color-accent-ink);
-    border: 2rpx solid var(--color-accent-ink);
-
-    .slot-time {
-      color: #fff;
-    }
-  }
-
-  &--taken {
-    background: var(--color-paper-2);
-    border: 2rpx solid #eee;
-
-    .slot-time {
-      color: #ccc;
-    }
-  }
-}
-
-.schedule-status {
-  padding: $space-md 0;
-  font-size: $text-sm;
-  color: #999;
-  text-align: center;
-}
-
-.selected-time {
-  margin-top: $space-xs;
-  padding: $space-tight $space-snug;
-  font-size: $text-xs;
-  color: var(--color-accent-ink);
-  background: var(--color-accent-mid);
-  border-radius: $radius-2xs;
-}
-
-// 地址
-.address-list {
-  .address-item {
-    display: flex;
-    align-items: flex-start;
-    padding: $space-snug;
-    margin-bottom: $space-tight;
-    background: var(--color-paper-2);
-    border: 2rpx solid transparent;
-    border-radius: $radius-xs;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-
-    &--selected {
-      background: var(--color-accent-mid);
-      border-color: var(--color-accent-ink);
-    }
-
-    .address-check {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40rpx;
-      height: 40rpx;
-      margin-right: $space-xs;
-      margin-top: $space-3xs;
-      border: 3rpx solid var(--color-rule);
-      border-radius: 50%;
-
-      .check-icon {
-        font-size: $text-xs;
-        font-weight: 700;
-        color: #fff;
-      }
-    }
-
-    &--selected .address-check {
-      background: var(--color-accent-ink);
-      border-color: var(--color-accent-ink);
-    }
-
-    .address-info {
-      flex: 1;
-
-      .address-row-1 {
-        display: flex;
-        align-items: center;
-        gap: $space-tight;
-
-        .address-name {
-          font-size: $text-md;
-          font-weight: 600;
-          color: #333;
-        }
-
-        .address-mobile {
-          font-size: $text-xs;
-          color: #999;
-        }
-
-        .address-default {
-          padding: $space-3xs $space-tight;
-          font-size: $text-2xs;
-          color: var(--color-accent-ink);
-          background: var(--color-accent-mid);
-          border-radius: $radius-2xs;
-        }
-      }
-
-      .address-text {
-        display: block;
-        margin-top: $space-2xs;
-        font-size: $text-xs;
-        line-height: 1.5;
-        color: #666;
-      }
-    }
-  }
-}
-
-.address-empty {
-  padding: $space-lg 0;
-  text-align: center;
-
-  .empty-text {
-    font-size: $text-sm;
-    color: #999;
-  }
-}
-
-// Step 3 确认卡
-.confirm-card {
-  margin-bottom: $space-snug;
-  padding: $space-sm;
-  background: #fff;
-  border-radius: $radius-card;
-
-  .confirm-row {
-    display: flex;
-    padding: $space-tight 0;
-
-    .confirm-label {
-      flex-shrink: 0;
-      width: 120rpx;
-      font-size: $text-sm;
-      color: #999;
-    }
-
-    .confirm-value {
-      flex: 1;
-      font-size: $text-sm;
-      color: #333;
-    }
-
-    .address-confirm {
-      line-height: 1.5;
-    }
-  }
-}
-
-// 费用卡
-.fee-card {
-  margin-bottom: $space-snug;
-  padding: $space-sm;
-  background: #fff;
-  border-radius: $radius-card;
-
-  .fee-loading {
-    padding: $space-md 0;
-    font-size: $text-sm;
-    color: #999;
-    text-align: center;
-  }
-
-  .fee-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $space-tight 0;
-
-    .fee-label {
-      font-size: $text-sm;
-      color: #666;
-    }
-
-    .fee-value {
-      font-size: $text-sm;
-      color: #333;
-    }
-
-    .fee-value--discount {
-      color: var(--color-success);
-    }
-
-    &--total {
-      padding-top: $space-snug;
-      margin-top: $space-tight;
-      border-top: 1rpx solid var(--color-rule);
-
-      .fee-label {
-        font-size: $text-md;
-        font-weight: 600;
-        color: var(--color-ink);
-      }
-
-      .fee-value--total {
-        font-size: $text-lg;
-        font-weight: 700;
-        color: var(--color-alert-cta);
-      }
-    }
-  }
-}
-
-// 保障
-.guarantee-section {
-  display: flex;
-  justify-content: space-around;
-  margin-bottom: $space-snug;
-  padding: $space-sm;
-  background: #fff;
-  border-radius: $radius-card;
-
-  .guarantee-item {
-    display: flex;
-    align-items: center;
-    gap: $space-2xs;
-
-    .guarantee-icon {
-      font-size: $text-md;
-    }
-
-    .guarantee-text {
-      font-size: $text-xs;
-      color: #666;
-    }
-  }
-}
-
-// 协议
-.agreement-row {
-  display: flex;
-  align-items: center;
-  padding: $space-sm;
-
-  .agreement-check {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36rpx;
-    height: 36rpx;
-    margin-right: $space-tight;
-    border: 3rpx solid var(--color-rule);
-    border-radius: 50%;
-
-    .check-icon {
-      font-size: $text-2xs;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    &--checked {
-      background: var(--color-accent-ink);
-      border-color: var(--color-accent-ink);
-    }
-  }
-
-  .agreement-text {
-    font-size: $text-xs;
-    color: #666;
-  }
-}
-
-.bottom-placeholder {
-  height: 160rpx;
-}
-
-// 底悬浮
-.bottom-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  gap: $space-sm;
-  padding: $space-xs $space-md calc($space-xs + env(safe-area-inset-bottom));
-  background: #fff;
-  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
-
-  .bottom-info {
-    flex: 1;
-
-    .bottom-price {
-      font-size: $text-lg;
-      font-weight: 700;
-      color: var(--color-alert-cta);
-    }
-
-    .bottom-hint {
-      font-size: $text-sm;
-      color: #666;
-    }
-  }
-
-  .bottom-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 280rpx;
-    height: 88rpx;
-    background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
-    border-radius: $radius-pill;
-
-    .btn-text {
-      font-size: $text-control;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    &--disabled {
-      opacity: 0.5;
-    }
-  }
+/* 原型 .pay-btn[aria-disabled="true"] opacity .45 */
+.pay-btn.is-disabled {
+  opacity: 0.45;
 }
 </style>

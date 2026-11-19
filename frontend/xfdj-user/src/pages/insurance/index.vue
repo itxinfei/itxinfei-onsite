@@ -1,0 +1,108 @@
+<script lang="ts" setup>
+import { ref } from 'vue'
+
+defineOptions({ name: 'InsurancePage' })
+
+definePage({
+  style: {
+    navigationBarTitleText: '保险保单',
+    navigationStyle: 'custom',
+  },
+})
+
+/* ============================================================
+ * 心飞到家 · C 端保险保单
+ * 1:1 复刻 docs/prototypes/c-insurance.html（结构 / 文案 / 素材）
+ * 样式来源：c-insurance.html <style>（仅 body 底色）+ app.css 共享类
+ * ============================================================ */
+
+const toast = ref({ visible: false, text: '' })
+let timer: ReturnType<typeof setTimeout> | undefined
+
+function say(msg: string) {
+  toast.value = { visible: true, text: msg }
+  if (timer)
+    clearTimeout(timer)
+  timer = setTimeout(() => {
+    toast.value.visible = false
+  }, 1900)
+}
+</script>
+
+<template>
+  <view class="app">
+    <text class="visually-hidden">保险保单</text>
+    <view class="page-head">
+      <view class="head-row">
+        <view class="head-back" @tap="say('返回上一页')">
+          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
+        </view>
+        <text class="head-title">保险保单</text>
+      </view>
+    </view>
+
+    <view class="page-body" aria-label="保险保单">
+      <view class="card stack stack--xs">
+        <view class="row row--sm">
+          <text class="strong">家政服务责任险</text>
+          <text class="tag tag--ok">保障中</text>
+        </view>
+        <view class="small muted">众安在线财产保险股份有限公司</view>
+        <view class="xs num">保单号 PA2026111700088</view>
+        <view class="rule" />
+        <view class="row row--sm">
+          <text class="xs muted">保障期</text>
+          <text class="small num">11-17 14:00 — 11-18 14:00</text>
+        </view>
+      </view>
+
+      <text class="sec-title">保障详情</text>
+      <view class="list-group" aria-label="保障详情">
+        <view class="list-row list-row--static">
+          <text class="list-row__label">被保险人</text>
+          <text class="list-row__value">王**</text>
+        </view>
+        <view class="list-row list-row--static">
+          <text class="list-row__label">保障范围</text>
+          <text class="list-row__value">服务期间意外与第三者责任</text>
+        </view>
+        <view class="list-row list-row--static">
+          <text class="list-row__label">保额</text>
+          <text class="list-row__value num">¥500,000</text>
+        </view>
+        <view class="list-row list-row--static">
+          <text class="list-row__label">保费</text>
+          <text class="list-row__value num">已由商户承担</text>
+        </view>
+      </view>
+
+      <text class="sec-title">理赔</text>
+      <view class="list-group" aria-label="理赔入口">
+        <view class="list-row" @tap="say('提交理赔材料（08 insurance/{policyNo}/claim），7 个工作日内反馈')">
+          <text class="list-row__label">申请理赔</text>
+          <text class="list-row__value">需在服务结束后 7 日内</text>
+          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
+        </view>
+        <view class="list-row" @tap="say('保单由商户统一投保，个人不可单独修改（08 insurance/policy/{orderNo}）')">
+          <text class="list-row__label">保单说明</text>
+          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <text class="xs muted">保单随订单生效，订单取消或退款后同步失效；理赔进度可在客服工单中查询（35 #23）。</text>
+    </view>
+
+    <view class="submit-bar">
+      <view class="btn btn--quiet" @tap="say('保单 PDF 下载（M2 开放）')">
+        <text>下载保单</text>
+      </view>
+      <view class="btn btn--primary" @tap="say('提交理赔材料（08 insurance/{policyNo}/claim）')">
+        <text>申请理赔</text>
+      </view>
+    </view>
+
+    <view class="toast" :class="{ 'is-on': toast.visible }">
+      {{ toast.text }}
+    </view>
+  </view>
+</template>

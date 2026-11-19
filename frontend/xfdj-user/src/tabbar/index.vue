@@ -1,8 +1,7 @@
 <script setup lang="ts">
-// i-carbon-code
+// 自定义 tabbar：1:1 复刻 docs/prototypes/app.css 的 .tabbar / .tab / .tab__cta
 import { customTabbarEnable, needHideNativeTabbar, tabbarCacheEnable } from './config'
 import { tabbarList, tabbarStore } from './store'
-import TabbarItem from './TabbarItem.vue'
 
 // #ifdef MP-WEIXIN
 // 将自定义节点设置成虚拟的（去掉自定义组件包裹层），更加接近Vue组件的表现，能更好的使用flex属性
@@ -12,13 +11,11 @@ defineOptions({
 // #endif
 
 /**
- * 中间的鼓包tabbarItem的点击事件
+ * 中间的鼓包 tabbarItem（预约）
+ * 口径：docs/prototypes/c-home.html —— 点击进预约入口（技师列表）
  */
 function handleClickBulge() {
-  uni.showToast({
-    title: '点击了中间的鼓包tabbarItem',
-    icon: 'none',
-  })
+  uni.navigateTo({ url: '/pages/therapist/list' })
 }
 
 function handleClick(index: number) {
@@ -76,8 +73,8 @@ onLoad(() => {
 
 // #ifdef MP-ALIPAY
 onMounted(() => {
-  // 解决支付宝自定义tabbar 未隐藏导致有2个 tabBar 的问题; 注意支付宝很特别，需要在 onMounted 钩子调用
-  customTabbarEnable // 另外，支付宝里面，只要是 customTabbar 都需要隐藏
+  // 解决支付宝自定义tabbar 未隐藏导致有2个 tabbar 的问题; 注意支付宝很特别，需要在 onMounted 钩子调用
+  customTabbarEnable
   && uni.hideTabBar({
     fail(err) {
       console.log('hideTabBar fail: ', err)
@@ -88,66 +85,145 @@ onMounted(() => {
   })
 })
 // #endif
-const activeColor = 'var(--wot-color-theme, var(--color-icon-blue))'
-const inactiveColor = '#666'
-function getColorByIndex(index: number) {
-  return tabbarStore.curIdx === index ? activeColor : inactiveColor
-}
 </script>
 
 <template>
-  <view v-if="customTabbarEnable" class="h-50px pb-safe">
-    <view class="border-and-fixed bg-white" @touchmove.stop.prevent>
-      <view class="h-50px flex items-center">
-        <view
-          v-for="(item, index) in tabbarList" :key="index"
-          class="flex flex-1 flex-col items-center justify-center"
-          :style="{ color: getColorByIndex(index) }"
-          @click="handleClick(index)"
-        >
-          <view v-if="item.isBulge" class="relative">
-            <!-- 中间一个鼓包tabbarItem的处理 -->
-            <view class="bulge">
-              <TabbarItem :item="item" :index="index" class="text-center" is-bulge />
-            </view>
-          </view>
-          <TabbarItem v-else :item="item" :index="index" class="relative px-3 text-center" />
-        </view>
+  <view v-if="customTabbarEnable" class="tabbar">
+    <view
+      v-for="(item, index) in tabbarList"
+      :key="index"
+      :class="item.isBulge ? 'tab__cta' : 'tab'"
+      @click="handleClick(index)"
+    >
+      <!-- 鼓包项：原型 .tab__cta .cta-disc（56px 翠绿圆盘 + 深墨字「预约」） -->
+      <view v-if="item.isBulge" class="cta-disc">
+        <text class="cta-disc__text">{{ item.text }}</text>
       </view>
-
-      <view class="pb-safe" />
+      <template v-else>
+        <view class="tab__wrap">
+          <image
+            class="tab__icon"
+            :src="tabbarStore.curIdx === index ? item.iconActive : item.icon"
+            mode="aspectFit"
+          />
+          <!-- 角标 -->
+          <view v-if="item.badge && item.badge === 'dot'" class="tab__dot" />
+          <view v-else-if="item.badge" class="tab__badge">
+            {{ item.badge > 99 ? '99+' : item.badge }}
+          </view>
+        </view>
+        <text class="tab__text">{{ item.text }}</text>
+      </template>
     </view>
   </view>
 </template>
 
 <style scoped lang="scss">
-.border-and-fixed {
+/* 口径：docs/prototypes/app.css 第 246-256 行（.tabbar / .tab / .tab__cta .cta-disc） */
+.tabbar {
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  border-top: 1px solid #eee;
+  left: 50%;
+  z-index: var(--z-sticky-nav);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  max-width: var(--mobile);
+  padding: var(--space-xs) var(--space-xs) calc(var(--space-xs) + env(safe-area-inset-bottom));
+  background: color-mix(in oklab, var(--color-paper) 96%, transparent);
+  border-top: 1px solid var(--color-rule);
+  box-shadow: var(--shadow-pin);
+  backdrop-filter: blur(14px);
+  transform: translateX(-50%);
   box-sizing: border-box;
 }
-// 中间鼓包的样式
-.bulge {
-  position: absolute;
-  top: -20px;
-  left: 50%;
-  transform-origin: top center;
-  transform: translateX(-50%) scale(0.5) translateY(-33%);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 250rpx;
-  height: 250rpx;
-  border-radius: 50%;
-  background-color: #fff;
-  box-shadow: inset 0 0 0 1px var(--color-paper);
 
-  &:active {
-    // opacity: 0.8;
-  }
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-3xs);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  color: var(--color-muted);
+  border-radius: var(--radius-xs);
+}
+
+.tab--active {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.tab__wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.tab__icon {
+  width: 23px;
+  height: 23px;
+}
+
+.tab__text {
+  line-height: 1;
+}
+
+.tab__dot {
+  position: absolute;
+  top: calc(-1 * var(--space-2xs));
+  right: calc(-1 * var(--space-xs));
+  width: 8px;
+  height: 8px;
+  background: var(--color-alert-text);
+  border-radius: 50%;
+}
+
+.tab__badge {
+  position: absolute;
+  top: 0;
+  right: calc(-1 * var(--space-md));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-3xs);
+  font-size: var(--text-xs);
+  color: var(--color-paper);
+  background: var(--color-alert-text);
+  border-radius: 999px;
+}
+
+/* 中置凸起预约钮：原型 .tabbar 直接子元素（<button>）。
+ * 原型 .tab__cta 的 58 高来自浏览器 button 默认 padding 1px 6px；
+ * vue 用 view 无默认 padding，须显式补齐，否则 grid 行高只有 56、tabbar 75→73。 */
+.tab__cta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1px var(--space-3xs);
+}
+
+.cta-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 6px 18px -6px oklch(45% 0.16 155 / 0.6);
+}
+
+.cta-disc__text {
+  line-height: 1;
 }
 </style>

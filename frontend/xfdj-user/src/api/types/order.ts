@@ -135,21 +135,22 @@ export interface IOrderTrack {
   currentLocation: ITrackLocation | null
 }
 
-/** 订单状态枚举（25 §1.1，0-13） */
+/** 订单状态枚举（唯一权威 25 v1.13 §1.1 / 07 §2 枚举表，0-13；禁按旧前端口径改写）
+ * 注：6a「用户确认中」为 status=6 + confirm_status=1 的子态，不单独占状态值。 */
 export const ORDER_STATUS = {
   PENDING_PAY: 0, // 待支付
   PENDING_ACCEPT: 1, // 待接单
-  PENDING_DISPATCH: 2, // 待派单
-  ACCEPTED: 3, // 已接单
-  DEPARTED: 4, // 已出发
-  ARRIVED: 5, // 已到达
-  IN_SERVICE: 6, // 服务中
+  DISPATCHED: 2, // 已派单
+  DEPARTED: 3, // 技师出发
+  ARRIVED: 4, // 已到达
+  IN_SERVICE: 5, // 服务中
+  PENDING_CONFIRM: 6, // 待用户确认（G9；confirm_status=1 即 6a 用户确认中）
   COMPLETED: 7, // 已完成
   SETTLEMENT_PENDING: 8, // 待分账
   AFTER_SALE: 9, // 售后中
-  CANCELLED: 10, // 已取消
+  REFUNDING: 10, // 退款中
   REFUNDED: 11, // 已退款
-  CLOSED: 12, // 已关闭
+  CANCELLED: 12, // 已取消
   SETTLED: 13, // 已分账
 } as const
 

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
 import {
   cancelOrder,
@@ -17,6 +17,8 @@ defineOptions({ name: 'OrderDetail' })
 
 definePage({
   style: {
+    // 自绘 page-head（head-back/head-title/head-action），隐藏原生导航栏
+    navigationStyle: 'custom',
     navigationBarTitleText: '订单详情',
     enablePullDownRefresh: true,
   },
@@ -26,6 +28,18 @@ const orderNo = ref('')
 const loading = ref(false)
 const detail = ref<IOrderDetail | null>(null)
 const track = ref<IOrderTrack | null>(null)
+
+// 轻提示 toast（与全站口径一致：1900ms 自动消失）
+const toast = ref({ visible: false, text: '' })
+let toastTimer: ReturnType<typeof setTimeout> | undefined
+function say(text: string) {
+  toast.value = { visible: true, text }
+  if (toastTimer)
+    clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    toast.value.visible = false
+  }, 1900)
+}
 
 async function loadData() {
   if (!orderNo.value) return
@@ -46,22 +60,193 @@ async function loadData() {
   }
 }
 
-// ---- 14 态操作可见性 ----
+// ---- 状态（唯一权威 25 v1.13 §1.1：0-13，6a 为 status=6 + confirm_status=1 子态） ----
 const status = computed(() => detail.value?.status ?? -1)
+
+const STATE_TEXT: Record<number, { title: string, sub: string }> = {
+  [ORDER_STATUS.PENDING_PAY]: { title: '待支付', sub: '请在 15 分钟内完成支付，超时自动取消' },
+  [ORDER_STATUS.PENDING_ACCEPT]: { title: '待接单', sub: '等待商户指派技师' },
+  [ORDER_STATUS.DISPATCHED]: { title: '已派单', sub: '技师已接单，等待出发' },
+  [ORDER_STATUS.DEPARTED]: { title: '技师出发', sub: '技师正在赶来，请保持电话畅通' },
+  [ORDER_STATUS.ARRIVED]: { title: '已到达', sub: '技师已到达服务地址' },
+  [ORDER_STATUS.IN_SERVICE]: { title: '服务中', sub: '技师正在为您提供服务' },
+  [ORDER_STATUS.PENDING_CONFIRM]: { title: '待用户确认', sub: '服务结束 · 请确认完成（24h 超时默认通过）' },
+  [ORDER_STATUS.COMPLETED]: { title: '已完成', sub: '订单已完成，期待您的评价' },
+  [ORDER_STATUS.SETTLEMENT_PENDING]: { title: '待分账', sub: '订单已完成，平台结算中' },
+  [ORDER_STATUS.AFTER_SALE]: { title: '售后中', sub: '售后处理中，请耐心等待' },
+  [ORDER_STATUS.REFUNDING]: { title: '退款中', sub: '退款已受理，等待微信退款回调' },
+  [ORDER_STATUS.REFUNDED]: { title: '已退款', sub: '退款已到账' },
+  [ORDER_STATUS.CANCELLED]: { title: '已取消', sub: '订单已取消' },
+  [ORDER_STATUS.SETTLED]: { title: '已分账', sub: '订单已完成结算' },
+}
+
+const stateHead = computed(() => STATE_TEXT[status.value] ?? { title: '订单详情', sub: '' })
+const showTimer = computed(() => status.value === ORDER_STATUS.IN_SERVICE)
+// 态 5 用运行图标，其余用完成勾（对齐原型 setState 的 ICON_RUN / ICON_CHECK 切换）
+const stateIcon = computed(() =>
+  status.value === ORDER_STATUS.PENDING_CONFIRM || status.value >= ORDER_STATUS.COMPLETED
+    ? '/static/proto/icons/i-48.svg'
+    : '/static/proto/icons/i-52.svg',
+)
+
+// ---- 服务计时（态 5）：起点取履约轨迹「服务开始」事件，无轨迹时归零 ----
+const timerText = computed(() => {
+  const start = track.value?.tracks?.find(t => t.eventType === 3)?.createdAt
+  let sec = 0
+  if (start) {
+    const t = Date.parse(start.replace(' ', 'T'))
+    if (!Number.isNaN(t))
+      sec = Math.max(0, Math.floor((Date.now() - t) / 1000))
+  }
+  const hh = String(Math.floor(sec / 3600)).padStart(2, '0')
+  const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0')
+  const ss = String(sec % 60).padStart(2, '0')
+  return `${hh}:${mm}:${ss}`
+})
+
+// ---- 履约信息 ----
+const therapist = computed(() => track.value?.therapist ?? null)
+
+// "2026-10-26 19:00:00.000" -> "10-26 19:00"
+function mdTime(s?: string | null) {
+  if (!s) return ''
+  const m = s.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/)
+  return m ? `${m[2]}-${m[3]} ${m[4]}:${m[5]}` : s
+}
+function hm(s?: string | null) {
+  if (!s) return ''
+  const m = s.match(/(\d{2}):(\d{2})/)
+  return m ? `${m[1]}:${m[2]}` : s
+}
+
+const fulfillSub = computed(() => {
+  if (!detail.value) return ''
+  return `${detail.value.serviceName} ${detail.value.duration} 分钟 · ${mdTime(detail.value.appointTime)}`
+})
+
+const timeRange = computed(() => {
+  if (!detail.value?.appointTime) return '-'
+  const start = hm(detail.value.appointTime)
+  const m = detail.value.appointTime.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/)
+  if (!m) return start
+  const end = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]))
+  end.setMinutes(end.getMinutes() + Number(detail.value.duration || 0))
+  return `${start} - ${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`
+})
+
+// ---- 地址快照解析 ----
+const addressText = computed(() => {
+  if (!detail.value?.addressSnapshot) return '-'
+  try {
+    const snap = JSON.parse(detail.value.addressSnapshot)
+    return [snap.province, snap.city, snap.district, snap.detail].filter(Boolean).join('')
+  }
+  catch {
+    return detail.value.addressSnapshot
+  }
+})
+
+// ---- 履约进度时间轴（4 节点固定，按状态 + 轨迹时间渲染） ----
+const timelineNodes = computed(() => {
+  const s = status.value
+  const times = track.value?.tracks ?? []
+  const at = (type: number) => mdTime(times.find(t => t.eventType === type)?.createdAt)
+  const appoint = hm(detail.value?.appointTime)
+  const dur = Number(detail.value?.duration || 0)
+  let end = appoint
+  if (appoint) {
+    const m = detail.value!.appointTime.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/)
+    if (m) {
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]))
+      d.setMinutes(d.getMinutes() + dur)
+      end = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+    }
+  }
+  return [
+    {
+      key: 'accept',
+      state: s >= ORDER_STATUS.DISPATCHED ? 'is-done' : 'is-pending',
+      title: '技师已接单',
+      time: at(0) || '等待接单',
+    },
+    {
+      key: 'arrive',
+      state: s >= ORDER_STATUS.ARRIVED ? 'is-done' : 'is-pending',
+      title: '技师已到达',
+      time: at(2) || '等待出发',
+    },
+    {
+      key: 'start',
+      state: s >= ORDER_STATUS.PENDING_CONFIRM ? 'is-done' : (s === ORDER_STATUS.IN_SERVICE ? 'is-now' : 'is-pending'),
+      title: '服务开始',
+      // 原型态 5 当前节点时间后缀「· 进行中」
+      time: (() => {
+        const t = at(3)
+        if (t)
+          return s === ORDER_STATUS.IN_SERVICE ? `${t} · 进行中` : t
+        return s >= ORDER_STATUS.IN_SERVICE ? '进行中' : '等待开始'
+      })(),
+    },
+    {
+      key: 'end',
+      state: s >= ORDER_STATUS.COMPLETED ? 'is-done' : 'is-pending',
+      title: '服务结束',
+      time: s >= ORDER_STATUS.COMPLETED ? (at(4) || '已完成') : `预计 ${end}`,
+    },
+  ]
+})
+
+// ---- 操作按钮区（按态动态；5/6 两组对齐原型，其余态按 25 状态机扩展） ----
+interface ActionBtn { key: string, label: string, cls: string, handler: () => void }
 
 const canPay = computed(() => status.value === ORDER_STATUS.PENDING_PAY)
 const canCancel = computed(() => status.value === ORDER_STATUS.PENDING_PAY || status.value === ORDER_STATUS.PENDING_ACCEPT)
-const canUrge = computed(() => status.value === ORDER_STATUS.PENDING_ACCEPT || status.value === ORDER_STATUS.PENDING_DISPATCH)
-const canConfirmEnd = computed(() => status.value === ORDER_STATUS.IN_SERVICE)
-const canReview = computed(() => status.value === ORDER_STATUS.COMPLETED)
-const canRefund = computed(() => status.value === ORDER_STATUS.COMPLETED || status.value === ORDER_STATUS.SETTLEMENT_PENDING)
-const showTrack = computed(() =>
-  status.value >= ORDER_STATUS.ACCEPTED && status.value <= ORDER_STATUS.IN_SERVICE,
+const canUrge = computed(() => status.value >= ORDER_STATUS.PENDING_ACCEPT && status.value <= ORDER_STATUS.DEPARTED)
+const canRefund = computed(() =>
+  status.value === ORDER_STATUS.PENDING_CONFIRM
+  || status.value === ORDER_STATUS.COMPLETED
+  || status.value === ORDER_STATUS.SETTLEMENT_PENDING,
 )
+const canReview = computed(() => status.value === ORDER_STATUS.COMPLETED)
 
-// ---- 操作 ----
 function goPay() {
   uni.navigateTo({ url: `/pages/order/pay?orderNo=${orderNo.value}` })
+}
+
+function handleBack() {
+  uni.navigateBack()
+}
+
+function handleContact() {
+  say('虚拟号拨号联系技师')
+}
+
+function handleIm() {
+  say('IM 联系入口 M1 置灰，后续版本接入')
+}
+
+function handleExtend() {
+  // 05 §7 第 7 批：商户代客发起加钟不做；extend 仅技师侧发起，C 端走 extend-confirm 补差
+  say('加钟由技师发起，请等待技师操作')
+}
+
+function handleTicket() {
+  say('提交安全工单并通知紧急联系人')
+}
+
+function handleSos() {
+  say('一键报警：长按 3s 触发，状态 2-5 走 SOS 链路，状态 6+ 走客服安全工单')
+}
+
+function handleService() {
+  say('在线客服 M1 置灰，后续版本接入')
+}
+
+function goReview() {
+  if (!detail.value) return
+  uni.navigateTo({
+    url: `/pages/review/submit?orderId=${detail.value.orderId}&orderNo=${orderNo.value}&serviceName=${encodeURIComponent(detail.value.serviceName)}`,
+  })
 }
 
 async function handleCancel() {
@@ -99,13 +284,14 @@ async function handleUrge() {
   }
 }
 
-async function handleConfirmEnd() {
+async function handleConfirm() {
   uni.showModal({
     title: '确认完成',
     content: '确认本次服务已完成？',
     success: async (res) => {
       if (res.confirm) {
         try {
+          // 08 §2.5：confirm-end 幂等兜底（confirm_status=0 自动补发 confirm-start），6/6a 语义等价
           await confirmEnd(orderNo.value)
           uni.showToast({ title: '服务已完成', icon: 'success' })
           loadData()
@@ -118,10 +304,27 @@ async function handleConfirmEnd() {
   })
 }
 
-function goReview() {
-  if (!detail.value) return
-  uni.navigateTo({ url: `/pages/review/submit?orderId=${detail.value.orderId}&orderNo=${orderNo.value}&serviceName=${encodeURIComponent(detail.value.serviceName)}` })
-}
+const actionButtons = computed<ActionBtn[]>(() => {
+  const s = status.value
+  const quiet = 'btn btn--quiet'
+  if (s === ORDER_STATUS.PENDING_PAY)
+    return [{ key: 'pay', label: '去支付', cls: 'btn btn--block-primary', handler: goPay }, { key: 'cancel', label: '取消订单', cls: quiet, handler: handleCancel }]
+  if (s >= ORDER_STATUS.PENDING_ACCEPT && s <= ORDER_STATUS.DEPARTED)
+    return [{ key: 'urge', label: '催单', cls: quiet, handler: handleUrge }, { key: 'cancel', label: '取消订单', cls: quiet, handler: handleCancel }]
+  if (s === ORDER_STATUS.ARRIVED)
+    return [{ key: 'contact', label: '联系技师', cls: quiet, handler: handleContact }, { key: 'refund', label: '申请退款', cls: quiet, handler: openRefund }]
+  if (s === ORDER_STATUS.IN_SERVICE)
+    return [{ key: 'contact', label: '联系技师', cls: quiet, handler: handleContact }, { key: 'extend', label: '加钟 +30min', cls: 'btn btn--block-warn', handler: handleExtend }]
+  if (s === ORDER_STATUS.PENDING_CONFIRM)
+    return [{ key: 'confirm', label: '确认完成', cls: 'btn btn--block-primary', handler: handleConfirm }, { key: 'refund', label: '申请退款', cls: quiet, handler: openRefund }]
+  if (s === ORDER_STATUS.COMPLETED)
+    return [{ key: 'review', label: '去评价', cls: 'btn btn--block-primary', handler: goReview }, { key: 'refund', label: '申请退款', cls: quiet, handler: openRefund }]
+  if (s >= ORDER_STATUS.SETTLEMENT_PENDING && s <= ORDER_STATUS.REFUNDED)
+    return [{ key: 'refund', label: '申请退款', cls: quiet, handler: openRefund }, { key: 'ticket', label: '客服工单', cls: quiet, handler: handleTicket }]
+  if (s === ORDER_STATUS.CANCELLED)
+    return []
+  return [{ key: 'service', label: '联系客服', cls: quiet, handler: handleService }]
+})
 
 // ---- 退款申请弹窗 ----
 const refundVisible = ref(false)
@@ -152,37 +355,6 @@ async function submitRefund() {
   }
 }
 
-// ---- 地址快照解析 ----
-const addressText = computed(() => {
-  if (!detail.value?.addressSnapshot) return '-'
-  try {
-    const snap = JSON.parse(detail.value.addressSnapshot)
-    return [snap.province, snap.city, snap.district, snap.detail].filter(Boolean).join('')
-  }
-  catch {
-    return detail.value.addressSnapshot
-  }
-})
-
-// ---- 状态步骤条（0-7 主流程） ----
-const steps = [
-  { status: ORDER_STATUS.PENDING_PAY, label: '待支付' },
-  { status: ORDER_STATUS.PENDING_ACCEPT, label: '待接单' },
-  { status: ORDER_STATUS.ACCEPTED, label: '已接单' },
-  { status: ORDER_STATUS.DEPARTED, label: '已出发' },
-  { status: ORDER_STATUS.ARRIVED, label: '已到达' },
-  { status: ORDER_STATUS.IN_SERVICE, label: '服务中' },
-  { status: ORDER_STATUS.COMPLETED, label: '已完成' },
-]
-
-const currentStep = computed(() => {
-  const idx = steps.findIndex(s => s.status === status.value)
-  if (idx >= 0) return idx
-  // 8/13 归已完成，9-12 归终止态
-  if (status.value === ORDER_STATUS.SETTLEMENT_PENDING || status.value === ORDER_STATUS.SETTLED) return steps.length - 1
-  return -1
-})
-
 onLoad((options) => {
   orderNo.value = options?.orderNo || ''
   loadData()
@@ -195,162 +367,173 @@ onPullDownRefresh(async () => {
 </script>
 
 <template>
-  <view class="detail-page">
+  <view class="app">
+    <text class="visually-hidden">订单详情</text>
+
+    <!-- 顶栏：返回 + 标题 + 客服（原型 @page-head） -->
+    <view class="page-head">
+      <view class="head-row">
+        <view class="head-back" aria-label="返回上一页" @tap="handleBack">
+          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
+        </view>
+        <text class="head-title">订单详情</text>
+        <view class="head-action" @tap="handleService">
+          <image class="icon" src="/static/proto/icons/i-57.svg" mode="aspectFit" />
+          客服
+        </view>
+      </view>
+    </view>
+
     <view v-if="loading && !detail" class="loading-wrap">
       <text class="loading-text">加载中...</text>
     </view>
 
     <template v-if="detail">
-      <!-- 状态卡片 -->
-      <view class="status-card">
-        <text class="status-label">{{ detail.statusLabel }}</text>
-        <text class="order-no">订单号：{{ detail.orderNo }}</text>
-        <!-- 步骤条 -->
-        <view v-if="currentStep >= 0" class="steps">
-          <view
-            v-for="(step, idx) in steps"
-            :key="step.status"
-            class="step"
-            :class="{
-              'step--done': idx < currentStep,
-              'step--active': idx === currentStep,
-            }"
-          >
-            <view class="step-dot">
-              <text v-if="idx < currentStep" class="step-check">✓</text>
-              <text v-else class="step-num">{{ idx + 1 }}</text>
+      <!-- ① 订单态头部 -->
+      <view class="state-head" aria-label="订单状态">
+        <view class="state-head__top">
+          <view class="state-dot">
+            <image class="icon" :src="stateIcon" mode="aspectFit" />
+          </view>
+          <view class="state-head__text">
+            <text class="state-head__title">{{ stateHead.title }}</text>
+            <text class="state-head__sub">{{ stateHead.sub }}</text>
+          </view>
+          <text v-if="showTimer" class="state-head__timer">{{ timerText }}</text>
+        </view>
+        <view class="state-head__orderno">订单号 <text class="b">{{ detail.orderNo }}</text></view>
+      </view>
+
+      <!-- ② 履约信息区 -->
+      <view v-if="therapist" class="fulfill-card" aria-label="履约信息">
+        <view class="fulfill-top">
+          <view class="avatar">
+            <image :src="therapist.avatar || '/static/images/default-avatar.png'" mode="aspectFill" />
+          </view>
+          <view class="fulfill-who">
+            <text class="fulfill-who__name">{{ therapist.name }}</text>
+            <text class="fulfill-who__sub">{{ fulfillSub }}</text>
+          </view>
+          <view class="fulfill-actions">
+            <view class="icon-btn" aria-label="虚拟号拨号联系技师" @tap="handleContact">
+              <image class="icon" src="/static/proto/icons/i-phone.svg" mode="aspectFit" />
             </view>
-            <text class="step-label">{{ step.label }}</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 技师信息（履约中） -->
-      <view v-if="track?.therapist" class="section-card">
-        <view class="section-title">
-          技师信息
-        </view>
-        <view class="therapist-row">
-          <image :src="track.therapist.avatar || '/static/images/default-avatar.png'" mode="aspectFill" class="therapist-avatar" />
-          <view class="therapist-info">
-            <text class="therapist-name">{{ track.therapist.name }}</text>
-            <text class="therapist-mobile">{{ track.therapist.mobileMask }}</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 履约轨迹 -->
-      <view v-if="showTrack && track?.tracks?.length" class="section-card">
-        <view class="section-title">
-          履约轨迹
-        </view>
-        <view class="timeline">
-          <view
-            v-for="(point, idx) in track.tracks"
-            :key="idx"
-            class="timeline-item"
-            :class="{ 'timeline-item--last': idx === track.tracks!.length - 1 }"
-          >
-            <view class="timeline-dot" />
-            <view class="timeline-content">
-              <text class="timeline-event">{{ point.eventTypeLabel }}</text>
-              <text class="timeline-time">{{ point.createdAt }}</text>
+            <view class="icon-btn" aria-label="IM 联系入口 M1 置灰，后续版本接入" @tap="handleIm">
+              <image class="icon" src="/static/proto/icons/i-im.svg" mode="aspectFit" />
             </view>
           </view>
         </view>
-      </view>
-
-      <!-- 订单信息 -->
-      <view class="section-card">
-        <view class="section-title">
-          订单信息
-        </view>
-        <view class="info-row">
-          <text class="info-label">服务项目</text>
-          <text class="info-value">{{ detail.serviceName }}</text>
-        </view>
-        <view class="info-row">
-          <text class="info-label">服务时长</text>
-          <text class="info-value">{{ detail.duration }}分钟</text>
-        </view>
-        <view class="info-row">
-          <text class="info-label">预约时间</text>
-          <text class="info-value">{{ detail.appointTime }}</text>
-        </view>
-        <view class="info-row">
-          <text class="info-label">服务地址</text>
-          <text class="info-value">{{ addressText }}</text>
-        </view>
-        <view v-if="detail.userRemark" class="info-row">
-          <text class="info-label">备注</text>
-          <text class="info-value">{{ detail.userRemark }}</text>
-        </view>
-        <view v-if="detail.cancelReason" class="info-row">
-          <text class="info-label">取消原因</text>
-          <text class="info-value info-value--danger">{{ detail.cancelReason }}</text>
+        <view class="fulfill-meta">
+          <view>服务地址 <text class="b">{{ addressText }}</text></view>
+          <view>预约时段 <text class="b">{{ timeRange }}</text></view>
         </view>
       </view>
 
-      <!-- 费用明细 -->
-      <view class="section-card">
-        <view class="section-title">
-          费用明细
+      <!-- ③ 实时地图追踪区（M1 静态原型口径：固定展示，真实定位后续接入） -->
+      <view class="map-card" aria-label="技师实时位置">
+        <view class="map-canvas">
+          <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <pattern id="mapGrid" width="26" height="26" patternUnits="userSpaceOnUse">
+                <path d="M26 0H0V26" fill="none" stroke="oklch(88% 0.02 150 / 0.5)" stroke-width="1" />
+              </pattern>
+            </defs>
+            <rect width="320" height="200" fill="url(#mapGrid)" />
+            <rect x="20" y="30" width="90" height="56" rx="6" fill="var(--color-rule-strong)" />
+            <rect x="130" y="24" width="70" height="66" rx="6" fill="var(--color-rule)" />
+            <rect x="220" y="40" width="86" height="50" rx="6" fill="var(--color-rule-strong)" />
+            <rect x="30" y="120" width="80" height="60" rx="6" fill="var(--color-rule)" />
+            <rect x="140" y="112" width="66" height="70" rx="6" fill="var(--color-rule-strong)" />
+            <path d="M0 100 H320 M150 0 V200" stroke="var(--color-bg)" stroke-width="10" stroke-linecap="round" />
+            <path d="M180 60 C 200 80, 160 95, 180 130" fill="none" stroke="var(--color-accent)" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" />
+            <circle cx="180" cy="130" r="7" fill="var(--color-icon-blue)" />
+            <circle cx="180" cy="130" r="12" fill="color-mix(in oklab, var(--color-icon-blue) 22%, transparent)" />
+            <circle cx="180" cy="60" r="7" fill="var(--color-accent)" />
+            <circle cx="180" cy="60" r="12" fill="color-mix(in oklab, var(--color-accent) 28%, transparent)" />
+          </svg>
+          <view class="map-overlay">
+            <!-- 用 view 而非 text：uni-text 编译后内部会多一层匿名 span 包裹，
+                 破坏 inline-flex 的子项排列（pill 会被压扁折行） -->
+            <view class="map-pill">
+              <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />距您<text class="b">0.5 km</text>
+            </view>
+            <view class="map-pill">预计 <text class="b">12 min</text> 后到达</view>
+          </view>
         </view>
-        <view class="info-row">
-          <text class="info-label">服务费</text>
-          <text class="info-value">{{ formatPrice(detail.amount, true) }}</text>
-        </view>
-        <view class="info-row">
-          <text class="info-label">出行费</text>
-          <text class="info-value">{{ formatPrice(detail.travelFee, true) }}</text>
-        </view>
-        <view v-if="Number(detail.discountAmount) > 0" class="info-row">
-          <text class="info-label">优惠</text>
-          <text class="info-value info-value--discount">-{{ formatPrice(detail.discountAmount, true) }}</text>
-        </view>
-        <view class="info-row info-row--total">
-          <text class="info-label">实付</text>
-          <text class="info-value info-value--total">{{ formatPrice(detail.payAmount, true) }}</text>
+        <view class="map-foot">
+          <view class="btn btn--quiet" @tap="say('刷新技师实时位置')">刷新位置</view>
+          <view class="btn btn--quiet" @tap="say('查看完整路线规划')">查看路线</view>
         </view>
       </view>
 
-      <!-- 时间信息 -->
-      <view class="section-card">
-        <view class="section-title">
-          时间信息
-        </view>
-        <view class="info-row">
-          <text class="info-label">创建时间</text>
-          <text class="info-value">{{ detail.createdAt }}</text>
-        </view>
-        <view v-if="detail.payTime" class="info-row">
-          <text class="info-label">支付时间</text>
-          <text class="info-value">{{ detail.payTime }}</text>
+      <!-- ④ 履约进度时间轴 -->
+      <view class="timeline-card" aria-label="履约进度">
+        <view class="step-track">
+          <view
+            v-for="node in timelineNodes"
+            :key="node.key"
+            class="step-track__item"
+            :class="node.state"
+          >
+            <view class="step-track__dot">
+              <image v-if="node.state === 'is-done'" class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />
+              <image v-else-if="node.state === 'is-now'" class="icon" src="/static/proto/icons/i-52.svg" mode="aspectFit" />
+              <image v-else class="icon" src="/static/proto/icons/i-dot.svg" mode="aspectFit" />
+            </view>
+            <view class="step-track__body">
+              <text class="step-track__title">{{ node.title }}</text>
+              <text class="step-track__time">{{ node.time }}</text>
+            </view>
+          </view>
         </view>
       </view>
 
-      <!-- 底部操作栏 -->
-      <view class="bottom-bar">
-        <view v-if="canCancel" class="btn btn--ghost" @tap="handleCancel">
-          取消订单
+      <!-- ⑤ 费用结算卡 -->
+      <view class="fee-card" aria-label="费用结算">
+        <view class="fee-line"><text>{{ detail.serviceName }} {{ detail.duration }} 分钟</text><text class="b">{{ formatPrice(detail.amount, true) }}</text></view>
+        <view class="fee-line"><text @tap="say('出行费规则按项目配置（07 service.travel_fee_type / travel_fee_rule JSON，运营后台可改）')">出行费（0.8km × 10 元/km）</text><text class="b">{{ formatPrice(detail.travelFee, true) }}</text></view>
+        <view class="fee-line"><text>优惠</text><text class="b">−{{ formatPrice(detail.discountAmount, true) }}</text></view>
+        <view class="fee-line is-total"><text>下单实付</text><text class="b">{{ formatPrice(detail.payAmount, true) }}</text></view>
+        <view v-if="detail.payTime" class="fee-paid">
+          <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />下单已全额预付
         </view>
-        <view v-if="canUrge" class="btn btn--ghost" @tap="handleUrge">
-          催单
+      </view>
+
+      <!-- ⑥ 操作按钮区（按态动态） -->
+      <view v-if="actionButtons.length" class="action-card" aria-label="订单操作">
+        <view class="action-grid">
+          <view
+            v-for="btn in actionButtons"
+            :key="btn.key"
+            :class="btn.cls"
+            @tap="btn.handler"
+          >
+            {{ btn.label }}
+          </view>
         </view>
-        <view v-if="canRefund" class="btn btn--ghost" @tap="openRefund">
-          申请退款
+      </view>
+
+      <!-- ⑦ 安全保障区（常驻） -->
+      <view class="safety-card" aria-label="安全保障">
+        <view class="safety-row">
+          <view class="safety-icon">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </view>
+          <view class="safety-text">
+            <text class="safety-title">平台担保 · 隐私保护 · 轨迹追踪</text>
+            <text class="safety-sub">紧急情况可一键报警，全程留痕</text>
+          </view>
         </view>
-        <view v-if="canConfirmEnd" class="btn btn--primary" @tap="handleConfirmEnd">
-          确认完成
-        </view>
-        <view v-if="canReview" class="btn btn--primary" @tap="goReview">
-          去评价
-        </view>
-        <view v-if="canPay" class="btn btn--primary" @tap="goPay">
-          去支付
+        <view class="safety-actions">
+          <view class="btn btn--sos" @tap="handleSos">一键报警</view>
+          <view class="btn btn--quiet" @tap="handleTicket">客服工单</view>
         </view>
       </view>
     </template>
+
+    <view v-if="!loading && !detail" class="empty-state">
+      <text>订单不存在或已删除</text>
+    </view>
 
     <!-- 退款弹窗 -->
     <view v-if="refundVisible" class="modal-mask" @tap="refundVisible = false">
@@ -363,339 +546,453 @@ onPullDownRefresh(async () => {
           :maxlength="500"
         />
         <view class="modal-actions">
-          <view class="btn btn--ghost" @tap="refundVisible = false">
-            取消
-          </view>
-          <view class="btn btn--primary" @tap="submitRefund">
-            提交申请
-          </view>
+          <view class="btn btn--quiet" @tap="refundVisible = false">取消</view>
+          <view class="btn btn--block-primary" @tap="submitRefund">提交申请</view>
         </view>
       </view>
     </view>
+
+    <!-- 轻提示 toast -->
+    <view class="toast" :class="{ 'is-on': toast.visible }">{{ toast.text }}</view>
   </view>
 </template>
 
 <style lang="scss" scoped>
-.detail-page {
-  min-height: 100vh;
-  padding-bottom: $space-4xl;
-  background: var(--color-page-bg);
+/* 心飞到家 · C 端订单详情 · 口径唯一来源 docs/prototypes/c-order-detail.html <style>
+ * 共享类（.page-head/.head-row/.head-title/.head-action/.head-back/.avatar/.icon-btn/
+ * .btn/.btn--quiet/.fee-line/.step-track/.timeline-card）已迁全局 style/，此处只写页面私有组件。 */
+
+.page-head {
+  // 基类全局；此处仅补 head-action 与标题间距（原型 head-row gap sm）
 }
 
+.state-head {
+  margin: var(--space-sm) var(--page-gutter) 0;
+  padding: var(--space-md);
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.state-head__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.state-dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--color-accent-ink);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.state-dot .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+/* 原型为匿名 div（flex item）；显式 flex:1 + min-width:0 保证长标题不顶开 timer */
+.state-head__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.state-head__title {
+  display: block;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--color-ink-deep);
+}
+
+.state-head__sub {
+  display: block;
+  margin-top: var(--space-3xs);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.state-head__timer {
+  margin-left: auto;
+  font-family: var(--font-num);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.state-head__orderno {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+
+/* 原型 <b> 走 app.css:9 strong,b{font-weight:600}，vue 用 .b 需显式补齐字重与数字字体 */
+.state-head__orderno .b,
+.fulfill-meta .b {
+  font-family: var(--font-num);
+  font-weight: 600;
+}
+
+/* uni-text 默认 inline：时间轴标题与时间需显式 block，否则两行并排使卡片矮一截 */
+.step-track__title,
+.step-track__time {
+  display: block;
+}
+
+.state-head__orderno .b {
+  color: var(--color-ink);
+}
+
+/* ── 履约信息区 ── */
+.fulfill-card {
+  margin: var(--space-sm) var(--page-gutter) 0;
+  padding: var(--space-md);
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.fulfill-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.fulfill-top .avatar {
+  width: 48px;
+  height: 48px;
+}
+
+.fulfill-who {
+  flex: 1;
+  min-width: 0;
+}
+
+.fulfill-who__name {
+  display: block;
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink-deep);
+}
+
+.fulfill-who__sub {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.fulfill-actions {
+  display: flex;
+  gap: var(--space-2xs);
+}
+
+.fulfill-actions .icon-btn {
+  width: 34px;
+  height: 34px;
+}
+
+.fulfill-actions .icon-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.fulfill-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-rule);
+}
+
+.fulfill-meta > view {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+
+.fulfill-meta .b {
+  color: var(--color-ink);
+}
+
+/* ── 实时地图追踪区 ── */
+.map-card {
+  margin: var(--space-sm) var(--page-gutter) 0;
+  overflow: hidden;
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.map-canvas {
+  position: relative;
+  height: 200px;
+  background: linear-gradient(150deg, var(--color-accent-soft-2) 0%, var(--color-hero-bg) 60%, var(--color-accent-soft-2) 100%);
+}
+
+.map-canvas > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-overlay {
+  position: absolute;
+  right: var(--space-sm);
+  bottom: var(--space-sm);
+  left: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.map-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  align-self: flex-start;
+  padding: var(--space-3xs) var(--space-sm);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink);
+  background: var(--glass-bg-strong);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+.map-pill .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.map-pill .b {
+  display: block;
+  font-family: var(--font-num);
+  color: var(--color-accent-ink);
+}
+
+.map-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--color-rule);
+}
+
+.map-foot .btn {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── 费用结算卡 ── */
+.fee-card {
+  margin: var(--space-sm) var(--page-gutter) 0;
+  padding: var(--space-md);
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.fee-card .fee-line {
+  display: flex;
+  align-items: center;
+}
+
+.fee-card .fee-line > text:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.fee-paid {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+  font-size: var(--text-xs);
+  color: var(--color-success-text);
+}
+
+.fee-paid .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* ── 操作按钮区 ── */
+.action-card {
+  margin: var(--space-sm) var(--page-gutter) 0;
+  padding: var(--space-md);
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.action-grid .btn {
+  width: 100%;
+}
+
+.btn--block-primary {
+  font-weight: 700;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.btn--block-warn {
+  font-weight: 700;
+  color: var(--color-ink-inverse);
+  background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark));
+  border-color: transparent;
+}
+
+/* ── 安全保障区 ── */
+.safety-card {
+  margin: var(--space-sm) var(--page-gutter) var(--space-xl);
+  padding: var(--space-md);
+  background: linear-gradient(150deg, var(--color-card-green) 0%, var(--color-paper) 80%);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.safety-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.safety-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--color-accent-ink);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.safety-icon svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.safety-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.safety-title {
+  display: block;
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink-deep);
+}
+
+/* 原型为匿名 div 内的裸 <span>（inline，行盒随父级 16px/1.6 = 25.6），
+ * 故此处保持 inline，不能 block，否则 safety-row 高度少 6.4px */
+.safety-sub {
+  display: inline;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.safety-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.btn--sos {
+  font-weight: 700;
+  color: var(--color-ink-inverse);
+  background: linear-gradient(135deg, var(--color-alert-strong), var(--color-alert));
+  border-color: transparent;
+}
+
+/* ── 加载 / 空态 ── */
 .loading-wrap {
   display: flex;
   justify-content: center;
-  padding-top: $space-4xl;
-
-  .loading-text {
-    font-size: $text-md;
-    color: #999;
-  }
+  padding-top: var(--space-4xl);
 }
 
-.status-card {
-  padding: calc(env(safe-area-inset-top) + $space-md) $space-md $space-md;
-  background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
-
-  .status-label {
-    font-size: $text-xl;
-    font-weight: 700;
-    color: #fff;
-  }
-
-  .order-no {
-    display: block;
-    margin-top: $space-tight;
-    font-size: $text-xs;
-    color: rgba(255, 255, 255, 0.7);
-  }
+.loading-text {
+  font-size: var(--text-md);
+  color: var(--color-muted);
 }
 
-.steps {
-  display: flex;
-  margin-top: $space-md;
-
-  .step {
-    position: relative;
-    flex: 1;
-    text-align: center;
-
-    .step-dot {
-      width: 40rpx;
-      height: 40rpx;
-      margin: 0 auto;
-      font-size: $text-2xs;
-      line-height: 40rpx;
-      color: rgba(255, 255, 255, 0.5);
-      text-align: center;
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 50%;
-    }
-
-    .step-check {
-      color: #fff;
-    }
-
-    .step-label {
-      display: block;
-      margin-top: $space-2xs;
-      font-size: $text-2xs;
-      color: rgba(255, 255, 255, 0.6);
-    }
-
-    &--done .step-dot {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.35);
-    }
-
-    &--done .step-label {
-      color: rgba(255, 255, 255, 0.9);
-    }
-
-    &--active .step-dot {
-      color: var(--color-accent-ink);
-      background: #fff;
-    }
-
-    &--active .step-label {
-      font-weight: 600;
-      color: #fff;
-    }
-
-    // 连接线
-    &:not(:last-child)::after {
-      position: absolute;
-      top: 20rpx;
-      left: 50%;
-      width: 100%;
-      height: 4rpx;
-      background: rgba(255, 255, 255, 0.2);
-      content: '';
-    }
-
-    &--done:not(:last-child)::after {
-      background: rgba(255, 255, 255, 0.5);
-    }
-  }
-}
-
-.section-card {
-  margin: $space-sm $space-md 0;
-  padding: $space-md $space-md;
-  background: #fff;
-  border-radius: $radius-card;
-
-  .section-title {
-    margin-bottom: $space-snug;
-    font-size: $text-control;
-    font-weight: 600;
-    color: var(--color-ink);
-  }
-}
-
-.therapist-row {
-  display: flex;
-  align-items: center;
-
-  .therapist-avatar {
-    flex-shrink: 0;
-    width: 88rpx;
-    height: 88rpx;
-    border-radius: 50%;
-  }
-
-  .therapist-info {
-    margin-left: $space-snug;
-
-    .therapist-name {
-      font-size: $text-control;
-      font-weight: 600;
-      color: #333;
-    }
-
-    .therapist-mobile {
-      display: block;
-      margin-top: $space-2xs;
-      font-size: $text-sm;
-      color: #999;
-    }
-  }
-}
-
-.timeline {
-  padding-left: $space-2xs;
-
-  .timeline-item {
-    position: relative;
-    padding-left: $space-md;
-    padding-bottom: $space-md;
-
-    &:not(:last-child)::before {
-      position: absolute;
-      top: 20rpx;
-      left: 9rpx;
-      width: 2rpx;
-      height: 100%;
-      background: var(--color-rule);
-      content: '';
-    }
-
-    &--last {
-      padding-bottom: 0;
-    }
-
-    .timeline-dot {
-      position: absolute;
-      top: 8rpx;
-      left: 0;
-      width: 20rpx;
-      height: 20rpx;
-      background: var(--color-accent-ink);
-      border: 4rpx solid var(--color-accent-mid);
-      border-radius: 50%;
-    }
-
-    .timeline-content {
-      .timeline-event {
-        font-size: $text-md;
-        font-weight: 500;
-        color: #333;
-      }
-
-      .timeline-time {
-        display: block;
-        margin-top: $space-tight;
-        font-size: $text-xs;
-        color: #999;
-      }
-    }
-  }
-}
-
-.info-row {
-  display: flex;
-  padding: $space-tight 0;
-
-  .info-label {
-    flex-shrink: 0;
-    width: 160rpx;
-    font-size: $text-sm;
-    color: #999;
-  }
-
-  .info-value {
-    flex: 1;
-    font-size: $text-sm;
-    color: #333;
-    word-break: break-all;
-
-    &--danger {
-      color: var(--color-alert-cta);
-    }
-
-    &--discount {
-      color: var(--color-alert-cta);
-    }
-
-    &--total {
-      font-size: $text-lg;
-      font-weight: 700;
-      color: var(--color-ink);
-    }
-  }
-
-  &--total {
-    padding-top: $space-snug;
-    margin-top: $space-tight;
-    border-top: 1rpx solid var(--color-paper-2);
-  }
-}
-
-.bottom-bar {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 100;
-  display: flex;
-  gap: $space-snug;
-  justify-content: flex-end;
-  padding: $space-snug $space-md calc(env(safe-area-inset-bottom) + $space-snug);
-  background: #fff;
-  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
-
-  .btn {
-    padding: $space-xs $space-lg;
-    font-size: $text-md;
-    border-radius: $radius-pill;
-
-    &--primary {
-      color: #fff;
-      background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
-    }
-
-    &--ghost {
-      color: #666;
-      border: 1rpx solid var(--color-rule);
-    }
-  }
-}
-
+/* ── 退款弹窗 ── */
 .modal-mask {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.5);
+}
 
-  .modal-content {
-    width: 600rpx;
-    padding: $space-lg;
-    background: #fff;
-    border-radius: $radius-card;
+.modal-content {
+  width: 600rpx;
+  padding: var(--space-lg);
+  background: var(--color-paper);
+  border-radius: var(--radius-card);
+}
 
-    .modal-title {
-      font-size: $text-base;
-      font-weight: 600;
-      color: var(--color-ink);
-      text-align: center;
-    }
+.modal-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-align: center;
+}
 
-    .modal-textarea {
-      width: 100%;
-      height: 200rpx;
-      margin-top: $space-sm;
-      padding: $space-snug;
-      font-size: $text-sm;
-      background: var(--color-page-bg);
-      border-radius: $radius-2xs;
-    }
+.modal-textarea {
+  width: 100%;
+  height: 200rpx;
+  margin-top: var(--space-sm);
+  padding: var(--space-snug);
+  font-size: var(--text-sm);
+  background: var(--color-page-bg);
+  border-radius: var(--radius-2xs);
+}
 
-    .modal-actions {
-      display: flex;
-      gap: $space-sm;
-      margin-top: $space-md;
+.modal-actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
 
-      .btn {
-        flex: 1;
-        padding: $space-snug 0;
-        font-size: $text-md;
-        text-align: center;
-        border-radius: $radius-pill;
-
-        &--primary {
-          color: #fff;
-          background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
-        }
-
-        &--ghost {
-          color: #666;
-          border: 1rpx solid var(--color-rule);
-        }
-      }
-    }
-  }
+.modal-actions .btn {
+  flex: 1;
+  padding: var(--space-snug) 0;
+  font-size: var(--text-md);
+  text-align: center;
+  border-radius: var(--radius-pill);
 }
 </style>

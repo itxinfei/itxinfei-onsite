@@ -19,7 +19,7 @@ function getImageByIndex(index: number, item: CustomTabBarItem) {
 
 <template>
   <view class="flex flex-col items-center justify-center">
-    <!-- 鼓包项：原型为纯文字绿盘（预约），不渲染图标 -->
+    <!-- 鼓包项：原型 docs/prototypes/c-home.html 的 .cta-disc（绿盘 + 白字「预约」），不渲染图标 -->
     <template v-if="isBulge">
       <text class="bulge-text">{{ item.text }}</text>
     </template>
@@ -27,7 +27,7 @@ function getImageByIndex(index: number, item: CustomTabBarItem) {
       <template v-if="item.iconType === 'uiLib'">
         <!-- TODO: 以下内容请根据选择的UI库自行替换 -->
         <!-- 如：<wd-icon name="home" /> (https://wot-design-uni.cn/component/icon.html) -->
-        <!-- 如：<uv-icon name="home" /> (https://www.uvui.cn/components/icon.html) -->
+        <!-- 如：<uv-icon name="uv-icon" /> (https://www.uvui.cn/components/icon.html) -->
         <!-- 如：<sar-icon name="image" /> (https://sard.wzt.zone/sard-uniapp-docs/components/icon)(sar没有home图标^_^) -->
         <!-- <wd-icon :name="item.icon" size="20" /> -->
       </template>
@@ -40,25 +40,25 @@ function getImageByIndex(index: number, item: CustomTabBarItem) {
       <view class="mt-2px text-12px">
         {{ item.text }}
       </view>
-      <!-- 角标显示 -->
-      <view v-if="item.badge">
-        <template v-if="item.badge === 'dot'">
-          <view class="absolute right-0 top-0 h-2 w-2 rounded-full bg-var(--color-alert-text)" />
-        </template>
-        <template v-else>
-          <view class="absolute top-0 box-border h-5 min-w-5 center rounded-full bg-var(--color-alert-text) px-1 text-center text-xs text-white -right-3">
-            {{ item.badge > 99 ? '99+' : item.badge }}
-          </view>
-        </template>
-      </view>
     </template>
+    <!-- 角标显示 -->
+    <view v-if="item.badge">
+      <template v-if="item.badge === 'dot'">
+        <view class="absolute right-0 top-0 h-2 w-2 rounded-full bg-var(--color-alert-text)" />
+      </template>
+      <template v-else>
+        <view class="absolute top-0 box-border h-5 min-w-5 center rounded-full bg-var(--color-alert-text) px-1 text-center text-xs text-white -right-3">
+          {{ item.badge > 99 ? '99+' : item.badge }}
+        </view>
+      </template>
+    </view>
   </view>
 </template>
 
 <style scoped lang="scss">
-/* 鼓包文字（原型 .tab__cta .cta-disc：绿盘白字 14px/700） */
+/* 口径：docs/prototypes/app.css .tab__cta .cta-disc（绿盘白字，font-size = --text-md 14px） */
 .bulge-text {
-  font-size: $text-md;
+  font-size: var(--text-md);
   font-weight: 700;
   line-height: 1;
   color: var(--color-on-accent);

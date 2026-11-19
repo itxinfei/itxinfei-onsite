@@ -13,6 +13,9 @@ import {
 } from 'unocss'
 
 export default defineConfig({
+  // 标题语义类 .h1/.h2/.h3 与高度原子类撞车（.h2 = height:0.5rem），
+  // 会把 <text> 压塌（实测首页 .sec-head 21.2 → 8）。这里拉黑原子类，保留语义类。
+  blocklist: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
   presets: [
     presetUni({
       attributify: false,

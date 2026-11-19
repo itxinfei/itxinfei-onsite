@@ -1,9 +1,11 @@
 <script lang="ts" setup>
-import type { ITherapistListItem } from '@/api/types/therapist'
-import { onLoad, onReachBottom } from '@dcloudio/uni-app'
+/**
+ * 心飞到家 · C 端技师列表（搜索结果）
+ * 1:1 复刻 docs/prototypes/c-therapist-list.html
+ * 结构：返回 + 搜索 + 筛选顶栏 → 排序条 → 筛选 chip 条 → 技师卡列表（3 条）+ 加载更多 + 空态
+ * 数据：M1 先用原型示例数据（3 位技师 / 23 位总量），后续版本接 08 接口
+ */
 import { computed, ref } from 'vue'
-import { getTherapistList } from '@/api/therapist'
-import { formatPrice } from '@/utils'
 
 defineOptions({ name: 'TherapistList' })
 
@@ -11,592 +13,543 @@ definePage({
   style: {
     navigationStyle: 'custom',
     navigationBarTitleText: '技师列表',
-    enablePullDownRefresh: true,
   },
 })
 
-// ============ 常量 ============
-const CITY_WUHAN = 420100
+interface ITherapist {
+  id: string
+  name: string
+  level: string
+  levelClass: string
+  rating: string
+  years: string
+  orders: string
+  goodRate: string
+  distance: string
+  duration: string
+  tags: { label: string; type: 'default' | 'brand' | 'alert' }[]
+  skills: string[]
+  review: string
+  slots: string
+  price: string
+  avatar: string
+}
 
-const SORT_OPTIONS = [
-  { key: 'rating', label: '综合' },
-  { key: 'distance', label: '距离' },
-  { key: 'orders', label: '接单量' },
+/** 排序条（原型 6 项；「综合」无箭头，距离/评分带排序箭头） */
+const SORTS = [
+  { key: 'default', label: '综合', arrow: false },
+  { key: 'distance', label: '距离', arrow: true },
+  { key: 'rating', label: '评分', arrow: true },
+  { key: 'good', label: '好评率', arrow: false },
+  { key: 'orders', label: '接单量', arrow: false },
+  { key: 'new', label: '新人', arrow: false },
 ] as const
 
-const LEVEL_OPTIONS = [
-  { key: 0, label: '不限' },
-  { key: 1, label: '新人' },
-  { key: 2, label: '资深' },
-  { key: 3, label: '专家' },
-  { key: 4, label: '金牌' },
-]
+/** 筛选 chip 条（原型 6 项，默认选中：5km 内 / 只看在线） */
+const CHIPS = ref([
+  { label: '5km 内', on: true },
+  { label: '4.8 分以上', on: false },
+  { label: '今日可约', on: false },
+  { label: '只看在线', on: true },
+  { label: '等级 ▼', on: false },
+  { label: '标签 ▼', on: false },
+])
 
-const GENDER_OPTIONS = [
-  { key: 0, label: '不限' },
-  { key: 1, label: '男' },
-  { key: 2, label: '女' },
-]
+const activeSort = ref<string>('default')
 
-const LEVEL_LABELS: Record<number, string> = { 1: '新人', 2: '资深', 3: '专家', 4: '金牌' }
+const list = ref<ITherapist[]>([
+  {
+    id: '1',
+    name: '王师傅',
+    level: '金牌',
+    levelClass: '',
+    rating: '4.9',
+    years: '8 年',
+    orders: '2,341 单',
+    goodRate: '98%',
+    distance: '0.8km',
+    duration: '12min',
+    tags: [
+      { label: '红牌技师', type: 'alert' },
+      { label: '实名认证', type: 'brand' },
+      { label: '本月 TOP1', type: 'default' },
+    ],
+    skills: ['肩颈专精', '女客推荐'],
+    review: '手法专业，力道适中，推荐',
+    slots: '19:00 / 20:30',
+    price: '168',
+    avatar: '/static/proto/avatars/tech-senior.jpg',
+  },
+  {
+    id: '2',
+    name: '李师傅',
+    level: '专家',
+    levelClass: 'tc-level--expert',
+    rating: '4.8',
+    years: '6 年',
+    orders: '1,856 单',
+    goodRate: '96%',
+    distance: '1.2km',
+    duration: '18min',
+    tags: [
+      { label: '实名认证', type: 'brand' },
+      { label: '好评王', type: 'default' },
+    ],
+    skills: ['全身推拿', '精油 SPA'],
+    review: '手法很稳，全程很放松，会回购',
+    slots: '20:00 / 21:30',
+    price: '198',
+    avatar: '/static/proto/avatars/tech-expert.jpg',
+  },
+  {
+    id: '3',
+    name: '张师傅',
+    level: '专家',
+    levelClass: 'tc-level--expert',
+    rating: '4.7',
+    years: '5 年',
+    orders: '1,203 单',
+    goodRate: '95%',
+    distance: '1.8km',
+    duration: '22min',
+    tags: [{ label: '实名认证', type: 'brand' }],
+    skills: ['足疗', '头部减压'],
+    review: '足底手法很好，做完很解乏',
+    slots: '19:30 / 21:00',
+    price: '128',
+    avatar: '/static/proto/avatars/tech-care.jpg',
+  },
+])
 
-// ============ 状态 ============
-const pageTitle = ref('找技师')
-const activeSort = ref<string>('rating')
-const activeLevel = ref(0)
-const activeGender = ref(0)
+const empty = computed(() => list.value.length === 0)
 
-const list = ref<ITherapistListItem[]>([])
-const pageNum = ref(1)
-const pageSize = 10
-const total = ref(0)
-const loading = ref(false)
-const finished = computed(() => list.value.length >= total.value && total.value > 0)
-const empty = computed(() => !loading.value && list.value.length === 0)
+/* ============ 交互 ============ */
+const toast = ref({ visible: false, text: '' })
+let timer: ReturnType<typeof setTimeout> | undefined
 
-// ============ 数据加载 ============
-async function loadList(reset = false) {
-  if (loading.value)
-    return
-  loading.value = true
-  if (reset) {
-    pageNum.value = 1
-    list.value = []
-  }
-  try {
-    const res = await getTherapistList({
-      cityId: CITY_WUHAN,
-      sort: activeSort.value as 'distance' | 'rating' | 'orders',
-      level: activeLevel.value || undefined,
-      gender: activeGender.value || undefined,
-      pageNum: pageNum.value,
-      pageSize,
-    })
-    const items = res.list || []
-    if (reset) {
-      list.value = items
-    }
-    else {
-      list.value.push(...items)
-    }
-    total.value = res.total || 0
-  }
-  catch (e) {
-    console.error('技师列表加载失败:', e)
-    uni.showToast({ title: '加载失败，请重试', icon: 'none' })
-  }
-  finally {
-    loading.value = false
-  }
-}
-
-// ============ 交互 ============
-function handleSortChange(key: string) {
-  if (activeSort.value === key)
-    return
-  activeSort.value = key
-  uni.pageScrollTo({ scrollTop: 0, duration: 200 })
-  loadList(true)
-}
-
-function handleLevelChange(key: number) {
-  if (activeLevel.value === key)
-    return
-  activeLevel.value = key
-  loadList(true)
-}
-
-function handleGenderChange(key: number) {
-  if (activeGender.value === key)
-    return
-  activeGender.value = key
-  loadList(true)
-}
-
-function handleTherapistTap(item: ITherapistListItem) {
-  uni.navigateTo({ url: `/pages/therapist/detail?id=${item.id}` })
-}
-
-function handleBookTap(item: ITherapistListItem) {
-  // 取第一个服务项目预选
-  const svc = item.services?.[0]
-  const params = new URLSearchParams({ therapistId: item.id })
-  if (svc) {
-    params.set('serviceId', svc.serviceId)
-    params.set('serviceName', svc.name)
-    params.set('duration', String(svc.duration))
-    params.set('price', svc.price)
-  }
-  uni.navigateTo({ url: `/pages/order/create?${params.toString()}` })
+function say(msg: string) {
+  toast.value = { visible: true, text: msg }
+  clearTimeout(timer)
+  timer = setTimeout(() => { toast.value.visible = false }, 1900)
 }
 
 function handleBack() {
   uni.navigateBack()
 }
 
-// ============ 工具函数 ============
-function avatarUrl(avatar: string | null | undefined): string {
-  return avatar || '/static/images/default-avatar.png'
+function handleSearch() {
+  say('搜索技师或商圈')
 }
 
-function levelLabel(level: number): string {
-  return LEVEL_LABELS[level] || ''
+function handleFilter() {
+  say('筛选：距离/评分/等级/标签，弹出筛选面板')
 }
 
-function distanceText(distance: number | null): string {
-  if (distance === null || distance === undefined)
-    return ''
-  return distance < 1 ? `${Math.round(distance * 1000)}m` : `${distance}km`
+function handleSort(key: string) {
+  activeSort.value = key
 }
 
-// ============ 生命周期 ============
-onLoad((options) => {
-  if (options?.categoryName)
-    pageTitle.value = decodeURIComponent(options.categoryName)
-  if (options?.sort)
-    activeSort.value = options.sort
-  loadList(true)
-})
+function toggleChip(index: number) {
+  CHIPS.value[index].on = !CHIPS.value[index].on
+}
 
-onReachBottom(() => {
-  if (!finished.value && !loading.value) {
-    pageNum.value++
-    loadList()
-  }
-})
+function handleCard(item: ITherapist) {
+  uni.navigateTo({ url: `/pages/therapist/detail?id=${item.id}` })
+}
+
+function handleBook(item: ITherapist) {
+  uni.navigateTo({ url: `/pages/order/create?therapistId=${item.id}&therapistName=${encodeURIComponent(item.name)}` })
+}
+
+function handleExpand() {
+  say('扩大搜索范围至 10km')
+}
 </script>
 
 <template>
-  <view class="therapist-list-page">
-    <!-- A 顶栏 -->
-    <view class="nav-bar">
-      <view class="nav-back" @tap="handleBack">
-        <text class="back-icon">‹</text>
+  <view class="app app--bottom-lg">
+    <text class="visually-hidden">技师列表</text>
+
+    <!-- A 顶栏：返回 + 搜索框 + 筛选入口 -->
+    <header class="page-head page-head--bar">
+      <view class="head-back" @tap="handleBack">
+        <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
-      <text class="nav-title">{{ pageTitle }}</text>
-      <view class="nav-right" />
-    </view>
+      <view class="search-entry" @tap="handleSearch">
+        <image class="icon" src="/static/proto/icons/i-search-muted.svg" mode="aspectFit" />
+        <text class="search-entry__text">搜索技师或商圈</text>
+        <view class="search-entry__near">
+          <image class="icon" src="/static/proto/icons/i-65-accent.svg" mode="aspectFit" />
+          附近
+        </view>
+      </view>
+      <view class="filter-btn" @tap="handleFilter">
+        <image class="icon" src="/static/proto/icons/i-filter-ink2.svg" mode="aspectFit" />
+        筛选
+        <view class="filter-btn__dot" />
+      </view>
+    </header>
 
     <!-- C 排序条 -->
     <view class="sort-bar">
       <view
-        v-for="opt in SORT_OPTIONS"
-        :key="opt.key"
-        class="sort-item"
-        :class="{ 'sort-item--active': activeSort === opt.key }"
-        @tap="handleSortChange(opt.key)"
+        v-for="s in SORTS"
+        :key="s.key"
+        class="sort-btn"
+        :class="{ 'is-on': activeSort === s.key }"
+        @tap="handleSort(s.key)"
       >
-        <text>{{ opt.label }}</text>
+        {{ s.label }}
+        <image
+          v-if="s.arrow"
+          class="icon"
+          :src="activeSort === s.key ? '/static/proto/icons/i-sort-accent.svg' : '/static/proto/icons/i-sort-ink2.svg'"
+          mode="aspectFit"
+        />
       </view>
     </view>
 
-    <!-- D 筛选标签 -->
-    <view class="filter-bar">
-      <scroll-view scroll-x class="filter-scroll" :show-scrollbar="false">
-        <view class="filter-group">
-          <text class="filter-label">等级</text>
-          <view
-            v-for="opt in LEVEL_OPTIONS"
-            :key="opt.key"
-            class="filter-chip"
-            :class="{ 'filter-chip--active': activeLevel === opt.key }"
-            @tap="handleLevelChange(opt.key)"
-          >
-            {{ opt.label }}
-          </view>
-        </view>
-      </scroll-view>
-      <scroll-view scroll-x class="filter-scroll" :show-scrollbar="false">
-        <view class="filter-group">
-          <text class="filter-label">性别</text>
-          <view
-            v-for="opt in GENDER_OPTIONS"
-            :key="opt.key"
-            class="filter-chip"
-            :class="{ 'filter-chip--active': activeGender === opt.key }"
-            @tap="handleGenderChange(opt.key)"
-          >
-            {{ opt.label }}
-          </view>
-        </view>
-      </scroll-view>
+    <!-- D 筛选 chip 条 -->
+    <view class="filter-chips">
+      <view
+        v-for="(c, i) in CHIPS"
+        :key="c.label"
+        class="chip chip--sm"
+        :class="{ 'is-on': c.on }"
+        @tap="toggleChip(i)"
+      >
+        {{ c.label }}
+      </view>
     </view>
 
     <!-- 技师卡列表 -->
-    <view class="card-list">
+    <view class="stack stack--pad-top">
       <view
         v-for="item in list"
         :key="item.id"
         class="therapist-card"
-        @tap="handleTherapistTap(item)"
+        @tap="handleCard(item)"
       >
-        <!-- 左侧头像 -->
-        <view class="card-avatar-wrap">
-          <image :src="avatarUrl(item.avatar)" mode="aspectFill" class="card-avatar" />
-          <view v-if="item.gender === 2" class="gender-badge gender-badge--female">
-            女
-          </view>
-          <view v-else class="gender-badge gender-badge--male">
-            男
-          </view>
+        <view class="therapist-card__avatar">
+          <image class="therapist-card__img" :src="item.avatar" mode="aspectFill" />
+          <view class="therapist-card__online" />
         </view>
 
-        <!-- 右侧信息 -->
-        <view class="card-info">
-          <view class="card-row-1">
-            <text class="card-name">{{ item.name }}</text>
-            <text v-if="levelLabel(item.level)" class="card-level">{{ levelLabel(item.level) }}</text>
-            <view class="card-rating">
-              <text class="rating-star">⭐</text>
-              <text class="rating-value">{{ item.rating }}</text>
+        <view class="therapist-card__body">
+          <view class="tc-top">
+            <text class="tc-name">{{ item.name }}</text>
+            <text class="tc-level" :class="item.levelClass">{{ item.level }}</text>
+            <view class="tc-rating">
+              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
+              {{ item.rating }}
             </view>
           </view>
 
-          <view class="card-row-2">
-            <text v-if="distanceText(item.distance)" class="card-distance">📍 {{ distanceText(item.distance) }}</text>
-            <text v-if="item.tags.length" class="card-tags-text">{{ item.tags.slice(0, 2).join(' · ') }}</text>
+          <view class="tc-stats">
+            <text>从业 <text class="b">{{ item.years }}</text></text>
+            <text class="dot-sep">·</text>
+            <text>已接 <text class="b">{{ item.orders }}</text></text>
+            <text class="dot-sep">·</text>
+            <text>好评 <text class="b">{{ item.goodRate }}</text></text>
           </view>
 
-          <view v-if="item.services?.length" class="card-services">
-            <view v-for="svc in item.services.slice(0, 2)" :key="svc.serviceId" class="service-chip">
-              <text class="service-name">{{ svc.name }}</text>
-              <text class="service-price">¥{{ formatPrice(svc.price) }}</text>
+          <view class="tc-distance">
+            <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
+            距您 {{ item.distance }} · 预计 {{ item.duration }} 到达
+          </view>
+
+          <view class="tc-tags">
+            <text
+              v-for="t in item.tags"
+              :key="t.label"
+              class="tag"
+              :class="t.type === 'brand' ? 'tag--brand' : t.type === 'alert' ? 'tag--alert' : ''"
+            >{{ t.label }}</text>
+          </view>
+
+          <view class="tc-skill-tags">
+            <text v-for="s in item.skills" :key="s" class="tag">{{ s }}</text>
+          </view>
+
+          <text class="tc-review">{{ item.review }}</text>
+
+          <view class="tc-slots">
+            <image class="icon" src="/static/proto/icons/i-slots-warn.svg" mode="aspectFit" />
+            今晚 {{ item.slots }} 可约
+          </view>
+
+          <view class="tc-foot">
+            <view class="tc-price">
+              <text class="b">¥{{ item.price }}</text>
+              <text class="s">起</text>
             </view>
+            <view class="btn" @tap.stop="handleBook(item)">立即预约</view>
           </view>
         </view>
-
-        <!-- 预约按钮 -->
-        <view class="card-action" @tap.stop="handleBookTap(item)">
-          <text class="action-text">预约</text>
-        </view>
       </view>
 
-      <!-- 加载状态 -->
-      <view v-if="loading" class="list-status">
-        加载中...
-      </view>
-      <view v-else-if="finished" class="list-status">
-        — 已加载全部 {{ total }} 位技师 —
-      </view>
-      <view v-else-if="empty" class="list-empty">
-        <text class="empty-icon">🔍</text>
-        <text class="empty-text">暂无符合条件的技师</text>
-        <text class="empty-sub">试试切换筛选条件</text>
+      <!-- 加载更多 -->
+      <view class="more-loading">
+        <image class="icon" src="/static/proto/icons/i-loading-muted.svg" mode="aspectFit" />
+        上拉加载更多 · 已加载 {{ list.length }} / 23 位技师
       </view>
     </view>
 
-    <!-- 底部安全距离 -->
-    <view class="bottom-safe" />
+    <!-- 空态（切换条件无结果时展示） -->
+    <view v-if="empty" class="empty-state">
+      <image class="icon" src="/static/proto/icons/i-empty-rule.svg" mode="aspectFit" />
+      <view class="empty-state__text">
+        <text>该服务 5km 内暂无技师</text>
+        <text>试试扩大搜索范围？</text>
+      </view>
+      <view class="btn btn--primary" @tap="handleExpand">扩大至 10km</view>
+    </view>
+
+    <!-- 轻提示 -->
+    <view v-if="toast.visible" class="toast is-on">{{ toast.text }}</view>
   </view>
 </template>
 
-<style lang="scss" scoped>
-.therapist-list-page {
-  min-height: 100vh;
+<style scoped lang="scss">
+/* 口径：docs/prototypes/c-therapist-list.html <style>（卡片私有组件）+ app.css 共享层
+ * 注：原型第 19-23 行「无选择器的 .search-entry 声明块」与第 27 行 .sort-bar 主规则
+ * 在浏览器中未被解析（CSS 损坏），实际渲染 = app.css .search-entry + .sort-bar 无 padding/无背景。
+ * 本页按「浏览器实际渲染」复刻，见 .sort-bar 注释。 */
+
+/* ============ 排序条 ============ */
+/* 原型 .sort-bar 主规则被损坏的 CSS 吞掉，实测：display:block、padding:0、背景透明、高 34；
+ * 6 个 .sort-btn 作为 inline-flex 排在 block 容器里，彼此间距 = 元素间空白字符宽（13px 字号 ≈ 3.6px），
+ * 不是设计稿的 12px。这里用同值 column-gap 复刻实际渲染。 */
+.sort-bar {
+  display: flex;
+  align-items: center;
+  column-gap: 3.6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* ============ 筛选 chip 条 ============ */
+.filter-chips {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--page-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
   background: var(--color-page-bg);
 }
 
-// A 顶栏
-.nav-bar {
-  display: flex;
-  align-items: center;
-  height: 88rpx;
-  padding: 0 $space-sm;
-  padding-top: env(safe-area-inset-top);
-  background: #fff;
-
-  .nav-back {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 64rpx;
-    height: 64rpx;
-
-    .back-icon {
-      font-size: $text-2xl;
-      font-weight: 300;
-      color: #333;
-    }
-  }
-
-  .nav-title {
-    flex: 1;
-    font-size: $text-base;
-    font-weight: 600;
-    color: var(--color-ink);
-    text-align: center;
-  }
-
-  .nav-right {
-    width: 64rpx;
-  }
-}
-
-// C 排序条
-.sort-bar {
-  display: flex;
-  height: 80rpx;
-  background: #fff;
-  border-bottom: 1rpx solid var(--color-rule);
-
-  .sort-item {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    font-size: $text-md;
-    color: #666;
-    position: relative;
-
-    &--active {
-      color: var(--color-accent-ink);
-      font-weight: 600;
-
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: 4rpx;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 48rpx;
-        height: 6rpx;
-        background: var(--color-accent-ink);
-        border-radius: $radius-2xs;
-      }
-    }
-  }
-}
-
-// D 筛选条
-.filter-bar {
-  padding: $space-xs $space-sm;
-  background: #fff;
-
-  .filter-scroll {
-    width: 100%;
-
-    &:not(:last-child) {
-      margin-bottom: $space-tight;
-    }
-  }
-
-  .filter-group {
-    display: flex;
-    align-items: center;
-    gap: $space-xs;
-
-    .filter-label {
-      flex-shrink: 0;
-      font-size: $text-xs;
-      color: #999;
-    }
-
-    .filter-chip {
-      flex-shrink: 0;
-      padding: $space-2xs $space-sm;
-      font-size: $text-xs;
-      color: var(--color-ink-2);
-      background: var(--color-page-bg);
-      border-radius: $radius-card;
-
-      &--active {
-        color: var(--color-accent-ink);
-        font-weight: 600;
-        background: var(--color-accent-mid);
-      }
-    }
-  }
-}
-
-// 技师卡列表
-.card-list {
-  padding: $space-snug $space-sm;
-}
-
+/* ============ 技师卡 ============ */
 .therapist-card {
   display: flex;
-  align-items: center;
-  margin-bottom: $space-snug;
-  padding: $space-sm;
-  background: #fff;
-  border-radius: $radius-card;
-
-  .card-avatar-wrap {
-    position: relative;
-    flex-shrink: 0;
-    margin-right: $space-snug;
-
-    .card-avatar {
-      width: 120rpx;
-      height: 120rpx;
-      border-radius: $radius-xs;
-    }
-
-    .gender-badge {
-      position: absolute;
-      right: -8rpx;
-      bottom: -8rpx;
-      width: 36rpx;
-      height: 36rpx;
-      font-size: $text-2xs;
-      font-weight: 600;
-      line-height: 36rpx;
-      text-align: center;
-      color: #fff;
-      border-radius: 50%;
-      border: 3rpx solid #fff;
-
-      &--male {
-        background: var(--color-gender-male);
-      }
-
-      &--female {
-        background: var(--color-gender-female);
-      }
-    }
-  }
-
-  .card-info {
-    flex: 1;
-    min-width: 0;
-
-    .card-row-1 {
-      display: flex;
-      align-items: center;
-      gap: $space-tight;
-
-      .card-name {
-        font-size: $text-control;
-        font-weight: 600;
-        color: var(--color-ink);
-      }
-
-      .card-level {
-        padding: $space-3xs $space-tight;
-        font-size: $text-2xs;
-        color: var(--color-gold-ink);
-        background: var(--color-gold);
-        border-radius: $radius-2xs;
-      }
-
-      .card-rating {
-        display: flex;
-        align-items: center;
-        margin-left: auto;
-
-        .rating-star {
-          font-size: $text-2xs;
-        }
-
-        .rating-value {
-          margin-left: $space-3xs;
-          font-size: $text-sm;
-          font-weight: 700;
-          color: var(--color-star);
-        }
-      }
-    }
-
-    .card-row-2 {
-      display: flex;
-      align-items: center;
-      gap: $space-xs;
-      margin-top: $space-tight;
-
-      .card-distance {
-        font-size: $text-xs;
-        color: var(--color-accent-ink);
-      }
-
-      .card-tags-text {
-        font-size: $text-2xs;
-        color: #999;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-    }
-
-    .card-services {
-      display: flex;
-      flex-wrap: wrap;
-      gap: $space-tight;
-      margin-top: $space-tight;
-
-      .service-chip {
-        display: flex;
-        align-items: center;
-        gap: $space-tight;
-        padding: $space-tight $space-xs;
-        background: var(--color-paper-2);
-        border-radius: $radius-2xs;
-
-        .service-name {
-          font-size: $text-2xs;
-          color: #666;
-        }
-
-        .service-price {
-          font-size: $text-2xs;
-          font-weight: 600;
-          color: var(--color-alert-cta);
-        }
-      }
-    }
-  }
-
-  .card-action {
-    flex-shrink: 0;
-    margin-left: $space-xs;
-    width: 96rpx;
-    height: 64rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
-    border-radius: $radius-pill;
-
-    .action-text {
-      font-size: $text-sm;
-      font-weight: 600;
-      color: #fff;
-    }
-  }
+  gap: var(--space-md);
+  align-items: flex-start;
+  /* 头像顶对齐（原型的 2026-11-17 修正：center 会使 64px 头像悬在卡中部） */
+  padding: var(--space-md);
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
-// 列表状态
-.list-status {
-  padding: $space-md 0;
-  font-size: $text-xs;
-  color: #999;
-  text-align: center;
+.therapist-card__avatar {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-sm);
 }
 
-.list-empty {
+.therapist-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.therapist-card__online {
+  position: absolute;
+  right: var(--space-2xs);
+  bottom: var(--space-2xs);
+  width: 10px;
+  height: 10px;
+  background: var(--color-accent);
+  border: 2px solid var(--color-paper);
+  border-radius: 50%;
+}
+
+.therapist-card__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  align-items: center;
-  padding: $space-3xl 0;
-
-  .empty-icon {
-    font-size: $text-display-xl;
-  }
-
-  .empty-text {
-    margin-top: $space-snug;
-    font-size: $text-control;
-    font-weight: 600;
-    color: #666;
-  }
-
-  .empty-sub {
-    margin-top: $space-2xs;
-    font-size: $text-xs;
-    color: var(--color-rule-strong);
-  }
+  min-width: 0;
 }
 
-.bottom-safe {
-  height: 40rpx;
+.tc-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.tc-name {
+  font-size: var(--text-md);
+  font-weight: 800;
+  color: var(--color-ink-deep);
+}
+
+.tc-level {
+  padding: 1px var(--space-tight);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--color-gold-ink);
+  background: var(--color-gold);
+  border-radius: var(--radius-2xs);
+}
+
+.tc-level--expert {
+  color: var(--color-accent-ink);
+  background: var(--color-accent-soft);
+}
+
+.tc-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  margin-left: auto;
+  font-family: var(--font-num);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-alert-strong);
+}
+
+.tc-rating .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.tc-stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: 3px;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.tc-stats .dot-sep {
+  opacity: 0.5;
+}
+
+.tc-stats .b {
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.tc-distance {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+  font-size: var(--text-xs);
+  color: var(--color-accent-deep);
+}
+
+.tc-distance .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.tc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: var(--space-xs);
+}
+
+.tc-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+}
+
+/* 原型是 <p>（block），vue text 默认 inline，显式 block 保证行盒高度一致 */
+.tc-review {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.tc-review::before {
+  content: '「';
+  color: var(--color-rule-strong);
+}
+
+.tc-review::after {
+  content: '」';
+  color: var(--color-rule-strong);
+}
+
+.tc-slots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.tc-slots .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.tc-foot {
+  display: flex;
+  align-items: center;
+  margin-top: auto;
+  padding-top: var(--space-xs);
+}
+
+.tc-price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3xs);
+}
+
+.tc-price .b {
+  font-family: var(--font-num);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--color-alert-cta);
+}
+
+.tc-price .s {
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+}
+
+/* 卡内 CTA（原型 .tc-foot .btn 内联修饰） */
+.tc-foot .btn {
+  min-height: var(--control-h-sm);
+  margin-left: auto;
+  padding: 0 var(--space-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-cta-grad);
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+/* 空态文案（两行） */
+.empty-state__text {
+  font-size: var(--text-md);
+  line-height: 1.5;
 }
 </style>

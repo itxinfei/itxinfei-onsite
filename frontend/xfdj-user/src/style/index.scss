@@ -1,6 +1,12 @@
 // 设计令牌（移植自 docs/prototypes/tokens.css，四端唯一来源；09 §1.4 权威）
 @import './tokens.scss';
 
+// 应用壳 / 页头 / 顶栏操作 / 空态 / toast（口径 docs/prototypes/app.css）
+@import './app-shell.scss';
+
+// 控件原语：按钮 / chip / tag / 堆叠容器 / 搜索入口 / 排序与筛选钮 / 加载更多 / 返回钮
+@import './controls.scss';
+
 // 测试用的 iconfont，可生效
 // @import './iconfont.css';
 
@@ -10,6 +16,61 @@
 
   padding-top: 4px;
   color: red;
+}
+
+/* uni-app H5 运行时会按屏宽改写 html 的 font-size（公式：width / 23.4375），
+ * 于是 rem 与 rpx 全部随屏宽等比放大（如 512 宽窗口 → 1.365 倍），页面脱离 375 设计稿。
+ * 这里固定 16px：rpx 按 750rpx = 375px 换算（1rpx = 0.5px），rem 即设计稿 px，
+ * 与 docs/prototypes 的 1:1 口径一致（.app max-width 390 见 tokens --mobile）。 */
+html {
+  font-size: 16px !important;
+}
+
+/* 原型 base.css 第 1 行：*, *::before, *::after { box-sizing: border-box; }
+ * uni-app H5 默认是 content-box，凡是「固定 height + padding」的组件都会整体偏高
+ * （实测 .page-head--fixed 100 → 128、.news-card 40 → 54、.banner-card 87 → 103）。
+ * 只做 border-box，不重置 border-width，避免影响 wot-ui 组件边框。 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 基线口径移植自 docs/prototypes/base.css + app.css 第 6 行：
+ * 原型 body = 16px / 行高 1.6（--leading-body）/ --font-body / 页面底色。
+ * uni-app 默认 body 无行高，文字块高度会与原型差一截，这里对齐。 */
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 排版基线：标题类 .h1 / .h2 / .h3（口径 docs/prototypes/app.css 第 7 行
+ * h1, h2, h3, h4 { font-family: --font-display; line-height: --leading-tight }）。
+ * 必须显式 height:auto：工程启用 UnoCSS，原子类 .h1/.h2/.h3 会生成
+ * height:0.25/0.5/0.75rem，与标题类撞车让 <text>（uni-text）高度塌陷——
+ * 实测首页 .cat-card__head 由 20.8 掉到 8、.sec-head 由 21.2 掉到 8。
+ * 单一来源：页面只用语义类，不再各自声明标题行高。 */
+.h1,
+.h2,
+.h3 {
+  height: auto;
+  line-height: var(--leading-tight);
+}
+
+/* uni-app 运行时给 <text>（uni-text）强制了两条默认样式，会破坏页面布局：
+ *   1. font-size 覆盖容器继承 → 字号脱离设计令牌；
+ *   2. white-space: pre-line（@dcloudio/uni-components/style/text.css）→ 父级的
+ *      nowrap / 省略号全部失效，背书胶囊等单行文案被折行。
+ * 统一改为继承：字号与空白策略一律由容器（令牌 / 页面样式）决定，与静态原型口径一致。
+ * 影响面：全站 text 不再保留 \n 换行（原型页面均用 flex 布局，无此需求）。 */
+.uni-text {
+  font-size: inherit;
+  line-height: inherit;
+  white-space: inherit;
 }
 
 :root,

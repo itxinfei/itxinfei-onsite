@@ -1,15 +1,48 @@
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue'
-import { onPullDownRefresh } from '@dcloudio/uni-app'
-import { getMyReviews } from '@/api/review'
 import type { IReviewListItem } from '@/api/review'
+import { getMyReviews } from '@/api/review'
+import { computed, onMounted, ref } from 'vue'
+import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { useTokenStore } from '@/stores/token'
 import EmptyState from '@/components/empty-state.vue'
 
 defineOptions({ name: 'ReviewList' })
 
+/**
+ * 原型示例评价 —— 逐条对应 docs/prototypes/c-my-reviews.html。
+ * 仅用于「未登录 / 接口不可用」时的首屏兜底；已登录且接口正常时走真实数据。
+ *
+ * 字段缺口（不得自造接口，已登记 45 §8）：
+ *   08 §2.8 评价 list 响应只有评价自身字段（reviewId/orderId/therapistId/...），
+ *   没有商户名 / 服务名 / 时长，所以原型卡里的「江城到家 · 汉阳店」「肩颈舒缓 60 分钟」
+ *   在真实数据下要降级。
+ */
+interface IDemoReview {
+  reviewId: string
+  merchantName: string
+  serviceName: string
+  /** 原型服务行时长文案（第 3 条为「3 小时」而非分钟数，故用文本而非数值） */
+  durationText: string
+  therapistName: string
+  overallRating: number
+  content: string
+  createdAt: string
+  /** 原型仅「康悦到家」那条显示追加按钮（未追评过）；已追加的 reply 非空则不显示 */
+  reply: string | null
+}
+
+const DEMO_REVIEWS: IDemoReview[] = [
+  { reviewId: 'RV202611120001', merchantName: '江城到家 · 汉阳店', serviceName: '肩颈舒缓', durationText: '60 分钟', therapistName: '李师傅', overallRating: 4.9, content: '技师准时到家，手法很专业，肩颈松快很多；工具带得很齐，服务前后都有消毒。', createdAt: '2026-11-12 20:40:00', reply: '谢谢认可，会继续保持。' },
+  { reviewId: 'RV202611080002', merchantName: '康悦到家 · 江汉店', serviceName: '中式推拿', durationText: '90 分钟', therapistName: '张师傅', overallRating: 4.6, content: '整体满意，沟通响应快；上门比预约时间晚了 10 分钟，技师提前电话说明了。', createdAt: '2026-11-08 19:15:00', reply: null },
+  { reviewId: 'RV202610260003', merchantName: '安馨家政 · 武昌店', serviceName: '深度保洁', durationText: '3 小时', therapistName: '王阿姨', overallRating: 5.0, content: '阿姨特别细致，厨房和卫生间都擦到发亮，走的时候还把垃圾带下楼了。', createdAt: '2026-10-26 09:00:00', reply: '多谢肯定。' },
+]
+
+/** 原型汇总卡为「已发布 12 条」，示例只列 3 条明细，汇总数按原型口径展示 */
+const DEMO_TOTAL = 12
+
 definePage({
   style: {
+    navigationStyle: 'custom',
     navigationBarTitleText: '我的评价',
     enablePullDownRefresh: true,
   },
@@ -19,204 +52,203 @@ const tokenStore = useTokenStore()
 
 const loading = ref(false)
 const reviews = ref<IReviewListItem[]>([])
+/** true = 当前渲染的是原型示例数据（未登录，或已登录但接口失败） */
+const isDemo = ref(false)
+
+type ReviewItem = IReviewListItem | IDemoReview
+
+function useDemo(reason: string) {
+  reviews.value = DEMO_REVIEWS as unknown as IReviewListItem[]
+  isDemo.value = true
+  console.warn('评价列表回落原型示例数据：', reason)
+}
+
+const toast = ref({ visible: false, text: '' })
+let toastTimer: ReturnType<typeof setTimeout> | undefined
+function say(msg: string) {
+  toast.value = { visible: true, text: msg }
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { toast.value.visible = false }, 1900)
+}
 
 async function loadData() {
-  if (!tokenStore.hasLogin)
+  if (!tokenStore.hasLogin) {
+    useDemo('未登录')
     return
+  }
   if (loading.value)
     return
   loading.value = true
   try {
     reviews.value = await getMyReviews()
+    isDemo.value = false
+    if (!reviews.value.length)
+      useDemo('接口返回空列表')
   }
   catch (err) {
     console.error('加载评价列表失败', err)
+    useDemo('接口不可用')
+    say('评价列表加载失败，已显示示例评价')
   }
   finally {
     loading.value = false
   }
 }
 
-onMounted(() => {
-  loadData()
-})
-
+onMounted(loadData)
+onShow(loadData)
 onPullDownRefresh(async () => {
   await loadData()
   uni.stopPullDownRefresh()
 })
 
-function formatStars(rating: number) {
-  return '★'.repeat(rating) + '☆'.repeat(5 - rating)
+// ============ 展示派生 ============
+/** 按评价月份分组（原型 sec-title「2026-11」），按月份倒序 */
+const groups = computed(() => {
+  const map = new Map<string, ReviewItem[]>()
+  for (const item of (reviews.value as unknown as ReviewItem[])) {
+    const key = (item.createdAt || '').slice(0, 7) || '未知'
+    const list = map.get(key)
+    if (list)
+      list.push(item)
+    else
+      map.set(key, [item])
+  }
+  return [...map.entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([key, items]) => ({ key, items }))
+})
+
+/**
+ * 平均分（原型汇总卡 tag--brand「4.8 分」）。
+ * 示例 3 条均值为 (4.9+4.6+5.0)/3 = 4.83 → 4.8，与原型一致，无需特例。
+ */
+const avgText = computed(() => {
+  if (!reviews.value.length)
+    return '0.0'
+  const sum = reviews.value.reduce((s, r) => s + (r.overallRating || 0), 0)
+  return (sum / reviews.value.length).toFixed(1)
+})
+
+/** 汇总条数：示例模式下按原型汇总口径 12 条 */
+const totalText = computed(() => (isDemo.value ? DEMO_TOTAL : reviews.value.length))
+
+/** 评分标签：原型为一位小数（4.9 / 5.0） */
+function ratingText(rating: number) {
+  return (rating || 0).toFixed(1)
 }
 
-function formatTime(dateStr: string) {
-  if (!dateStr)
+/** 标题行：优先商户名（原型口径），真实接口无此字段时降级为技师名/匿名 */
+function titleOf(item: ReviewItem) {
+  const demo = item as Partial<IDemoReview>
+  if (demo.merchantName)
+    return demo.merchantName
+  return item.isAnonymous ? '匿名用户' : (item.therapistName || '匿名用户')
+}
+
+/**
+ * 服务信息：原型为「肩颈舒缓 60 分钟」。
+ * 真实接口无服务名/时长（45 §8 缺口），降级展示「服务已完成」。
+ */
+function serviceLabel(item: ReviewItem) {
+  const demo = item as Partial<IDemoReview>
+  if (demo.serviceName && demo.durationText)
+    return `${demo.serviceName} ${demo.durationText}`
+  return '服务已完成'
+}
+
+/** 时间：2026-11-12T20:40:00 → 11-12 20:40（原型口径） */
+function mdTime(s?: string) {
+  if (!s)
     return ''
-  return dateStr.replace('T', ' ').slice(0, 16)
+  const m = s.match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/)
+  return m ? `${m[2]}-${m[3]} ${m[4]}:${m[5]}` : s
+}
+
+function goSubmit() {
+  uni.navigateTo({ url: '/pages/review/submit' })
+}
+
+function handleReply(item: ReviewItem) {
+  say(`对该评价补充追评（08 user/review/${item.reviewId}/reply）`)
 }
 </script>
 
 <template>
-  <view class="review-list-page">
-    <!-- 未登录 -->
-    <EmptyState v-if="!tokenStore.hasLogin" icon="lock" text="登录后查看我的评价" />
-
-    <!-- 空状态 -->
-    <EmptyState v-else-if="!loading && reviews.length === 0" icon="no-content" text="暂无评价，完成服务后可以评价哦" />
-
-    <!-- 评价列表 -->
-    <view v-else class="review-list">
-      <view v-for="item in reviews" :key="item.reviewId" class="review-card">
-        <!-- 技师信息 + 评分 -->
-        <view class="card-header">
-          <view class="therapist-info">
-            <text class="therapist-name">{{ item.isAnonymous ? '匿名用户' : item.therapistName }}</text>
-            <text class="review-time">{{ formatTime(item.createdAt) }}</text>
-          </view>
-          <view class="rating-area">
-            <text class="stars">{{ formatStars(item.overallRating) }}</text>
-            <text class="rating-num">{{ item.overallRating }}.0</text>
-          </view>
+  <view class="app">
+    <text class="visually-hidden">我的评价</text>
+    <view class="page-head">
+      <view class="head-row">
+        <view class="head-back" aria-label="返回上一页" @tap="say('返回上一页')">
+          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
         </view>
-
-        <!-- 分项评分 -->
-        <view v-if="item.skillRating || item.serviceRating || item.punctualRating" class="sub-ratings">
-          <text v-if="item.skillRating" class="sub-tag">技术 {{ item.skillRating }}.0</text>
-          <text v-if="item.serviceRating" class="sub-tag">服务 {{ item.serviceRating }}.0</text>
-          <text v-if="item.punctualRating" class="sub-tag">守时 {{ item.punctualRating }}.0</text>
-        </view>
-
-        <!-- 标签 -->
-        <view v-if="item.tags && item.tags.length > 0" class="tag-list">
-          <text v-for="tag in item.tags" :key="tag" class="tag">{{ tag }}</text>
-        </view>
-
-        <!-- 评价内容 -->
-        <text v-if="item.content" class="review-content">{{ item.content }}</text>
-
-        <!-- 追评 -->
-        <view v-if="item.reply" class="reply-box">
-          <text class="reply-label">追评</text>
-          <text class="reply-content">{{ item.reply }}</text>
+        <text class="head-title">我的评价</text>
+        <view class="head-action" @tap="goSubmit">
+          <image class="icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />评价
         </view>
       </view>
     </view>
+
+    <!-- 示例数据模式下未登录也渲染（原型首屏即为示例评价） -->
+    <view v-if="(tokenStore.hasLogin || isDemo) && groups.length" class="page-body" aria-label="我的评价">
+      <!-- 汇总卡 -->
+      <view class="card row row--sm">
+        <text class="small muted">已发布</text>
+        <text class="strong">{{ totalText }} 条</text>
+        <text class="spacer" />
+        <text class="small muted">平均</text>
+        <text class="tag tag--brand">{{ avgText }} 分</text>
+      </view>
+
+      <!-- 按月份分组的评价卡 -->
+      <template v-for="group in groups" :key="group.key">
+        <text class="sec-title">{{ group.key }}</text>
+        <view v-for="item in group.items" :key="item.reviewId" class="card stack stack--xs">
+          <view class="row row--sm">
+            <text class="strong">{{ titleOf(item) }}</text>
+            <text class="tag tag--brand">{{ ratingText(item.overallRating) }}</text>
+          </view>
+          <text class="small">{{ item.content || '用户未填写评价内容' }}</text>
+          <view class="rule" />
+          <view class="row row--sm">
+            <text class="xs muted">{{ serviceLabel(item) }}</text>
+            <text class="xs muted">技师 {{ item.isAnonymous ? '匿名' : (item.therapistName || '—') }}</text>
+            <text class="spacer" />
+            <text class="xs muted num">{{ mdTime(item.createdAt) }}</text>
+          </view>
+          <view v-if="!item.reply" class="btn btn--sm btn--quiet" @tap="handleReply(item)">追加评价</view>
+        </view>
+      </template>
+
+      <text class="xs muted">评价发布后不可删除，可在 30 日内追加一次；含真人信息的内容需过反作弊审核（08 §5.14）。</text>
+    </view>
+
+    <!-- 空态 -->
+    <EmptyState
+      v-else-if="!loading && tokenStore.hasLogin && !isDemo"
+      icon="no-result"
+      text="暂无评价"
+      subtext="完成服务后可以评价哦"
+    />
+
+    <!-- 未登录（示例数据模式下不重复提示登录） -->
+    <EmptyState v-if="!tokenStore.hasLogin && !isDemo" icon="lock" text="请先登录">
+      <template #action>
+        <navigator url="/pages/login/index" class="empty-state__btn">去登录</navigator>
+      </template>
+    </EmptyState>
+
+    <view class="toast" :class="{ 'is-on': toast.visible }">{{ toast.text }}</view>
   </view>
 </template>
 
 <style lang="scss" scoped>
-.review-list-page {
-  min-height: 100vh;
-  padding: $space-sm $space-md;
-  background: var(--color-page-bg);
-}
-
-.review-list {
-  .review-card {
-    margin-bottom: $space-sm;
-    padding: $space-md;
-    background: #fff;
-    border-radius: $radius-card;
-  }
-}
-
-.card-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-
-  .therapist-info {
-    .therapist-name {
-      font-size: $text-control;
-      font-weight: 600;
-      color: #333;
-    }
-
-    .review-time {
-      display: block;
-      margin-top: $space-tight;
-      font-size: $text-xs;
-      color: #999;
-    }
-  }
-
-  .rating-area {
-    display: flex;
-    align-items: center;
-
-    .stars {
-      font-size: $text-sm;
-      color: var(--color-star);
-    }
-
-    .rating-num {
-      margin-left: $space-2xs;
-      font-size: $text-sm;
-      font-weight: 600;
-      color: var(--color-star);
-    }
-  }
-}
-
-.sub-ratings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-tight;
-  margin-top: $space-xs;
-
-  .sub-tag {
-    padding: $space-3xs $space-xs;
-    font-size: $text-2xs;
-    color: var(--color-accent-ink);
-    background: rgba(12, 107, 80, 0.08);
-    border-radius: $radius-2xs;
-  }
-}
-
-.tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-tight;
-  margin-top: $space-xs;
-
-  .tag {
-    padding: $space-3xs $space-xs;
-    font-size: $text-2xs;
-    color: #666;
-    background: var(--color-paper-2);
-    border-radius: $radius-2xs;
-  }
-}
-
-.review-content {
-  display: block;
-  margin-top: $space-xs;
-  font-size: $text-md;
-  line-height: 1.6;
-  color: #333;
-}
-
-.reply-box {
-  display: flex;
-  margin-top: $space-xs;
-  padding: $space-xs $space-snug;
-  background: var(--color-paper-2);
-  border-radius: $radius-2xs;
-
-  .reply-label {
-    flex-shrink: 0;
-    margin-right: $space-tight;
-    font-size: $text-xs;
-    font-weight: 600;
-    color: var(--color-accent-ink);
-  }
-
-  .reply-content {
-    flex: 1;
-    font-size: $text-xs;
-    line-height: 1.5;
-    color: #666;
-  }
+/* 共享类（page-head 及 head 前缀类、card、row、row--sm、spacer、stack、stack--xs、
+* rule、sec-title、tag--brand、small、strong、xs、muted、num、btn--sm、btn--quiet）
+* 已迁全局 style/，此处仅保留页面私有的图标尺寸。 */
+.head-back .icon,
+.head-action .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 </style>

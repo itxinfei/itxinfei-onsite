@@ -1,370 +1,390 @@
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue'
-import { onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
-import {
-  getNotificationList,
-  getUnreadCount,
-  NOTIFICATION_TYPE_MAP,
-  readAllNotifications,
-} from '@/api/notification'
-import type { INotificationItem } from '@/api/notification'
-import { useTokenStore } from '@/stores/token'
-import EmptyState from '@/components/empty-state.vue'
+// 消息中心：1:1 复刻 docs/prototypes/c-message.html
+// 结构：浅绿页头（消息通知 + 清除未读 + 消息管理）+ 4 分类宫格 + 空态/分组列表 + toast
+// 数据：M1 先用原型示例数据（口径 14-初始化数据.sql id120-124 五类），后续版本接 08 接口
+import { computed, reactive, ref } from 'vue'
 
 defineOptions({ name: 'MessageList' })
 
 definePage({
   style: {
-    navigationBarTitleText: '消息中心',
-    enablePullDownRefresh: true,
+    // 原型是自定义页头（.page-head--tall），无原生导航栏
+    navigationStyle: 'custom',
   },
 })
 
-const tokenStore = useTokenStore()
+interface Msg {
+  id: string
+  type: 'order' | 'activity' | 'system' | 'ticket' | 'refund'
+  title: string
+  summary: string
+  time: string
+  group: '今天' | '昨天' | '更早'
+  unread: boolean
+}
 
-// ---- 类型筛选 Tab ----
-const tabs = [
-  { key: 0, label: '全部' },
-  { key: 1, label: '售后' },
-  { key: 2, label: '系统' },
-  { key: 3, label: '活动' },
-  { key: 4, label: '工单' },
-  { key: 5, label: '退款' },
+/** 四个分类入口（真机 message.png：订单服务/活动通知/系统通知/在线客服） */
+const CATS = [
+  { key: 'order', label: '订单服务', icon: '/static/proto/icons/msg-cat-order-accent.svg' },
+  { key: 'activity', label: '活动通知', icon: '/static/proto/icons/msg-cat-activity-accent.svg' },
+  { key: 'system', label: '系统通知', icon: '/static/proto/icons/msg-cat-system-accent.svg' },
+  { key: 'service', label: '在线客服', icon: '/static/proto/icons/msg-cat-service-accent.svg' },
 ] as const
 
-const activeType = ref<number>(0)
+type CatKey = (typeof CATS)[number]['key']
 
-// ---- 数据 ----
-const loading = ref(false)
-const notifications = ref<INotificationItem[]>([])
-const pageNum = ref(1)
-const pageSize = 10
-const hasMore = ref(true)
-const unreadTotal = ref(0)
-
-async function loadData(reset = false) {
-  if (!tokenStore.hasLogin) return
-  if (loading.value) return
-  loading.value = true
-  try {
-    if (reset) {
-      pageNum.value = 1
-      notifications.value = []
-      hasMore.value = true
-    }
-    const res = await getNotificationList({
-      type: activeType.value || undefined,
-      pageNum: pageNum.value,
-      pageSize,
-    })
-    const list = res.records || []
-    if (reset) {
-      notifications.value = list
-    }
-    else {
-      notifications.value.push(...list)
-    }
-    hasMore.value = notifications.value.length < res.total
-    if (hasMore.value) pageNum.value++
-    // 刷新未读数
-    refreshUnread()
-  }
-  catch (err) {
-    console.error('加载消息列表失败', err)
-  }
-  finally {
-    loading.value = false
-  }
+/** 订单服务含交易/售后三类（order/ticket/refund），保留 09 §6.2.7 五类数据口径 */
+const CAT_TYPES: Record<CatKey, Msg['type'][]> = {
+  order: ['order', 'ticket', 'refund'],
+  activity: ['activity'],
+  system: ['system'],
+  service: [],
 }
 
-async function refreshUnread() {
-  if (!tokenStore.hasLogin) return
-  try {
-    const res = await getUnreadCount()
-    unreadTotal.value = res.total
-  }
-  catch {
-    // 静默
-  }
+const TYPE_ICON: Record<Msg['type'], string> = {
+  order: '/static/proto/icons/msg-type-order.svg',
+  activity: '/static/proto/icons/msg-type-activity.svg',
+  system: '/static/proto/icons/msg-type-system.svg',
+  ticket: '/static/proto/icons/msg-type-ticket.svg',
+  refund: '/static/proto/icons/msg-type-refund.svg',
 }
 
-function switchTab(key: number) {
-  activeType.value = key
-  loadData(true)
+/** 图标底色语义类（原型 .msg-card__icon--*） */
+const TYPE_COLOR: Record<Msg['type'], string> = {
+  order: 'green',
+  activity: 'orange',
+  system: 'teal',
+  ticket: 'blue',
+  refund: 'alert',
 }
 
-async function handleReadAll() {
-  if (!unreadTotal.value) {
-    uni.showToast({ title: '暂无未读消息', icon: 'none' })
+const GROUP_ORDER = ['今天', '昨天', '更早'] as const
+
+/** 示例消息（口径 14-初始化数据.sql id120-124） */
+const messages = reactive<Msg[]>([
+  { id: 'o1', type: 'order', title: '服务完成，待您验收', summary: '技师已完成服务，请在 24h 内确认验收（G9 双确认）', time: '今天 16:12', group: '今天', unread: true },
+  { id: 'o2', type: 'order', title: '技师已接单', summary: '技师张小芳已接单，预计 19:40 到达', time: '今天 14:05', group: '今天', unread: false },
+  { id: 'a1', type: 'activity', title: '新人礼包已到账', summary: '¥40 现金券可使用，请在有效期内使用', time: '今天 10:20', group: '今天', unread: true },
+  { id: 'a2', type: 'activity', title: '节假日大促', summary: '劳动节大促，全场推拿 8 折起', time: '昨天 09:12', group: '昨天', unread: false },
+  { id: 's1', type: 'system', title: '实名认证通过', summary: '实名认证成功，您可进行下单了', time: '今天 09:30', group: '今天', unread: false },
+  { id: 's2', type: 'system', title: '账号安全变更提醒', summary: '您的账号安全设置已变更，如非本人操作请立即联系客服', time: '昨天 20:46', group: '昨天', unread: true },
+  { id: 't1', type: 'ticket', title: '工单已受理', summary: '您的工单 TK-01 已受理，正在取证处理', time: '今天 15:40', group: '今天', unread: true },
+  { id: 't2', type: 'ticket', title: '工单进度更新', summary: '您的投诉工单已推进至取证阶段', time: '昨天 16:20', group: '昨天', unread: false },
+  { id: 'r1', type: 'refund', title: '退款已到账', summary: '订单 XF26…018 退款 ¥168 已原路返回，请查收', time: '昨天 11:05', group: '昨天', unread: true },
+  { id: 'r2', type: 'refund', title: '退款申请已提交', summary: '您的退款申请已提交，预计 2 小时内完成审核', time: '3 天前', group: '更早', unread: false },
+])
+
+/** null = 未选中任何分类 → 真机空态「暂无消息」 */
+const activeCat = ref<CatKey | null>(null)
+
+const isEmpty = computed(() => {
+  if (!activeCat.value) return true
+  return !messages.some(m => CAT_TYPES[activeCat.value!].includes(m.type))
+})
+
+const emptyText = computed(() => {
+  if (!activeCat.value) return '暂无消息'
+  const cat = CATS.find(c => c.key === activeCat.value)
+  return `暂无${cat?.label ?? ''}消息`
+})
+
+const groups = computed(() => {
+  if (!activeCat.value || isEmpty.value) return []
+  const types = CAT_TYPES[activeCat.value]
+  const items = messages.filter(m => types.includes(m.type))
+  return GROUP_ORDER
+    .map(label => ({ label, items: items.filter(m => m.group === label) }))
+    .filter(g => g.items.length > 0)
+})
+
+const toast = reactive({ text: '', visible: false })
+let toastTimer: ReturnType<typeof setTimeout> | undefined
+
+function say(text: string) {
+  toast.text = text
+  toast.visible = true
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    toast.visible = false
+  }, 1900)
+}
+
+/** 分类宫格：再次点击取消选中 → 回到真机空态；在线客服为后续版本入口 */
+function handleCat(key: CatKey) {
+  if (key === 'service') {
+    say('在线客服在后续版本开放')
     return
   }
-  try {
-    await readAllNotifications()
-    uni.showToast({ title: '全部已读', icon: 'success' })
-    loadData(true)
-  }
-  catch (err) {
-    console.error('全部已读失败', err)
-  }
+  activeCat.value = activeCat.value === key ? null : key
 }
 
-function handleTapNotification(item: INotificationItem) {
-  if (item.link) {
-    uni.navigateTo({
-      url: item.link,
-      fail: () => {
-        uni.switchTab({ url: item.link!, fail: () => {} })
-      },
-    })
+function handleCard(m: Msg) {
+  if (!m.unread) return
+  m.unread = false
+  say('已标记为已读')
+}
+
+/** 全部已读 */
+function handleClear() {
+  const n = messages.filter(m => m.unread).length
+  if (n === 0) {
+    say('暂无未读消息可清除')
+    return
   }
+  messages.forEach(m => {
+    m.unread = false
+  })
+  say(`已清除 ${n} 条未读消息`)
 }
 
-function typeLabel(type: number): string {
-  return NOTIFICATION_TYPE_MAP[type] || '通知'
+function handleManage() {
+  say('消息管理在后续版本开放')
 }
-
-function typeColor(type: number): string {
-  const map: Record<number, string> = {
-    1: 'var(--color-alert-cta)',
-    2: 'var(--color-icon-blue)',
-    3: 'var(--color-tag-purple)',
-    4: 'var(--color-accent-ink)',
-    5: 'var(--color-alert)',
-  }
-  return map[type] || '#999'
-}
-
-onMounted(() => {
-  loadData(true)
-})
-
-onPullDownRefresh(async () => {
-  await loadData(true)
-  uni.stopPullDownRefresh()
-})
-
-onReachBottom(() => {
-  if (hasMore.value) loadData()
-})
 </script>
 
 <template>
-  <view class="message-page">
-    <!-- 类型 Tab -->
-    <view class="tab-bar">
-      <view
-        v-for="tab in tabs"
-        :key="tab.key"
-        class="tab-item"
-        :class="{ 'tab-item--active': activeType === tab.key }"
-        @tap="switchTab(tab.key)"
-      >
-        <text class="tab-label">{{ tab.label }}</text>
-        <view v-if="activeType === tab.key" class="tab-indicator" />
-      </view>
-    </view>
-
-    <!-- 全部已读 -->
-    <view v-if="unreadTotal > 0" class="read-all-bar" @tap="handleReadAll">
-      <text class="unread-badge">{{ unreadTotal }} 条未读</text>
-      <text class="read-all-btn">全部已读 ›</text>
-    </view>
-
-    <!-- 消息列表 -->
-    <view v-if="notifications.length" class="message-list">
-      <view
-        v-for="item in notifications"
-        :key="item.id"
-        class="message-card"
-        :class="{ 'message-card--unread': item.isRead === 0 }"
-        @tap="handleTapNotification(item)"
-      >
-        <view class="card-left">
-          <view class="type-badge" :style="{ background: typeColor(item.type) }">
-            {{ typeLabel(item.type) }}
-          </view>
+  <view class="app app--column">
+    <!-- 浅绿页头：标题 + 清除未读 + 消息管理 -->
+    <header class="page-head page-head--tall">
+      <view class="head-row">
+        <text class="head-title">消息通知</text>
+        <view class="head-clear head-action" @click="handleClear">
+          <image class="icon" src="/static/proto/icons/msg-clear-ink2.svg" mode="aspectFit" />
+          <text class="head-action__text">清除未读</text>
         </view>
-        <view class="card-content">
-          <view class="card-header">
-            <text class="msg-title">{{ item.title }}</text>
-            <view v-if="item.isRead === 0" class="unread-dot" />
-          </view>
-          <text class="msg-body">{{ item.body }}</text>
-          <text class="msg-time">{{ item.createdAt }}</text>
+        <view class="head-manage head-icon" @click="handleManage">
+          <image class="icon" src="/static/proto/icons/msg-manage-ink.svg" mode="aspectFit" />
+          <text class="head-manage__text">消息管理</text>
         </view>
       </view>
-      <!-- 加载更多 -->
-      <view v-if="loading" class="load-more">
-        <text class="load-text">加载中...</text>
-      </view>
-      <view v-else-if="!hasMore" class="load-more">
-        <text class="load-text">没有更多了</text>
+    </header>
+
+    <!-- 分类入口宫格 -->
+    <view class="msg-cat-panel">
+      <view class="quick-grid">
+        <view
+          v-for="c in CATS"
+          :key="c.key"
+          class="cat"
+          :class="[`cat--${c.key}`, { 'cat--on': activeCat === c.key }]"
+          @click="handleCat(c.key)"
+        >
+          <view class="cat__disc">
+            <image class="cat__icon" :src="c.icon" mode="aspectFit" />
+          </view>
+          <text class="cat__label">{{ c.label }}</text>
+        </view>
       </view>
     </view>
 
-    <!-- 空状态 -->
-    <EmptyState
-      v-else-if="!loading"
-      icon="no-message"
-      text="暂无消息"
-      subtext="订单通知、活动消息将显示在这里"
-    />
+    <!-- 主体：默认空态；点分类后展示分组消息列表 -->
+    <view class="msg-area" :class="{ 'is-empty': isEmpty }">
+      <view v-if="!isEmpty" class="msg-list">
+        <template v-for="g in groups" :key="g.label">
+          <text class="msg-group__label">{{ g.label }}</text>
+          <view
+            v-for="m in g.items"
+            :key="m.id"
+            class="msg-card"
+            :class="{ 'is-read': !m.unread }"
+            @click="handleCard(m)"
+          >
+            <view class="msg-card__icon" :class="`msg-card__icon--${TYPE_COLOR[m.type]}`">
+              <image class="msg-card__icon-img" :src="TYPE_ICON[m.type]" mode="aspectFit" />
+            </view>
+            <view class="msg-card__body">
+              <text class="msg-card__title">{{ m.title }}</text>
+              <text class="msg-card__summary">{{ m.summary }}</text>
+              <text class="msg-card__time">{{ m.time }}</text>
+            </view>
+            <view v-if="m.unread" class="msg-card__dot" />
+          </view>
+        </template>
+        <text class="msg-end">没有更多了</text>
+      </view>
 
-    <!-- 未登录 -->
-    <EmptyState v-if="!tokenStore.hasLogin" icon="lock" text="请先登录">
-      <template #action>
-        <navigator url="/pages/login/index" class="empty-state__btn">去登录</navigator>
-      </template>
-    </EmptyState>
+      <view v-else class="empty-state">
+        <image class="icon" src="/static/proto/icons/msg-empty-rule.svg" mode="aspectFit" />
+        <text class="empty-state__text">{{ emptyText }}</text>
+      </view>
+    </view>
+
+    <!-- 轻提示 -->
+    <view v-if="toast.visible" class="toast is-on">{{ toast.text }}</view>
   </view>
 </template>
 
-<style lang="scss" scoped>
-.message-page {
-  min-height: 100vh;
-  background: var(--color-page-bg);
+<style scoped lang="scss">
+/* 口径：docs/prototypes/c-message.html <style>（.msg-cat-panel / .cat / .msg-area / .msg-* / .empty-state 例外见全局） */
+
+/* 分类入口宫格面板（白底圆角卡 + 1 行 4 列） */
+.msg-cat-panel {
+  padding: var(--space-md) var(--space-sm);
+  margin: 0 var(--page-gutter);
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
-.tab-bar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
+/* 分类项 */
+.cat {
   display: flex;
-  background: #fff;
-  border-bottom: 1rpx solid var(--color-rule);
-
-  .tab-item {
-    position: relative;
-    flex: 1;
-    padding: $space-sm 0;
-    text-align: center;
-
-    .tab-label {
-      font-size: $text-sm;
-      color: #666;
-    }
-
-    &--active .tab-label {
-      font-weight: 600;
-      color: var(--color-accent-ink);
-    }
-
-    .tab-indicator {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      width: 40rpx;
-      height: 6rpx;
-      background: var(--color-accent-ink);
-      border-radius: $radius-2xs;
-      transform: translateX(-50%);
-    }
-  }
-}
-
-.read-all-bar {
-  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  margin: $space-sm $space-md 0;
-  padding: $space-snug $space-md;
-  background: #fff;
-  border-radius: $radius-xs;
-
-  .unread-badge {
-    font-size: $text-sm;
-    color: var(--color-alert-cta);
-  }
-
-  .read-all-btn {
-    font-size: $text-sm;
-    color: var(--color-accent-ink);
-  }
+  gap: var(--space-sm);
+  padding: 0;
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--color-ink);
 }
 
-.message-list {
-  padding: $space-sm $space-md;
+.cat__disc {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  /* 四宫格统一翠绿体系（§1.4.7）；圆底用既有底色令牌做柔和径向晕 */
+  background: radial-gradient(circle, var(--color-icon-green-bg) 52%, transparent 78%);
+  color: var(--color-accent);
 }
 
-.message-card {
+.cat--on .cat__disc {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.cat__icon {
+  width: 26px;
+  height: 26px;
+}
+
+/* 主体 */
+.msg-area {
   display: flex;
-  margin-bottom: $space-snug;
-  padding: $space-sm $space-md;
-  background: #fff;
-  border-radius: $radius-card;
-
-  &--unread {
-    border-left: 6rpx solid var(--color-accent-ink);
-  }
-
-  .card-left {
-    flex-shrink: 0;
-    margin-right: $space-snug;
-
-    .type-badge {
-      padding: $space-2xs $space-xs;
-      font-size: $text-2xs;
-      color: #fff;
-      border-radius: $radius-2xs;
-    }
-  }
-
-  .card-content {
-    flex: 1;
-    min-width: 0;
-
-    .card-header {
-      display: flex;
-      align-items: center;
-
-      .msg-title {
-        flex: 1;
-        overflow: hidden;
-        font-size: $text-md;
-        font-weight: 600;
-        color: var(--color-ink);
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .unread-dot {
-        flex-shrink: 0;
-        width: 16rpx;
-        height: 16rpx;
-        margin-left: $space-tight;
-        background: var(--color-alert);
-        border-radius: 50%;
-      }
-    }
-
-    .msg-body {
-      display: -webkit-box;
-      overflow: hidden;
-      margin-top: $space-tight;
-      font-size: $text-sm;
-      color: #666;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-    }
-
-    .msg-time {
-      display: block;
-      margin-top: $space-tight;
-      font-size: $text-2xs;
-      color: #bbb;
-    }
-  }
+  flex: 1;
+  flex-direction: column;
+  margin: var(--space-md) var(--page-gutter) 0;
 }
 
-.load-more {
-  padding: $space-sm 0;
+.msg-area.is-empty {
+  display: grid;
+  place-items: center;
+  padding-bottom: var(--space-3xl);
+}
+
+.msg-list {
+  padding: var(--space-sm) var(--space-md) 0;
+  overflow: hidden;
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.msg-group__label {
+  display: block;
+  padding: var(--space-sm) var(--space-xs) var(--space-2xs);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.msg-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-md) var(--space-sm) var(--space-md) var(--space-xs);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.msg-card:last-child {
+  border-bottom: 0;
+}
+
+.msg-card__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.msg-card__icon-img {
+  width: 21px;
+  height: 21px;
+}
+
+.msg-card__icon--green,
+.msg-card__icon--orange,
+.msg-card__icon--teal,
+.msg-card__icon--blue {
+  background: var(--color-icon-green-bg);
+}
+
+.msg-card__icon--alert {
+  background: var(--color-alert-soft);
+}
+
+.msg-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.msg-card__title {
+  display: block;
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink-deep);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-card.is-read .msg-card__title {
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.msg-card__summary {
+  display: -webkit-box;
+  margin-top: var(--space-3xs);
+  overflow: hidden;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--color-muted);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.msg-card__time {
+  display: block;
+  margin-top: var(--space-2xs);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.msg-card__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: var(--space-xs);
+  border-radius: 50%;
+  background: var(--color-alert);
+}
+
+.msg-end {
+  display: block;
+  padding: var(--space-md) 0;
   text-align: center;
-
-  .load-text {
-    font-size: $text-xs;
-    color: #999;
-  }
+  font-size: var(--text-xs);
+  color: var(--color-muted);
 }
 
-/* 空态样式已上移共享组件 @/components/empty-state.vue（P0 共享组件层） */
+/* 空态文案（图标 72×72 走全局 .empty-state .icon） */
+.empty-state__text {
+  font-size: var(--text-md);
+}
 </style>

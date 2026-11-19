@@ -1,10 +1,8 @@
 <script lang="ts" setup>
-import type { IAnnouncement, IBanner, ICategoryNode, ICity, IRecommendTherapist, IReviewFeedItem } from '@/api/types/home'
-import type { IPageResult } from '@/api/types/common'
-import { onLoad, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import { getBanners, getCategories, getCities, getRecommend, getReviewFeed } from '@/api/home'
-import { formatPrice } from '@/utils'
+import type { IBanner, ICategoryNode, ICity, IRecommendTherapist, IReviewFeedItem } from '@/api/types/home'
 
 defineOptions({ name: 'Home' })
 
@@ -17,786 +15,1436 @@ definePage({
   },
 })
 
-// ============ 状态 ============
+/* ============================================================
+ * 心飞到家 · C 端首页
+ * 1:1 复刻 docs/prototypes/c-home.html（结构 / 文案 / 样式 / 素材）
+ * 单位保持原型 px（H5 端 1:1）；静态值为降级兜底，优先由 08 接口承载
+ * ============================================================ */
+
+/* ============ API 数据层（08 §2.2，降级：后端不可用时保持原型静态值） ============ */
 const banners = ref<IBanner[]>([])
 const categories = ref<ICategoryNode[]>([])
-const city = ref<ICity | null>(null)
+const cities = ref<ICity[]>([])
 const recommendTherapists = ref<IRecommendTherapist[]>([])
 const reviewList = ref<IReviewFeedItem[]>([])
-const reviewPage = ref(1)
-const reviewTotal = ref(0)
-const reviewLoading = ref(false)
-const hasMoreReviews = computed(() => reviewList.value.length < reviewTotal.value)
 
-// 时段选择（36 §1b：现在 / 30 分钟 / 今晚）
-const timeSlots = [
-  { key: 'now', label: '现在' },
-  { key: '30min', label: '30 分钟' },
-  { key: 'tonight', label: '今晚' },
-]
-const activeSlot = ref('now')
+const cityName = computed(() => cities.value[0]?.cityName || '武汉')
 
-// 搜索框 placeholder 轮播
-const searchPlaceholders = ['搜索技师、项目、位置', '搜索肩颈推拿', '搜索附近技师']
-const searchPlaceholderIndex = ref(0)
-let placeholderTimer: ReturnType<typeof setInterval> | null = null
-
-// ============ 数据加载 ============
 async function loadHomeData() {
-  const tasks = [
-    loadBanners(),
-    loadCategories(),
-    loadCity(),
-    loadRecommend(),
+  const tasks: Promise<unknown>[] = [
+    getBanners().then(res => { banners.value = res }).catch(() => {}),
+    getCategories().then(res => { categories.value = res }).catch(() => {}),
+    getCities().then(res => { cities.value = res }).catch(() => {}),
+    getRecommend().then(res => { recommendTherapists.value = res.therapists }).catch(() => {}),
   ]
   await Promise.allSettled(tasks)
-  // 评价流依赖 cityId
-  if (city.value) {
-    reviewPage.value = 1
-    reviewList.value = []
-    await loadReviews()
+  // 评价流依赖城市 ID（08 §2.2 review-feed?cityId=）
+  const cityId = cities.value[0]?.cityId
+  if (cityId) {
+    getReviewFeed(cityId).then(res => { reviewList.value = res.list }).catch(() => {})
   }
 }
 
-async function loadBanners() {
-  try {
-    banners.value = await getBanners()
-  }
-  catch (e) {
-    console.error('Banner 加载失败:', e)
-  }
+interface IDeal {
+  name: string
+  tag: string
+  count: string
+  tagline: string
+  price: string
+  orig: string
+  dur: number
+  durText: string
+  cover: string
+  avatar: string
 }
 
-async function loadCategories() {
-  try {
-    categories.value = await getCategories()
-  }
-  catch (e) {
-    console.error('类目加载失败:', e)
-  }
-}
+const coupons = ['40', '30', '20', '10']
 
-async function loadCity() {
-  try {
-    const cities = await getCities()
-    // M1 武汉单城，取第一个
-    city.value = cities[0] || null
-  }
-  catch (e) {
-    console.error('城市加载失败:', e)
-  }
-}
+const deals = ref<IDeal[]>([
+  { name: '法式SPA', tag: '保健', count: '超341w人选择', tagline: '释放压力 舒缓疲劳', price: '498', orig: '598', dur: 120, durText: '120分钟', cover: '/static/proto/deals/deal-shoulder.jpg', avatar: '/static/proto/avatars/tech-senior.jpg' },
+  { name: '泰式SPA', tag: '保健', count: '超172w人选择', tagline: '缺乏运动 腰腿酸软', price: '398', orig: '498', dur: 120, durText: '120分钟', cover: '/static/proto/deals/deal-thai.jpg', avatar: '/static/proto/avatars/tech-senior.jpg' },
+  { name: '中式推拿', tag: '保健', count: '超390w人选择', tagline: '放松身心 缓解疲劳', price: '218', orig: '318', dur: 60, durText: '60分钟', cover: '/static/proto/deals/deal-tuina.jpg', avatar: '/static/proto/avatars/tech-senior.jpg' },
+  { name: '沉浸式头部减压', tag: '调理', count: '已售41w+单', tagline: '头疗 面部护理', price: '298', orig: '398', dur: 80, durText: '80分钟', cover: '/static/proto/deals/deal-head.jpg', avatar: '/static/proto/avatars/tech-senior.jpg' },
+  { name: '脊柱舒压', tag: '调理', count: '已售177w+单', tagline: '减轻脊椎压力', price: '218', orig: '318', dur: 60, durText: '60分钟', cover: '/static/proto/deals/deal-spine.jpg', avatar: '/static/proto/avatars/tech-senior.jpg' },
+])
 
-async function loadRecommend() {
-  try {
-    const res = await getRecommend(city.value?.cityId)
-    recommendTherapists.value = res.therapists || []
-  }
-  catch (e) {
-    console.error('推荐技师加载失败:', e)
-  }
-}
+const kkItems = [
+  { name: '心飞骏卡', icon: '/static/proto/icons/kk-card-w.svg' },
+  { name: '商户入驻', icon: '/static/proto/icons/kk-merchant-w.svg' },
+  { name: '收藏商户', icon: '/static/proto/icons/kk-fav-w.svg' },
+  { name: '我浏览过', icon: '/static/proto/icons/kk-history-w.svg' },
+]
 
-async function loadReviews() {
-  if (!city.value || reviewLoading.value)
-    return
-  reviewLoading.value = true
-  try {
-    const res: IPageResult<IReviewFeedItem> = await getReviewFeed(city.value.cityId, reviewPage.value)
-    if (reviewPage.value === 1) {
-      reviewList.value = res.list || []
-    }
-    else {
-      reviewList.value.push(...(res.list || []))
-    }
-    reviewTotal.value = res.total || 0
-  }
-  catch (e) {
-    console.error('评价流加载失败:', e)
-  }
-  finally {
-    reviewLoading.value = false
-  }
-}
+const catPeople = [
+  { label: '保健', img: '/static/proto/avatars/tech-senior.jpg' },
+  { label: '调理', img: '/static/proto/avatars/tech-care.jpg' },
+]
 
-// ============ 生命周期 ============
-onLoad(() => {
-  loadHomeData()
-  // 搜索框 placeholder 轮播（36 §2.1）
-  placeholderTimer = setInterval(() => {
-    searchPlaceholderIndex.value = (searchPlaceholderIndex.value + 1) % searchPlaceholders.length
-  }, 3000)
-})
-
-onReachBottom(() => {
-  if (hasMoreReviews.value && !reviewLoading.value) {
-    reviewPage.value++
-    loadReviews()
-  }
-})
-
-onPullDownRefresh(async () => {
-  await loadHomeData()
-  uni.stopPullDownRefresh()
-})
-
-// ============ 交互 ============
-function handleSearchTap() {
-  // M1：跳转技师列表页（搜索态）
+/* ============ 交互（M1 占位） ============ */
+function handleSearch() {
   uni.navigateTo({ url: '/pages/therapist/list' })
 }
-
-function handleCityTap() {
-  // 36 §2.1：M1 点击 toast「武汉单城运营中」
+function handleCity() {
   uni.showToast({ title: '武汉单城运营中', icon: 'none' })
 }
-
-function handleNotificationTap() {
+function handleNotify() {
   uni.switchTab({ url: '/pages/message/list' })
 }
-
-function handleOrderTap() {
+function handleOrder() {
   uni.switchTab({ url: '/pages/order/list' })
 }
-
-function handleSlotTap(key: string) {
-  activeSlot.value = key
+function handleKk() {
+  uni.showToast({ title: '功能即将上线', icon: 'none' })
 }
-
-function handleBookNow() {
-  // 36 §1b：主 CTA「就近安排技师」→ 技师列表按距离排序
-  uni.navigateTo({ url: '/pages/therapist/list?sort=distance' })
-}
-
-function handleBannerTap(banner: IBanner) {
-  if (banner.linkUrl) {
-    uni.navigateTo({ url: banner.linkUrl })
-  }
-}
-
-function handleCategoryTap(cat: ICategoryNode) {
-  // 36 §2.3：金刚区点击 → 技师列表页（M1 tag 仅前端消费，不进请求）
-  uni.navigateTo({ url: `/pages/therapist/list?categoryId=${cat.id}` })
-}
-
-function handleCouponTap() {
-  // 36 §2.3：M1 置灰 toast
-  uni.showToast({ title: '卡券功能即将上线', icon: 'none' })
-}
-
-function handleTherapistTap(t: IRecommendTherapist) {
-  uni.navigateTo({ url: `/pages/therapist/detail?id=${t.id}` })
-}
-
-function handleViewAllTherapists() {
+function handleCatMore() {
   uni.navigateTo({ url: '/pages/therapist/list' })
 }
+function handlePublic() {
+  uni.showToast({ title: '心飞公益即将上线', icon: 'none' })
+}
+function handleCoupon() {
+  uni.showToast({ title: '优惠券在后续版本开放，一期先看首页', icon: 'none' })
+}
 
-const searchPlaceholder = computed(() => searchPlaceholders[searchPlaceholderIndex.value])
+/* ============ 预约弹层（复刻原型 sheet） ============ */
+const sheetOpen = ref(false)
+const sheetDone = ref(false)
+const durOptions = [60, 90, 120]
+const timeSlots = ['19:40', '20:10', '21:30', '22:00', '22:40', '明天 09:00']
+const disabledSlots = new Set(['22:40'])
+const address = '家里 · 黄冈 西湖桥路 12 号'
 
-// 金刚区：API 类目（最多 5 个）+ 卡券占位（36 §2.3 M1 置灰）
-const kingkongSlots = computed(() => {
-  const cats = categories.value.slice(0, 5).map(c => ({ ...c, isCoupon: false }))
-  while (cats.length < 5) {
-    cats.push({ id: `placeholder-${cats.length}`, name: '敬请期待', icon: '', sortOrder: 0, children: [], isCoupon: false })
-  }
-  cats.push({ id: 'coupon', name: '我的卡券', icon: '', sortOrder: 99, children: [], isCoupon: true })
-  return cats
+const current = ref<IDeal>(deals.value[0])
+const selectedDur = ref(60)
+const selectedTime = ref('19:40')
+
+function openSheet(deal: IDeal) {
+  current.value = deal
+  selectedDur.value = deal.dur
+  selectedTime.value = '19:40'
+  sheetDone.value = false
+  sheetOpen.value = true
+}
+function closeSheet() {
+  sheetOpen.value = false
+  sheetDone.value = false
+}
+function sum() {
+  const base = Number(current.value.price)
+  const extra = selectedDur.value === 60 ? 0 : (selectedDur.value === 90 ? 60 : 118)
+  return Math.round(base + extra)
+}
+function confirmBook() {
+  sheetDone.value = true
+}
+function pickTime(t: string) {
+  if (disabledSlots.has(t))
+    return
+  selectedTime.value = t
+}
+
+onLoad(() => {
+  loadHomeData()
 })
-
-// icon 是否为可渲染的完整 URL（后端返回文件名如 icon-zhong.png 时走 emoji 兜底）
-function isIconUrl(icon: string): boolean {
-  return !!icon && (icon.startsWith('http') || icon.startsWith('/'))
-}
-
-// 技师头像兜底
-function avatarUrl(avatar: string | null | undefined): string {
-  return avatar || '/static/images/default-avatar.png'
-}
 </script>
 
 <template>
-  <view class="home-page">
-    <!-- §1 顶部 3 秒区 -->
-    <view class="header">
-      <view class="header-top">
-        <view class="city-tag" @tap="handleCityTap">
-          <text>{{ city?.cityName || '武汉' }}</text>
-          <text class="city-arrow">▾</text>
+  <view class="app">
+    <!-- 通栏绿头：品牌 + 背书 + 剪影 + 功能金刚 -->
+    <header class="hero">
+      <view class="top__bar hero__aux">
+        <view class="city" @tap="handleCity">
+          <text>{{ cityName }}</text>
+          <image class="icon" src="/static/proto/icons/i-06.svg" mode="aspectFit" />
         </view>
-        <view class="header-actions">
-          <view class="action-icon" @tap="handleNotificationTap">
-            <text class="icon-text">🔔</text>
+        <view class="brand">
+          <image class="brand__logo" src="/static/proto/logo/图形标-白负形.png" mode="aspectFit" />
+          <text class="wordmark">心飞到家</text>
+        </view>
+        <view class="top__actions">
+          <view class="icon-btn" @tap="handleNotify">
+            <image class="icon" src="/static/proto/icons/bell.svg" mode="aspectFit" />
+            <text class="badge">3</text>
           </view>
-          <view class="action-icon" @tap="handleOrderTap">
-            <text class="icon-text">📋</text>
+          <view class="top__order is-live" @tap="handleOrder">
+            <image class="icon" src="/static/proto/icons/order-phone.svg" mode="aspectFit" />
+            <text>进行中</text>
           </view>
         </view>
       </view>
-      <view class="search-bar" @tap="handleSearchTap">
-        <text class="search-icon">🔎</text>
-        <text class="search-placeholder">{{ searchPlaceholder }}</text>
-      </view>
-    </view>
 
-    <!-- §1b 到达时段首屏 -->
-    <view class="hero-section">
-      <view class="hero-title">
-        现在下单，就近技师上门
+      <view class="search-entry hero__aux" @tap="handleSearch">
+        <image class="search-entry__icon" src="/static/proto/icons/search.svg" mode="aspectFit" />
+        <text class="search-entry__text">搜索技师、肩颈推拿或商圈</text>
+        <view class="search-entry__near">
+          <image class="icon" src="/static/proto/icons/i-65.svg" mode="aspectFit" />
+          <text>附近</text>
+        </view>
       </view>
-      <view class="hero-subtitle">
-        认证技师 · 轨迹全程可见 · 订单含保险
+
+      <view class="hero__intro">
+        <image class="hero__city" src="/static/proto/icons/city-skyline.svg" mode="aspectFit" />
+        <view class="hero__spokes">
+          <view class="avatar">
+            <image src="/static/proto/avatars/spokesperson.png" mode="aspectFit" />
+          </view>
+          <text class="spokes-text">漂亮姑娘·为自己代言</text>
+        </view>
+        <view class="hero__title">
+          <text class="h1">心飞到家</text>
+          <text class="slogan">专业推拿 · 就在心飞</text>
+        </view>
+        <view class="hero__proof">
+          <view class="proof-pill">
+            <text>已覆盖全城 </text>
+            <text class="b">30+</text>
+            <text> 服务片区</text>
+          </view>
+          <view class="proof-row">
+            <text>注册用户超 </text>
+            <text class="b">1.2 万人</text>
+          </view>
+          <view class="proof-row">
+            <text>认证技师 </text>
+            <text class="b">800+</text>
+            <text> 位</text>
+          </view>
+        </view>
       </view>
-      <view class="time-slots">
+
+      <view class="hero__kk">
         <view
-          v-for="slot in timeSlots"
-          :key="slot.key"
-          class="slot-btn"
-          :class="{ 'slot-btn--active': activeSlot === slot.key }"
-          :aria-pressed="activeSlot === slot.key"
-          @tap="handleSlotTap(slot.key)"
+          v-for="item in kkItems"
+          :key="item.name"
+          class="hkk hkk--soon"
+          @tap="handleKk"
         >
-          {{ slot.label }}
+          <image class="hkk__icon" :src="item.icon" mode="aspectFit" />
+          <text class="hkk__name">{{ item.name }}</text>
         </view>
       </view>
-      <view class="hero-cta" @tap="handleBookNow">
-        就近安排技师
+    </header>
+
+    <!-- 分类双栏：保健调理入口 + 心飞公益 -->
+    <view class="cat-grid">
+      <view class="cat-card cat-card--green" @tap="handleCatMore">
+        <view class="cat-card__head">
+          <text class="h2">保健调理</text>
+          <text class="cat-card__more">全部 ›</text>
+        </view>
+        <view class="cat-card__people">
+          <view v-for="p in catPeople" :key="p.label" class="cat-person">
+            <image :src="p.img" mode="aspectFill" />
+            <text class="i">{{ p.label }}</text>
+          </view>
+        </view>
       </view>
-      <view class="hero-note">
-        基于当前位置就近派单 · 夜间可约
+      <view class="cat-card cat-card--pink" @tap="handlePublic">
+        <view class="cat-card__head">
+          <text class="h2">心飞公益</text>
+        </view>
+        <view class="p">
+          <text>情系心飞</text>
+          <text>爱在行动</text>
+        </view>
+        <text class="cat-card__cta">前往查看 ›</text>
+        <image class="cat-card__img" src="/static/proto/public/public-girl-wide.jpg" mode="aspectFill" />
       </view>
     </view>
 
-    <!-- §2 主 Banner -->
-    <view v-if="banners.length" class="banner-section">
-      <swiper
-        class="banner-swiper"
-        :autoplay="true"
-        :interval="3000"
-        :circular="true"
-        :indicator-dots="banners.length > 1"
-        indicator-color="rgba(255,255,255,0.4)"
-        indicator-active-color="#fff"
-      >
-        <swiper-item v-for="banner in banners" :key="banner.id" @tap="handleBannerTap(banner)">
-          <image :src="banner.imageUrl" mode="aspectFill" class="banner-img" />
-        </swiper-item>
-      </swiper>
+    <!-- 新人专享大礼包 -->
+    <view class="gift">
+      <view class="gift__head">
+        <image class="gift__icon" src="/static/proto/icons/gift-icon.svg" mode="aspectFit" />
+        <view class="gift__title">
+          <text>新人专享 </text>
+          <text class="b">· 大礼包</text>
+        </view>
+        <text class="gift__more link-more link-more--warm" @tap="handleCoupon">更多优惠券 ›</text>
+      </view>
+      <view class="gift__coupons">
+        <view v-for="amount in coupons" :key="amount" class="coupon">
+          <view class="coupon__amount">
+            <text class="small">¥</text>
+            <text>{{ amount }}</text>
+          </view>
+          <text class="coupon__name">现金券</text>
+          <view class="coupon__use" @tap="handleCoupon">去使用</view>
+        </view>
+      </view>
     </view>
 
-    <!-- §3 服务金刚区 -->
-    <view class="kingkong-section">
-      <view class="kingkong-grid">
+    <!-- 推荐项目：全宽横卡列表 -->
+    <view class="section deal-section">
+      <view class="sec-head">
+        <text class="h2">推荐项目</text>
+      </view>
+      <view class="proj-list proj-list--bleed proj-list--flush">
         <view
-          v-for="slot in kingkongSlots"
-          :key="slot.id"
-          class="kingkong-item"
-          :class="{ 'kingkong-item--disabled': slot.isCoupon }"
-          @tap="slot.isCoupon ? handleCouponTap() : handleCategoryTap(slot)"
+          v-for="d in deals"
+          :key="d.name"
+          class="proj-row"
         >
-          <view class="kingkong-icon">
-            <image v-if="isIconUrl(slot.icon)" :src="slot.icon" mode="aspectFit" class="kk-icon-img" />
-            <text v-else class="kk-icon-emoji">{{ slot.isCoupon ? '🎫' : '🧘' }}</text>
+          <view class="proj-row__cover">
+            <image :src="d.cover" mode="aspectFill" />
           </view>
-          <text class="kingkong-name">{{ slot.name }}</text>
-          <text v-if="slot.isCoupon" class="kingkong-sub">即将上线</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- §4 速约技师区 -->
-    <view v-if="recommendTherapists.length" class="therapist-section">
-      <view class="section-header">
-        <text class="section-title">离你最近的技师</text>
-        <text class="section-more" @tap="handleViewAllTherapists">全部 ›</text>
-      </view>
-      <scroll-view scroll-x class="therapist-scroll" :show-scrollbar="false">
-        <view class="therapist-cards">
-          <view
-            v-for="t in recommendTherapists"
-            :key="t.id"
-            class="therapist-card"
-            @tap="handleTherapistTap(t)"
-          >
-            <image :src="avatarUrl(t.avatar)" mode="aspectFill" class="t-avatar" />
-            <text class="t-name">{{ t.name }}</text>
-            <view class="t-rating">
-              <text class="t-star">⭐</text>
-              <text class="t-score">{{ t.rating }}</text>
+          <view class="proj-row__body">
+            <view class="proj-row__top">
+              <text class="proj-row__name">{{ d.name }}</text>
+              <text class="tag tag--brand">{{ d.tag }}</text>
+              <text class="proj-row__count">{{ d.count }}</text>
             </view>
-            <view class="t-tags">
-              <text v-for="tag in t.tags.slice(0, 2)" :key="tag" class="t-tag">{{ tag }}</text>
-            </view>
-            <view class="t-book-btn">
-              立即预约
-            </view>
-          </view>
-        </view>
-      </scroll-view>
-    </view>
-
-    <!-- §7 评价瀑布流 -->
-    <view class="review-section">
-      <view class="section-header">
-        <text class="section-title">用户评价</text>
-      </view>
-      <view v-if="reviewList.length" class="review-list">
-        <view v-for="item in reviewList" :key="item.reviewId" class="review-card">
-          <view class="review-header">
-            <image :src="avatarUrl(item.avatar)" mode="aspectFill" class="r-avatar" />
-            <view class="r-info">
-              <text class="r-nickname">{{ item.nickname }}</text>
-              <view class="r-stars">
-                <text v-for="s in 5" :key="s" class="r-star" :class="{ 'r-star--filled': s <= item.star }">★</text>
+            <text class="proj-row__tagline">{{ d.tagline }}</text>
+            <view class="proj-row__foot">
+              <view class="proj-row__price">
+                <text class="b">¥{{ d.price }}</text>
+                <text class="s">¥{{ d.orig }}</text>
+                <text class="dur">{{ d.durText }}</text>
               </view>
+              <view class="btn btn--primary btn--sm" @tap="openSheet(d)">去预约</view>
             </view>
-            <text class="r-time">{{ item.time }}</text>
-          </view>
-          <text class="r-content">{{ item.content }}</text>
-          <view v-if="item.images.length" class="r-images">
-            <image
-              v-for="(img, idx) in item.images.slice(0, 3)"
-              :key="idx"
-              :src="img"
-              mode="aspectFill"
-              class="r-img"
-            />
-          </view>
-          <view class="r-service">
-            <text class="r-service-name">{{ item.service.name }}</text>
-            <text class="r-service-price">{{ formatPrice(item.service.price, true) }}</text>
           </view>
         </view>
       </view>
-      <view v-else-if="!reviewLoading" class="review-empty">
-        暂无评价
-      </view>
-      <view v-if="reviewLoading" class="review-loading">
-        加载中...
-      </view>
-      <view v-else-if="!hasMoreReviews && reviewList.length" class="review-end">
-        — 已加载全部 —
-      </view>
     </view>
 
-    <!-- 底部安全距离（TabBar 占位） -->
-    <view class="bottom-safe" />
+    <!-- 预约弹层（复刻原型 sheet） -->
+    <view v-if="sheetOpen" class="sheet-scrim" @tap="closeSheet" />
+    <view v-if="sheetOpen" class="sheet" :class="{ 'is-done': sheetDone }">
+      <view class="sheet__grab" />
+      <view class="sheet__head">
+        <view class="avatar">
+          <image :src="current.avatar" mode="aspectFill" />
+        </view>
+        <view class="sheet__who">
+          <text class="p">张小芳 · {{ current.name }}</text>
+          <text class="span">4.9 分 · 8 年经验 · 800 m · 可上门</text>
+        </view>
+        <view class="sheet__close" @tap="closeSheet">
+          <image src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" />
+        </view>
+      </view>
+      <view class="sheet__body">
+        <view class="sheet__field">
+          <view class="sheet__label">
+            <text>服务时长</text>
+          </view>
+          <view class="sheet__opts">
+            <view
+              v-for="d in durOptions"
+              :key="d"
+              class="sheet__opt"
+              :class="{ 'is-on': selectedDur === d }"
+              @tap="selectedDur = d"
+            >
+              <text>{{ d }} 分钟</text>
+            </view>
+          </view>
+        </view>
+        <view class="sheet__field">
+          <view class="sheet__label">
+            <text>上门时间 </text>
+            <text class="span">今天 11 月 14 日</text>
+          </view>
+          <view class="sheet__grid">
+            <view
+              v-for="t in timeSlots"
+              :key="t"
+              class="sheet__slot"
+              :class="{ 'is-on': selectedTime === t, 'is-disabled': disabledSlots.has(t) }"
+              @tap="pickTime(t)"
+            >
+              <text>{{ t }}</text>
+            </view>
+          </view>
+        </view>
+        <view class="sheet__field">
+          <view class="sheet__label">
+            <text>服务地址 </text>
+            <text class="span">下单后可修改</text>
+          </view>
+          <view class="sheet__opts">
+            <view class="sheet__opt is-on">
+              <text>{{ address }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="sheet__foot">
+        <view class="sheet__sum">
+          <text class="span">合计</text>
+          <text class="b">¥{{ sum() }}</text>
+        </view>
+        <view class="btn btn--primary" @tap="confirmBook">确认预约</view>
+      </view>
+      <view class="sheet__done">
+        <view class="sheet__tick">
+          <image src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" class="tick-icon" />
+        </view>
+        <text class="h3">预约已提交</text>
+        <view class="p">
+          <text>技师 </text>
+          <text class="b">张小芳</text>
+          <text> 已接单，{{ selectedTime }} 上门提供 </text>
+          <text class="b">{{ current.name }} {{ selectedDur }} 分钟</text>
+          <text> 合计 ¥{{ sum() }}，下单预付</text>
+        </view>
+        <view class="btn btn--primary" @tap="closeSheet">完成</view>
+      </view>
+    </view>
   </view>
 </template>
 
 <style lang="scss" scoped>
-.home-page {
-  min-height: 100vh;
-  background: var(--color-page-bg);
+/* ============================================================
+ * 1:1 复刻 docs/prototypes/c-home.html <style> + app.css 共享原语
+ * 单位保持原型 px（H5 端 1:1 渲染，与原型逐像素一致）
+ * ============================================================ */
+
+/* ── 移动壳 .app 已收敛到全局 style/app-shell.scss ── */
+
+/* ============ 通栏绿头 ============ */
+.hero {
+  position: relative;
+  padding: var(--space-md) var(--page-gutter) 0;
+  overflow: hidden;
+  color: var(--color-ink-inverse);
+  background: linear-gradient(180deg, oklch(100% 0 0 / 0) 0%, oklch(100% 0 0 / 0.22) 100%), var(--color-accent-gradient);
+  border-radius: 0 0 50% 50% / 0 0 9px 9px;
 }
 
-// §1 顶部
-.header {
-  padding: calc(env(safe-area-inset-top) + $space-snug) $space-md $space-sm;
-  background: linear-gradient(180deg, var(--color-accent-ink) 0%, var(--color-accent-ink) 100%);
+/* 真机首屏折叠顶部 3 秒区（原型口径，恢复时删此行） */
+.hero .top__bar.hero__aux {
+  display: none;
+}
 
-  .header-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: $space-snug;
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto -50px -120px auto;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, oklch(100% 0 0 / 0.14), transparent 62%);
+  pointer-events: none;
+}
 
-    .city-tag {
-      display: flex;
-      align-items: center;
-      font-size: $text-control;
-      font-weight: 600;
-      color: #fff;
+.top__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
 
-      .city-arrow {
-        margin-left: $space-tight;
-        font-size: $text-2xs;
-      }
-    }
+.city {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+  margin-left: calc(-1 * var(--space-xs));
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-ink-inverse);
 
-    .header-actions {
-      display: flex;
-      gap: $space-sm;
-
-      .action-icon {
-        .icon-text {
-          font-size: $text-lg;
-        }
-      }
-    }
-  }
-
-  .search-bar {
-    display: flex;
-    align-items: center;
-    height: 72rpx;
-    padding: 0 $space-sm;
-    background: #fff;
-    border-radius: $radius-pill;
-
-    .search-icon {
-      margin-right: $space-tight;
-      font-size: $text-md;
-    }
-
-    .search-placeholder {
-      font-size: $text-md;
-      color: #999;
-    }
+  .icon {
+    width: 12px;
+    height: 12px;
   }
 }
 
-// §1b 首屏
-.hero-section {
-  padding: $space-lg $space-md $space-lg;
-  text-align: center;
-  background: linear-gradient(180deg, var(--color-accent-ink) 0%, var(--color-page-bg) 100%);
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
 
-  .hero-title {
-    font-size: $text-xl;
+  .brand__logo {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-xs);
+  }
+
+  .wordmark {
+    font-size: var(--text-md);
     font-weight: 700;
-    color: #fff;
-    letter-spacing: 2rpx;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-inverse);
+  }
+}
+
+.top__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  margin-left: auto;
+}
+
+.icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+
+  .icon {
+    width: 21px;
+    height: 21px;
+  }
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--space-2xs);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-ink-inverse);
+  background: var(--color-alert-strong);
+  border-radius: var(--radius-pill);
+}
+
+.icon-btn .badge {
+  position: absolute;
+  top: var(--space-2xs);
+  right: var(--space-2xs);
+}
+
+.top__order {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: 38px;
+  padding: 0 var(--space-xs);
+  font-size: var(--text-sm);
+  color: oklch(100% 0 0 / 0.92);
+  border-radius: var(--radius-pill);
+
+  .icon {
+    width: 18px;
+    height: 18px;
   }
 
-  .hero-subtitle {
-    margin-top: $space-xs;
-    font-size: $text-xs;
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .time-slots {
-    display: flex;
-    justify-content: center;
-    gap: $space-snug;
-    margin-top: $space-md;
-
-    .slot-btn {
-      padding: $space-xs $space-md;
-      font-size: $text-md;
-      color: #fff;
-      background: rgba(255, 255, 255, 0.2);
-      border: 1rpx solid rgba(255, 255, 255, 0.4);
-      border-radius: $radius-pill;
-
-      &--active {
-        color: var(--color-accent-ink);
-        background: var(--color-accent-mid);
-        border-color: var(--color-accent-mid);
-      }
-    }
-  }
-
-  .hero-cta {
-    width: 80%;
-    height: 96rpx;
-    margin: $space-md auto 0;
-    font-size: $text-lg;
-    font-weight: 700;
-    line-height: 96rpx;
+  &.is-live {
     color: var(--color-accent-ink);
-    background: #fff;
-    border-radius: $radius-pill;
-    box-shadow: 0 8rpx 24rpx rgba(8, 75, 57, 0.25);
-  }
-
-  .hero-note {
-    margin-top: $space-snug;
-    font-size: $text-2xs;
-    color: rgba(255, 255, 255, 0.7);
+    background: oklch(100% 0 0 / 0.92);
   }
 }
 
-// §2 Banner
-.banner-section {
-  margin: 0 $space-md;
+/* 搜索框（压在绿头下缘，app.css .search-entry） */
+.hero .search-entry {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--control-h);
+  padding: 0 var(--space-sm);
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-md);
+  color: var(--color-muted);
+  background: var(--color-paper);
+  border-radius: var(--radius-pill);
 
-  .banner-swiper {
-    height: 280rpx;
-    border-radius: $radius-card;
+  .search-entry__icon {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .search-entry__text {
+    flex: 1;
+  }
+
+  .search-entry__near {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-left: auto;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-accent-ink);
+
+    /* 原型 .search-entry svg 统一 --icon-sm（16），覆盖 <svg width=12> 属性值；
+     * 写 12 会让「附近」胶囊窄 4px（实测 40 vs 44） */
+    .icon {
+      width: var(--icon-sm);
+      height: var(--icon-sm);
+    }
+  }
+}
+
+/* 品牌心智 + 数据背书 */
+.hero__intro {
+  position: relative;
+  margin-top: var(--geo-hero-intro-gap);
+}
+
+.hero__title {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 3px;
+
+  .h1 {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+
+  .slogan {
+    font-size: var(--text-2xs);
+    color: oklch(100% 0 0 / 0.88);
+    white-space: nowrap;
+  }
+}
+
+.hero__proof {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 156px;
+  margin: var(--geo-proof-gap) auto 0;
+}
+
+.hero__city {
+  position: absolute;
+  top: 38px;
+  left: var(--space-2xs);
+  z-index: 0;
+  width: 152px;
+  height: 52px;
+  pointer-events: none;
+}
+
+.hero__spokes {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+
+  .avatar {
+    width: 85px;
+    height: 105px;
     overflow: hidden;
+    background: transparent;
+    border-radius: 0;
 
-    .banner-img {
+    image {
       width: 100%;
       height: 100%;
     }
   }
-}
 
-// §3 金刚区
-.kingkong-section {
-  margin: $space-md $space-md 0;
-  padding: $space-md 0;
-  background: #fff;
-  border-radius: $radius-card;
-
-  .kingkong-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    row-gap: $space-md;
-
-    .kingkong-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-
-      .kingkong-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 88rpx;
-        height: 88rpx;
-        margin-bottom: $space-tight;
-        background: var(--color-accent-mid);
-        border-radius: $radius-card;
-
-        .kk-icon-img {
-          width: 56rpx;
-          height: 56rpx;
-        }
-
-        .kk-icon-emoji {
-          font-size: $text-title-xl;
-        }
-      }
-
-      .kingkong-name {
-        font-size: $text-sm;
-        font-weight: 500;
-        color: #333;
-      }
-
-      .kingkong-sub {
-        margin-top: $space-3xs;
-        font-size: $text-2xs;
-        color: var(--color-rule-strong);
-      }
-
-      &--disabled {
-        opacity: 0.4;
-      }
-    }
+  .spokes-text {
+    font-size: var(--text-2xs);
+    line-height: 1.3;
+    color: oklch(100% 0 0 / 0.72);
+    letter-spacing: 0.04em;
+    writing-mode: vertical-rl;
   }
 }
 
-// §4 技师区
-.therapist-section {
-  margin: $space-md 0 0;
+.proof-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  font-size: var(--text-md);
+  line-height: 1.05;
+  color: oklch(100% 0 0 / 0.96);
+  text-shadow: 0 1px 3px oklch(28% 0.06 160 / 0.55);
+  white-space: nowrap;
 
-  .section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 $space-md $space-snug;
+  .b {
+    font-family: var(--font-num);
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: oklch(100% 0 0);
+  }
+}
 
-    .section-title {
-      font-size: $text-base;
-      font-weight: 700;
-      color: var(--color-ink);
-    }
+.proof-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3xs);
+  height: 20px;
+  padding: 0 var(--space-xs);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--color-accent-ink);
+  white-space: nowrap;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 2px 8px -4px oklch(40% 0.08 160 / 0.22);
 
-    .section-more {
-      font-size: $text-sm;
-      color: #999;
-    }
+  .b {
+    font-family: var(--font-num);
+    color: var(--color-alert-strong);
+  }
+}
+
+/* 服务金刚（苹果式磨砂玻璃卡片嵌于绿头下缘） */
+.hero__kk {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 7px 7px 6px;
+  margin: var(--space-tight) 0 0;
+  background: linear-gradient(180deg, oklch(72.2% 0.17 155 / 0.9) 0%, oklch(71.2% 0.152 163 / 0.9) 100%);
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 6px 14px oklch(30% 0.09 160 / 0.1);
+}
+
+.hkk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-tight);
+  /* 原型是 <button>，UA 默认内边距 1px 6px（实测 .hkk 高 48 = 1+28+6+12+1）
+   * vue 用 view 无内边距只有 46，补回使 .hero__kk 高度 61 与原型一致 */
+  padding: 1px 6px;
+  min-width: 0;
+  text-align: center;
+
+  .hkk__icon {
+    width: 28px;
+    height: 28px;
   }
 
-  .therapist-scroll {
+  .hkk__name {
+    font-size: var(--text-xs);
+    line-height: 1;
+    white-space: nowrap;
+  }
+}
+
+/* ============ 分类双栏卡 ============ */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  padding: 0 var(--page-gutter);
+  margin-top: var(--geo-section-gap);
+}
+
+.cat-card {
+  position: relative;
+  height: var(--geo-cat-card-h);
+  padding: 9px 11px var(--space-xs);
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+
+  &--green {
+    background: linear-gradient(150deg, var(--color-cat-green) 0%, #fff 72%);
+  }
+
+  &--pink {
+    background: var(--color-cat-pink);
+  }
+
+  .h2 {
+    position: relative;
+    z-index: 2;
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    /* 行高走全局 .h2（--leading-tight），原型 16×1.18=18.88 */
+    font-weight: 800;
+    color: var(--color-ink-deep);
+  }
+}
+
+.cat-card--pink::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, oklch(100% 0 0 / 0.86) 0%, oklch(100% 0 0 / 0.62) 32%, oklch(100% 0 0 / 0.08) 60%, oklch(100% 0 0 / 0) 76%);
+}
+
+.cat-card__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-tight);
+}
+
+.cat-card__more {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+  white-space: nowrap;
+}
+
+.cat-card__people {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.cat-person {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+
+  image {
     width: 100%;
+    height: 46px;
+    border: 1px solid var(--avatar-ring);
+    border-radius: var(--radius-xs);
   }
 
-  .therapist-cards {
-    display: flex;
-    gap: $space-snug;
-    padding: 0 $space-md;
-  }
-
-  .therapist-card {
-    flex-shrink: 0;
-    width: 240rpx;
-    padding: $space-sm;
-    text-align: center;
-    background: #fff;
-    border-radius: $radius-card;
-
-    .t-avatar {
-      width: 120rpx;
-      height: 120rpx;
-      margin: 0 auto $space-tight;
-      border-radius: 50%;
-    }
-
-    .t-name {
-      font-size: $text-md;
-      font-weight: 600;
-      color: #333;
-    }
-
-    .t-rating {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: $space-3xs;
-      margin-top: $space-2xs;
-
-      .t-star {
-        font-size: $text-2xs;
-      }
-
-      .t-score {
-        font-size: $text-xs;
-        font-weight: 600;
-        color: var(--color-star);
-      }
-    }
-
-    .t-tags {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: $space-2xs;
-      margin-top: $space-tight;
-
-      .t-tag {
-        padding: $space-3xs $space-tight;
-        font-size: $text-2xs;
-        color: var(--color-accent-ink);
-        background: var(--color-accent-mid);
-        border-radius: $radius-2xs;
-      }
-    }
-
-    .t-book-btn {
-      height: 56rpx;
-      margin-top: $space-xs;
-      font-size: $text-xs;
-      font-weight: 600;
-      line-height: 56rpx;
-      color: #fff;
-      background: linear-gradient(135deg, var(--color-accent-ink), var(--color-accent-ink));
-      border-radius: $radius-pill;
-    }
+  .i {
+    font-size: var(--text-sm);
+    color: var(--color-ink);
   }
 }
 
-// §7 评价区
-.review-section {
-  margin: $space-md $space-md 0;
+.cat-card .p {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-tight);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--color-ink-2);
+}
 
-  .section-header {
-    padding-bottom: $space-snug;
+.cat-card__cta {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px var(--space-sm);
+  margin-top: 7px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: oklch(100% 0 0);
+  background: var(--color-alert);
+  border-radius: var(--radius-pill);
+}
 
-    .section-title {
-      font-size: $text-base;
-      font-weight: 700;
-      color: var(--color-ink);
-    }
-  }
+.cat-card__img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
 
-  .review-card {
-    margin-bottom: $space-snug;
-    padding: $space-md;
-    background: #fff;
-    border-radius: $radius-card;
+/* ============ 新人专享大礼包券条 ============ */
+.gift {
+  position: relative;
+  height: var(--geo-gift-h);
+  padding: 7px 10px;
+  margin: var(--geo-section-gap) var(--page-gutter) 0;
+  overflow: hidden;
+  background: var(--color-coupon-bg);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
 
-    .review-header {
-      display: flex;
-      align-items: center;
+.gift__head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-tight);
+}
 
-      .r-avatar {
-        flex-shrink: 0;
-        width: 64rpx;
-        height: 64rpx;
-        border-radius: 50%;
-      }
+.gift__icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
 
-      .r-info {
-        flex: 1;
-        margin-left: $space-xs;
+.gift__title {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 800;
+  color: var(--color-ink);
 
-        .r-nickname {
-          font-size: $text-sm;
-          font-weight: 500;
-          color: #333;
-        }
-
-        .r-stars {
-          margin-top: $space-3xs;
-
-          .r-star {
-            margin-right: $space-3xs;
-            font-size: $text-2xs;
-            color: var(--color-rule);
-
-            &--filled {
-              color: var(--color-star);
-            }
-          }
-        }
-      }
-
-      .r-time {
-        font-size: $text-2xs;
-        color: var(--color-rule-strong);
-      }
-    }
-
-    .r-content {
-      display: -webkit-box;
-      margin-top: $space-xs;
-      overflow: hidden;
-      font-size: $text-md;
-      line-height: 1.6;
-      color: var(--color-ink-2);
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-    }
-
-    .r-images {
-      display: flex;
-      gap: $space-tight;
-      margin-top: $space-xs;
-
-      .r-img {
-        width: 160rpx;
-        height: 160rpx;
-        border-radius: $radius-2xs;
-      }
-    }
-
-    .r-service {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: $space-xs;
-      padding: $space-xs $space-snug;
-      background: var(--color-paper-2);
-      border-radius: $radius-2xs;
-
-      .r-service-name {
-        font-size: $text-xs;
-        color: #666;
-      }
-
-      .r-service-price {
-        font-size: $text-md;
-        font-weight: 700;
-        color: var(--color-alert-cta);
-      }
-    }
-  }
-
-  .review-empty,
-  .review-loading,
-  .review-end {
-    padding: $space-lg 0;
-    font-size: $text-sm;
-    color: #999;
-    text-align: center;
+  .b {
+    font-weight: 800;
+    color: var(--color-alert-strong);
   }
 }
 
-.bottom-safe {
-  height: 120rpx;
+/* .gift__more 无独立规则：原型也没有 margin-left:auto，紧跟标题（x=193.3）右侧留空 */
+
+.gift__coupons {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.coupon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  justify-self: start;
+  width: 70px;
+  padding: var(--space-2xs);
+  background: var(--color-coupon-inner);
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 1px #fff;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: var(--space-snug);
+    height: var(--space-snug);
+    background: var(--color-coupon-bg);
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+
+  &::before {
+    left: -5px;
+  }
+
+  &::after {
+    right: -5px;
+  }
+}
+
+.coupon__amount {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--font-num);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-alert-cta);
+
+  .small {
+    margin-right: 1px;
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+}
+
+.coupon__name {
+  font-size: var(--text-xs);
+  color: var(--color-coupon-name);
+}
+
+.coupon__use {
+  align-self: flex-start;
+  width: 65px;
+  height: 21px;
+  margin: 3px 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 21px;
+  color: oklch(100% 0 0);
+  text-align: center;
+  background: linear-gradient(180deg, var(--color-coupon-cta-light) 0%, var(--color-coupon-cta) 100%);
+  border-radius: var(--radius-xs);
+}
+
+/* ============ 推荐项目（共享 .proj-list / .proj-row） ============ */
+/* 原型 .section { margin-top; padding-inline: var(--page-gutter) }：
+ * 少了 padding-inline 会让 .sec-head 从 x=12 挪到 0（标题左移 12） */
+.section {
+  margin-top: var(--geo-section-gap);
+  padding: 0 var(--page-gutter);
+}
+
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  padding-left: 9px;
+  margin-bottom: var(--space-sm);
+
+  .h2 {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    /* 行高走全局 .h2（--leading-tight），原型 18×1.18=21.2 */
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-ink-deep);
+  }
+}
+
+/* 原型共享 .proj-list { padding: --space-md --page-gutter 0 }；
+ * --bleed 左右归 0（由外层 .section 承担 12），--flush 顶部归 0 */
+.proj-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--page-gutter) 0;
+
+  &--bleed {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  &--flush {
+    padding-top: 0;
+  }
+}
+
+.proj-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: var(--geo-deal-row-h);
+  padding: var(--geo-deal-pad);
+  overflow: hidden;
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.proj-row__cover {
+  position: relative;
+  flex: none;
+  width: var(--geo-deal-cover);
+  height: var(--geo-deal-cover);
+  overflow: hidden;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-xs);
+
+  image {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.proj-row__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.proj-row__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-tight);
+}
+
+.proj-row__name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: 800;
+  color: var(--color-ink-deep);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.proj-row__count {
+  margin-left: auto;
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.proj-row__tagline {
+  display: block;
+  align-self: flex-start;
+  margin-top: 5px;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.proj-row__foot {
+  display: flex;
+  align-items: center;
+  margin-top: var(--space-xs);
+}
+
+.proj-row__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-tight);
+
+  .b {
+    font-family: var(--font-num);
+    font-size: var(--text-xl);
+    font-weight: 800;
+    color: var(--color-alert-cta);
+  }
+
+  .s {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .dur {
+    padding-left: var(--space-xs);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    border-left: 1px solid var(--color-rule);
+  }
+}
+
+/* ── 共享按钮 / 标签（app.css 原语） ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-sm);
+}
+
+.btn--primary {
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  box-shadow: 0 4px 12px -6px oklch(55% 0.16 155 / 0.5);
+}
+
+.btn--sm {
+  min-height: 30px;
+  padding: 0 var(--space-sm);
+  font-size: var(--text-sm);
+}
+
+.proj-row__foot .btn {
+  flex: none;
+  width: 72px;
+  min-height: 34px;
+  padding: 0;
+  margin-left: auto;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  background: var(--color-cta-grad);
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-3xs) var(--space-xs);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: var(--color-paper-2);
+  border-radius: var(--radius-xs);
+}
+
+.tag--brand {
+  color: var(--color-tag-brand);
+  background: var(--color-accent-soft);
+}
+
+/* ── 链接 ── */
+.link-more {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent-deep);
+  white-space: nowrap;
+
+  &--warm {
+    color: var(--color-alert-strong);
+  }
+}
+
+/* ============ 预约弹层（复刻原型 sheet） ============ */
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: oklch(18% 0.02 160 / 0.42);
+}
+
+.sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: calc(var(--z-modal) + 1);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--mobile);
+  max-height: 86vh;
+  background: var(--color-paper);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -12px 40px -18px oklch(30% 0.04 160 / 0.5);
+  transform: translateX(-50%);
+}
+
+.sheet__grab {
+  flex: none;
+  width: 36px;
+  height: var(--space-2xs);
+  margin: var(--space-xs) auto 0;
+  background: var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+}
+
+.sheet__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-snug);
+  padding: var(--space-sm) var(--page-gutter) var(--space-snug);
+}
+
+.sheet__head .avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+
+  image {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.sheet__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  min-width: 0;
+}
+
+.sheet__who .p {
+  font-size: var(--text-base);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.sheet__who .span {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.sheet__close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  background: var(--color-paper-3);
+  border-radius: 50%;
+
+  image {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.sheet__body {
+  flex: 1;
+  padding: 0 var(--page-gutter) var(--space-xs);
+  overflow-y: auto;
+}
+
+.sheet__field {
+  margin-top: 14px;
+}
+
+.sheet__label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-tight);
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+
+  .span {
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+}
+
+.sheet__opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.sheet__opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: var(--control-h-sm);
+  padding: 0 14px;
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+
+  &.is-on {
+    font-weight: 700;
+    color: var(--color-accent-ink);
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+  }
+}
+
+.sheet__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.sheet__slot {
+  display: grid;
+  place-items: center;
+  height: var(--control-h);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-xs);
+
+  &.is-on {
+    color: var(--color-accent-ink);
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+  }
+
+  &.is-disabled {
+    color: var(--color-muted);
+    background: var(--color-paper-2);
+    text-decoration: line-through;
+  }
+}
+
+.sheet__foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-snug);
+  padding: var(--space-sm) var(--page-gutter) calc(var(--space-sm) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-rule);
+}
+
+.sheet__sum {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+
+  .span {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+
+  .b {
+    font-family: var(--font-num);
+    font-size: var(--text-xl);
+    line-height: 1;
+    color: var(--color-alert);
+  }
+}
+
+.sheet__foot .btn {
+  min-height: 42px;
+  padding: 0 var(--space-lg);
+  margin-left: auto;
+  font-size: var(--text-control);
+  font-weight: 700;
+}
+
+.sheet__done {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-snug);
+  padding: 18px var(--space-lg) 26px;
+  text-align: center;
+}
+
+.sheet.is-done .sheet__body,
+.sheet.is-done .sheet__foot {
+  display: none;
+}
+
+.sheet.is-done .sheet__done {
+  display: flex;
+}
+
+.sheet__tick {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--color-accent-ink);
+  background: var(--color-accent-soft);
+  border-radius: 50%;
+
+  .tick-icon {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.sheet__done .h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.sheet__done .p {
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
+}
+
+.sheet__done .btn {
+  min-height: 42px;
+  padding: 0 28px;
+  margin-top: 6px;
 }
 </style>

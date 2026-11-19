@@ -1,0 +1,415 @@
+<script lang="ts" setup>
+import { computed, ref } from 'vue'
+
+defineOptions({ name: 'EmergencyPage' })
+
+definePage({
+  style: {
+    navigationBarTitleText: '紧急联系人',
+    navigationStyle: 'custom',
+  },
+})
+
+/* ============================================================
+ * 心飞到家 · G2 紧急联系人管理（C 端）
+ * 1:1 复刻 docs/prototypes/c-emergency-contact.html（结构 / 文案 / 素材）
+ * 样式来源：c-emergency-contact.html <style>（逐字）+ app.css 共享类
+ * 图标：#i-54（圆圈感叹）无同名文件 → i-complaint-ink2.svg；
+ *       #i-55（盾牌）无同名文件 → i-guarantee-insurance-muted.svg；
+ *       #i-45（加号）无同名文件 → i-plus-accent.svg
+ * ============================================================ */
+
+const toast = ref({ visible: false, text: '' })
+let timer: ReturnType<typeof setTimeout> | undefined
+
+function say(msg: string) {
+  toast.value = { visible: true, text: msg }
+  if (timer)
+    clearTimeout(timer)
+  timer = setTimeout(() => {
+    toast.value.visible = false
+  }, 1900)
+}
+
+interface Contact {
+  id: number
+  name: string
+  rel: string
+  phone: string
+  isDefault: boolean
+  avatar: string
+}
+
+/* 数据：最多 3 条、1 条默认；手机号脱敏仅显姓名+尾号（31 §7.1） */
+const contacts = ref<Contact[]>([
+  { id: 1, name: '王芳', rel: '母亲', phone: '138****1234', isDefault: true, avatar: '/static/proto/avatars/avatar-w1.jpg' },
+  { id: 2, name: '李雷', rel: '朋友', phone: '139****5678', isDefault: false, avatar: '/static/proto/avatars/avatar-w2.jpg' },
+])
+
+const isFull = computed(() => contacts.value.length >= 3)
+
+/* 设为默认为真实交互（1 条默认，互斥切换） */
+function setDefault(id: number) {
+  contacts.value.forEach((c) => {
+    c.isDefault = c.id === id
+  })
+  say('已设为默认联系人')
+}
+
+function handleAdd() {
+  if (contacts.value.length >= 3) {
+    say('最多 3 位，请先删除')
+    return
+  }
+  say('新增联系人表单为原型占位')
+}
+</script>
+
+<template>
+  <view class="app">
+    <text class="visually-hidden">紧急联系人</text>
+    <view class="page-head">
+      <view class="head-row">
+        <view class="head-back" @tap="say('返回安全中心')">
+          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
+        </view>
+        <text class="head-title">紧急联系人</text>
+      </view>
+    </view>
+
+    <view class="limit-note">
+      <image class="icon" src="/static/proto/icons/i-complaint-ink2.svg" mode="aspectFit" />
+      最多可添加 3 位紧急联系人，其中须有 1 位默认联系人
+    </view>
+
+    <!-- 联系人列表 -->
+    <view class="contact-list">
+      <view
+        v-for="c in contacts"
+        :key="c.id"
+        class="contact-card"
+        :class="{ 'is-default': c.isDefault }"
+      >
+        <view class="contact-card__top">
+          <view class="contact-card__avatar">
+            <image :src="c.avatar" mode="aspectFill" />
+          </view>
+          <view>
+            <view class="contact-card__name">
+              {{ c.name }} · {{ c.rel }}
+              <view v-if="c.isDefault" class="contact-card__default">
+                <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
+                <text>默认</text>
+              </view>
+            </view>
+            <view class="contact-card__rel">{{ c.isDefault ? '默认联系人' : '紧急联系人' }}</view>
+          </view>
+        </view>
+        <view class="contact-card__phone">{{ c.phone }}</view>
+        <view class="contact-card__actions">
+          <view class="btn btn--sm" @tap="say('编辑联系人表单为原型占位')">
+            <text>编辑</text>
+          </view>
+          <view class="btn btn--sm" :class="{ 'btn--quiet': c.isDefault }" @tap="setDefault(c.id)">
+            <text>{{ c.isDefault ? '已是默认' : '设为默认' }}</text>
+          </view>
+          <view class="btn btn--sm btn--danger" @tap="say('删除默认联系人需二次确认：删除后报警短信无默认接收人')">
+            <text>删除</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 新增联系人 -->
+    <view class="add-btn" :class="{ 'is-disabled': isFull }" @tap="handleAdd">
+      <image class="icon" src="/static/proto/icons/i-plus-accent.svg" mode="aspectFit" />
+      添加联系人
+    </view>
+
+    <!-- 空态 -->
+    <view v-if="contacts.length === 0" class="empty-state">
+      <image src="/static/proto/icons/i-16.svg" mode="aspectFit" />
+      <view>添加紧急联系人，关键时刻自动通知</view>
+      <view class="btn btn--primary" @tap="say('新增第 4 位联系人将被后端拒绝：最多 3 位')">
+        <text>添加联系人</text>
+      </view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="info-note">
+      <image class="icon" src="/static/proto/icons/i-complaint-ink2.svg" mode="aspectFit" />
+      <text>默认联系人用于一键报警短信与行程分享；手机号加密存储，仅展示姓名与尾号</text>
+    </view>
+
+    <!-- 安全操作 -->
+    <view class="safe-stack">
+      <view class="sos-btn" @tap="say('长按 3s 触发一键报警（仅下单在途 status 2-5 可用）：采集证据包、短信通知所有联系人、自动创建 P0 工单')">
+        <image class="icon" src="/static/proto/icons/i-guarantee-insurance-muted.svg" mode="aspectFit" />
+        一键报警
+      </view>
+      <view class="share-btn" @tap="say('生成行程分享链接，短信发送给默认紧急联系人（姓名+ETA+实时位置，5 分钟一次）')">
+        <image class="icon" src="/static/proto/icons/i-share.svg" mode="aspectFit" />
+        行程分享
+      </view>
+    </view>
+
+    <view class="toast" :class="{ 'is-on': toast.visible }">
+      {{ toast.text }}
+    </view>
+  </view>
+</template>
+
+<style lang="scss" scoped>
+/* 口径：docs/prototypes/c-emergency-contact.html <style> 逐字（svg → uni image）。 */
+
+/* 顶栏 */
+.head-count {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--space-sm);
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+  font-family: var(--font-num);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+/* 上限提示条 */
+.limit-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: var(--space-sm) var(--page-gutter) 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-xs);
+  background: var(--color-warn-soft);
+  color: var(--color-warn-text);
+  font-size: var(--text-xs);
+}
+
+.limit-note image {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* 联系人列表 */
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--page-gutter) 0;
+}
+
+.contact-card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-md);
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.contact-card.is-default {
+  padding-left: calc(var(--space-md) + 6px);
+}
+
+.contact-card.is-default::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--color-accent);
+}
+
+.contact-card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.contact-card__avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-accent-mid);
+
+  image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.contact-card__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink-deep);
+}
+
+.contact-card__rel {
+  margin-top: var(--space-3xs);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.contact-card__default {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: 24px;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+
+  image {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.contact-card__phone {
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  font-family: var(--font-num);
+  letter-spacing: 0.02em;
+}
+
+.contact-card__actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.contact-card__actions .btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  font-size: var(--text-sm);
+}
+
+/* 新增按钮 */
+.add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  /* 原型是 <button>，UA 的 shrink-to-fit 让 width:auto 收到内容宽（122px）；
+   * vue 用 view（块级）会撑满 366px，此处显式 fit-content 还原 1:1。 */
+  width: fit-content;
+  margin: var(--space-sm) var(--page-gutter) 0;
+  padding: var(--space-sm);
+  border: 1px dashed var(--color-rule-strong);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-accent-ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+
+  image {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.add-btn.is-disabled {
+  color: var(--color-muted);
+  border-color: var(--color-rule);
+  background: var(--color-paper-2);
+}
+
+/* 说明条 */
+.info-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  margin: var(--space-sm) var(--page-gutter) 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-xs);
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+
+  image {
+    flex: none;
+    margin-top: var(--space-3xs);
+    width: 14px;
+    height: 14px;
+    color: var(--color-accent-deep);
+  }
+}
+
+/* 安全操作区 */
+.safe-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--page-gutter) var(--space-lg);
+}
+
+.sos-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-alert);
+  color: var(--color-ink-inverse);
+  font-size: var(--text-md);
+  font-weight: 700;
+  box-shadow: 0 6px 18px -8px oklch(60% 0.18 33 / 0.55);
+
+  image {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+
+  image {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* 空态（原型内联 svg → uni image，尺寸沿用 app.css .empty-state svg） */
+.empty-state image {
+  width: 72px;
+  height: 72px;
+  color: var(--color-rule);
+}
+</style>
