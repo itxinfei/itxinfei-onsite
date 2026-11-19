@@ -62,14 +62,7 @@ function handleAdd() {
 <template>
   <view class="app">
     <text class="visually-hidden">紧急联系人</text>
-    <view class="page-head">
-      <view class="head-row">
-        <view class="head-back" @tap="say('返回安全中心')">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">紧急联系人</text>
-      </view>
-    </view>
+    <app-page-head title="紧急联系人" back-label="" @back="say('返回安全中心')" />
 
     <view class="limit-note">
       <image class="icon" src="/static/proto/icons/i-complaint-ink2.svg" mode="aspectFit" />

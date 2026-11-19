@@ -263,17 +263,13 @@ onPullDownRefresh(async () => {
 <template>
   <view class="app">
     <text class="visually-hidden">我的订单</text>
-    <view class="page-head">
-      <view class="head-row">
-        <view class="head-back" @tap="say('返回上一页')">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">我的订单</text>
+    <app-page-head title="我的订单" back-label="" @back="say('返回上一页')">
+      <template #right>
         <view class="head-action" @tap="say('在线客服 M1 置灰，后续版本接入')">
           <image class="icon" src="/static/proto/icons/i-57.svg" mode="aspectFit" />客服
         </view>
-      </view>
-    </view>
+      </template>
+    </app-page-head>
 
     <!-- 状态筛选 -->
     <view class="filter-tabs" aria-label="订单状态筛选">

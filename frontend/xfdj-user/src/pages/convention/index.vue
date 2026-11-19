@@ -31,12 +31,7 @@ function handleBack() {
   <view class="app">
     <text class="visually-hidden">平台公约</text>
 
-    <header class="page-head page-head--bar page-head--float">
-      <view class="head-back" aria-label="返回登录" @tap="handleBack">
-        <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-      </view>
-      <text class="head-title">平台公约</text>
-    </header>
+    <app-page-head title="平台公约" mode="bar" modifier="page-head--float" back-label="返回登录" @back="handleBack" />
 
     <view class="doc-doc">
       <text class="doc-doc__meta doc-doc__p">生效日期 2026-11-17 · 本页为原型示意文本，正式条款以上线版本为准</text>

@@ -143,12 +143,7 @@ function isOpen(index: number) {
   <view class="app">
     <text class="visually-hidden">帮助中心</text>
 
-    <header class="page-head page-head--bar page-head--float">
-      <view class="head-back" aria-label="返回我的" @tap="handleBack">
-        <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-      </view>
-      <text class="head-title">帮助中心</text>
-    </header>
+    <app-page-head title="帮助中心" mode="bar" modifier="page-head--float" back-label="返回我的" @back="handleBack" />
 
     <view class="chips chips--scroll" aria-label="常见问题分类">
       <view

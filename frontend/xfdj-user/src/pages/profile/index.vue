@@ -40,18 +40,14 @@ function go(page: string) {
 <template>
   <view class="app">
     <text class="visually-hidden">个人信息</text>
-    <view class="page-head">
-      <view class="head-row">
-        <view class="head-back" @tap="say('返回上一页')">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">个人信息</text>
+    <app-page-head title="个人信息" back-label="" @back="say('返回上一页')">
+      <template #right>
         <view class="head-action" @tap="say('资料已保存（08 profile）')">
           <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
           <text>保存</text>
         </view>
-      </view>
-    </view>
+      </template>
+    </app-page-head>
 
     <view class="page-body" aria-label="个人信息">
       <view class="card row row--sm">

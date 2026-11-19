@@ -366,18 +366,14 @@ onPullDownRefresh(async () => {
     <text class="visually-hidden">订单详情</text>
 
     <!-- 顶栏：返回 + 标题 + 客服（原型 @page-head） -->
-    <view class="page-head">
-      <view class="head-row">
-        <view class="head-back" aria-label="返回上一页" @tap="handleBack">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">订单详情</text>
+    <app-page-head title="订单详情" @back="handleBack">
+      <template #right>
         <view class="head-action" @tap="handleService">
           <image class="icon" src="/static/proto/icons/i-57.svg" mode="aspectFit" />
           客服
         </view>
-      </view>
-    </view>
+      </template>
+    </app-page-head>
 
     <view v-if="loading && !detail" class="loading-wrap">
       <text class="loading-text">加载中...</text>

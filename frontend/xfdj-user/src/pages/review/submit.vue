@@ -166,14 +166,7 @@ async function handleSubmit() {
 <template>
   <view class="app">
     <text class="visually-hidden">评价服务</text>
-    <view class="page-head">
-      <view class="head-row">
-        <view class="head-back" aria-label="返回订单详情" @tap="say('返回订单详情')">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">评价服务</text>
-      </view>
-    </view>
+    <app-page-head title="评价服务" back-label="返回订单详情" @back="say('返回订单详情')" />
 
     <!-- 总体评分 -->
     <view class="section--panel" aria-label="总体评分">

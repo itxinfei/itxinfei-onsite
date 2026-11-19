@@ -123,13 +123,7 @@ function resetFilter() {
     <text class="visually-hidden">用户评价</text>
 
     <!-- 吸顶页头 -->
-    <header class="page-head page-head--bar page-head--float">
-      <view class="head-back" aria-label="返回商户详情" @tap="handleBack">
-        <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-      </view>
-      <text class="head-title">用户评价</text>
-      <text class="head-sub">婉娜健康 · 全部评价</text>
-    </header>
+    <app-page-head title="用户评价" sub="婉娜健康 · 全部评价" mode="bar" modifier="page-head--float" back-label="返回商户详情" @back="handleBack" />
 
     <!-- 评分汇总卡 -->
     <section class="score-card" aria-label="评分汇总">

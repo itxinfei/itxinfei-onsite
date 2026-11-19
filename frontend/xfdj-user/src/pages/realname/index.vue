@@ -26,14 +26,7 @@ function say(msg: string) {
 <template>
   <view class="app">
     <text class="visually-hidden">实名认证</text>
-    <view class="page-head">
-      <view class="head-row">
-        <view class="head-back" @tap="say('返回上一页')">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">实名认证</text>
-      </view>
-    </view>
+    <app-page-head title="实名认证" back-label="" @back="say('返回上一页')" />
 
     <view class="page-body" aria-label="实名认证">
       <view class="card stack stack--xs">

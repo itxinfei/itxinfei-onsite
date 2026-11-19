@@ -74,14 +74,7 @@ function handleConfirm() {
   <view class="app">
     <text class="visually-hidden">选择服务场景</text>
 
-    <header class="page-head">
-      <view class="head-row">
-        <view class="head-back" aria-label="返回上一页" @tap="handleBack">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">选择服务场景</text>
-      </view>
-    </header>
+    <app-page-head title="选择服务场景" @back="handleBack" />
 
     <!-- 场景单选 -->
     <section class="section section--panel" aria-label="服务场景">

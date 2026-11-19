@@ -77,14 +77,7 @@ function handleResult(target: string) {
   <view class="app">
     <text class="visually-hidden">搜索</text>
 
-    <header class="page-head">
-      <view class="head-row">
-        <view class="head-back" aria-label="返回上一页" @tap="handleBack">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">搜索</text>
-      </view>
-    </header>
+    <app-page-head title="搜索" @back="handleBack" />
 
     <section class="page-body" aria-label="搜索">
       <view class="form-row">

@@ -139,9 +139,8 @@ function handleManage() {
 <template>
   <view class="app app--column">
     <!-- 浅绿页头：标题 + 清除未读 + 消息管理 -->
-    <header class="page-head page-head--tall">
-      <view class="head-row">
-        <text class="head-title">消息通知</text>
+    <app-page-head title="消息通知" modifier="page-head--tall" :back="false">
+      <template #right>
         <view class="head-clear head-action" @click="handleClear">
           <image class="icon" src="/static/proto/icons/msg-clear-ink2.svg" mode="aspectFit" />
           <text class="head-action__text">清除未读</text>
@@ -150,8 +149,8 @@ function handleManage() {
           <image class="icon" src="/static/proto/icons/msg-manage-ink.svg" mode="aspectFit" />
           <text class="head-manage__text">消息管理</text>
         </view>
-      </view>
-    </header>
+      </template>
+    </app-page-head>
 
     <!-- 分类入口宫格 -->
     <view class="msg-cat-panel">

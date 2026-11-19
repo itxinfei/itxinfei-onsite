@@ -66,18 +66,14 @@ const addresses: Address[] = [
 <template>
   <view class="app">
     <text class="visually-hidden">收货地址</text>
-    <view class="page-head">
-      <view class="head-row">
-        <view class="head-back" @tap="say('返回上一页')">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">收货地址</text>
+    <app-page-head title="收货地址" back-label="" @back="say('返回上一页')">
+      <template #right>
         <view class="head-action" @tap="say('新增地址（单用户上限 20 条）')">
           <image class="icon" src="/static/proto/icons/i-plus-ink2.svg" mode="aspectFit" />
           <text>新增</text>
         </view>
-      </view>
-    </view>
+      </template>
+    </app-page-head>
 
     <view class="page-body" aria-label="收货地址列表">
       <text class="sec-title">常用地址</text>

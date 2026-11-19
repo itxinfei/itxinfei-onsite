@@ -56,14 +56,7 @@ function goOrder() {
     <text class="visually-hidden">支付结果</text>
 
     <!-- 顶栏：返回 + 标题 -->
-    <header class="page-head">
-      <view class="head-row">
-        <view class="head-back" aria-label="返回上一页" @tap="handleBack">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">支付结果</text>
-      </view>
-    </header>
+    <app-page-head title="支付结果" @back="handleBack" />
 
     <!-- 结果区 -->
     <view class="result" role="status">

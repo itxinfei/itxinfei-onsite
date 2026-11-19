@@ -92,14 +92,7 @@ function handleComplaint() {
     <text class="visually-hidden">服务验收</text>
 
     <!-- 顶栏：返回 + 标题 -->
-    <header class="page-head">
-      <view class="head-row">
-        <view class="head-back" aria-label="返回上一页" @tap="handleBack">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">服务验收</text>
-      </view>
-    </header>
+    <app-page-head title="服务验收" @back="handleBack" />
 
     <view class="confirm-body">
 

@@ -40,14 +40,7 @@ function go(page: string) {
 <template>
   <view class="app">
     <text class="visually-hidden">设置</text>
-    <view class="page-head">
-      <view class="head-row">
-        <view class="head-back" @tap="say('返回上一页')">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">设置</text>
-      </view>
-    </view>
+    <app-page-head title="设置" back-label="" @back="say('返回上一页')" />
 
     <view class="page-body" aria-label="设置项">
       <text class="sec-title">账号与安全</text>

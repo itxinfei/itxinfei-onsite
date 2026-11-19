@@ -88,13 +88,7 @@ function go(url: string) {
     <text class="visually-hidden">全部项目</text>
 
     <!-- 吸顶页头 -->
-    <header class="page-head page-head--bar page-head--float">
-      <view class="head-back" aria-label="返回商户详情" @tap="handleBack">
-        <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-      </view>
-      <text class="head-title">全部项目</text>
-      <text class="head-sub">婉娜健康 · 6 个项目</text>
-    </header>
+    <app-page-head title="全部项目" sub="婉娜健康 · 6 个项目" mode="bar" modifier="page-head--float" back-label="返回商户详情" @back="handleBack" />
 
     <!-- 分类筛选 -->
     <view class="chips chips--scroll" aria-label="项目分类筛选">

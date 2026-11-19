@@ -118,14 +118,7 @@ const imMessages = [
   <view class="app">
     <text class="visually-hidden">我要投诉</text>
 
-    <header class="page-head">
-      <view class="head-row">
-        <view class="head-back" aria-label="返回上一页" @tap="handleBack">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">我要投诉</text>
-      </view>
-    </header>
+    <app-page-head title="我要投诉" @back="handleBack" />
 
     <!-- 关联订单卡 -->
     <section class="section section--panel" aria-label="关联订单">

@@ -112,13 +112,7 @@ function resetFilter() {
     <text class="visually-hidden">商户动态</text>
 
     <!-- 吸顶页头 -->
-    <header class="page-head page-head--bar page-head--float">
-      <view class="head-back" aria-label="返回商户详情" @tap="handleBack">
-        <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-      </view>
-      <text class="head-title">商户动态</text>
-      <text class="head-sub">婉娜健康 · 3 条动态</text>
-    </header>
+    <app-page-head title="商户动态" sub="婉娜健康 · 3 条动态" mode="bar" modifier="page-head--float" back-label="返回商户详情" @back="handleBack" />
 
     <!-- 动态分类筛选 -->
     <view class="chips chips--scroll" aria-label="动态分类筛选">

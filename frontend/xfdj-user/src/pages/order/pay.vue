@@ -156,14 +156,7 @@ onLoad((options) => {
     <text class="visually-hidden">收银台</text>
 
     <!-- 顶栏：返回 + 标题（原型 @page-head） -->
-    <view class="page-head">
-      <view class="head-row">
-        <view class="head-back" aria-label="返回上一页" @tap="goBack">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">收银台</text>
-      </view>
-    </view>
+    <app-page-head title="收银台" @back="goBack" />
 
     <view class="page-body" aria-label="收银台">
       <!-- 应付金额卡 -->

@@ -175,17 +175,13 @@ function handleReply(item: ReviewItem) {
 <template>
   <view class="app">
     <text class="visually-hidden">我的评价</text>
-    <view class="page-head">
-      <view class="head-row">
-        <view class="head-back" aria-label="返回上一页" @tap="say('返回上一页')">
-          <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-        </view>
-        <text class="head-title">我的评价</text>
+    <app-page-head title="我的评价" @back="say('返回上一页')">
+      <template #right>
         <view class="head-action" @tap="goSubmit">
           <image class="icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />评价
         </view>
-      </view>
-    </view>
+      </template>
+    </app-page-head>
 
     <!-- 示例数据模式下未登录也渲染（原型首屏即为示例评价） -->
     <view v-if="(tokenStore.hasLogin || isDemo) && groups.length" class="page-body" aria-label="我的评价">
