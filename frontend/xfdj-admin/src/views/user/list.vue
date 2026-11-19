@@ -1,0 +1,247 @@
+<script setup lang="ts">
+import { onMounted, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import {
+  getAdminUserList,
+  getAdminUserDetail,
+  changeAdminUserStatus,
+  getAdminUserOrders,
+} from '@/api/admin'
+import type { IAdminUserListResp, IAdminUserDetailResp } from '@/api/admin'
+import { formatTime, enumLabel, USER_STATUS_MAP } from '@/utils/format'
+
+// 用户域枚举标签（PII 页面内联，避免污染公共 format.ts）
+const GENDER_MAP: Record<number, string> = { 0: '未知', 1: '男', 2: '女' }
+const CANCEL_STATUS_MAP: Record<number, string> = { 0: '正常', 1: '冷静期', 2: '已注销' }
+
+const loading = ref(false)
+const list = ref<IAdminUserListResp[]>([])
+const total = ref(0)
+
+const query = reactive({
+  keyword: '',
+  status: undefined as number | undefined,
+  page: 1,
+  pageSize: 20,
+})
+
+async function loadData() {
+  loading.value = true
+  try {
+    const resp = await getAdminUserList(query)
+    list.value = resp.list
+    total.value = Number(resp.total)
+  }
+  finally {
+    loading.value = false
+  }
+}
+
+// ---- 详情抽屉 ----
+const detailVisible = ref(false)
+const detailLoading = ref(false)
+const detail = ref<IAdminUserDetailResp | null>(null)
+const orderLoading = ref(false)
+const orderList = ref<Record<string, unknown>[]>([])
+
+async function openDetail(id: string) {
+  detailVisible.value = true
+  detailLoading.value = true
+  detail.value = null
+  orderList.value = []
+  try {
+    detail.value = await getAdminUserDetail(id)
+    // 订单历史：OrderApi 未就绪，接口返回空页；此处仍调用以便契约就绪后自动生效
+    orderLoading.value = true
+    const orders = await getAdminUserOrders(id)
+    orderList.value = orders.list
+  }
+  finally {
+    orderLoading.value = false
+    detailLoading.value = false
+  }
+}
+
+// ---- 冻结/解冻 ----
+async function toggleStatus(row: IAdminUserListResp) {
+  const next = row.status === 1 ? 0 : 1
+  const action = next === 0 ? '冻结' : '解冻'
+  try {
+    await ElMessageBox.confirm(
+      `确认${action}用户「${row.nickname || row.mobile}」？`,
+      `${action}确认`,
+      { type: next === 0 ? 'warning' : 'info' },
+    )
+  }
+  catch {
+    return
+  }
+  await changeAdminUserStatus(row.id, next)
+  ElMessage.success(`${action}成功`)
+  loadData()
+}
+
+onMounted(loadData)
+</script>
+
+<template>
+  <div>
+    <el-card shadow="never" class="filter-bar">
+      <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">
+        <el-form-item label="关键词">
+          <el-input
+            v-model="query.keyword"
+            placeholder="手机号 / 昵称 / 实名"
+            clearable
+            style="width: 220px"
+            @keyup.enter="() => { query.page = 1; loadData() }"
+          />
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="query.status" placeholder="全部" clearable style="width: 120px">
+            <el-option label="正常" :value="1" />
+            <el-option label="禁用" :value="0" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="() => { query.page = 1; loadData() }">
+            查询
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
+
+    <el-card shadow="never">
+      <el-table v-loading="loading" :data="list" stripe>
+        <el-table-column prop="id" label="用户ID" width="180" show-overflow-tooltip />
+        <el-table-column prop="mobile" label="手机号" width="140" />
+        <el-table-column prop="nickname" label="昵称" width="130">
+          <template #default="{ row }">
+            {{ row.nickname || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="realName" label="实名" width="110">
+          <template #default="{ row }">
+            {{ row.realName || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="gender" label="性别" width="70">
+          <template #default="{ row }">
+            {{ enumLabel(GENDER_MAP, row.gender) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="faceVerify" label="人脸核身" width="90">
+          <template #default="{ row }">
+            <el-tag :type="row.faceVerify === 1 ? 'success' : 'info'" size="small">
+              {{ row.faceVerify === 1 ? '已核身' : '未核身' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="cancelStatus" label="注销状态" width="100">
+          <template #default="{ row }">
+            <el-tag :type="row.cancelStatus === 0 ? 'success' : 'warning'" size="small">
+              {{ enumLabel(CANCEL_STATUS_MAP, row.cancelStatus) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="status" label="状态" width="80">
+          <template #default="{ row }">
+            <el-tag :type="row.status === 1 ? 'success' : 'danger'">
+              {{ enumLabel(USER_STATUS_MAP, row.status) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createdAt" label="注册时间" width="170">
+          <template #default="{ row }">
+            {{ formatTime(row.createdAt) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="180" fixed="right">
+          <template #default="{ row }">
+            <el-button link type="primary" @click="openDetail(row.id)">
+              详情
+            </el-button>
+            <el-button
+              link
+              :type="row.status === 1 ? 'danger' : 'success'"
+              @click="toggleStatus(row)"
+            >
+              {{ row.status === 1 ? '冻结' : '解冻' }}
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <el-pagination
+        v-model:current-page="query.page"
+        v-model:page-size="query.pageSize"
+        :total="total"
+        :page-sizes="[10, 20, 50]"
+        layout="total, sizes, prev, pager, next, jumper"
+        class="page-bar"
+        @size-change="loadData"
+        @current-change="loadData"
+      />
+    </el-card>
+
+    <!-- 用户详情抽屉 -->
+    <el-drawer v-model="detailVisible" title="用户画像" size="480px">
+      <div v-loading="detailLoading">
+        <template v-if="detail">
+          <el-descriptions :column="1" border>
+            <el-descriptions-item label="用户ID">{{ detail.id }}</el-descriptions-item>
+            <el-descriptions-item label="手机号">{{ detail.mobile }}</el-descriptions-item>
+            <el-descriptions-item label="昵称">{{ detail.nickname || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="实名">
+              {{ detail.realNameVerified === 1 ? `已实名（${detail.realName || '-'}）` : '未实名' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="人脸核身">
+              {{ detail.faceVerify === 1 ? '已核身' : '未核身' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="注销状态">
+              {{ enumLabel(CANCEL_STATUS_MAP, detail.cancelStatus) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="注册城市">{{ detail.registerCityId ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="首次登录">{{ formatTime(detail.firstLoginAt) }}</el-descriptions-item>
+            <el-descriptions-item label="最近登录">{{ formatTime(detail.lastLoginAt) }}</el-descriptions-item>
+            <el-descriptions-item label="注册时间">{{ formatTime(detail.createdAt) }}</el-descriptions-item>
+            <el-descriptions-item label="累计订单">
+              {{ detail.orderCount }}（OrderApi 未就绪，暂占位）
+            </el-descriptions-item>
+          </el-descriptions>
+        </template>
+        <el-empty v-else description="加载中或用户不存在" />
+
+        <div class="order-section">
+          <h4>订单历史</h4>
+          <el-table v-loading="orderLoading" :data="orderList" size="small" empty-text="暂无订单数据">
+            <el-table-column prop="orderNo" label="订单号" />
+          </el-table>
+        </div>
+      </div>
+    </el-drawer>
+  </div>
+</template>
+
+<style scoped>
+.filter-bar {
+  margin-bottom: 12px;
+}
+
+.filter-bar :deep(.el-form-item) {
+  margin-bottom: 0;
+}
+
+.page-bar {
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+
+.order-section {
+  margin-top: 20px;
+}
+
+.order-section h4 {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--text-md);
+}
+</style>
