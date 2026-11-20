@@ -1,9 +1,11 @@
 <script setup lang="ts">
+defineOptions({ name: 'LoginPage' })
+
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { merchantLogin, merchantRegister } from '@/api/merchant'
-import type { IMerchantLoginResp, IMerchantRegisterReq, IMerchantRegisterResp } from '@/api/merchant'
+import type { IMerchantRegisterReq, IMerchantRegisterResp } from '@/api/merchant'
 import { useAuthStore } from '@/store/auth'
 import { setToken } from '@/utils/request'
 

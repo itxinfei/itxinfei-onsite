@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'OrderDetailPage' })
+
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getMerchantOrderDetail, getMerchantOrderTrack } from '@/api/merchant'

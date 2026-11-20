@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'SettingInfoPage' })
+
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'

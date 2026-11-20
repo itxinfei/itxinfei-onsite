@@ -2,25 +2,42 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
+import AppIcon from '@/components/AppIcon.vue'
 import { useAuthStore } from '@/store/auth'
+import { getPendingOrders } from '@/api/merchant'
+import logoMark from '@/assets/brand/logo-mark-mint-40.png'
+
+defineOptions({ name: 'MerchantLayout' })
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
-/** 侧栏折叠态：展开 232px / 折叠 64px（39 §1.2，--sidebar 令牌） */
+/** 侧栏折叠态：展开 232px / 折叠 64px（39 §1.2） */
 const isCollapse = ref(false)
-const asideWidth = computed(() => (isCollapse.value ? '64px' : 'var(--sidebar)'))
 
-/** 侧栏菜单（39 §1.2 菜单项，emoji 对齐原型口径） */
-const menuItems = [
-  { index: '/dashboard', title: '首页', icon: '📊' },
-  { index: '/order/list', title: '订单管理', icon: '📋' },
-  { index: '/therapist/list', title: '技师管理', icon: '👤' },
-  { index: '/service/list', title: '服务管理', icon: '🛒' },
-  { index: '/finance', title: '财务对账', icon: '💰' },
-  { index: '/staff/list', title: '子账号', icon: '👥' },
-  { index: '/setting/info', title: '设置', icon: '⚙' },
+/** 待接单数（08 §4.4 GET /merchant/order/pending）：侧栏「订单管理」计数徽标 */
+const pendingCount = ref(0)
+
+/** 侧栏菜单（39 §1.2；图标取 docs/prototypes/merchant.html sprite，禁止 emoji） */
+const menuGroups = [
+  {
+    label: '经营',
+    items: [
+      { index: '/dashboard', title: '工作台', icon: 'i-12' },
+      { index: '/order/list', title: '订单管理', icon: 'i-list-text' },
+      { index: '/therapist/list', title: '技师管理', icon: 'i-user' },
+      { index: '/service/list', title: '服务管理', icon: 'i-trash' },
+      { index: '/finance', title: '财务对账', icon: 'i-card-short' },
+    ],
+  },
+  {
+    label: '设置',
+    items: [
+      { index: '/staff/list', title: '子账号', icon: 'i-28' },
+      { index: '/setting/info', title: '设置', icon: 'i-settings' },
+    ],
+  },
 ]
 
 /** 面包屑：取匹配路由中非 hidden 的 meta.title（39 §1.3） */
@@ -30,15 +47,25 @@ const breadcrumbs = computed(() =>
     .map((r) => r.meta.title as string),
 )
 
-/** 顶栏展示名：优先商户名，回退子账号名 */
 const displayName = computed(
   () => authStore.merchantInfo?.merchantName || authStore.session?.name || '商户',
 )
+const roleLabel = computed(() => {
+  const role = authStore.session?.role
+  return role === 1 ? '老板 · 主账号' : role ? '子账号' : ''
+})
+const userInitial = computed(() => (authStore.session?.name || displayName.value || '商').trim().charAt(0))
+const businessHours = computed(() => authStore.merchantInfo?.businessHours || '未设置营业时间')
 
 onMounted(() => {
   // 登录后初始化商户信息（顶栏/设置页共用，幂等）
   if (!authStore.loaded)
     authStore.init().catch(() => undefined)
+  getPendingOrders()
+    .then((list) => {
+      pendingCount.value = list.length
+    })
+    .catch(() => undefined)
 })
 
 async function handleLogout() {
@@ -58,176 +85,128 @@ async function handleLogout() {
 </script>
 
 <template>
-  <el-container class="app-layout">
-    <el-aside :width="asideWidth" class="app-layout__aside">
-      <div class="sidebar-logo">
-        <span class="sidebar-logo__mark">🟢</span>
-        <span v-show="!isCollapse" class="sidebar-logo__text">心飞到家</span>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" @click.prevent>
+        <img :src="logoMark" alt="心飞到家">
+        <span class="brand__name">心飞到家</span>
+        <span class="brand__role">商户后台</span>
+      </a>
+      <div class="topbar__search" role="search" title="搜索在后续版本接入">
+        <AppIcon name="i-search" :size="14" />
+        <span>搜索订单号、技师或用户</span>
+        <kbd>⌘K</kbd>
       </div>
-      <el-menu
-        :default-active="route.path"
-        :collapse="isCollapse"
-        router
-        class="sidebar-menu"
-      >
-        <el-menu-item v-for="item in menuItems" :key="item.index" :index="item.index">
-          <span class="menu-icon">{{ item.icon }}</span>
-          <template #title>{{ item.title }}</template>
-          <span v-if="!isCollapse" class="menu-title">{{ item.title }}</span>
-        </el-menu-item>
-      </el-menu>
-    </el-aside>
-
-    <el-container class="app-layout__body">
-      <el-header class="app-layout__header">
-        <div class="header-left">
-          <el-button link class="collapse-btn" @click="isCollapse = !isCollapse">
-            {{ isCollapse ? 'expand' : 'collapse' }}
-          </el-button>
-          <span class="header-title">{{ displayName }} · 商户后台</span>
-        </div>
-        <el-dropdown trigger="click" @command="(c: string) => c === 'logout' && handleLogout()">
-          <span class="header-user">
+      <div class="topbar__actions">
+        <button class="icon-btn" type="button" title="通知中心在后续版本接入">
+          <AppIcon name="i-bell" :size="19" />
+        </button>
+        <button class="topbar__user" type="button" @click="handleLogout">
+          <span class="avatar avatar--sm" aria-hidden="true">{{ userInitial }}</span>
+          <span class="topbar__user-text">
             {{ authStore.session?.name || '未登录' }}
-            <span class="header-user__caret">▾</span>
+            <small v-if="roleLabel">{{ roleLabel }}</small>
           </span>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
-            </el-dropdown-menu>
+          <AppIcon name="i-06" :size="12" />
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" :class="{ 'sidebar--collapse': isCollapse }">
+        <nav class="nav">
+          <template v-for="group in menuGroups" :key="group.label">
+            <p class="nav__label">{{ group.label }}</p>
+            <RouterLink
+              v-for="item in group.items"
+              :key="item.index"
+              :to="item.index"
+              class="nav__link"
+              :aria-current="route.path === item.index ? 'page' : undefined"
+            >
+              <AppIcon :name="item.icon" :size="18" />
+              <span>{{ item.title }}</span>
+              <span v-if="item.index === '/order/list' && pendingCount > 0" class="nav__count">{{ pendingCount }}</span>
+            </RouterLink>
           </template>
-        </el-dropdown>
-      </el-header>
+        </nav>
 
-      <el-main class="app-layout__main">
-        <el-breadcrumb v-if="breadcrumbs.length" separator="/" class="breadcrumb">
-          <el-breadcrumb-item v-for="(t, i) in breadcrumbs" :key="i">{{ t }}</el-breadcrumb-item>
-        </el-breadcrumb>
-        <RouterView />
-      </el-main>
+        <button class="btn btn--sm btn--quiet sidebar__toggle" type="button" @click="isCollapse = !isCollapse">
+          <AppIcon :name="isCollapse ? 'i-25' : 'i-06'" :size="14" />
+          <span v-if="!isCollapse">收起</span>
+        </button>
 
-      <footer class="app-layout__footer">
-        ©2026 心飞到家 · xfdj
-      </footer>
-    </el-container>
-  </el-container>
+        <div class="sidebar__foot">
+          <p>营业状态</p>
+          <div class="sidebar__state"><i></i>{{ businessHours }}</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="main__inner">
+          <div class="crumbs">
+            <template v-for="(t, i) in breadcrumbs" :key="i">
+              <AppIcon v-if="i > 0" name="i-25" :size="11" />
+              <span>{{ t }}</span>
+            </template>
+          </div>
+          <RouterView />
+        </div>
+      </main>
+    </div>
+
+    <footer class="app-footer">
+      ©2026 心飞到家 · xfdj
+    </footer>
+  </div>
 </template>
 
 <style scoped>
-.app-layout {
-  min-height: 100vh;
-  background: var(--el-bg-color-page);
-}
-
-.app-layout__aside {
-  background: var(--color-shell);
-  transition: width var(--dur-short) var(--ease-out);
-  overflow: hidden;
-}
-
-.sidebar-logo {
-  height: var(--topbar);
+.app-shell {
+  min-height: 100dvh;
   display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: 0 var(--space-md);
-  color: var(--color-shell-ink);
-  font-weight: 700;
-  white-space: nowrap;
+  flex-direction: column;
 }
 
-.sidebar-logo__mark {
-  font-size: var(--text-base);
+.app-shell .layout {
+  flex: 1;
+  min-height: 0;
 }
 
-.sidebar-logo__text {
-  font-size: var(--text-md);
+.topbar__user-text {
+  text-align: left;
+  line-height: 1.2;
 }
 
-.sidebar-menu {
-  border-right: none;
-  background: transparent;
+.sidebar__toggle {
+  margin-top: var(--space-sm);
+  width: 100%;
 }
 
-.sidebar-menu :deep(.el-menu-item) {
-  color: var(--color-shell-ink-2);
+/* 手动折叠态（39 §1.2 的 64px 档）：复用 pc.css 响应式口径 */
+.sidebar--collapse {
+  width: 64px;
+  padding-inline: var(--space-xs);
 }
 
-.sidebar-menu :deep(.el-menu-item:hover) {
-  background: var(--color-shell-rule);
-  color: var(--color-shell-ink);
-}
-
-.sidebar-menu :deep(.el-menu-item.is-active) {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.menu-icon {
-  font-size: var(--text-md);
-  width: var(--space-lg);
-  display: inline-flex;
+.sidebar--collapse .nav__link {
   justify-content: center;
+  padding: 0;
 }
 
-.menu-title {
-  margin-left: var(--space-xs);
+.sidebar--collapse .nav__link span,
+.sidebar--collapse .nav__label,
+.sidebar--collapse .sidebar__foot {
+  display: none;
 }
 
-.app-layout__body {
-  min-width: 0;
+.sidebar--collapse .nav__count {
+  position: absolute;
+  margin-left: var(--space-lg);
+  margin-top: calc(-1 * var(--space-lg));
 }
 
-.app-layout__header {
-  height: var(--topbar);
-  background: var(--el-bg-color);
-  border-bottom: 1px solid var(--color-rule);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-lg);
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-
-.collapse-btn {
-  color: var(--color-muted);
-}
-
-.header-title {
-  font-size: var(--text-md);
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.header-user {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  cursor: pointer;
-  font-size: var(--text-sm);
-  color: var(--color-ink-2);
-}
-
-.header-user__caret {
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-}
-
-.app-layout__main {
-  padding: var(--space-lg);
-  background: var(--el-bg-color-page);
-}
-
-.breadcrumb {
-  margin-bottom: var(--space-md);
-}
-
-.app-layout__footer {
+.app-footer {
   height: var(--space-2xl);
   display: flex;
   align-items: center;
@@ -235,6 +214,6 @@ async function handleLogout() {
   font-size: var(--text-2xs);
   color: var(--color-muted);
   border-top: 1px solid var(--color-rule);
-  background: var(--el-bg-color);
+  background: var(--color-paper);
 }
 </style>

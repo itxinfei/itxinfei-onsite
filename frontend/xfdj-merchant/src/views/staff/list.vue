@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'StaffListPage' })
+
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'

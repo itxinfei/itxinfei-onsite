@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'DispatchPending' })
+
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import {
