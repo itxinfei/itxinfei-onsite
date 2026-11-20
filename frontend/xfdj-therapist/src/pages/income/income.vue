@@ -17,6 +17,8 @@ defineOptions({ name: 'IncomeDetail' })
 
 definePage({
   style: {
+    // 自绘顶栏（原型 t-earnings.html:180 tt-header，含「筛选」入口）
+    navigationStyle: 'custom',
     navigationBarTitleText: '收入',
     enablePullDownRefresh: true,
   },
@@ -30,10 +32,53 @@ const page = ref(1)
 const finished = ref(false)
 const loading = ref(false)
 
+/* ============ 筛选（原型 t-earnings.html:186「筛选收入流水（按时间/类型）」） ============ */
+const filterOpen = ref(false)
+const RANGES = ['全部', '近 7 天', '近 30 天', '本月']
+const draftRange = ref('全部')
+const appliedRange = ref('全部')
+
+function openFilter() {
+  draftRange.value = appliedRange.value
+  filterOpen.value = true
+}
+
+function closeFilter() {
+  filterOpen.value = false
+}
+
+function resetFilter() {
+  draftRange.value = '全部'
+}
+
+function applyFilter() {
+  appliedRange.value = draftRange.value
+  filterOpen.value = false
+}
+
+function inRange(time: string, range: string) {
+  if (range === '全部' || !time)
+    return true
+  const d = new Date(time.replace(/-/g, '/'))
+  const now = new Date()
+  if (Number.isNaN(d.getTime()))
+    return true
+  if (range === '本月')
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
+  const days = range === '近 7 天' ? 6 : 29
+  const start = new Date(now)
+  start.setDate(start.getDate() - days)
+  start.setHours(0, 0, 0, 0)
+  return d >= start
+}
+
+/** 筛选后的流水（M1 无筛选契约，仅本地过滤已加载数据） */
+const filtered = computed(() => entries.value.filter(e => inRange(e.time, appliedRange.value)))
+
 /** 按日期分组，渲染瀑布流（38 §5.2 ③） */
 const grouped = computed(() => {
   const map = new Map<string, IIncomeEntry[]>()
-  entries.value.forEach((entry) => {
+  filtered.value.forEach((entry) => {
     const date = entry.time ? entry.time.slice(0, 10) : '未知日期'
     const list = map.get(date) || []
     list.push(entry)
@@ -114,7 +159,16 @@ onReachBottom(() => {
 
 <template>
   <view class="page">
-    <!-- ① 收入概览卡 -->
+    <!-- ① 顶栏（自绘：标题 + 筛选入口） -->
+    <view class="tt-header">
+      <text class="tt-header__title">收入</text>
+      <view class="spacer" />
+      <view class="tt-header__filter" :class="{ 'is-on': appliedRange !== '全部' }" @click="openFilter">
+        <text>筛选</text>
+      </view>
+    </view>
+
+    <!-- ② 收入概览卡 -->
     <view class="card summary-card">
       <view class="summary-item">
         <text class="summary-num">{{ formatPrice(summary?.monthIncome, true) }}</text>
@@ -170,6 +224,12 @@ onReachBottom(() => {
       </view>
     </view>
 
+    <!-- 已应用筛选时展示当前条件（点击「筛选」可修改） -->
+    <view v-if="appliedRange !== '全部'" class="filter-applied">
+      <text class="filter-applied__text">筛选：{{ appliedRange }}</text>
+      <text class="filter-applied__clear" @click="appliedRange = '全部'">清除</text>
+    </view>
+
     <view v-if="!grouped.length && !loading" class="empty">
       <view class="empty-icon i-carbon-wallet" />
       <text class="empty-text">暂无收入流水</text>
@@ -192,6 +252,51 @@ onReachBottom(() => {
         M1 收入展示为订单实付金额合计，未扣平台抽佣；阶梯抽佣与分账明细随 M2 分账流水上线后开放。
       </view>
     </view>
+
+    <!-- 筛选面板（点击顶栏「筛选」后显示；M1 本地过滤，无筛选契约） -->
+    <view v-if="filterOpen" class="sheet-scrim" @click="closeFilter" />
+    <view v-if="filterOpen" class="sheet" role="dialog" aria-label="筛选收入流水">
+      <view class="sheet__grab" />
+      <view class="sheet__head">
+        <text class="sheet__title">筛选</text>
+        <view class="sheet__close" @click="closeFilter">
+          <text class="sheet__close-x">✕</text>
+        </view>
+      </view>
+      <view class="sheet__body">
+        <view class="sheet__field">
+          <text class="sheet__label">时间范围</text>
+          <view class="sheet__opts">
+            <view
+              v-for="r in RANGES"
+              :key="r"
+              class="sheet__opt"
+              :class="{ 'is-on': draftRange === r }"
+              @click="draftRange = r"
+            >
+              <text>{{ r }}</text>
+            </view>
+          </view>
+        </view>
+        <view class="sheet__field">
+          <text class="sheet__label">类型</text>
+          <view class="sheet__opts">
+            <view class="sheet__opt is-on">
+              <text>服务报酬</text>
+            </view>
+          </view>
+          <text class="sheet__hint">M1 收入类型仅「服务报酬」，其余类型随 M2 分账流水开放</text>
+        </view>
+      </view>
+      <view class="sheet__foot">
+        <view class="sheet__btn sheet__btn--ghost" @click="resetFilter">
+          <text>重置</text>
+        </view>
+        <view class="sheet__btn sheet__btn--primary" @click="applyFilter">
+          <text>确定</text>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -199,10 +304,189 @@ onReachBottom(() => {
 .page {
   min-height: 100vh;
   background: var(--color-page-bg);
-  padding: var(--space-sm) var(--page-gutter) calc(var(--tabbar-h) + var(--space-3xl));
+  /* 自绘顶栏：留出状态栏高度 */
+  padding: calc(var(--status-bar-height, 0px) + var(--space-sm)) var(--page-gutter)
+    calc(var(--tabbar-h) + var(--space-3xl));
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+}
+
+/* ① 顶栏（原型 t-earnings.html tt-header） */
+.tt-header {
+  display: flex;
+  align-items: center;
+  height: var(--control-h);
+  margin-bottom: var(--space-xs);
+}
+.tt-header__title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.spacer {
+  flex: 1;
+  min-width: 0;
+}
+.tt-header__filter {
+  padding: 0 var(--space-sm);
+  height: var(--control-h-sm);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+.tt-header__filter.is-on {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+
+/* 已应用筛选条件 */
+.filter-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+}
+.filter-applied__text {
+  font-size: var(--text-xs);
+  color: var(--color-accent-ink);
+}
+.filter-applied__clear {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-accent-deep);
+}
+
+/* 筛选面板（点击触发） */
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: oklch(18% 0.02 160 / 0.42);
+}
+.sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: calc(var(--z-modal) + 1);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 86vh;
+  background: var(--color-paper);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -12px 40px -18px oklch(30% 0.04 160 / 0.5);
+  transform: translateX(-50%);
+}
+.sheet__grab {
+  flex: none;
+  width: 36px;
+  height: var(--space-2xs);
+  margin: var(--space-xs) auto 0;
+  background: var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+}
+.sheet__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-snug);
+  padding: var(--space-sm) var(--page-gutter) var(--space-snug);
+}
+.sheet__title {
+  flex: 1;
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.sheet__close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--color-paper-3);
+  border-radius: 50%;
+}
+.sheet__close-x {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+.sheet__body {
+  flex: 1;
+  padding: 0 var(--page-gutter) var(--space-xs);
+  overflow-y: auto;
+}
+.sheet__field {
+  margin-top: 14px;
+}
+.sheet__label {
+  display: block;
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.sheet__opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.sheet__opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: var(--control-h-sm);
+  padding: 0 14px;
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+
+  &.is-on {
+    font-weight: 700;
+    color: var(--color-accent-ink);
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+  }
+}
+.sheet__hint {
+  display: block;
+  margin-top: var(--space-xs);
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+}
+.sheet__foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-snug);
+  padding: var(--space-sm) var(--page-gutter) calc(var(--space-sm) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-rule);
+}
+.sheet__btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-h);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+.sheet__btn--ghost {
+  color: var(--color-ink-2);
+  background: var(--color-paper-3);
+}
+.sheet__btn--primary {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
 }
 
 .card {

@@ -43,7 +43,8 @@ function toLogin() {
 }
 
 const instance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  // 接口路径统一自带 /api/v1 前缀（src/api/*.ts），baseURL 置空避免拼出 /api/api/v1（O-102）
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
   timeout: 60000,
 })
 

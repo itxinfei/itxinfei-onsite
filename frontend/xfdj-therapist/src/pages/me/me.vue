@@ -109,10 +109,47 @@ async function load() {
 
 onShow(() => {
   load()
+  loadNotifySettings()
 })
 
 function notOpen(name: string) {
   uni.showToast({ icon: 'none', title: `${name} M1 未开放` })
+}
+
+/** ④ 消息通知中心（38 §6 ④）：6 项开关本地持久化，无 08 契约（M1 本地态） */
+const notifySwitches = ref([
+  { key: 'order', label: '订单通知', desc: '派单/接单提醒', on: true },
+  { key: 'training', label: '培训通知', desc: '课程与考核提醒', on: true },
+  { key: 'review', label: '评价通知', desc: '新评价与回复', on: true },
+  { key: 'complaint', label: '客诉通知', desc: '工单进度提醒', on: true },
+  { key: 'notice', label: '系统公告', desc: '平台公告', on: true },
+  { key: 'sms', label: '短信通知', desc: '重要事项短信兜底', on: false },
+])
+
+function loadNotifySettings() {
+  try {
+    const raw = uni.getStorageSync('therapist_notify_settings') as string
+    if (!raw)
+      return
+    const saved = JSON.parse(raw) as [string, boolean][]
+    notifySwitches.value.forEach((item) => {
+      const hit = saved.find(([key]) => key === item.key)
+      if (hit)
+        item.on = hit[1]
+    })
+  }
+  catch {
+    // 本地设置损坏时保持默认值
+  }
+}
+
+function toggleNotify(item: { key: string, on: boolean }) {
+  item.on = !item.on
+  uni.setStorageSync(
+    'therapist_notify_settings',
+    JSON.stringify(notifySwitches.value.map(s => [s.key, s.on])),
+  )
+  uni.showToast({ icon: 'none', title: `${item.label}已${item.on ? '开启' : '关闭'}` })
 }
 
 function goAbout() {
@@ -251,7 +288,31 @@ function logout() {
       </view>
     </view>
 
-    <!-- ④ 安全中心 -->
+    <!-- ④ 消息通知中心（38 §6 ④） -->
+    <view class="card">
+      <view class="card-head">
+        <text class="card-title">消息通知中心</text>
+        <text class="card-extra">本地设置</text>
+      </view>
+      <view v-for="item in notifySwitches" :key="item.key" class="notify-row">
+        <view class="notify-text">
+          <text class="notify-label">{{ item.label }}</text>
+          <text class="notify-desc">{{ item.desc }}</text>
+        </view>
+        <view
+          class="switch"
+          :class="{ 'switch--on': item.on }"
+          role="switch"
+          :aria-checked="item.on"
+          :aria-label="`${item.label}开关`"
+          @click="toggleNotify(item)"
+        >
+          <view class="switch__knob" />
+        </view>
+      </view>
+    </view>
+
+    <!-- ⑤ 安全中心 -->
     <view class="card">
       <view class="card-head">
         <text class="card-title">安全中心</text>
@@ -264,10 +325,6 @@ function logout() {
         <text class="link-label">一键呼救</text>
         <text class="link-value">M1 未开放</text>
       </view>
-      <view class="link-row" @click="notOpen('消息通知设置')">
-        <text class="link-label">消息通知设置</text>
-        <text class="link-value">M1 未开放</text>
-      </view>
       <view class="link-row" @click="clearCache">
         <text class="link-label">清除缓存</text>
         <text class="link-value link-value--action">清理 ›</text>
@@ -278,7 +335,7 @@ function logout() {
       </view>
     </view>
 
-    <!-- ⑤ 退出登录 -->
+    <!-- ⑥ 退出登录 -->
     <view class="logout" @click="logout">
       退出当前账号
     </view>
@@ -406,6 +463,55 @@ function logout() {
   padding: var(--space-snug) 0;
   font-size: var(--text-xs);
   color: var(--color-muted);
+}
+
+/* ④ 消息通知中心 */
+.notify-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-snug);
+  padding: var(--space-2xs) 0;
+}
+.notify-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+.notify-label {
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+.notify-desc {
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+}
+.switch {
+  flex: none;
+  width: 44px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+  position: relative;
+  transition: background 0.2s ease;
+}
+.switch--on {
+  background: var(--color-accent);
+}
+.switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease;
+}
+.switch--on .switch__knob {
+  transform: translateX(20px);
 }
 
 /* ② 资质 */

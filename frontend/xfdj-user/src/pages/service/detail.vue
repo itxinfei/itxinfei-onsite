@@ -7,7 +7,8 @@
  */
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { fenToYuan, getServiceDetail, type IUserServiceDetail } from '@/api/service'
+import { fenToYuan, getServiceDetail } from '@/api/service'
+import type { IUserServiceDetail } from '@/api/service'
 
 defineOptions({ name: 'ServiceDetailPage' })
 
@@ -30,8 +31,21 @@ function handleBack() {
   say('返回上一页')
 }
 
-function handleEntry(tip: string) {
-  say(tip)
+/**
+ * 三入口点击触发（原型 c-service-detail.html:250/261/272：跳转技师列表 / 日历时段矩阵 / 地址簿）
+ * M1：技师列表与地址簿已有页面可直接跳转；日历时段矩阵页未实现 → 提示并登记 45 §8。
+ */
+function handleEntry(kind: 'therapist' | 'time' | 'address') {
+  if (kind === 'therapist') {
+    // pages.json：pages/therapist/list 是 tabBar 页（「预约」），只能 switchTab
+    uni.switchTab({ url: '/pages/therapist/list' })
+    return
+  }
+  if (kind === 'address') {
+    uni.navigateTo({ url: '/pages/address/index' })
+    return
+  }
+  say('M1 未开放：日历时段矩阵页未实现（原型为跳转选择，45 §8 待补）')
 }
 
 function handleTravelFee() {
@@ -109,13 +123,17 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
           :key="tag"
           class="tag"
           :class="{ 'tag--brand': i === 0, 'tag--ok': i === 2 }"
-        >{{ tag }}</text>
+        >
+          {{ tag }}
+        </text>
       </view>
     </section>
 
     <!-- 服务说明 -->
     <section class="section-block">
-      <view class="section-block__title">服务说明</view>
+      <view class="section-block__title">
+        服务说明
+      </view>
       <view class="section-block__text">
         <text class="section-block__p">{{ svcDesc }}</text>
         <view class="section-block__list">
@@ -129,7 +147,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
 
     <!-- 三入口行：选技师 / 选时间 / 选地址 -->
     <view class="entry-list">
-      <view class="entry-row" @tap="handleEntry('跳转技师列表，已筛选能做此项目的技师')">
+      <view class="entry-row" @tap="handleEntry('therapist')">
         <text class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/i-16.svg" mode="aspectFit" />
         </text>
@@ -142,7 +160,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
           <image class="icon" src="/static/proto/icons/i-chevron-right-rule.svg" mode="aspectFit" />
         </text>
       </view>
-      <view class="entry-row" @tap="handleEntry('跳转日历时段矩阵，选择上门时间')">
+      <view class="entry-row" @tap="handleEntry('time')">
         <text class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/msg-cat-order-accent.svg" mode="aspectFit" />
         </text>
@@ -155,7 +173,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
           <image class="icon" src="/static/proto/icons/i-chevron-right-rule.svg" mode="aspectFit" />
         </text>
       </view>
-      <view class="entry-row" @tap="handleEntry('跳转地址簿选择服务地址')">
+      <view class="entry-row" @tap="handleEntry('address')">
         <text class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
         </text>
@@ -173,15 +191,23 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
     <!-- 费用试算卡 + 提交订单（流内卡片，与上方卡片同一边距口径） -->
     <view class="flow-cost-bar" aria-label="预约操作">
       <view class="cost-card">
-        <view class="cost-row"><text class="cost-row__label">项目费</text><text>¥218</text></view>
-        <view class="cost-row"><text class="cost-row__label" @tap="handleTravelFee">出行费</text><text>¥8</text></view>
-        <view class="cost-row"><text class="cost-row__label">优惠券</text><text class="cost-row__val--discount">-¥0</text></view>
+        <view class="cost-row">
+          <text class="cost-row__label">项目费</text><text>¥218</text>
+        </view>
+        <view class="cost-row">
+          <text class="cost-row__label" @tap="handleTravelFee">出行费</text><text>¥8</text>
+        </view>
+        <view class="cost-row">
+          <text class="cost-row__label">优惠券</text><text class="cost-row__val--discount">-¥0</text>
+        </view>
         <view class="cost-row cost-row--total">
           <text class="cost-row__label">实付</text>
           <text class="cost-row__total-val">¥226</text>
           <text class="cost-row__total-hint">试算，最终以订单为准</text>
         </view>
-        <view class="cost-btn" @tap="handleSubmit">提交订单</view>
+        <view class="cost-btn" @tap="handleSubmit">
+          提交订单
+        </view>
       </view>
     </view>
 

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: 'TherapistListPage' })
+
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -14,22 +16,36 @@ import { enumLabel, formatTime, ONLINE_STATUS_MAP, THERAPIST_LEVEL_MAP, THERAPIS
 
 const loading = ref(false)
 const list = ref<IMerchantTherapistResp[]>([])
-const statusFilter = ref<number | ''>('')
+
+/** 筛选 chips（与原型 m-technician.html 一致：全部/待审核/在线/休息/离线） */
+const STATUS_CHIPS = [
+  { label: '全部', value: '' },
+  { label: '待审核', value: 'pending' },
+  { label: '在线', value: 'online' },
+  { label: '休息', value: 'rest' },
+  { label: '离线', value: 'offline' },
+] as const
+const statusFilter = ref<string>('')
 
 const filteredList = () => {
-  if (statusFilter.value === '')
-    return list.value
-  return list.value.filter(t => t.status === statusFilter.value)
+  switch (statusFilter.value) {
+    case 'pending':
+      return list.value.filter(t => t.status === 0)
+    case 'online':
+      return list.value.filter(t => t.onlineStatus === 1 || t.onlineStatus === 2)
+    case 'rest':
+      return list.value.filter(t => t.status === 2 || t.onlineStatus === 3)
+    case 'offline':
+      return list.value.filter(t => t.onlineStatus === 0)
+    default:
+      return list.value
+  }
 }
 
 async function loadList() {
   loading.value = true
   try {
     list.value = await getMerchantTherapistList()
-    // 列表加载后默认选中首项，加载右侧详情
-    const first = list.value[0]
-    if (first && !selectedId.value)
-      onRowClick(first)
   }
   finally {
     loading.value = false
@@ -149,15 +165,11 @@ onMounted(loadList)
       <el-col :span="14">
         <el-card shadow="never" class="filter-bar">
           <div class="filter-bar__inner">
-            <el-select v-model="statusFilter" placeholder="全部状态" clearable style="width: 160px" @change="filteredList">
-              <el-option label="全部状态" value="" />
-              <el-option
-                v-for="(label, val) in THERAPIST_STATUS_MAP"
-                :key="val"
-                :label="label"
-                :value="Number(val)"
-              />
-            </el-select>
+            <el-radio-group v-model="statusFilter" size="small" class="status-chips">
+              <el-radio-button v-for="chip in STATUS_CHIPS" :key="chip.value" :value="chip.value">
+                {{ chip.label }}
+              </el-radio-button>
+            </el-radio-group>
             <el-button type="primary" @click="openHire">
               招募技师
             </el-button>
@@ -195,8 +207,11 @@ onMounted(loadList)
               </template>
             </el-table-column>
             <el-table-column prop="totalOrders" label="累计接单" width="90" align="right" />
-            <el-table-column label="操作" width="120" fixed="right">
+            <el-table-column label="操作" width="180" fixed="right">
               <template #default="{ row }">
+                <el-button type="primary" link @click.stop="onRowClick(row)">
+                  详情
+                </el-button>
                 <el-button
                   v-if="row.status === 0"
                   type="primary"
@@ -219,15 +234,14 @@ onMounted(loadList)
         </el-card>
       </el-col>
 
-      <!-- 右：详情（39 §4） -->
-      <el-col :span="10">
+      <!-- 右：详情（39 §4 · 点击「详情」后才显示，原型默认不展示） -->
+      <el-col v-if="detail" :span="10">
         <el-card shadow="never" class="detail-card">
           <template #header>
             <span>技师详情</span>
           </template>
           <div v-loading="detailLoading">
-            <el-empty v-if="!detailLoading && !detail" description="点击左侧技师查看详情" :image-size="80" />
-            <el-descriptions v-else :column="1" border>
+            <el-descriptions :column="1" border>
               <el-descriptions-item label="技师姓名">
                 {{ detail?.name }}
               </el-descriptions-item>

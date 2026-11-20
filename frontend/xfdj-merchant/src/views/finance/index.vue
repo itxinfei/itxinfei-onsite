@@ -1,5 +1,8 @@
 <script setup lang="ts">
+defineOptions({ name: 'FinancePage' })
+
 import { onMounted, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import {
   getMerchantFinanceEntries,
   getMerchantFinanceSummary,
@@ -18,6 +21,18 @@ const settlements = ref<IMerchantSettlementResp[]>([])
 const entries = ref<IMerchantFinanceEntryResp[]>([])
 
 const activeTab = ref<'settlements' | 'entries'>('settlements')
+
+/** 收支流水筛选（39 §6.1 ③；08 finance/entries 无筛选参数 → M1 静态，O-100） */
+const ENTRY_TYPES = ['服务收入', '出行费', '加钟收入', '平台抽佣', '退款', '罚款', '推荐奖励']
+const entryFilter = ref<{ dateRange: string[], type: '' | string }>({ dateRange: [], type: '' })
+
+function handleEntryQuery() {
+  ElMessage.info('M1 未开放：08 收支流水无筛选参数（45 §8 O-100），筛选待契约补齐')
+}
+
+function handleEntryExport() {
+  ElMessage.info('M1 未开放：导出无 08 契约（45 §8 O-100）')
+}
 
 async function loadData() {
   loading.value = true
@@ -164,6 +179,26 @@ onMounted(loadData)
 
         <!-- 收支流水 -->
         <el-tab-pane label="收支流水" name="entries">
+          <!-- 筛选行（39 §6.1 ③） -->
+          <div class="entry-filter">
+            <el-date-picker
+              v-model="entryFilter.dateRange"
+              type="daterange"
+              value-format="YYYY-MM-DD"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              style="width: 240px"
+            />
+            <el-select v-model="entryFilter.type" placeholder="全部类型" clearable style="width: 140px">
+              <el-option v-for="t in ENTRY_TYPES" :key="t" :value="t" :label="t" />
+            </el-select>
+            <el-button type="primary" @click="handleEntryQuery">
+              查询
+            </el-button>
+            <el-button @click="handleEntryExport">
+              导出
+            </el-button>
+          </div>
           <el-table :data="entries" stripe>
             <el-table-column prop="id" label="流水号" min-width="180" />
             <el-table-column label="类型" width="110">
@@ -230,6 +265,13 @@ onMounted(loadData)
   font-size: 12px;
   color: var(--el-text-color-placeholder);
   margin-top: 6px;
+}
+
+.entry-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: 12px;
 }
 
 .amount-in {

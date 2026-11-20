@@ -124,6 +124,23 @@ function onSos() {
 function callCustomer() {
   uni.showToast({ icon: 'none', title: '虚拟号通话 M1 未开放' })
 }
+
+/** 38 §7.2 派单推送弹层（评审演示：点「模拟派单推送」触发，默认隐藏） */
+const dispatchPopVisible = ref(false)
+function openDispatchPop() {
+  dispatchPopVisible.value = true
+}
+function closeDispatchPop() {
+  dispatchPopVisible.value = false
+}
+function acceptDispatch() {
+  dispatchPopVisible.value = false
+  uni.showToast({ icon: 'none', title: '接单成功！请在出发截止时间前出发（25 §2.1：status 2 自环确认）' })
+}
+function rejectDispatch() {
+  dispatchPopVisible.value = false
+  uni.showToast({ icon: 'none', title: '已拒单：2→1 回待接单池，通知商户重新指派' })
+}
 </script>
 
 <template>
@@ -241,11 +258,43 @@ function callCustomer() {
           暂无待处理消息（M1 消息中心未开放）
         </view>
       </view>
+
+      <!-- 演示触发：38 §7.2 派单推送弹层（评审辅助，默认隐藏） -->
+      <view class="demo-switch">
+        <text class="demo-switch__label">演示</text>
+        <view class="demo-btn" @click="openDispatchPop">
+          模拟派单推送
+        </view>
+      </view>
     </view>
 
     <!-- 浮动 SOS -->
     <view class="sos" @click="onSos">
       SOS
+    </view>
+
+    <!-- 派单推送弹层（38 §7.2 · 31 §3.1：无应答窗、不设倒计时、无超时自动转派） -->
+    <view v-if="dispatchPopVisible" class="dispatch-pop" @click="closeDispatchPop">
+      <view class="dispatch-pop__card" @click.stop>
+        <view class="dispatch-pop__head">
+          <text class="dispatch-pop__bell" aria-hidden="true" />
+          <text class="dispatch-pop__title">新订单 · 待接单</text>
+        </view>
+        <text class="dispatch-pop__tts">TTS 语音播报：「新订单，中式全身推拿，14:00，0.8 公里」+ 震动（高亮脉冲提醒，不做倒计时动画）</text>
+        <view class="dispatch-pop__body">
+          <text class="dispatch-pop__proj">中式全身推拿 90 min · <text class="dispatch-pop__price">¥218</text></text>
+          <text class="dispatch-pop__meta">张先生 · 11-15 14:00 · 武汉市洪山区珞喻路 18 号 · 距您 0.8km</text>
+        </view>
+        <view class="dispatch-pop__acts">
+          <view class="dispatch-pop__reject" @click="rejectDispatch">
+            拒绝
+          </view>
+          <view class="dispatch-pop__accept" @click="acceptDispatch">
+            立即接单
+          </view>
+        </view>
+        <text class="dispatch-pop__rule">接单/拒绝均由技师主动触发（无应答窗）；仅订单 status=1 满 10min 未被接单才整单取消（25 §2.1 · 参数 order.dispatch_timeout_minutes 可调）。拒单 2→1 回池，通知商户重新指派。</text>
+      </view>
     </view>
   </view>
 </template>
@@ -499,5 +548,123 @@ function callCustomer() {
   font-weight: 700;
   box-shadow: var(--shadow-lift);
   z-index: var(--z-raised);
+}
+
+/* 演示触发（38 §7.2 评审辅助） */
+.demo-switch {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+.demo-switch__label {
+  color: var(--color-muted);
+  font-size: var(--text-2xs);
+}
+.demo-btn {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-sm);
+  padding: 0 var(--space-sm);
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+/* 派单推送弹层（38 §7.2：高亮脉冲、不做倒计时动画、无超时自动转派） */
+.dispatch-pop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-tooltip);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--space-md);
+  background: oklch(20% 0.02 155 / 0.45);
+}
+.dispatch-pop__card {
+  width: 100%;
+  max-width: var(--mobile);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-lift);
+}
+.dispatch-pop__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.dispatch-pop__bell {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+}
+.dispatch-pop__tts {
+  display: block;
+  margin-top: var(--space-2xs);
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+  line-height: var(--leading-body);
+}
+.dispatch-pop__body {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper-2);
+}
+.dispatch-pop__proj {
+  display: block;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.dispatch-pop__price {
+  color: var(--color-alert-text);
+}
+.dispatch-pop__meta {
+  display: block;
+  margin-top: var(--space-2xs);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+.dispatch-pop__acts {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+.dispatch-pop__acts view {
+  flex: 1;
+  min-height: var(--control-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+.dispatch-pop__reject {
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+  border: var(--rule-hair) solid var(--color-rule-strong);
+}
+.dispatch-pop__accept {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.dispatch-pop__rule {
+  display: block;
+  margin-top: var(--space-sm);
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+  line-height: var(--leading-body);
 }
 </style>
