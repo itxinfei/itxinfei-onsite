@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
+import { useTokenStore } from '@/stores/token'
 
 defineOptions({ name: 'WechatLoginPage' })
 
@@ -18,25 +19,29 @@ definePage({
 
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
-function say(msg: string) {
-  toastRef.value?.show(msg)
-}
-
 const agreed = ref(false)
 
 function toggleAgree() {
   agreed.value = !agreed.value
 }
 
-function handleWechat() {
+const tokenStore = useTokenStore()
+
+async function handleWechat() {
   // 原型 disabled 时不响应点击
   if (!agreed.value)
     return
-  say('微信一键登录：调起 wx.login 换取 token，授权失败自动降级到手机号登录')
+  try {
+    await tokenStore.wxLogin()
+    uni.switchTab({ url: '/pages/index/index' })
+  }
+  catch (err: unknown) {
+    console.error('微信登录失败:', err)
+  }
 }
 
 function handlePhoneLogin() {
-  say('跳转手机号登录页（验证码登录）')
+  uni.navigateTo({ url: '/pages/login/index' })
 }
 </script>
 

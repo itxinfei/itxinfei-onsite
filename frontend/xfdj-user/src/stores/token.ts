@@ -146,12 +146,12 @@ export const useTokenStore = defineStore(
      * （各有利弊，看业务场景和系统复杂度），这里使用2个接口返回的来模拟
      * @returns 登录结果
      */
-    const wxLogin = async () => {
+    const wxLogin = async (codeOverride?: string) => {
       try {
-        // 获取微信小程序登录的code
-        const code = await getWxCode()
+        // 获取微信小程序登录的code；H5 无微信通道时由调用方传入（M1 Mock 一键登录）
+        const code = codeOverride || (await getWxCode()).code
         console.log('微信登录-code: ', code)
-        const res = await _wxLogin(code)
+        const res = await _wxLogin({ code })
         console.log('微信登录-res: ', res)
         await _postLogin(res)
         uni.showToast({

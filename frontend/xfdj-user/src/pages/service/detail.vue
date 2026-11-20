@@ -5,7 +5,9 @@
  * 结构：封面图 + 浮层返回顶栏 → 项目信息卡（叠压封面）→ 服务说明 → 三入口行 → 费用试算卡 + 提交订单
  * 数据：M1 先用原型示例数据（中式全身推拿 ¥218），后续接 08 service/detail
  */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { fenToYuan, getServiceDetail, type IUserServiceDetail } from '@/api/service'
 
 defineOptions({ name: 'ServiceDetailPage' })
 
@@ -39,6 +41,29 @@ function handleTravelFee() {
 function handleSubmit() {
   say('跳转预约下单页，确认并提交订单')
 }
+
+/* ============ 真实数据（渐进接入） ============ */
+// 带 id 进入（来自真实服务列表）→ 拉详情；无 id → 保留原型示例数据
+const detail = ref<IUserServiceDetail | null>(null)
+
+onLoad(async (options) => {
+  const id = options?.id
+  if (!id)
+    return
+  try {
+    detail.value = await getServiceDetail(id)
+  }
+  catch (e) {
+    console.error('加载服务项目详情失败:', e)
+  }
+})
+
+const svcName = computed(() => detail.value?.name || '中式全身推拿')
+const svcPrice = computed(() => fenToYuan(detail.value?.price) || '218')
+const svcOrigin = computed(() => (detail.value?.originalPrice ? fenToYuan(detail.value.originalPrice) : '268'))
+const svcDuration = computed(() => detail.value?.durationMin || 60)
+const svcTags = computed(() => (detail.value?.tags?.length ? detail.value.tags : ['保健', '热销中', '爽约包退']))
+const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟全身推拿服务，由认证技师携带专业工具上门，针对肩颈、腰背等易疲劳部位进行系统调理。')
 </script>
 
 <template>
@@ -59,15 +84,15 @@ function handleSubmit() {
 
     <!-- 项目信息卡（叠压封面底部） -->
     <section class="info">
-      <text class="info__name">中式全身推拿</text>
+      <text class="info__name">{{ svcName }}</text>
       <view class="info__price-row">
-        <text class="info__price"><text class="info__price-unit">¥</text>218</text>
-        <text class="info__origin">¥268</text>
+        <text class="info__price"><text class="info__price-unit">¥</text>{{ svcPrice }}</text>
+        <text class="info__origin">¥{{ svcOrigin }}</text>
       </view>
       <view class="info__meta">
         <view class="info__meta-item">
           <image class="icon" src="/static/proto/icons/i-52.svg" mode="aspectFit" />
-          <text>60 分钟</text>
+          <text>{{ svcDuration }} 分钟</text>
         </view>
         <view class="info__meta-item">
           <image class="icon" src="/static/proto/icons/kk-card.svg" mode="aspectFit" />
@@ -79,9 +104,12 @@ function handleSubmit() {
         </view>
       </view>
       <view class="info__tags">
-        <text class="tag tag--brand">保健</text>
-        <text class="tag">热销中</text>
-        <text class="tag tag--ok">爽约包退</text>
+        <text
+          v-for="(tag, i) in svcTags"
+          :key="tag"
+          class="tag"
+          :class="{ 'tag--brand': i === 0, 'tag--ok': i === 2 }"
+        >{{ tag }}</text>
       </view>
     </section>
 
@@ -89,7 +117,7 @@ function handleSubmit() {
     <section class="section-block">
       <view class="section-block__title">服务说明</view>
       <view class="section-block__text">
-        <text class="section-block__p">标准化 60 分钟全身推拿服务，由认证技师携带专业工具上门，针对肩颈、腰背等易疲劳部位进行系统调理。</text>
+        <text class="section-block__p">{{ svcDesc }}</text>
         <view class="section-block__list">
           <text class="section-block__item">技师上门携带一次性床单、精油等耗材，全程卫生规范</text>
           <text class="section-block__item">服务前技师主动确认身体状态与重点部位，按需调整力度</text>

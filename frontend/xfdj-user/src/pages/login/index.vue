@@ -33,7 +33,15 @@ const logging = ref(false)
 
 const isMobileValid = computed(() => /^1[3-9]\d{9}$/.test(mobile.value))
 const isCodeValid = computed(() => /^\d{6}$/.test(code.value))
-const canLogin = computed(() => isMobileValid.value && isCodeValid.value && agreed.value && !logging.value)
+const canLogin = computed(() => {
+  // #ifdef H5
+  // H5 无短信通道：只需勾选协议，走 Mock 一键登录
+  return agreed.value && !logging.value
+  // #endif
+  // #ifndef H5
+  return isMobileValid.value && isCodeValid.value && agreed.value && !logging.value
+  // #endif
+})
 
 onLoad((options) => {
   if (options?.redirect) {
@@ -96,7 +104,13 @@ async function handleLogin() {
   }
   logging.value = true
   try {
+    // #ifdef H5
+    // H5 无微信/短信通道，走 M1 Mock 登录（mini-login，08 §2.1）
+    await tokenStore.wxLogin('h5-mock')
+    // #endif
+    // #ifndef H5
     await tokenStore.login({ mobile: mobile.value, code: code.value })
+    // #endif
     if (redirect.value) {
       uni.reLaunch({ url: redirect.value })
     }
