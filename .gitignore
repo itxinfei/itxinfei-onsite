@@ -27,13 +27,12 @@
 .atomcode/
 .playwright-mcp/
 
-# --- 需求文档与原型入库；品牌母版等非配图资产不发布 ---
+# --- docs 只发布 logo/README配图（2026-11-20 用户拍板：需求文档、原型、postman 一律不入库）---
+docs/*
 !docs/logo/
 docs/logo/*
 !docs/logo/README配图/
 !docs/logo/README配图/**
-# 原型参考截图（竞品对标素材，版权风险）
-docs/prototypes/reference/
 
 # --- 凭据 / 环境 / 证书 ---
 .env

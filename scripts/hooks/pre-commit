@@ -28,6 +28,12 @@ non_reader_re='^AGENTS\.md$|^CLAUDE\.md$|^\.impeccable\.md$|^\.cursorrules$|^\.c
 v=$(printf '%s\n' "$staged" | grep -E "$non_reader_re" || true)
 [ -n "$v" ] && violations+="[非读者内容·不上传]\n$v\n\n"
 
+# 2b. docs 只发布 logo/README配图（2026-11-20 用户拍板：需求文档、原型、postman 不入库）——
+#     一律拦截，防 git add -f 绕过 .gitignore。
+docs_re='^docs/'
+v=$(printf '%s\n' "$staged" | grep -E "$docs_re" | grep -vE '^docs/logo/README配图/' || true)
+[ -n "$v" ] && violations+="[docs 仅 logo/README配图 可入库]\n$v\n\n"
+
 # 3. 其他 §8.1 内容——仅拦未被 .gitignore 排除的
 other_re='(^|/)\.(workbuddy|qoder|hallmark|claude|cursor|codex|aider|continue|serena|joycode)/|(^|/)(target|node_modules|dist|build|out|unpackage|coverage)/|(^|/)logs/|\.log$'
 
