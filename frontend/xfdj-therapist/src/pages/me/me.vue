@@ -11,6 +11,7 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { getOnboardingStatus } from '@/api/therapist/onboarding'
 import { getProfile, getServices } from '@/api/therapist/profile'
+import { useUserStore } from '@/stores/user'
 import { formatPrice } from '@/utils'
 
 defineOptions({ name: 'TherapistMe' })
@@ -24,6 +25,7 @@ definePage({
 const profile = ref<ITherapistProfile | null>(null)
 const onboarding = ref<IOnboardingStatus | null>(null)
 const services = ref<ITherapistService[]>([])
+const userStore = useUserStore()
 
 const levelLabel = computed(() => {
   switch (profile.value?.level) {
@@ -149,6 +151,8 @@ function logout() {
       uni.removeStorageSync('token')
       uni.removeStorageSync('accessTokenExpireTime')
       uni.removeStorageSync('refreshTokenExpireTime')
+      // 清除持久化的用户资料（PII：手机号 / 姓名），避免换账号后残留
+      userStore.clearUserInfo()
       profile.value = null
       onboarding.value = null
       services.value = []
