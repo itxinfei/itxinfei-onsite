@@ -24,8 +24,9 @@ async function handleLogout() {
 }
 
 onMounted(() => {
-  if (!authStore.loaded)
-    authStore.init().catch(() => {})
+if (!authStore.loaded)
+// 初始化失败要留痕，便于排障（原来是空 catch 静默吞错）
+authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
 })
 </script>
 
