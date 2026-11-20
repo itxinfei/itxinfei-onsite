@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { deleteAddress, getAddressList, setDefaultAddress, type IUserAddress } from '@/api/address'
 
 defineOptions({ name: 'AddressPage' })
 
@@ -33,7 +35,8 @@ interface Address {
   tipSetDefault: string
 }
 
-const addresses: Address[] = [
+/** 示例地址（接口无数据时回退，保持原型观感） */
+const fallback: Address[] = [
   {
     id: 1,
     name: '王先生',
@@ -61,6 +64,81 @@ const addresses: Address[] = [
     tipSetDefault: '设为默认地址（set-default）',
   },
 ]
+
+/** 真实地址（08 §2.9） */
+const remote = ref<Address[]>([])
+const usingRemote = ref(false)
+
+/** 手机号脱敏（19 §6 个人信息保护：列表不展示完整号码） */
+function maskMobile(mobile: string): string {
+  return mobile.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
+}
+
+function toAddress(a: IUserAddress): Address {
+  const region = [a.province, a.city, a.district, a.street].filter(Boolean).join('')
+  return {
+    id: Number(a.id),
+    name: a.name,
+    phone: maskMobile(a.mobile || ''),
+    tag: a.isDefault === 1 ? '默认' : undefined,
+    detail: a.address ? `${region} · ${a.address}` : region,
+    isDefault: a.isDefault === 1,
+    tipSetDefault: '设为默认地址（set-default）',
+  }
+}
+
+const source = computed(() => (usingRemote.value ? remote.value : fallback))
+
+async function loadAddresses() {
+  try {
+    const list = await getAddressList()
+    if (list?.length) {
+      remote.value = list.map(toAddress)
+      usingRemote.value = true
+    }
+  }
+  catch (e) {
+    console.error('加载收货地址失败:', e)
+  }
+}
+
+onLoad(loadAddresses)
+
+async function handleSetDefault(addr: Address) {
+  if (!usingRemote.value) {
+    say(addr.tipSetDefault)
+    return
+  }
+  try {
+    await setDefaultAddress(String(addr.id))
+    await loadAddresses()
+    say('已设为默认地址')
+  }
+  catch (e) {
+    console.error('设为默认地址失败:', e)
+  }
+}
+
+async function handleDelete(addr: Address) {
+  if (!usingRemote.value) {
+    say('删除前需二次确认')
+    return
+  }
+  try {
+    await uni.showModal({ title: '删除地址', content: `确认删除「${addr.name}」的地址？` })
+  }
+  catch {
+    return
+  }
+  try {
+    await deleteAddress(String(addr.id))
+    await loadAddresses()
+    say('已删除')
+  }
+  catch (e) {
+    console.error('删除地址失败:', e)
+  }
+}
 </script>
 
 <template>
@@ -79,7 +157,7 @@ const addresses: Address[] = [
       <text class="sec-title">常用地址</text>
 
       <view
-        v-for="addr in addresses"
+        v-for="addr in source"
         :key="addr.id"
         class="card stack stack--xs"
       >
@@ -91,13 +169,13 @@ const addresses: Address[] = [
         <view class="small">{{ addr.detail }}</view>
         <view class="rule" />
         <view class="row row--sm">
-          <view class="btn btn--sm btn--quiet" @tap="say(addr.tipSetDefault)">
+          <view class="btn btn--sm btn--quiet" @tap="handleSetDefault(addr)">
             <text>设为默认</text>
           </view>
           <view class="btn btn--sm btn--quiet" @tap="say('编辑该地址（user/address/{id}）')">
             <text>编辑</text>
           </view>
-          <view class="btn btn--sm btn--danger" @tap="say(addr.isDefault ? '删除前需二次确认；默认地址不可直接删除' : '删除前需二次确认')">
+          <view class="btn btn--sm btn--danger" @tap="handleDelete(addr)">
             <text>删除</text>
           </view>
         </view>

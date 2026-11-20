@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 // 消息中心：1:1 复刻 docs/prototypes/c-message.html
 // 结构：浅绿页头（消息通知 + 清除未读 + 消息管理）+ 4 分类宫格 + 空态/分组列表 + toast
-// 数据：M1 先用原型示例数据（口径 14-初始化数据.sql id120-124 五类），后续版本接 08 接口
+// 数据：优先 08 §2.9 通知接口（有数据用真实值），无数据回退原型示例（保持 1:1 观感）
 import { computed, reactive, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { getNotificationList, readAllNotifications, type INotificationItem } from '@/api/notification'
 
 defineOptions({ name: 'MessageList' })
 
@@ -60,6 +62,76 @@ const TYPE_COLOR: Record<Msg['type'], string> = {
 
 const GROUP_ORDER = ['今天', '昨天', '更早'] as const
 
+/* ---- 08 通知 → 页面五类映射与时间分组 ---- */
+
+/** 08 type（1售后 2系统 3活动 4工单 5退款）→ 页面消息类型 */
+const NOTIFY_TYPE_MAP: Record<number, Msg['type']> = {
+  1: 'order',
+  2: 'system',
+  3: 'activity',
+  4: 'ticket',
+  5: 'refund',
+}
+
+/** 距今天数（按本地日期对齐，08 时间口径 Asia/Shanghai） */
+function dayDiff(iso: string): number {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime()))
+    return 999
+  const now = new Date()
+  const a = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const b = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  return Math.round((b - a) / 86400000)
+}
+
+function groupOf(iso: string): Msg['group'] {
+  const diff = dayDiff(iso)
+  if (diff <= 0)
+    return '今天'
+  if (diff === 1)
+    return '昨天'
+  return '更早'
+}
+
+function formatNotifyTime(iso: string): string {
+  const diff = dayDiff(iso)
+  const hm = iso.length >= 16 ? iso.slice(11, 16) : ''
+  if (diff <= 0)
+    return `今天 ${hm}`.trim()
+  if (diff === 1)
+    return `昨天 ${hm}`.trim()
+  return diff > 900 ? iso.slice(0, 10) : `${diff} 天前`
+}
+
+function toMsg(n: INotificationItem): Msg {
+  return {
+    id: n.id,
+    type: NOTIFY_TYPE_MAP[n.type] || 'system',
+    title: n.title,
+    summary: n.body || '',
+    time: formatNotifyTime(n.createdAt),
+    group: groupOf(n.createdAt),
+    unread: n.isRead === 0,
+  }
+}
+
+/** 真实通知（有数据才启用，否则回退原型示例） */
+const remote = ref<Msg[]>([])
+const usingRemote = ref(false)
+
+onLoad(async () => {
+  try {
+    const res = await getNotificationList({ pageNum: 1, pageSize: 50 })
+    if (res.records?.length) {
+      remote.value = res.records.map(toMsg)
+      usingRemote.value = true
+    }
+  }
+  catch (e) {
+    console.error('加载消息通知失败:', e)
+  }
+})
+
 /** 示例消息（口径 14-初始化数据.sql id120-124） */
 const messages = reactive<Msg[]>([
   { id: 'o1', type: 'order', title: '服务完成，待您验收', summary: '技师已完成服务，请在 24h 内确认验收（G9 双确认）', time: '今天 16:12', group: '今天', unread: true },
@@ -77,9 +149,11 @@ const messages = reactive<Msg[]>([
 /** null = 未选中任何分类 → 真机空态「暂无消息」 */
 const activeCat = ref<CatKey | null>(null)
 
+const source = computed(() => (usingRemote.value ? remote.value : messages))
+
 const isEmpty = computed(() => {
   if (!activeCat.value) return true
-  return !messages.some(m => CAT_TYPES[activeCat.value!].includes(m.type))
+  return !source.value.some(m => CAT_TYPES[activeCat.value!].includes(m.type))
 })
 
 const emptyText = computed(() => {
@@ -91,7 +165,7 @@ const emptyText = computed(() => {
 const groups = computed(() => {
   if (!activeCat.value || isEmpty.value) return []
   const types = CAT_TYPES[activeCat.value]
-  const items = messages.filter(m => types.includes(m.type))
+  const items = source.value.filter(m => types.includes(m.type))
   return GROUP_ORDER
     .map(label => ({ label, items: items.filter(m => m.group === label) }))
     .filter(g => g.items.length > 0)
@@ -118,14 +192,22 @@ function handleCard(m: Msg) {
   say('已标记为已读')
 }
 
-/** 全部已读 */
-function handleClear() {
-  const n = messages.filter(m => m.unread).length
+/** 全部已读（08 §2.9 PUT notification/read-all） */
+async function handleClear() {
+  const n = source.value.filter(m => m.unread).length
   if (n === 0) {
     say('暂无未读消息可清除')
     return
   }
-  messages.forEach(m => {
+  if (usingRemote.value) {
+    try {
+      await readAllNotifications()
+    }
+    catch (e) {
+      console.error('全部已读失败:', e)
+    }
+  }
+  source.value.forEach((m) => {
     m.unread = false
   })
   say(`已清除 ${n} 条未读消息`)
