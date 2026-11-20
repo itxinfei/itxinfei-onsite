@@ -29,6 +29,8 @@ interface IDemoReview {
   createdAt: string
   /** 原型仅「康悦到家」那条显示追加按钮（未追评过）；已追加的 reply 非空则不显示 */
   reply: string | null
+  /** 评价是否匿名（IReviewListItem 含此字段，demo 评价默认非匿名，缺省即 falsy） */
+  isAnonymous?: boolean
 }
 
 const DEMO_REVIEWS: IDemoReview[] = [
@@ -112,7 +114,7 @@ const groups = computed(() => {
     else
       map.set(key, [item])
   }
-  return [...map.entries()]
+  return Array.from(map.entries())
     .sort((a, b) => b[0].localeCompare(a[0]))
     .map(([key, items]) => ({ key, items }))
 })
@@ -239,3 +241,44 @@ function handleReply(item: ReviewItem) {
 <!-- 样式统一：共享类（page-head 及 head 前缀类、card、row、row--sm、spacer、stack、stack--xs、
  * rule、sec-title、tag--brand、small、strong、xs、muted、num、btn--sm、btn--quiet）
  * 全部由全局 style/ 提供，本页无页面私有样式。 -->
+
+<style scoped lang="scss">
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：评价列表加载即一次轻升（仅一次）。
+ * 点按反馈：顶栏操作、追加评价按钮按下微缩，过渡走令牌。 */
+@keyframes rl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > .stack {
+  animation: rl-rise var(--dur-long) var(--ease-out) both;
+}
+
+.head-action,
+.btn,
+.list-row {
+  transition: transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.list-row:active {
+  background-color: var(--color-paper-2);
+}
+
+.btn--primary:active {
+  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+}
+</style>

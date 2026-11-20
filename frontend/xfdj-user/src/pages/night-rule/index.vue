@@ -441,4 +441,22 @@ const slots = [
   min-height: 44px;
   font-size: var(--text-md);
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 模态入场已由 .modal 的 modalIn 承担（含 reduced-motion 兜底）；
+ * 点按反馈：关闭钮、提示行、弹窗按钮按下微缩，过渡走令牌。 */
+.modal__close,
+.modal__note,
+.modal__foot .btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.modal__foot .btn--primary:active {
+  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+}
 </style>

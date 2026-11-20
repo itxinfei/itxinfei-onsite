@@ -144,4 +144,33 @@ onLoad((options) => {
     animation-duration: 2s !important;
   }
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：品牌标识与名称加载即错峰浮现（仅一次，启动页的 hero 入场）。 */
+@keyframes launch-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-md)) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.launch__logo {
+  animation: launch-in var(--dur-long) var(--ease-out) both;
+}
+
+.launch__name {
+  animation: launch-in var(--dur-long) var(--ease-out) 90ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launch__logo,
+  .launch__name {
+    animation: none;
+  }
+}
 </style>

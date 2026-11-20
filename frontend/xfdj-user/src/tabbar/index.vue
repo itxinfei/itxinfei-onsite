@@ -109,7 +109,7 @@ onMounted(() => {
           <!-- 角标 -->
           <view v-if="item.badge && item.badge === 'dot'" class="tab__dot" />
           <view v-else-if="item.badge" class="tab__badge">
-            {{ item.badge > 99 ? '99+' : item.badge }}
+            {{ Number(item.badge) > 99 ? '99+' : item.badge }}
           </view>
         </view>
         <text class="tab__text">{{ item.text }}</text>

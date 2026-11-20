@@ -273,4 +273,36 @@ function resetFilter() {
   font-size: var(--text-md);
   line-height: 1.5;
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：评价列表加载即一次轻升（仅一次）。
+ * 点按反馈：筛选/重置按钮按下微缩，过渡走令牌。 */
+@keyframes mrv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > .stack {
+  animation: mrv-rise var(--dur-long) var(--ease-out) both;
+}
+
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &--primary:active {
+    box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+  }
+}
 </style>

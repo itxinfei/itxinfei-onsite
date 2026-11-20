@@ -462,4 +462,33 @@ function handleManage() {
 .empty-state__text {
   font-size: var(--text-md);
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：消息列表加载即一次轻升（仅一次）。
+ * 点按反馈：消息行按下微缩 + 底色过渡，过渡走令牌。 */
+@keyframes msg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > .stack {
+  animation: msg-rise var(--dur-long) var(--ease-out) both;
+}
+
+.list-row {
+  transition: background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+
+  &:active {
+    background-color: var(--color-paper-2);
+    transform: scale(0.99);
+  }
+}
 </style>

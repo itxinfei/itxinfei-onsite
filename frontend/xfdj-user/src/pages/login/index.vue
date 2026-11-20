@@ -407,4 +407,47 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
     text-decoration: none;
   }
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：登录主体加载即一次轻升（仅一次，登录页 hero 入场）。
+ * 点按反馈：协议勾选、链接、登录按钮按下微缩，过渡走令牌。 */
+@keyframes lg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-md));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app--login > .login-hero,
+.app--login > .login-field,
+.app--login > .login-btn,
+.app--login > .agreement {
+  animation: lg-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app--login > .login-hero { animation-delay: 0ms; }
+.app--login > .login-field:nth-of-type(1) { animation-delay: 60ms; }
+.app--login > .login-field:nth-of-type(2) { animation-delay: 120ms; }
+.app--login > .login-btn { animation-delay: 180ms; }
+.app--login > .agreement { animation-delay: 240ms; }
+
+.agreement__check,
+.link,
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.btn--primary:active {
+  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+}
 </style>

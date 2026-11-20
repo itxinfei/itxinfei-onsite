@@ -89,4 +89,22 @@ function handleBack() {
   line-height: var(--leading-body);
   color: var(--color-ink-2);
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：公约正文加载即一次轻升（仅一次，内容页不做滚动入场）。 */
+@keyframes cv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.doc-doc {
+  animation: cv-rise var(--dur-long) var(--ease-out) both;
+}
 </style>

@@ -156,4 +156,46 @@ function goOrder() {
 .result__icon .icon {
   display: block;
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：支付结果图标与主体加载即错峰浮现（仅一次，结果页 hero 入场）。
+ * 点按反馈：底部按钮按下微缩，过渡走令牌。 */
+@keyframes pr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-md)) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.result__icon {
+  animation: pr-rise var(--dur-long) var(--ease-out) both;
+}
+
+.result__title,
+.result__sub,
+.submit-bar {
+  animation: pr-rise var(--dur-long) var(--ease-out) both;
+}
+
+.result__title { animation-delay: 60ms; }
+.result__sub { animation-delay: 120ms; }
+.submit-bar { animation-delay: 180ms; }
+
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &--primary:active {
+    box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+  }
+}
 </style>

@@ -628,4 +628,45 @@ onPageScroll((e) => {
   padding-left: 0;
   border-left: 0;
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：商户详情各区块加载即错峰轻升（仅一次）。
+ * 点按反馈：项目 Tab、去预约、查看更多按下微缩，过渡走令牌。 */
+@keyframes md-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > section,
+.app > nav.proj-tabs {
+  animation: md-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > section:nth-of-type(1) { animation-delay: 0ms; }
+.app > section:nth-of-type(2) { animation-delay: 60ms; }
+.app > section:nth-of-type(3) { animation-delay: 120ms; }
+.app > nav.proj-tabs { animation-delay: 180ms; }
+
+.proj-tab,
+.link-more,
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.btn--primary:active {
+  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+}
 </style>

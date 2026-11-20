@@ -159,7 +159,8 @@ function avatarTextOf(o: OrderItem): string {
 function techTextOf(o: OrderItem): string {
   const demo = o as Partial<IDemoOrder>
   if (demo.technicianName && demo.duration) return `${demo.technicianName} · ${demo.duration} 分钟`
-  return `${mdTime(o.createdAt || '')} 下单`
+  // 真实接口 OrderItem 含 createdAt（IDemoOrder 不含），按 IOrderListItem 取，缺失回退空串
+  return `${mdTime((o as Partial<IOrderListItem>).createdAt || '')} 下单`
 }
 
 function mdTime(s: string): string {
@@ -351,3 +352,58 @@ onPullDownRefresh(async () => {
 
 <!-- 样式统一：共享类（page-head/head-back/head-action 及其 icon 尺寸/filter-tabs/order-card/
  * meta-row/avatar/tag 变体）全部由全局 style/ 提供，本页无页面私有样式。 -->
+
+<style scoped lang="scss">
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：订单列表加载即一次轻升（仅一次）。
+ * 点按反馈：状态筛选 Tab、订单卡、底部操作按钮、客服入口按下微缩，过渡走令牌。 */
+@keyframes ol-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.order-list {
+  animation: ol-rise var(--dur-long) var(--ease-out) both;
+}
+
+.filter-tab {
+  transition: transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.order-card {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.985);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.btn,
+.head-action {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &.btn--primary:active {
+    box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+  }
+}
+</style>

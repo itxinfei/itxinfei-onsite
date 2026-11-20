@@ -784,4 +784,76 @@ function handleFn(page: string) {
     white-space: nowrap;
   }
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：资料头下方各区块加载即错峰轻升（仅一次，按区块次序递进）。
+ * 点按反馈：功能行 / 订单状态 / 资产卡 / 按钮 / 快讯按下微缩，过渡走令牌。 */
+@keyframes me-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-sm));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > section {
+  animation: me-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > section:nth-of-type(1) { animation-delay: 40ms; }
+.app > section:nth-of-type(2) { animation-delay: 90ms; }
+.app > section:nth-of-type(3) { animation-delay: 140ms; }
+.app > section:nth-of-type(4) { animation-delay: 190ms; }
+.app > section:nth-of-type(5) { animation-delay: 240ms; }
+.app > section:nth-of-type(6) { animation-delay: 290ms; }
+
+.head-icon-action,
+.head-avatar {
+  transition: transform var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.asset-card {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.985);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.order-state,
+.fn,
+.news-link {
+  transition: transform var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &--primary,
+  &--coupon,
+  &--topup {
+    &:active {
+      box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+    }
+  }
+}
 </style>

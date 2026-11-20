@@ -959,4 +959,58 @@ onLoad((options) => {
   font-family: var(--font-num);
   font-weight: 600;
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：资料头 / 评价概览 / 资质 / Tab / 内容面板 / 底部预约栏加载即错峰轻升（仅一次）。
+ * 点按反馈：关注、资质、Tab、服务卡、日期、时段、底部操作按下微缩，过渡走令牌。 */
+@keyframes td-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > section,
+.app > nav.bottom-cta {
+  animation: td-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > section:nth-of-type(1) { animation-delay: 0ms; }
+.app > section:nth-of-type(2) { animation-delay: 60ms; }
+.app > section:nth-of-type(3) { animation-delay: 120ms; }
+.app > nav.detail-tabs { animation-delay: 180ms; }
+.app > .detail-panel { animation-delay: 220ms; }
+.app > nav.bottom-cta { animation-delay: 300ms; }
+
+.detail-head__follow,
+.cert-item,
+.detail-tab,
+.service-card,
+.service-card__book,
+.date-chip,
+.time-slot,
+.cta-btn,
+.cta-book {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.service-card:active {
+  transform: scale(0.985);
+  box-shadow: var(--shadow-lift);
+}
+
+.cta-book:active {
+  box-shadow: 0 3px 10px -4px oklch(55% 0.16 155 / 0.5);
+}
 </style>

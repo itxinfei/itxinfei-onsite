@@ -109,3 +109,34 @@ function go(page: string) {
     <app-toast ref="toastRef" />
   </view>
 </template>
+
+<style scoped lang="scss">
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：设置内容加载即一次轻升（仅一次）。
+ * 点按反馈：设置行按下微缩 + 底色过渡，过渡走令牌。 */
+@keyframes st-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-body {
+  animation: st-rise var(--dur-long) var(--ease-out) both;
+}
+
+.list-row {
+  transition: background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+
+  &:active {
+    background-color: var(--color-paper-2);
+    transform: scale(0.99);
+  }
+}
+</style>

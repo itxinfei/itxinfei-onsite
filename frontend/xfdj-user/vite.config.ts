@@ -73,6 +73,19 @@ export default defineConfig(({ command, mode }) => {
   const { WECHAT_DEVTOOLS_CLI_PATH } = localEnv
   console.log('环境变量 env -> ', env)
 
+  // 代理开关：VITE_APP_PROXY_ENABLE 缺失或非合法 JSON 时回退 false，
+  // 避免 JSON.parse('undefined') 抛错阻断 dev 启动（不改变正常配置下的代理行为）。
+  const proxyEnabled = (() => {
+    if (!VITE_APP_PROXY_ENABLE)
+      return false
+    try {
+      return Boolean(JSON.parse(VITE_APP_PROXY_ENABLE))
+    }
+    catch {
+      return false
+    }
+  })()
+
   return defineConfig({
     envDir: './env', // 自定义env目录
     base: VITE_APP_PUBLIC_BASE,
@@ -202,7 +215,7 @@ export default defineConfig(({ command, mode }) => {
       hmr: true,
       port: Number.parseInt(VITE_APP_PORT, 10),
       // 仅 H5 端生效，其他端不生效（其他端走build，不走devServer)
-      proxy: JSON.parse(VITE_APP_PROXY_ENABLE)
+      proxy: proxyEnabled
         ? {
             [VITE_APP_PROXY_PREFIX]: {
               target: VITE_SERVER_BASEURL,

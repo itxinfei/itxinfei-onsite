@@ -1446,4 +1446,52 @@ onLoad(() => {
   padding: 0 28px;
   margin-top: 6px;
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：首页各区块加载即错峰轻升（仅一次）。
+ * 点按反馈：金刚区、搜索入口、分类卡、按钮按下微缩，过渡走令牌。 */
+@keyframes idx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > section,
+.app > .hero__aux {
+  animation: idx-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > section:nth-of-type(1) { animation-delay: 0ms; }
+.app > section:nth-of-type(2) { animation-delay: 50ms; }
+.app > section:nth-of-type(3) { animation-delay: 100ms; }
+.app > section:nth-of-type(4) { animation-delay: 150ms; }
+
+.icon-btn,
+.search-entry,
+.cat-card,
+.link-more,
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.cat-card:active {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-lift);
+}
+
+.btn--primary:active {
+  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+}
 </style>

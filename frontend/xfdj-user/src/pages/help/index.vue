@@ -222,4 +222,37 @@ function isOpen(index: number) {
 .chip :deep(uni-text) {
   white-space: nowrap;
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：FAQ 列表加载即一次轻升（仅一次）。
+ * 点按反馈：分类筛选 chip、FAQ 摘要行按下微缩，过渡走令牌。 */
+@keyframes hp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.faq {
+  animation: hp-rise var(--dur-long) var(--ease-out) both;
+}
+
+.chip,
+.faq__summary {
+  transition: transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.faq__summary:active {
+  background-color: var(--color-paper-2);
+}
 </style>

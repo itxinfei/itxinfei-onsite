@@ -477,4 +477,59 @@ function handleAdd() {
   height: 72px;
   color: var(--color-rule);
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：提示条 / 联系人列表 / 新增 / 说明 / 安全操作加载即错峰轻升（仅一次）。
+ * 点按反馈：联系人卡、按钮、新增、报警与分享按下微缩，过渡走令牌。 */
+@keyframes em-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > .limit-note,
+.app > .contact-list,
+.app > .add-btn,
+.app > .info-note,
+.app > .safe-stack {
+  animation: em-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > .limit-note { animation-delay: 0ms; }
+.app > .contact-list { animation-delay: 50ms; }
+.app > .add-btn { animation-delay: 110ms; }
+.app > .info-note { animation-delay: 170ms; }
+.app > .safe-stack { animation-delay: 230ms; }
+
+.contact-card {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.985);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.btn,
+.add-btn,
+.sos-btn,
+.share-btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.sos-btn:active {
+  box-shadow: 0 3px 10px -6px oklch(60% 0.18 33 / 0.55);
+}
 </style>

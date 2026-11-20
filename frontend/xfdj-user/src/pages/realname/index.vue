@@ -79,3 +79,41 @@ function say(msg: string) {
     <app-toast ref="toastRef" />
   </view>
 </template>
+
+<style scoped lang="scss">
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：认证信息与底部操作加载即错峰轻升（仅一次）。
+ * 点按反馈：按钮按下微缩，过渡走令牌。 */
+@keyframes rn-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-body {
+  animation: rn-rise var(--dur-long) var(--ease-out) both;
+}
+
+.submit-bar {
+  animation: rn-rise var(--dur-long) var(--ease-out) 90ms both;
+}
+
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &--primary:active {
+    box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+  }
+}
+</style>

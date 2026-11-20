@@ -625,4 +625,45 @@ function handleComplaint() {
     animation: none;
   }
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：履约确认各区块加载即错峰轻升（仅一次）。
+ * 点按反馈：安全操作、底部按钮按下微缩，过渡走令牌。 */
+@keyframes cf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > section {
+  animation: cf-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > section:nth-of-type(1) { animation-delay: 0ms; }
+.app > section:nth-of-type(2) { animation-delay: 60ms; }
+
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &--primary:active {
+    box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app > section {
+    animation: none;
+  }
+}
 </style>

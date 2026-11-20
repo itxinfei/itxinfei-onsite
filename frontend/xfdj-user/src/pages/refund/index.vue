@@ -386,4 +386,61 @@ function handleSubmit() {
   gap: var(--space-sm);
   margin-top: var(--space-sm);
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：订单摘要 / 试算 / 审批 / 原因 / 上传加载即错峰轻升（仅一次）。
+ * 点按反馈：原因 chip、上传入口、按钮按下微缩，过渡走令牌。 */
+@keyframes rf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > .section--panel {
+  animation: rf-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > .section--panel:nth-of-type(1) { animation-delay: 0ms; }
+.app > .section--panel:nth-of-type(2) { animation-delay: 60ms; }
+.app > .section--panel:nth-of-type(3) { animation-delay: 120ms; }
+.app > .section--panel:nth-of-type(4) { animation-delay: 180ms; }
+.app > .section--panel:nth-of-type(5) { animation-delay: 240ms; }
+
+.chip {
+  transition: transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.upload-tile--add {
+  transition: transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &--primary:active {
+    box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+  }
+}
 </style>

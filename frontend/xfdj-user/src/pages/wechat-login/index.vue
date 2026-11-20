@@ -201,4 +201,46 @@ function handlePhoneLogin() {
   color: var(--color-muted);
   padding-bottom: var(--space-lg);
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：品牌欢迎区与登录操作错峰浮现（仅一次，登录页 hero 入场）。
+ * 点按反馈：登录按钮、协议勾选按下微缩，过渡走令牌。 */
+@keyframes wl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-md));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.welcome {
+  animation: wl-rise var(--dur-long) var(--ease-out) both;
+}
+
+.wechat-actions {
+  animation: wl-rise var(--dur-long) var(--ease-out) 90ms both;
+}
+
+.consent {
+  animation: wl-rise var(--dur-long) var(--ease-out) 180ms both;
+}
+
+.btn,
+.consent {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.btn--wechat:active {
+  box-shadow: 0 3px 10px -4px oklch(55% 0.16 155 / 0.5);
+}
 </style>

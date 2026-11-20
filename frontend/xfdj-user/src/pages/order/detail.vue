@@ -982,4 +982,46 @@ onPullDownRefresh(async () => {
   text-align: center;
   border-radius: var(--radius-pill);
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：订单详情各区块加载即错峰轻升（仅一次）。
+ * 点按反馈：顶栏操作、功能钮、底部按钮按下微缩，过渡走令牌。 */
+@keyframes od-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > section,
+.app > .order-progress {
+  animation: od-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > section:nth-of-type(1) { animation-delay: 0ms; }
+.app > section:nth-of-type(2) { animation-delay: 60ms; }
+.app > section:nth-of-type(3) { animation-delay: 120ms; }
+.app > section:nth-of-type(4) { animation-delay: 180ms; }
+
+.head-action,
+.icon-btn,
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.btn--primary:active,
+.btn--sos:active {
+  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+}
 </style>

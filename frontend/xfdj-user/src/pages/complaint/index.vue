@@ -707,4 +707,65 @@ const imMessages = [
 .im-foot .btn {
   flex: none;
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：关联订单 / 类型 / 描述 / 附件 / 进度 / 会话各区块加载即错峰轻升（仅一次）。
+ * 点按反馈：类型行、上传区、按钮、关联订单箭头按下微缩，过渡走令牌。 */
+@keyframes cp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > .section--panel,
+.app > .progress-card,
+.app > .im-card {
+  animation: cp-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > .section--panel:nth-of-type(1) { animation-delay: 0ms; }
+.app > .section--panel:nth-of-type(2) { animation-delay: 60ms; }
+.app > .section--panel:nth-of-type(3) { animation-delay: 120ms; }
+.app > .section--panel:nth-of-type(4) { animation-delay: 180ms; }
+.app > .progress-card { animation-delay: 240ms; }
+.app > .im-card { animation-delay: 300ms; }
+
+.type-row {
+  transition: transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+
+  &:active {
+    background-color: var(--color-paper-2);
+    transform: scale(0.99);
+  }
+}
+
+.upload-tile--add,
+.upload-tile__del {
+  transition: transform var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.9);
+  }
+}
+
+.icon-btn,
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.btn--primary:active {
+  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+}
 </style>

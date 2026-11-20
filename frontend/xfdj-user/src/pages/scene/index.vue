@@ -408,4 +408,50 @@ function handleConfirm() {
 .fee-block {
   margin-top: var(--space-sm);
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：场景/补充/费用各区块加载即错峰轻升（仅一次）。
+ * 点按反馈：场景单选 chip、确认按钮按下微缩，过渡走令牌。 */
+@keyframes sc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > .section--panel {
+  animation: sc-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > .section--panel:nth-of-type(1) { animation-delay: 0ms; }
+.app > .section--panel:nth-of-type(2) { animation-delay: 60ms; }
+.app > .section--panel:nth-of-type(3) { animation-delay: 120ms; }
+
+.scene-chip {
+  transition: border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &--primary:active {
+    box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+  }
+}
 </style>

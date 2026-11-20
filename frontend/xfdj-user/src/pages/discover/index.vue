@@ -355,4 +355,42 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
   width: 16px;
   height: 16px;
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：瀑布流加载即一次轻升（仅一次）。
+ * 点按反馈：分类 Tab 与瀑布流卡片按下微缩，过渡走令牌。 */
+@keyframes disc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.masonry {
+  animation: disc-rise var(--dur-long) var(--ease-out) both;
+}
+
+.cat-tab {
+  transition: color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.card--feed {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.985);
+    box-shadow: var(--shadow-lift);
+  }
+}
 </style>

@@ -913,4 +913,54 @@ onLoad((options) => {
 .pay-btn.is-disabled {
   opacity: 0.45;
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：服务/联系/时间/备注/券/费用/承诺各区块加载即错峰轻升（仅一次）。
+ * 点按反馈：联系行、改时间、券入口、承诺勾选、支付按钮按下微缩，过渡走令牌。 */
+@keyframes oc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > .section--panel {
+  animation: oc-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > .section--panel:nth-of-type(1) { animation-delay: 0ms; }
+.app > .section--panel:nth-of-type(2) { animation-delay: 50ms; }
+.app > .section--panel:nth-of-type(3) { animation-delay: 100ms; }
+.app > .section--panel:nth-of-type(4) { animation-delay: 150ms; }
+.app > .section--panel:nth-of-type(5) { animation-delay: 200ms; }
+.app > .section--panel:nth-of-type(6) { animation-delay: 250ms; }
+.app > .flow-pay-bar { animation: oc-rise var(--dur-long) var(--ease-out) 300ms both; }
+
+.contact-row,
+.time-display__change,
+.coupon-row,
+.check-line,
+.pay-btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.contact-row:active,
+.coupon-row:active {
+  background-color: var(--color-paper-2);
+}
+
+.pay-btn:active {
+  box-shadow: 0 3px 10px -4px oklch(55% 0.16 155 / 0.5);
+}
 </style>

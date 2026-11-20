@@ -534,4 +534,50 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
   border-radius: var(--radius-pill);
   box-shadow: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5);
 }
+
+/* ── 动效层（design-taste-frontend 微交互口径）──
+ * 入场：服务详情各区块加载即错峰轻升（仅一次）。
+ * 点按反馈：入口行、提交按钮按下微缩，过渡走令牌。 */
+@keyframes sd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > section,
+.app > .submit-bar {
+  animation: sd-rise var(--dur-long) var(--ease-out) both;
+}
+
+.app > section:nth-of-type(1) { animation-delay: 0ms; }
+.app > section:nth-of-type(2) { animation-delay: 60ms; }
+.app > section:nth-of-type(3) { animation-delay: 120ms; }
+.app > .submit-bar { animation-delay: 180ms; }
+
+.entry-row,
+.cost-btn,
+.btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.entry-row:active {
+  background-color: var(--color-paper-2);
+}
+
+.cost-btn:active,
+.btn--primary:active {
+  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+}
 </style>

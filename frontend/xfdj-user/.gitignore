@@ -27,9 +27,11 @@ dist
 docs/.vitepress/dist
 docs/.vitepress/cache
 
-src/types
-# 单独把这个文件排除掉，用以解决部分电脑生成的 auto-import.d.ts 的API不完整导致类型提示报错问题
-!src/types/auto-import.d.ts
+src/types/*
+# 插件自动生成的类型文件（auto-import/components/uni-pages/uni-layouts 等）不入库，随 dev 重建；
+# 脚手架本该存在的类型声明空桩需入库（tsconfig types 显式引用，缺失即 TS2688）。
+!src/types/async-component.d.ts
+!src/types/async-import.d.ts
 src/manifest.json
 src/pages.json
 
