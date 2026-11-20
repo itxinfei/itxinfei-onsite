@@ -3,6 +3,8 @@ import { reactive, ref } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { forceAssign } from '@/api/admin'
 
+defineOptions({ name: 'DispatchPage' })
+
 const formRef = ref<FormInstance>()
 const loading = ref(false)
 
@@ -70,7 +72,12 @@ async function handleSubmit() {
           />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" :loading="loading" @click="handleSubmit">
+          <el-button
+            v-permission="'order:dispatch'"
+            type="primary"
+            :loading="loading"
+            @click="handleSubmit"
+          >
             确认指派
           </el-button>
         </el-form-item>
