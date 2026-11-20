@@ -277,16 +277,16 @@ INSERT INTO `sys_role` (`id`, `role_code`, `role_name`, `is_system`) VALUES
 INSERT INTO `sys_permission` (`id`, `parent_id`, `perm_code`, `perm_name`, `path`, `method`, `type`, `sort_order`, `is_active`) VALUES
 -- 顶级菜单
 (1, 0, 'menu:dashboard', '工作台', '/dashboard', NULL, 1, 1, 1),
-(2, 0, 'menu:user', '用户管理', '/user', NULL, 1, 2, 1),
+(2, 0, 'menu:user', '用户管理', '/user/list', NULL, 1, 2, 1),
 (3, 0, 'menu:merchant', '商户管理', '/merchant', NULL, 1, 3, 1),
 (4, 0, 'menu:therapist', '技师管理', '/therapist', NULL, 1, 4, 1),
-(5, 0, 'menu:order', '订单管理', '/order', NULL, 1, 5, 1),
-(6, 0, 'menu:finance', '财务管理', '/finance', NULL, 1, 6, 1),
-(7, 0, 'menu:marketing', '营销管理', '/marketing', NULL, 1, 7, 1),
+(5, 0, 'menu:order', '订单管理', '/order/list', NULL, 1, 5, 1),
+(6, 0, 'menu:finance', '财务管理', '/finance/payments', NULL, 1, 6, 1),
+(7, 0, 'menu:marketing', '营销管理', '/coupon/list', NULL, 1, 7, 1),
 (8, 0, 'menu:catalog', '商城管理', '/catalog', NULL, 1, 8, 1),
-(9, 0, 'menu:content', '内容管理', '/content', NULL, 1, 9, 1),
+(9, 0, 'menu:content', '内容管理', '/review/list', NULL, 1, 9, 1),
 (10, 0, 'menu:risk', '风控中心', '/risk', NULL, 1, 10, 1),
-(11, 0, 'menu:system', '系统设置', '/system', NULL, 1, 11, 1),
+(11, 0, 'menu:system', '系统设置', '/sys/user', NULL, 1, 11, 1),
 -- 用户管理子权限
 (20, 2, 'user:list', '用户列表查询', NULL, NULL, 2, 1, 1),
 (21, 2, 'user:detail', '用户详情', NULL, NULL, 2, 2, 1),
@@ -323,7 +323,7 @@ INSERT INTO `sys_permission` (`id`, `parent_id`, `perm_code`, `perm_name`, `path
 (94, 11, 'system:city', '城市开通', NULL, NULL, 2, 5, 1);
 
 -- C2 补齐：客服中心顶级菜单 + 子系统子权限（§23 CS 系统 7 页面路由绑定）
-(150, 0, 'menu:cs', '客服中心', '/cs', NULL, 1, 12, 1),
+(150, 0, 'menu:cs', '客服中心', '/ticket/list', NULL, 1, 12, 1),
 (151, 150, 'cs:ticket', '工单中心', '/cs/ticket', NULL, 2, 1, 1),
 (152, 150, 'cs:agent', '客服坐席', '/cs/agent', NULL, 2, 2, 1),
 (153, 150, 'cs:ivr', 'IVR配置', '/cs/ivr-editor', NULL, 2, 3, 1),
@@ -360,7 +360,20 @@ INSERT INTO `sys_permission` (`id`, `parent_id`, `perm_code`, `perm_name`, `path
 (190, 4, 'therapist:qualifying-expire', '资质到期预警', NULL, NULL, 2, 4, 1),
 
 -- C2 补齐：风控子权限扩展（AI 反作弊 - §19.3 已落地）
-(195, 10, 'risk:cheat-detection', 'AI反作弊', NULL, NULL, 2, 3, 1);
+(195, 10, 'risk:cheat-detection', 'AI反作弊', NULL, NULL, 2, 3, 1),
+
+-- 第 156 批补注册（O-98 闭环，05 v3.95 裁决；id 200-209 集中段；
+--   命名规范 `<模块>:<动作>`，两段式本质=「资源:操作」；菜单显隐由 perm_code 驱动，path 仅作路由参考）
+(200, 4, 'therapist:punish', '处罚执行', NULL, NULL, 2, 5, 1),
+(201, 150, 'cs:sos-handle', '一键报警处置', NULL, NULL, 2, 8, 1),
+(202, 6, 'finance:invoice', '发票管理', NULL, NULL, 2, 4, 1),
+(203, 10, 'risk:l3-data', 'L3+ 数据访问', NULL, NULL, 2, 4, 1),
+(204, 10, 'risk:sensitive-word', '敏感词库', NULL, NULL, 2, 5, 1),
+(205, 11, 'system:feature-flag', 'Feature Flag', NULL, NULL, 2, 6, 1),
+(206, 11, 'system:notify-template', '通知模板', NULL, NULL, 2, 7, 1),
+(207, 11, 'system:rate-limit', '接口限流', NULL, NULL, 2, 8, 1),
+(208, 3, 'merchant:deposit', '保证金管理', NULL, NULL, 2, 5, 1),
+(209, 7, 'marketing:activity', '活动管理', NULL, NULL, 2, 5, 1);
 
 -- ────────────────────────────────────────────────────────────
 -- 8. sys_user_role / sys_role_permission（id 显式给出：07 已无 AUTO_INCREMENT）
@@ -603,6 +616,14 @@ INSERT INTO `refund_audit_rule` (`id`, `rule_code`, `rule_name`, `min_fen`, `max
 --             RISK 组 id1003（35 #45）risk.monthly_reject_rate_threshold=30.00，value_type=4 DECIMAL（百分数、range 0.00-100.00），月拒单率超该值触发复训/降级（01 §4.9 #27 原 >30%）；
 --             COMPLAINT 组 id803（35 #46）complaint.reject_appeal_decision_days=3，value_type=2 INT（天、range 1-30），拒单申诉 IM→运营仲裁裁决时限（01 §4.9 #28 原 3 日）。
 --             参数总数 44→46 条，与 35 v1.9 对合；DECIMAL 承载沿用 O-47 已启用的 value_type=4。
+--             本脚本 Flyway 尚未在任何环境实跑（库未初始化），无 checksum 历史负担，文件名 V1_1 维持不变。
+-- 基线勘误 2026-11-20（第 156 批 O-98 闭环，对齐 05 v3.95 裁决、与 14-初始化数据.sql v1.17 同源一致）：
+--             ①sys_permission 补注册 10 码（id 200-209 集中段）：therapist:punish / cs:sos-handle / finance:invoice / risk:l3-data /
+--             risk:sensitive-word / system:feature-flag / system:notify-template / system:rate-limit / merchant:deposit / marketing:activity；
+--             前 8 项为 33 §11 无已注册码的独立资源，后 2 项修正「挂错牌」（原复用 merchant:rate / marketing:seckill）。
+--             ②7 个菜单 path 对齐 admin 已施工路由（menu:user→/user/list、menu:order→/order/list、menu:finance→/finance/payments、
+--             menu:marketing→/coupon/list、menu:content→/review/list、menu:cs→/ticket/list、menu:system→/sys/user）。
+--             权限码 60→70 条（15 菜单 + 55 按钮）；零 DDL、不发明接口/表/枚举；调研依据若依 RuoYi / Ant Design Pro 通行 RBAC 口径。
 --             本脚本 Flyway 尚未在任何环境实跑（库未初始化），无 checksum 历史负担，文件名 V1_1 维持不变。
 
 -- ────────────────────────────────────────────────────────────

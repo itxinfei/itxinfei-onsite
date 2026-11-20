@@ -2,7 +2,10 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/store/auth'
+import { ADMIN_MENUS, filterMenus } from '@/router/permission'
 import { enumLabel, USER_STATUS_MAP } from '@/utils/format'
+
+defineOptions({ name: 'AppLayout' })
 
 const route = useRoute()
 const router = useRouter()
@@ -11,6 +14,11 @@ const authStore = useAuthStore()
 const isCollapse = ref(false)
 
 const activeMenu = computed(() => route.path)
+
+// 菜单按已注册权限码过滤（单一来源 router/permission.ts，不发明码）
+const menus = computed(() =>
+  filterMenus(ADMIN_MENUS, (code) => authStore.hasPermission(code)),
+)
 
 const profile = computed(() => authStore.profile)
 
@@ -44,102 +52,23 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
         router
         class="layout__menu"
       >
-        <el-menu-item index="/dashboard">
-          <span>经营看板</span>
-        </el-menu-item>
-
-        <el-sub-menu index="order-group">
-          <template #title>
-            <span>订单管理</span>
-          </template>
-          <el-menu-item index="/order/list">
-            订单监控
+        <template v-for="node in menus" :key="node.key">
+          <el-menu-item v-if="!node.children" :index="node.path">
+            <span>{{ node.title }}</span>
           </el-menu-item>
-          <el-menu-item index="/refund/list">
-            退款审核
-          </el-menu-item>
-          <el-menu-item index="/dispatch">
-            强制派单
-          </el-menu-item>
-        </el-sub-menu>
-
-        <el-sub-menu index="finance-group">
-          <template #title>
-            <span>财务管理</span>
-          </template>
-          <el-menu-item index="/finance/payments">
-            支付流水
-          </el-menu-item>
-          <el-menu-item index="/finance/splits">
-            分账记录
-          </el-menu-item>
-          <el-menu-item index="/finance/settlements">
-            结算单
-          </el-menu-item>
-          <el-menu-item index="/finance/platform-income">
-            平台收入
-          </el-menu-item>
-        </el-sub-menu>
-
-        <el-sub-menu index="marketing-group">
-          <template #title>
-            <span>营销管理</span>
-          </template>
-          <el-menu-item index="/coupon/list">
-            优惠券模板
-          </el-menu-item>
-          <el-menu-item index="/activity/list">
-            营销活动
-          </el-menu-item>
-        </el-sub-menu>
-
-        <el-sub-menu index="content-group">
-          <template #title>
-            <span>内容审核</span>
-          </template>
-          <el-menu-item index="/review/list">
-            评价管理
-          </el-menu-item>
-          <el-menu-item index="/complaint/list">
-            投诉处理
-          </el-menu-item>
-        </el-sub-menu>
-
-        <el-sub-menu index="cs-group">
-          <template #title>
-            <span>客服工单</span>
-          </template>
-          <el-menu-item index="/ticket/list">
-            工单列表
-          </el-menu-item>
-          <el-menu-item index="/alert">
-            预警中心
-          </el-menu-item>
-        </el-sub-menu>
-
-        <el-sub-menu index="sys-group">
-          <template #title>
-            <span>系统管理</span>
-          </template>
-          <el-menu-item index="/audit">
-            入驻审核
-          </el-menu-item>
-          <el-menu-item index="/user/list">
-            用户管理
-          </el-menu-item>
-          <el-menu-item index="/sys/user">
-            运营账号
-          </el-menu-item>
-          <el-menu-item index="/sys/role">
-            角色权限
-          </el-menu-item>
-          <el-menu-item index="/sys/dict">
-            字典管理
-          </el-menu-item>
-          <el-menu-item index="/sys/audit-log">
-            审计日志
-          </el-menu-item>
-        </el-sub-menu>
+          <el-sub-menu v-else :index="node.key">
+            <template #title>
+              <span>{{ node.title }}</span>
+            </template>
+            <el-menu-item
+              v-for="child in node.children"
+              :key="child.key"
+              :index="child.path"
+            >
+              {{ child.title }}
+            </el-menu-item>
+          </el-sub-menu>
+        </template>
       </el-menu>
     </el-aside>
 

@@ -24,8 +24,9 @@ export const useAuthStore = defineStore('auth', () => {
     return permissions.value
   }
 
-  /** 登录后初始化：拉取本人资料 + 权限菜单树 */
+  /** 登录后初始化：拉取本人资料 + 权限菜单树；幂等（守卫与布局可重复调用） */
   async function init() {
+    if (loaded.value) return
     await Promise.all([loadProfile(), loadPermissions()])
   }
 
