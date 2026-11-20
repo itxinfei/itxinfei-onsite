@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { getUserInfo } from '@/api/login'
 
 defineOptions({ name: 'ProfilePage' })
 
@@ -21,6 +23,31 @@ const toastRef = ref<{ show: (text: string) => void } | null>(null)
 function say(msg: string) {
   toastRef.value?.show(msg)
 }
+
+/** 08 §2.9 用户资料（有数据用真实值，无数据回退原型） */
+const nickname = ref('王先生')
+const genderText = ref('男')
+const mobile = ref('138****0000')
+const realnameText = ref('已认证')
+
+const GENDER_MAP = ['未知', '男', '女']
+
+const avatarText = computed(() => nickname.value.slice(0, 1))
+
+onLoad(async () => {
+  try {
+    const info = await getUserInfo()
+    if (!info) return
+    if (info.nickname) nickname.value = info.nickname
+    if (info.gender != null) genderText.value = GENDER_MAP[info.gender] || '未知'
+    if (info.mobile) mobile.value = info.mobile
+    // faceVerify：0未认证 1已认证（08 UserProfileResp）
+    if (info.faceVerify != null) realnameText.value = info.faceVerify === 1 ? '已认证' : '未认证'
+  }
+  catch (e) {
+    console.error('加载个人资料失败:', e)
+  }
+})
 
 // data-page 目标页 → 已存在 src/pages/ 的路由
 const PAGE_MAP: Record<string, string> = {
@@ -51,9 +78,9 @@ function go(page: string) {
 
     <view class="page-body" aria-label="个人信息">
       <view class="card row row--sm">
-        <text class="avatar avatar--lg">王</text>
+        <text class="avatar avatar--lg">{{ avatarText }}</text>
         <view class="spacer stack">
-          <text class="strong">王先生</text>
+          <text class="strong">{{ nickname }}</text>
           <text class="xs muted">头像上传 M2 开放</text>
         </view>
         <view class="btn btn--sm btn--quiet" @tap="say('更换头像（M2 开放）')">
@@ -65,16 +92,16 @@ function go(page: string) {
       <view class="card stack stack--sm">
         <view class="form-row">
           <text class="form-row__label">昵称</text>
-          <input class="input" type="text" value="王先生" maxlength="20" />
+          <input class="input" type="text" :value="nickname" maxlength="20" />
           <text class="form-row__hint">2–20 个字符，仅在本人与技师可见姓名处展示</text>
         </view>
         <view class="form-row">
           <text class="form-row__label">性别</text>
-          <input class="input" type="text" value="男" readonly />
+          <input class="input" type="text" :value="genderText" readonly />
         </view>
         <view class="form-row">
           <text class="form-row__label">手机号</text>
-          <input class="input num" type="tel" value="138****0000" readonly />
+          <input class="input num" type="tel" :value="mobile" readonly />
           <text class="form-row__hint">更换手机号需原手机号验证（08 user/phone-change）</text>
         </view>
         <view class="form-row">
@@ -88,7 +115,7 @@ function go(page: string) {
       <view class="list-group" aria-label="账号与认证">
         <view class="list-row" data-page="c-realname.html" @tap="go('c-realname.html')">
           <text class="list-row__label">实名认证</text>
-          <text class="list-row__value">已认证</text>
+          <text class="list-row__value">{{ realnameText }}</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
         <view class="list-row" @tap="say('继续填写非关键字段，需隐私审批（privacy/profile-edit-request）')">

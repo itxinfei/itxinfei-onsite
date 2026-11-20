@@ -3,9 +3,12 @@
  * 心飞到家 · C 端支付结果页
  * 1:1 复刻 docs/prototypes/c-pay-result.html
  * 结构：返回顶栏 → 结果图标盘 + 实付金额 + 支付信息明细 → 底部双按钮
- * 数据：M1 先用原型示例数据（订单 XF202611170008 / 实付 ¥226.00），后续接 08 pay/status
+ * 数据：优先 08 §2.5 订单详情 + §2.6 支付状态（有 orderNo 时用真实值），否则回退原型示例
  */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { getOrderDetail, getPayStatus } from '@/api/order'
+import { fenToYuan } from '@/api/service'
 
 defineOptions({ name: 'PayResultPage' })
 
@@ -23,13 +26,57 @@ interface IPayInfo {
   num?: boolean
 }
 
-/** 支付信息明细（原型 4 行） */
-const PAY_INFO: IPayInfo[] = [
+/** 示例支付信息（无 orderNo / 接口无数据时回退，保持原型观感） */
+const fallbackInfo: IPayInfo[] = [
   { label: '订单号', value: 'XF202611170008', num: true },
   { label: '支付方式', value: '微信支付' },
   { label: '支付时间', value: '2026-11-17 14:43:21', num: true },
   { label: '预约上门', value: '11-17 16:30', num: true },
 ]
+
+const orderNo = ref('')
+const payAmount = ref('')
+const payTime = ref('')
+const appointTime = ref('')
+const payStatus = ref<'UNPAID' | 'PAID' | ''>('')
+
+/** 预约时间展示：2026-11-17 16:30:00 → 11-17 16:30 */
+function shortAppoint(iso: string): string {
+  return iso.length >= 16 ? iso.slice(5, 16) : iso
+}
+
+const PAY_INFO = computed<IPayInfo[]>(() => {
+  if (!orderNo.value) return fallbackInfo
+  return [
+    { label: '订单号', value: orderNo.value, num: true },
+    // 原型为「微信支付」；08 订单详情无支付方式字段，保留占位
+    { label: '支付方式', value: '微信支付' },
+    { label: '支付时间', value: payTime.value || '—', num: true },
+    { label: '预约上门', value: shortAppoint(appointTime.value || '—'), num: true },
+  ]
+})
+
+const resultTitle = computed(() => (payStatus.value === 'UNPAID' ? '待支付' : '支付成功'))
+
+onLoad(async (options) => {
+  const no = options?.orderNo
+  if (!no) return
+  orderNo.value = no
+  try {
+    const [detail, status] = await Promise.allSettled([getOrderDetail(no), getPayStatus(no)])
+    if (detail.status === 'fulfilled') {
+      payAmount.value = detail.value.payAmount
+      appointTime.value = detail.value.appointTime
+    }
+    if (status.status === 'fulfilled') {
+      payStatus.value = status.value.payStatus
+      payTime.value = status.value.payTime || ''
+    }
+  }
+  catch (e) {
+    console.error('加载支付结果失败:', e)
+  }
+})
 
 /* ============ 轻提示 ============ */
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
@@ -63,7 +110,7 @@ function goOrder() {
       <text class="result__icon" aria-hidden="true">
         <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />
       </text>
-      <text class="result__title">支付成功</text>
+      <text class="result__title">{{ resultTitle }}</text>
       <text class="result__desc">订单已提交，技师将在 30 分钟内接单；接单结果以消息通知为准。</text>
     </view>
 
@@ -71,7 +118,7 @@ function goOrder() {
     <section class="page-body page-body--flush page-body--tight" aria-label="支付信息">
       <view class="card center stack stack--xs">
         <text class="xs muted">实付金额</text>
-        <text class="pay-amount">¥226.00</text>
+        <text class="pay-amount">¥{{ payAmount ? Number(fenToYuan(payAmount)).toFixed(2) : '226.00' }}</text>
       </view>
 
       <text class="sec-title">支付信息</text>

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { createTicket } from '@/api/ticket'
 
 defineOptions({ name: 'ComplaintPage' })
 
@@ -86,12 +87,25 @@ function handleChangeOrder() {
   say('更换关联订单')
 }
 
-function handleSubmit() {
+async function handleSubmit() {
   if (submitDisabled.value) {
     say('请选择投诉类型并填写问题描述')
     return
   }
-  say('投诉工单已提交，客服将按 SLA 受理')
+  const t = types.find(x => x.key === selectedType.value)
+  try {
+    // 08 §5.27：title 必填，原型无独立标题输入 → 取所选类型名；关联订单为原型占位，不传
+    await createTicket({
+      ticketType: Number(selectedType.value),
+      title: t?.name || '投诉工单',
+      description: desc.value.trim(),
+    })
+    say('投诉工单已提交，客服将按 SLA 受理')
+  }
+  catch (e) {
+    console.error('提交工单失败:', e)
+    say('提交失败，请稍后重试')
+  }
 }
 
 function handleSend() {

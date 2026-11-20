@@ -1,5 +1,13 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import {
+  deleteEmergencyContact,
+  getEmergencyContacts,
+  setDefaultEmergencyContact,
+  RELATIONSHIP_MAP,
+  type IEmergencyContact,
+} from '@/api/safety'
 
 defineOptions({ name: 'EmergencyPage' })
 
@@ -26,7 +34,7 @@ function say(msg: string) {
 }
 
 interface Contact {
-  id: number
+  id: string
   name: string
   rel: string
   phone: string
@@ -34,24 +42,96 @@ interface Contact {
   avatar: string
 }
 
-/* 数据：最多 3 条、1 条默认；手机号脱敏仅显姓名+尾号（31 §7.1） */
-const contacts = ref<Contact[]>([
-  { id: 1, name: '王芳', rel: '母亲', phone: '138****1234', isDefault: true, avatar: '/static/proto/avatars/avatar-w1.jpg' },
-  { id: 2, name: '李雷', rel: '朋友', phone: '139****5678', isDefault: false, avatar: '/static/proto/avatars/avatar-w2.jpg' },
+/* 示例联系人（接口无数据时回退，保持原型观感） */
+const fallback = ref<Contact[]>([
+  { id: '1', name: '王芳', rel: '母亲', phone: '138****1234', isDefault: true, avatar: '/static/proto/avatars/avatar-w1.jpg' },
+  { id: '2', name: '李雷', rel: '朋友', phone: '139****5678', isDefault: false, avatar: '/static/proto/avatars/avatar-w2.jpg' },
 ])
 
-const isFull = computed(() => contacts.value.length >= 3)
+/** 真实联系人（08 §5.28） */
+const remote = ref<Contact[]>([])
+const usingRemote = ref(false)
 
-/* 设为默认为真实交互（1 条默认，互斥切换） */
-function setDefault(id: number) {
-  contacts.value.forEach((c) => {
-    c.isDefault = c.id === id
-  })
-  say('已设为默认联系人')
+const AVATARS = ['/static/proto/avatars/avatar-w1.jpg', '/static/proto/avatars/avatar-w2.jpg']
+
+function toContact(c: IEmergencyContact, i: number): Contact {
+  return {
+    id: c.id,
+    name: c.contactName,
+    rel: RELATIONSHIP_MAP[c.relationship] || '其他',
+    phone: c.mobileMasked,
+    isDefault: c.isDefault === 1,
+    // 后端不下发头像，延用原型头像位（UI 占位，不新增字段）
+    avatar: AVATARS[i % AVATARS.length],
+  }
+}
+
+const source = computed(() => (usingRemote.value ? remote.value : fallback.value))
+const isFull = computed(() => source.value.length >= 3)
+
+async function loadContacts() {
+  try {
+    const list = await getEmergencyContacts()
+    if (list?.length) {
+      remote.value = list.map(toContact)
+      usingRemote.value = true
+    }
+  }
+  catch (e) {
+    console.error('加载紧急联系人失败:', e)
+  }
+}
+
+onLoad(loadContacts)
+
+/* 设为默认（1 条默认，互斥；接口失败回退本地态） */
+async function setDefault(id: string) {
+  if (!usingRemote.value) {
+    fallback.value.forEach((c) => {
+      c.isDefault = c.id === id
+    })
+    say('已设为默认联系人')
+    return
+  }
+  try {
+    await setDefaultEmergencyContact(id)
+    await loadContacts()
+    say('已设为默认联系人')
+  }
+  catch (e) {
+    console.error('设为默认联系人失败:', e)
+  }
+}
+
+/** 删除（默认联系人需二次确认：删除后报警短信无默认接收人） */
+async function handleDelete(c: Contact) {
+  if (!usingRemote.value) {
+    say('删除默认联系人需二次确认：删除后报警短信无默认接收人')
+    return
+  }
+  try {
+    await uni.showModal({
+      title: '删除联系人',
+      content: c.isDefault
+        ? '该联系人为默认接收人，删除后报警短信将无默认接收人，确认删除？'
+        : `确认删除「${c.name}」？`,
+    })
+  }
+  catch {
+    return
+  }
+  try {
+    await deleteEmergencyContact(c.id)
+    await loadContacts()
+    say('已删除')
+  }
+  catch (e) {
+    console.error('删除联系人失败:', e)
+  }
 }
 
 function handleAdd() {
-  if (contacts.value.length >= 3) {
+  if (source.value.length >= 3) {
     say('最多 3 位，请先删除')
     return
   }
@@ -72,7 +152,7 @@ function handleAdd() {
     <!-- 联系人列表 -->
     <view class="contact-list">
       <view
-        v-for="c in contacts"
+        v-for="c in source"
         :key="c.id"
         class="contact-card"
         :class="{ 'is-default': c.isDefault }"
@@ -100,7 +180,7 @@ function handleAdd() {
           <view class="btn btn--sm" :class="{ 'btn--quiet': c.isDefault }" @tap="setDefault(c.id)">
             <text>{{ c.isDefault ? '已是默认' : '设为默认' }}</text>
           </view>
-          <view class="btn btn--sm btn--danger" @tap="say('删除默认联系人需二次确认：删除后报警短信无默认接收人')">
+          <view class="btn btn--sm btn--danger" @tap="handleDelete(c)">
             <text>删除</text>
           </view>
         </view>
@@ -114,7 +194,7 @@ function handleAdd() {
     </view>
 
     <!-- 空态 -->
-    <view v-if="contacts.length === 0" class="empty-state">
+    <view v-if="source.length === 0" class="empty-state">
       <image src="/static/proto/icons/i-16.svg" mode="aspectFit" />
       <view>添加紧急联系人，关键时刻自动通知</view>
       <view class="btn btn--primary" @tap="say('新增第 4 位联系人将被后端拒绝：最多 3 位')">
