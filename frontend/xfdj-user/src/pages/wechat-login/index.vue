@@ -160,7 +160,7 @@ function handlePhoneLogin() {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-on-accent);
-  box-shadow: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn);
 }
 
 .btn--wechat .icon,
@@ -241,6 +241,6 @@ function handlePhoneLogin() {
 }
 
 .btn--wechat:active {
-  box-shadow: 0 3px 10px -4px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn-press);
 }
 </style>

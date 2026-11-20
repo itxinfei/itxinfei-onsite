@@ -905,7 +905,7 @@ onLoad((options) => {
   background: var(--color-cta-grad);
   border: 0;
   border-radius: var(--radius-pill);
-  box-shadow: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn);
   transition: opacity var(--dur-micro) var(--ease-out);
 }
 
@@ -944,23 +944,42 @@ onLoad((options) => {
 .contact-row,
 .time-display__change,
 .coupon-row,
-.check-line,
-.pay-btn {
+.check-line {
   transition: transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    background-color: var(--color-paper-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     transform: scale(0.97);
   }
 }
 
-.contact-row:active,
-.coupon-row:active {
-  background-color: var(--color-paper-2);
-}
+.pay-btn {
+  transition: transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
 
-.pay-btn:active {
-  box-shadow: 0 3px 10px -4px oklch(55% 0.16 155 / 0.5);
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-btn);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  &:active {
+    box-shadow: var(--shadow-btn-press);
+  }
 }
 </style>

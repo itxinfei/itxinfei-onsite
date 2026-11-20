@@ -44,6 +44,12 @@ function handleContinue() {
   say('夜间服务已确认，按平台夜间规则加收并继续下单')
 }
 
+function handleBack() {
+  uni.navigateBack({
+    fail: () => uni.switchTab({ url: '/pages/index/index' }),
+  })
+}
+
 const slots = [
   { label: '21:00', night: false },
   { label: '21:30', night: false },
@@ -64,7 +70,7 @@ const slots = [
     <view class="bg-book" aria-hidden="true">
       <header class="page-head page-head--bare">
         <view class="head-row">
-          <text class="head-back">
+          <text class="head-back" @tap="handleBack">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="m14 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
@@ -457,6 +463,6 @@ const slots = [
 }
 
 .modal__foot .btn--primary:active {
-  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn-press);
 }
 </style>

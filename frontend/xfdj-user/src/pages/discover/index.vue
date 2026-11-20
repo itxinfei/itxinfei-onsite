@@ -377,7 +377,17 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
 
 .cat-tab {
   transition: color var(--dur-micro) var(--ease-out),
-    transform var(--dur-micro) var(--ease-out);
+    transform var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    color: var(--color-accent-deep);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     transform: scale(0.94);
@@ -386,7 +396,18 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
 
 .card--feed {
   transition: transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
+    box-shadow var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     transform: scale(0.985);

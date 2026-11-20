@@ -532,7 +532,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
   background: var(--color-cta-grad);
   border: 0;
   border-radius: var(--radius-pill);
-  box-shadow: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn);
 }
 
 /* ── 动效层（design-taste-frontend 微交互口径）──
@@ -578,6 +578,6 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
 
 .cost-btn:active,
 .btn--primary:active {
-  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn-press);
 }
 </style>

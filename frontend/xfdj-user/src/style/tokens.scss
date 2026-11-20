@@ -124,6 +124,9 @@
   --shadow-card: 0 1px 2px oklch(40% 0.005 260 / 0.06), 0 4px 12px -8px oklch(40% 0.005 260 / 0.10);
   --shadow-lift: 0 2px 6px oklch(40% 0.005 260 / 0.08), 0 18px 36px -18px oklch(40% 0.01 260 / 0.22);
   --shadow-pin: 0 -6px 24px -12px oklch(40% 0.006 260 / 0.14);
+  /* 按钮/主操作品牌投影（翠绿）：默认态与按压态，消除全站重复裸写阴影 */
+  --shadow-btn: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5);
+  --shadow-btn-press: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
 
   /* 苹果玻璃拟态：浮在彩色头/图片背景上的浮层（胶囊、金刚面板、浮起卡片）。
      实体内容卡不走玻璃，统一走 .card 原语：--card-border 主绿相浅描边 + --shadow-card 轻浮影。 */

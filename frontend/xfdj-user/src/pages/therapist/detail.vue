@@ -951,7 +951,7 @@ onLoad((options) => {
   background: var(--color-cta-grad);
   border: 0;
   border-radius: var(--radius-pill);
-  box-shadow: 0 6px 18px -6px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn);
 }
 
 /* 原型 <b> 走 app.css:9 `strong, b { font-weight: 600 }`；vue 用类 .b 不继承该 reset，显式补 600 */
@@ -998,11 +998,31 @@ onLoad((options) => {
 .cta-book {
   transition: transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out);
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    background-color: var(--color-paper-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     transform: scale(0.96);
   }
+}
+
+.detail-tab:hover {
+  color: var(--color-accent-deep);
+}
+
+.service-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
 }
 
 .service-card:active {
@@ -1010,7 +1030,12 @@ onLoad((options) => {
   box-shadow: var(--shadow-lift);
 }
 
+.cta-book:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-btn);
+}
+
 .cta-book:active {
-  box-shadow: 0 3px 10px -4px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn-press);
 }
 </style>

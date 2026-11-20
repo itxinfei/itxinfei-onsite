@@ -359,7 +359,7 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
   font-size: var(--text-lg);
   font-weight: 700;
   text-align: center;
-  box-shadow: 0 4px 12px -6px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn);
 
   &--disabled {
     background: var(--color-login-btn);
@@ -448,6 +448,6 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
 }
 
 .btn--primary:active {
-  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn-press);
 }
 </style>

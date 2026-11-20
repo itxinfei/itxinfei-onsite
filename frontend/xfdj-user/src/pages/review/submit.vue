@@ -462,7 +462,17 @@ async function handleSubmit() {
 .chip {
   transition: transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
-    border-color var(--dur-micro) var(--ease-out);
+    border-color var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     transform: scale(0.94);
@@ -471,7 +481,18 @@ async function handleSubmit() {
 
 .upload-tile--add {
   transition: transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out);
+    background-color var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    background-color: var(--color-accent-soft);
+    transform: scale(1.02);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     transform: scale(0.95);
@@ -488,7 +509,13 @@ async function handleSubmit() {
 
 .switch {
   transition: transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-short) var(--ease-out);
+    background-color var(--dur-short) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     transform: scale(0.92);
@@ -497,14 +524,28 @@ async function handleSubmit() {
 
 .btn {
   transition: transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
+    box-shadow var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     transform: scale(0.96);
   }
 
+  &--primary:hover {
+    box-shadow: var(--shadow-btn);
+  }
+
   &--primary:active {
-    box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+    box-shadow: var(--shadow-btn-press);
   }
 }
 </style>

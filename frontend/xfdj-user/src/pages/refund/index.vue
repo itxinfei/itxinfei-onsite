@@ -440,7 +440,7 @@ function handleSubmit() {
   }
 
   &--primary:active {
-    box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+    box-shadow: var(--shadow-btn-press);
   }
 }
 </style>

@@ -738,7 +738,17 @@ const imMessages = [
 
 .type-row {
   transition: transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out);
+    background-color var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    background-color: var(--color-paper-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     background-color: var(--color-paper-2);
@@ -748,7 +758,18 @@ const imMessages = [
 
 .upload-tile--add,
 .upload-tile__del {
-  transition: transform var(--dur-micro) var(--ease-out);
+  transition: transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    background-color: var(--color-accent-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     transform: scale(0.9);
@@ -758,14 +779,28 @@ const imMessages = [
 .icon-btn,
 .btn {
   transition: transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
+    box-shadow var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     transform: scale(0.94);
   }
 }
 
+.btn--primary:hover {
+  box-shadow: var(--shadow-btn);
+}
+
 .btn--primary:active {
-  box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn-press);
 }
 </style>

@@ -479,7 +479,7 @@ function handleFn(page: string) {
   color: var(--color-on-accent);
   background: var(--color-accent);
   border-color: var(--color-accent);
-  box-shadow: 0 4px 12px -6px oklch(55% 0.16 155 / 0.5);
+  box-shadow: var(--shadow-btn);
 }
 
 .btn--coupon {
@@ -813,7 +813,12 @@ function handleFn(page: string) {
 
 .head-icon-action,
 .head-avatar {
-  transition: transform var(--dur-micro) var(--ease-out);
+  transition: transform var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    color: var(--color-accent-deep);
+  }
 
   &:active {
     transform: scale(0.94);
@@ -824,6 +829,11 @@ function handleFn(page: string) {
   transition: transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+
   &:active {
     transform: scale(0.985);
     box-shadow: var(--shadow-lift);
@@ -833,7 +843,12 @@ function handleFn(page: string) {
 .order-state,
 .fn,
 .news-link {
-  transition: transform var(--dur-micro) var(--ease-out);
+  transition: transform var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    color: var(--color-accent-deep);
+  }
 
   &:active {
     transform: scale(0.94);
@@ -842,7 +857,17 @@ function handleFn(page: string) {
 
 .btn {
   transition: transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
+    box-shadow var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 
   &:active {
     transform: scale(0.96);
@@ -851,8 +876,12 @@ function handleFn(page: string) {
   &--primary,
   &--coupon,
   &--topup {
+    &:hover {
+      box-shadow: var(--shadow-btn);
+    }
+
     &:active {
-      box-shadow: 0 2px 6px -2px oklch(55% 0.16 155 / 0.5);
+      box-shadow: var(--shadow-btn-press);
     }
   }
 }
