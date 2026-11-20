@@ -27,7 +27,7 @@ interface ITherapist {
   goodRate: string
   distance: string
   duration: string
-  tags: { label: string; type: 'default' | 'brand' | 'alert' }[]
+  tags: { label: string, type: 'default' | 'brand' | 'alert' }[]
   skills: string[]
   review: string
   slots: string
@@ -261,7 +261,9 @@ function handleExpand() {
               :key="t.label"
               class="tag"
               :class="t.type === 'brand' ? 'tag--brand' : t.type === 'alert' ? 'tag--alert' : ''"
-            >{{ t.label }}</text>
+            >
+              {{ t.label }}
+            </text>
           </view>
 
           <view class="tc-skill-tags">
@@ -280,7 +282,9 @@ function handleExpand() {
               <text class="b">¥{{ item.price }}</text>
               <text class="s">起</text>
             </view>
-            <view class="btn" @tap.stop="handleBook(item)">立即预约</view>
+            <view class="btn" @tap.stop="handleBook(item)">
+              立即预约
+            </view>
           </view>
         </view>
       </view>
@@ -299,7 +303,9 @@ function handleExpand() {
         <text>该服务 5km 内暂无技师</text>
         <text>试试扩大搜索范围？</text>
       </view>
-      <view class="btn btn--primary" @tap="handleExpand">扩大至 10km</view>
+      <view class="btn btn--primary" @tap="handleExpand">
+        扩大至 10km
+      </view>
     </view>
 
     <!-- 轻提示 -->
@@ -309,20 +315,32 @@ function handleExpand() {
 
 <style scoped lang="scss">
 /* 口径：docs/prototypes/c-therapist-list.html <style>（卡片私有组件）+ app.css 共享层
- * 注：原型第 19-23 行「无选择器的 .search-entry 声明块」与第 27 行 .sort-bar 主规则
- * 在浏览器中未被解析（CSS 损坏），实际渲染 = app.css .search-entry + .sort-bar 无 padding/无背景。
- * 本页按「浏览器实际渲染」复刻，见 .sort-bar 注释。 */
+ * 注：原型原第 19-23 行「无选择器的 .search-entry 声明块」系 CSS 笔误（无 { 选择器，整块被解析器丢弃），
+ * 2026-11-20 第 160 批修复为 .page-head--bar .search-entry { flex:1; min-width:0 }（外观归共享层，40 高白胶囊）。
+ * 搜索框与 .sort-bar 均按原型修复后的渲染复刻。 */
+
+/* ============ 顶栏：返回 + 搜索 + 筛选 ============ */
+/* 搜索框撑满剩余宽度（原型修复后新增，外观见共享层 .search-entry） */
+.page-head--bar .search-entry {
+  flex: 1;
+  min-width: 0;
+}
 
 /* ============ 排序条 ============ */
-/* 原型 .sort-bar 主规则被损坏的 CSS 吞掉，实测：display:block、padding:0、背景透明、高 34；
- * 6 个 .sort-btn 作为 inline-flex 排在 block 容器里，彼此间距 = 元素间空白字符宽（13px 字号 ≈ 3.6px），
- * 不是设计稿的 12px。这里用同值 column-gap 复刻实际渲染。 */
+/* 原型 .sort-bar 主规则：padding 8/12、白底、下边框、gap 12 */
 .sort-bar {
   display: flex;
   align-items: center;
-  column-gap: 3.6px;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--page-gutter);
   overflow-x: auto;
   scrollbar-width: none;
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.sort-bar::-webkit-scrollbar {
+  display: none;
 }
 
 /* ============ 筛选 chip 条 ============ */
