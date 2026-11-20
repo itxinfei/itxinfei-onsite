@@ -40,6 +40,14 @@ const router = createRouter({
           meta: { title: '技师管理', icon: 'User' },
         },
         {
+          // 待接单池（08 §4.4 GET /pending）：39 §2.6「待处理事项 · 直达派单」落点，
+          // 不作一级菜单，由 Dashboard 待处理区跳转
+          path: 'dispatch/pending',
+          name: 'dispatch-pending',
+          component: () => import('@/views/dispatch/pending.vue'),
+          meta: { title: '待接单池', hidden: true },
+        },
+        {
           path: 'service/list',
           name: 'service-list',
           component: () => import('@/views/service/list.vue'),
