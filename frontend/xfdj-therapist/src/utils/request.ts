@@ -44,7 +44,9 @@ export function http<T>(options: CustomRequestOptions) {
           }
 
           /* -------- 无感刷新 token ----------- */
-          const { refreshToken } = tokenStore.tokenInfo as IDoubleTokenRes || {}
+          // 仅 isDoubleTokenMode 为真时进入此分支（上方已守卫），运行时 tokenInfo 为 IDoubleTokenRes；
+          // 技师端单 token 模式下此分支不会执行，类型桥接仅满足 TS 检查。
+          const { refreshToken } = tokenStore.tokenInfo as unknown as IDoubleTokenRes || {}
           // token 失效的，且有刷新 token 的，才放到请求队列里
           if (refreshToken) {
             taskQueue.push(() => {

@@ -1,138 +1,89 @@
-import type {
-  ILoginForm,
-} from '@/api/login'
-import type { IAuthLoginRes } from '@/api/types/login'
+import type { ITherapistLoginReq, ITherapistLoginResp } from '@/api/therapist/types'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue' // 修复：导入 computed
-import {
-  login as _login,
-  logout as _logout,
-  refreshToken as _refreshToken,
-  wxLogin as _wxLogin,
-  getWxCode,
-} from '@/api/login'
-import { isDoubleTokenRes, isSingleTokenRes } from '@/api/types/login'
+import { computed, ref } from 'vue'
+import { therapistLogin, therapistMiniLogin } from '@/api/therapist/auth'
 import { isDoubleTokenMode } from '@/utils'
 import { useUserStore } from './user'
 
-// 初始化状态
-const tokenInfoState = isDoubleTokenMode
-  ? {
-      accessToken: '',
-      accessExpiresIn: 0,
-      refreshToken: '',
-      refreshExpiresIn: 0,
-    }
-  : {
-      token: '',
-      expiresIn: 0,
-    }
+// 08 §3.1 技师端登录响应为 Sa-Token 单 token（token + expiresIn），无双 token 模式
+const tokenInfoState: ITherapistLoginResp = {
+  token: '',
+  expiresIn: 0,
+  isNew: false,
+  therapistId: '',
+}
+
+/** 获取微信登录凭证（uni.login，与业务无关） */
+function getWxCode() {
+  return new Promise<UniApp.LoginRes>((resolve, reject) => {
+    uni.login({
+      provider: 'weixin',
+      success: res => resolve(res),
+      fail: err => reject(new Error(err)),
+    })
+  })
+}
+
+/** 单 token 判定（08 §3.1 therapist login/mini-login 响应） */
+function isSingle(val: ITherapistLoginResp) {
+  return 'token' in val && !('refreshToken' in val)
+}
 
 export const useTokenStore = defineStore(
   'token',
   () => {
-    // 定义用户信息
-    const tokenInfo = ref<IAuthLoginRes>({ ...tokenInfoState })
+    const tokenInfo = ref<ITherapistLoginResp>({ ...tokenInfoState })
 
-    // 添加一个时间戳 ref 作为响应式依赖
+    // 时间戳 ref 作为响应式依赖，确保过期判断实时
     const nowTime = ref(Date.now())
-    /**
-     * 更新响应式数据:now
-     * 确保isTokenExpired/isRefreshTokenExpired重新计算,而不是用错误过期缓存值
-     * 可useTokenStore内部适时调用;也可链式调用:tokenStore.updateNowTime().hasLogin
-     * @returns 最新的tokenStore实例
-     */
     const updateNowTime = () => {
       nowTime.value = Date.now()
       return useTokenStore()
     }
 
-    // 设置用户信息
-    const setTokenInfo = (val: IAuthLoginRes) => {
+    const setTokenInfo = (val: ITherapistLoginResp) => {
       updateNowTime()
       tokenInfo.value = val
-
-      // 计算并存储过期时间
       const now = Date.now()
-      if (isSingleTokenRes(val)) {
-        // 单token模式
+      if (isSingle(val)) {
+        // 单 token：存过期时间
         const expireTime = now + val.expiresIn * 1000
         uni.setStorageSync('accessTokenExpireTime', expireTime)
       }
-      else if (isDoubleTokenRes(val)) {
-        // 双token模式
-        const accessExpireTime = now + val.accessExpiresIn * 1000
-        const refreshExpireTime = now + val.refreshExpiresIn * 1000
-        uni.setStorageSync('accessTokenExpireTime', accessExpireTime)
-        uni.setStorageSync('refreshTokenExpireTime', refreshExpireTime)
-      }
     }
 
-    /**
-     * 判断token是否过期
-     */
     const isTokenExpired = computed(() => {
-      if (!tokenInfo.value) {
+      if (!isSingle(tokenInfo.value) || !tokenInfo.value.token) {
         return true
       }
-
       const now = nowTime.value
       const expireTime = uni.getStorageSync('accessTokenExpireTime')
-
-      if (!expireTime)
+      if (!expireTime) {
         return true
+      }
       return now >= expireTime
     })
 
-    /**
-     * 判断refreshToken是否过期
-     */
-    const isRefreshTokenExpired = computed(() => {
-      if (!isDoubleTokenMode)
-        return true
+    // 单 token 模式无 refresh token，始终视为过期（不启用刷新）
+    const isRefreshTokenExpired = computed(() => !isDoubleTokenMode ? true : true)
 
-      const now = nowTime.value
-      const refreshExpireTime = uni.getStorageSync('refreshTokenExpireTime')
-
-      if (!refreshExpireTime)
-        return true
-      return now >= refreshExpireTime
-    })
-
-    /**
-     * 登录成功后处理逻辑
-     * @param tokenInfo 登录返回的token信息
-     */
-    async function _postLogin(tokenInfo: IAuthLoginRes) {
-      setTokenInfo(tokenInfo)
+    async function _postLogin(res: ITherapistLoginResp) {
+      setTokenInfo(res)
       const userStore = useUserStore()
       await userStore.fetchUserInfo()
     }
 
-    /**
-     * 用户登录
-     * 有的时候后端会用一个接口返回token和用户信息，有的时候会分开2个接口，一个获取token，一个获取用户信息
-     * （各有利弊，看业务场景和系统复杂度），这里使用2个接口返回的来模拟
-     * @param loginForm 登录参数
-     * @returns 登录结果
-     */
-    const login = async (loginForm: ILoginForm) => {
+    /** 手机号 + 验证码登录（08 §3.1 POST /api/v1/therapist/auth/login） */
+    const login = async (loginForm: ITherapistLoginReq) => {
       try {
-        const res = await _login(loginForm)
-        console.log('普通登录-res: ', res)
+        const res = await therapistLogin(loginForm)
         await _postLogin(res)
-        uni.showToast({
-          title: '登录成功',
-          icon: 'success',
-        })
+        uni.showToast({ title: '登录成功', icon: 'success' })
         return res
       }
       catch (error) {
         console.error('登录失败:', error)
-        uni.showToast({
-          title: '登录失败，请重试',
-          icon: 'error',
-        })
+        uni.showToast({ title: '登录失败，请重试', icon: 'error' })
         throw error
       }
       finally {
@@ -140,32 +91,18 @@ export const useTokenStore = defineStore(
       }
     }
 
-    /**
-     * 微信登录
-     * 有的时候后端会用一个接口返回token和用户信息，有的时候会分开2个接口，一个获取token，一个获取用户信息
-     * （各有利弊，看业务场景和系统复杂度），这里使用2个接口返回的来模拟
-     * @returns 登录结果
-     */
+    /** 微信一键登录（08 §3.1 POST /api/v1/therapist/auth/mini-login，M1 Mock） */
     const wxLogin = async () => {
       try {
-        // 获取微信小程序登录的code
-        const code = await getWxCode()
-        console.log('微信登录-code: ', code)
-        const res = await _wxLogin(code)
-        console.log('微信登录-res: ', res)
+        const wxCode = await getWxCode()
+        const res = await therapistMiniLogin({ code: wxCode.code })
         await _postLogin(res)
-        uni.showToast({
-          title: '登录成功',
-          icon: 'success',
-        })
+        uni.showToast({ title: '登录成功', icon: 'success' })
         return res
       }
       catch (error) {
         console.error('微信登录失败:', error)
-        uni.showToast({
-          title: '微信登录失败，请重试',
-          icon: 'error',
-        })
+        uni.showToast({ title: '微信登录失败，请重试', icon: 'error' })
         throw error
       }
       finally {
@@ -174,147 +111,64 @@ export const useTokenStore = defineStore(
     }
 
     /**
-     * 退出登录 并 删除用户信息
+     * 退出登录：08 §3.1 未提供 therapist logout 契约，仅清本地登录态。
      */
     const logout = async () => {
-      try {
-        // TODO 实现自己的退出登录逻辑
-        await _logout()
-      }
-      catch (error) {
-        console.error('退出登录失败:', error)
-      }
-      finally {
-        updateNowTime()
-
-        // 无论成功失败，都需要清除本地token信息
-        // 清除存储的过期时间
-        uni.removeStorageSync('accessTokenExpireTime')
-        uni.removeStorageSync('refreshTokenExpireTime')
-        console.log('退出登录-清除用户信息')
-        tokenInfo.value = { ...tokenInfoState }
-        uni.removeStorageSync('token')
-        const userStore = useUserStore()
-        userStore.clearUserInfo()
-      }
+      updateNowTime()
+      uni.removeStorageSync('accessTokenExpireTime')
+      uni.removeStorageSync('refreshTokenExpireTime')
+      uni.removeStorageSync('token')
+      tokenInfo.value = { ...tokenInfoState }
+      const userStore = useUserStore()
+      userStore.clearUserInfo()
     }
 
-    /**
-     * 刷新token
-     * @returns 刷新结果
-     */
     const refreshToken = async () => {
-      if (!isDoubleTokenMode) {
-        console.error('单token模式不支持刷新token')
-        throw new Error('单token模式不支持刷新token')
-      }
-
-      try {
-        // 安全检查，确保refreshToken存在
-        if (!isDoubleTokenRes(tokenInfo.value) || !tokenInfo.value.refreshToken) {
-          throw new Error('无效的refreshToken')
-        }
-
-        const refreshToken = tokenInfo.value.refreshToken
-        const res = await _refreshToken(refreshToken)
-        console.log('刷新token-res: ', res)
-        setTokenInfo(res)
-        return res
-      }
-      catch (error) {
-        console.error('刷新token失败:', error)
-        throw error
-      }
-      finally {
-        updateNowTime()
-      }
+      // 技师端单 token 模式不支持刷新
+      throw new Error('单 token 模式不支持刷新 token')
     }
 
-    /**
-     * 获取有效的token
-     * 注意：在computed中不直接调用异步函数，只做状态判断
-     * 实际的刷新操作应由调用方处理
-     * 建议这样使用 tokenStore.updateNowTime().validToken
-     */
     const getValidToken = computed(() => {
-      // token已过期，返回空
       if (isTokenExpired.value) {
         return ''
       }
-
-      if (!isDoubleTokenMode) {
-        return isSingleTokenRes(tokenInfo.value) ? tokenInfo.value.token : ''
-      }
-      else {
-        return isDoubleTokenRes(tokenInfo.value) ? tokenInfo.value.accessToken : ''
-      }
+      return isSingle(tokenInfo.value) ? tokenInfo.value.token : ''
     })
 
-    /**
-     * 检查是否有登录信息（不考虑token是否过期）
-     */
     const hasLoginInfo = computed(() => {
-      if (!tokenInfo.value) {
-        return false
-      }
-      if (isDoubleTokenMode) {
-        return isDoubleTokenRes(tokenInfo.value) && !!tokenInfo.value.accessToken
-      }
-      else {
-        return isSingleTokenRes(tokenInfo.value) && !!tokenInfo.value.token
-      }
+      return isSingle(tokenInfo.value) && !!tokenInfo.value.token
     })
 
-    /**
-     * 检查是否已登录且token有效
-     * 建议这样使用tokenStore.updateNowTime().hasLogin
-     */
     const hasValidLogin = computed(() => {
-      console.log('hasValidLogin', hasLoginInfo.value, !isTokenExpired.value)
       return hasLoginInfo.value && !isTokenExpired.value
     })
 
-    /**
-     * 尝试获取有效的token，如果过期且可刷新，则刷新token
-     * @returns 有效的token或空字符串
-     */
     const tryGetValidToken = async (): Promise<string> => {
       updateNowTime()
-      if (!getValidToken.value && isDoubleTokenMode && !isRefreshTokenExpired.value) {
-        try {
-          await refreshToken()
-          return getValidToken.value
-        }
-        catch (error) {
-          console.error('尝试刷新token失败:', error)
-          return ''
-        }
-      }
       return getValidToken.value
     }
 
     return {
-      // 核心API方法
+      // 核心 API
       login,
       wxLogin,
       logout,
 
-      // 认证状态判断（最常用的）
+      // 认证状态
       hasLogin: hasValidLogin,
 
-      // 内部系统使用的方法
+      // 内部
       refreshToken,
       tryGetValidToken,
       validToken: getValidToken,
 
-      // 调试或特殊场景可能需要直接访问的信息
+      // 调试
       tokenInfo,
       setTokenInfo,
       updateNowTime,
     }
   },
   {
-    // 添加持久化配置，确保刷新页面后token信息不丢失
     persist: true,
   },
 )
