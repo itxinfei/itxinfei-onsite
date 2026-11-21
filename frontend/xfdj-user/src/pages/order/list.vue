@@ -89,7 +89,7 @@ async function loadData() {
   loading.value = true
   loadError.value = false
   try {
-    allOrders.value = await getOrderList()
+    allOrders.value = await getOrderList(undefined, { hideErrorToast: true })
   }
   catch (err) {
     console.error('加载订单列表失败', err)

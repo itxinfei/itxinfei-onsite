@@ -194,7 +194,7 @@ function handleConfirm() {
             <text class="opt">≤30 字</text>
           </view>
           <textarea class="input" placeholder="请简要描述服务场景" aria-label="场景描述" :value="desc" @input="onDescInput" />
-          <view class="scene-count">{{ desc.length }} / 30 字</view>
+          <view class="scene-count">{{ desc.length || 0 }} / 30 字</view>
         </view>
       </view>
     </section>

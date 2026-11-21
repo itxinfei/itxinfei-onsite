@@ -80,7 +80,7 @@ async function loadData() {
     return
   loading.value = true
   try {
-    reviews.value = await getMyReviews()
+    reviews.value = await getMyReviews({ hideErrorToast: true })
     isDemo.value = false
     if (!reviews.value.length)
       useDemo('接口返回空列表')
