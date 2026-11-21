@@ -166,7 +166,7 @@ async function handleSubmit() {
 <template>
   <view class="app">
     <text class="visually-hidden">评价服务</text>
-    <app-page-head title="评价服务" back-label="返回订单详情" @back="say('返回订单详情')" />
+    <app-page-head title="评价服务" />
 
     <!-- 总体评分 -->
     <view class="section--panel" aria-label="总体评分">

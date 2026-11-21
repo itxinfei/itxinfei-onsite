@@ -227,7 +227,7 @@ function handleManage() {
           <image class="icon" src="/static/proto/icons/msg-clear-ink2.svg" mode="aspectFit" />
           <text class="head-action__text">清除未读</text>
         </view>
-        <view class="head-manage head-icon" @click="handleManage">
+        <view class="head-manage" @click="handleManage">
           <image class="icon" src="/static/proto/icons/msg-manage-ink.svg" mode="aspectFit" />
           <text class="head-manage__text">消息管理</text>
         </view>
@@ -291,6 +291,35 @@ function handleManage() {
 
 <style scoped lang="scss">
 /* 口径：docs/prototypes/c-message.html <style>（.msg-cat-panel / .cat / .msg-area / .msg-* / .empty-state 例外见全局） */
+
+/* 页头「消息管理」：图标+文字胶囊，区别于单图标的共享 .head-icon（34×34 grid 撑不下双节点）。
+ * 外观对齐共享 .head-action 白卡 pill；::after 透明外扩把命中区补到 ≥44 高。 */
+.head-manage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-2);
+  background: var(--color-paper);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+
+  .icon {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+}
+
+.head-manage::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+  border-radius: inherit;
+}
 
 /* 分类入口宫格面板（白底圆角卡 + 1 行 4 列） */
 .msg-cat-panel {

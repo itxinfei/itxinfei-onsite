@@ -315,7 +315,7 @@ onLoad((options) => {
     <text class="visually-hidden">确认订单</text>
 
     <!-- A 顶栏：返回 + 确认订单 -->
-    <app-page-head title="确认订单" mode="bar" back-label="" @back="handleBack" />
+    <app-page-head title="确认订单" mode="bar" @back="handleBack" />
 
     <!-- Stepper：选人 → 选时 → 确认（当前 Step 3） -->
     <view class="stepper">

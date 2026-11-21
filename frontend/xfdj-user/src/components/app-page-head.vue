@@ -2,7 +2,8 @@
 // 页头：口径唯一来源 docs/prototypes/app.css（.page-head / .page-head--bar / .head-row /
 // .head-back / .head-title / .head-sub）。全站 23 页复用，页面只提供标题与右侧操作。
 // 两种结构：row（默认，head-row 包裹，内容行）与 bar（横向栏，无 head-row，可带副标题）。
-import { computed } from 'vue'
+import { computed, getCurrentInstance } from 'vue'
+import { HOME_PAGE } from '@/utils'
 
 defineOptions({ name: 'AppPageHead' })
 
@@ -25,6 +26,28 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{ back: [] }>()
+const instance = getCurrentInstance()
+
+/**
+ * 返回钮统一入口：父级传了 @back 自定义监听则完全交父级处理；
+ * 未传时组件默认返回上一页，栈空（分享/直链进入）回首页，避免出现只弹 toast 的假返回。
+ */
+function handleBack() {
+  if (instance?.vnode.props?.onBack) {
+    emit('back')
+    return
+  }
+  const pages = getCurrentPages()
+  if (pages.length > 1) {
+    uni.navigateBack()
+  }
+  else {
+    uni.switchTab({
+      url: HOME_PAGE,
+      fail: () => uni.reLaunch({ url: HOME_PAGE }),
+    })
+  }
+}
 
 const headClass = computed(() => {
   const list = ['page-head']
@@ -41,14 +64,14 @@ const headClass = computed(() => {
 <template>
   <header :class="headClass">
     <view v-if="mode === 'row'" class="head-row">
-      <view v-if="back" class="head-back" :aria-label="backLabel || undefined" @tap="emit('back')">
+      <view v-if="back" class="head-back" :aria-label="backLabel || undefined" @tap="handleBack">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
       <text class="head-title">{{ title }}</text>
       <slot name="right" />
     </view>
     <template v-else>
-      <view v-if="back" class="head-back" :aria-label="backLabel || undefined" @tap="emit('back')">
+      <view v-if="back" class="head-back" :aria-label="backLabel || undefined" @tap="handleBack">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
       <text class="head-title">{{ title }}</text>

@@ -413,7 +413,8 @@ onPullDownRefresh(async () => {
 /* ============ 通栏绿头 ============ */
 .hero {
   position: relative;
-  padding: var(--space-md) var(--page-gutter) 0;
+  /* 状态栏避让：custom 导航绿头从屏幕顶开始，口径同技师端 hero */
+  padding: calc(env(safe-area-inset-top) + var(--space-md)) var(--page-gutter) 0;
   overflow: hidden;
   color: var(--color-ink-inverse);
   background: var(--color-accent-gradient);

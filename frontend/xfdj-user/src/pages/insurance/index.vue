@@ -26,7 +26,7 @@ function say(msg: string) {
 <template>
   <view class="app">
     <text class="visually-hidden">保险保单</text>
-  <app-page-head title="保险保单" back-label="" @back="say('返回上一页')" />
+  <app-page-head title="保险保单" />
 
     <view class="page-body" aria-label="保险保单">
       <view class="card stack stack--xs">

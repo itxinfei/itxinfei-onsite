@@ -236,12 +236,13 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
 
 .login-hero {
   position: relative;
-  padding: var(--space-xl) var(--space-md) var(--space-2xl);
+  /* 状态栏避让：登录页 custom 导航，hero 从屏幕顶开始 */
+  padding: calc(env(safe-area-inset-top) + var(--space-xl)) var(--space-md) var(--space-2xl);
   background: var(--color-login-grad);
 
   .login-hero__close {
     position: absolute;
-    top: var(--space-lg);
+    top: calc(env(safe-area-inset-top) + var(--space-lg));
     right: var(--space-md);
     display: grid;
     place-items: center;

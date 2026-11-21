@@ -142,7 +142,7 @@ function handleAdd() {
 <template>
   <view class="app">
     <text class="visually-hidden">紧急联系人</text>
-    <app-page-head title="紧急联系人" back-label="" @back="say('返回安全中心')" />
+    <app-page-head title="紧急联系人" />
 
     <view class="limit-note">
       <image class="icon" src="/static/proto/icons/i-complaint-ink2.svg" mode="aspectFit" />

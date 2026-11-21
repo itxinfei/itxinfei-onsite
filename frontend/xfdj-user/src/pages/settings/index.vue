@@ -40,7 +40,7 @@ function go(page: string) {
 <template>
   <view class="app">
     <text class="visually-hidden">设置</text>
-    <app-page-head title="设置" back-label="" @back="say('返回上一页')" />
+    <app-page-head title="设置" />
 
     <view class="page-body" aria-label="设置项">
       <text class="sec-title">账号与安全</text>

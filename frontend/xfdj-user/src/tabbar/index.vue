@@ -15,7 +15,14 @@ defineOptions({
  * 口径：docs/prototypes/c-home.html —— 点击进预约入口（技师列表）
  */
 function handleClickBulge() {
-  uni.navigateTo({ url: '/pages/therapist/list' })
+  // 鼓包目标是 tabBar 页，navigateTo 会报 can not navigateTo a tabbar page，必须 switchTab
+  uni.switchTab({
+    url: '/pages/therapist/list',
+    fail(err) {
+      console.error('switchTab therapist/list fail: ', err)
+      uni.showToast({ title: '页面打开失败，请重试', icon: 'none' })
+    },
+  })
 }
 
 function handleClick(index: number) {
@@ -92,7 +99,7 @@ onMounted(() => {
     <view
       v-for="(item, index) in tabbarList"
       :key="index"
-      :class="item.isBulge ? 'tab__cta' : 'tab'"
+      :class="item.isBulge ? 'tab__cta' : ['tab', { 'tab--active': tabbarStore.curIdx === index }]"
       @click="handleClick(index)"
     >
       <!-- 鼓包项：原型 .tab__cta .cta-disc（56px 翠绿圆盘 + 深墨字「预约」） -->
@@ -219,7 +226,7 @@ onMounted(() => {
   color: var(--color-on-accent);
   background: var(--color-accent);
   border-radius: 50%;
-  box-shadow: 0 6px 18px -6px oklch(45% 0.16 155 / 0.6);
+  box-shadow: var(--shadow-btn);
 }
 
 .cta-disc__text {

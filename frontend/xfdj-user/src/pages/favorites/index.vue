@@ -67,7 +67,7 @@ function go(page: string) {
 <template>
   <view class="app">
     <text class="visually-hidden">我的收藏</text>
-    <app-page-head title="我的收藏" back-label="" @back="say('返回上一页')">
+    <app-page-head title="我的收藏">
       <template #right>
         <view class="head-action" @tap="go('c-merchants.html')">
           <image class="icon" src="/static/proto/icons/i-heart-ink2.svg" mode="aspectFit" />

@@ -31,15 +31,12 @@
   background: var(--color-paper-2);
 }
 
-/* 底部留白 lg（技师列表：TabBar 让位） */
-.app--bottom-lg {
-  padding-bottom: var(--space-xl);
-}
-
-/* 页头容器：选择器带 .app 前缀，避免与 pc.css 的 PC 后台 .page-head 互相污染 */
+/* 页头容器：选择器带 .app 前缀，避免与 pc.css 的 PC 后台 .page-head 互相污染。
+ * 顶部统一叠加 env(safe-area-inset-top)：custom 导航下避让状态栏（H5 该值为 0，无副作用），
+ * 所有 .page-head 变体与 AppPageHead 组件一处收口，页面不得各自散写。 */
 .app .page-head {
   position: relative;
-  padding: var(--space-md) var(--page-gutter) 0;
+  padding: calc(env(safe-area-inset-top) + var(--space-md)) var(--page-gutter) 0;
   background: var(--color-head-mint);
 }
 
@@ -48,10 +45,10 @@
   padding-bottom: var(--space-lg);
 }
 
-/* 固定高度页头（我的） */
+/* 固定高度页头（我的）：高度随状态栏增量上抬，内容区保持 geo-page-head-h 口径 */
 .app .page-head--fixed {
-  height: var(--geo-page-head-h);
-  padding-top: var(--space-sm);
+  height: calc(var(--geo-page-head-h) + env(safe-area-inset-top));
+  padding-top: calc(env(safe-area-inset-top) + var(--space-sm));
   padding-bottom: var(--space-md);
 }
 
@@ -63,7 +60,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--page-gutter);
+  padding: calc(env(safe-area-inset-top) + var(--space-sm)) var(--page-gutter) var(--space-sm);
   background: var(--color-paper);
   border-bottom: 1px solid var(--color-rule);
 }
@@ -1024,7 +1021,7 @@ textarea.input {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--page-gutter);
+  padding: calc(env(safe-area-inset-top) + var(--space-sm)) var(--page-gutter) var(--space-sm);
   background: none;
 }
 

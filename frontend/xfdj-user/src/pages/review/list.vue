@@ -177,7 +177,7 @@ function handleReply(item: ReviewItem) {
 <template>
   <view class="app">
     <text class="visually-hidden">我的评价</text>
-    <app-page-head title="我的评价" @back="say('返回上一页')">
+    <app-page-head title="我的评价">
       <template #right>
         <view class="head-action" @tap="goSubmit">
           <image class="icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />评价

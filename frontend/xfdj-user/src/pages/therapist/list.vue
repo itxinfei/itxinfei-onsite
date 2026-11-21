@@ -207,7 +207,7 @@ function handleExpand() {
 </script>
 
 <template>
-  <view class="app app--bottom-lg">
+  <view class="app">
     <text class="visually-hidden">技师列表</text>
 
     <!-- A 顶栏：返回 + 搜索框 + 筛选入口 -->

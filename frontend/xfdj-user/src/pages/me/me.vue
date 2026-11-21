@@ -295,10 +295,13 @@ function handleFn(page: string) {
 }
 
 .head-name {
+  overflow: hidden;
   font-size: var(--text-title-xl);
   font-weight: 800;
   letter-spacing: -0.01em;
   color: var(--color-ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .head-level {

@@ -144,7 +144,7 @@ async function handleDelete(addr: Address) {
 <template>
   <view class="app">
     <text class="visually-hidden">收货地址</text>
-    <app-page-head title="收货地址" back-label="" @back="say('返回上一页')">
+    <app-page-head title="收货地址">
       <template #right>
         <view class="head-action" @tap="say('新增地址（单用户上限 20 条）')">
           <image class="icon" src="/static/proto/icons/i-plus-ink2.svg" mode="aspectFit" />

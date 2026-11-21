@@ -67,7 +67,7 @@ function go(page: string) {
 <template>
   <view class="app">
     <text class="visually-hidden">个人信息</text>
-    <app-page-head title="个人信息" back-label="" @back="say('返回上一页')">
+    <app-page-head title="个人信息">
       <template #right>
         <view class="head-action" @tap="say('资料已保存（08 profile）')">
           <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
