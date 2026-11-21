@@ -119,3 +119,7 @@ scripts/.review-stats.sh
 
 # --- Windows 保留名文件（git 无法索引）---
 /nul
+
+# 本地 dev server 日志（各端调试通道产物，不入库）
+.devlog.txt
+.devlog.err.txt
