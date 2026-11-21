@@ -2,7 +2,7 @@
  * 色彩：翠绿品牌体系（09 §1.4 权威 v1.15，按东郊 App 真机首屏实测取色）——翠绿承担主操作与填充，深墨绿承担文字与外壳，金色只用于星级
  * 纸面：白卡 + 暖中性灰底 · 圆角：卡片 16 / 大卡 20 · 阴影：暖调软阴影
  * 字阶：固定步长，四端不另起字号 · 动效：微交互层（悬停抬升 / 按压 / 首屏入场）
- * 注：子页面其余色阶/组件细节以东郊线上可访问真机为准逐屏复核；头部渐变见 --color-accent-gradient */
+ * 注：子页面其余色阶/组件细节以东郊线上可访问真机为准逐屏复核；头部纯色见 --color-accent-gradient */
 /* 移植适配：静态原型是纯 H5（:root），uni-app 双端编译需并挂 page（小程序根元素），否则小程序端令牌不生效 */
 :root, page {
   /* scale: fixed app steps, ratio 1.125–1.2 */
@@ -38,7 +38,7 @@
   --color-accent-deep: var(--color-accent-ink); /* 收敛：白底可点文字/链接 → 深墨绿 accent-ink（原 #16A96B） */
   --color-accent-soft: var(--color-accent-mid); /* 收敛：选中/提示/悬停底 → 浅绿底（原 #EFFFFB） */
   --color-accent-mid: oklch(94.4% 0.037 168);  /* #D6F5E8 浅绿底（色板第三块） */
-  --color-accent-gradient: linear-gradient(180deg, var(--color-accent) 0%, var(--color-accent) 100%); /* 头部：翠绿同色（原三段采样 #2CC578→#36C686→#3BCA8A 收敛） */
+  --color-accent-gradient: var(--color-accent); /* 2026-11-21 用户拍板取消渐变：原三段采样 #2CC578→#36C686→#3BCA8A → 翠绿纯色 */
   /* 细节层色值：2026-11-15 真机同坐标取样，见 measurements.md §4.4。头部主绿（--color-accent）不变。 */
   --color-accent-mint: var(--color-accent);  /* 原 #18C183 青绿 → 唯一翠绿 */
   --color-coupon-cta: #FF7948;       /* 券「去使用」按钮浅橙（真机 255,121,72），区别于 #FF502D */
@@ -57,10 +57,10 @@
   --color-ink-deep: #192422;     /* 深墨绿主文字色 */
   --color-coupon-inner: #FFF1EF; /* 券块内底 */
   --color-coupon-name: var(--color-alert-strong);  /* 券名文字（深珊瑚：券底 4.55 / 白底 5.34 达标；原 #FF7A5E 仅 2.34） */
-  --color-coupon-cta-light: #FF8A55; /* 券「去使用」渐变顶浅橙 */
+  --color-coupon-cta-light: #FF8A55; /* 券「去使用」浅橙 */
   --color-tag-brand: var(--color-accent-ink); /* 原 #06B886 青绿文字 → 深墨绿（白底可读） */
   --color-soft-pink: #FCEEEA;    /* 粉底软色（tagline 等） */
-  --color-cta-grad: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent) 100%); /* 原 #1FC277→#09C08A 双绿 → 翠绿同色 */
+  --color-cta-grad: var(--color-accent); /* 2026-11-21 取消渐变：原 #1FC277→#09C08A 双绿 → 翠绿纯色 */
 
   /* ── 次级表面色（多页面共用，对齐东郊真机） ── */
   --color-head-mint: var(--color-accent-mid);      /* 收敛：浅绿顶区 → 浅绿底（原 #DDFBF0） */
@@ -71,7 +71,7 @@
   --color-orange-dark: #FF512E;    /* 更深橙 */
   --color-gold: #F6D9A0;           /* 金底（优角标） */
   --color-gold-ink: oklch(48% 0.104 75); /* 金字：加深至金底 5.59 达标（原 54% 仅 4.32） */
-  --color-banner-grad: linear-gradient(120deg, var(--color-accent-mid) 0%, var(--color-accent-mid) 100%); /* 收敛：APP banner → 浅绿底 */
+  --color-banner-grad: var(--color-accent-mid); /* 2026-11-21 取消渐变：APP banner → 浅绿纯色 */
   --color-coupon-strip: #FFF2F0;   /* 券条 strip 底 */
   --color-hero-bg: #F2F3F8;        /* 详情页 hero 背景底 */
   --color-title-underline: var(--color-accent-mid); /* 收敛：标题下划线 → 浅绿底（原 #D6F2E6） */
@@ -79,10 +79,10 @@
   --color-icon-blue-bg: #E8F2FC;   /* 语义状态色：订单"进行中"标签底（c-order-list） */
   --color-icon-blue: #3B9DFF;      /* 语义状态色：地图定位点（c-order-detail） */
   /* 封面占位：全站统一浅绿底（2026-11-16 拍板 A 方案，原 a-f 多彩渐变废弃） */
-  --color-cover: linear-gradient(160deg, var(--color-accent-mid), var(--color-accent-mid));
+  --color-cover: var(--color-accent-mid); /* 2026-11-21 取消渐变：浅绿纯色 */
   /* 登录页 */
   --color-login-bg: #F0F0F3;       /* 登录页底色 */
-  --color-login-grad: linear-gradient(165deg, var(--color-accent-mid) 0%, var(--color-accent-mid) 100%); /* 收敛：登录 hero → 浅绿底 */
+  --color-login-grad: var(--color-accent-mid); /* 2026-11-21 取消渐变：登录 hero → 浅绿纯色 */
   --color-login-btn: #EDF1F3;      /* 登录按钮灰底 */
 
   /* functional signals — 价格珊瑚红（09 §1.4.1 珊瑚红系），文本色加深保 4.5:1 */

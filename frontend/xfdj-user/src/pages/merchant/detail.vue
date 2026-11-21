@@ -270,7 +270,7 @@ onPageScroll((e) => {
   padding: 0 var(--space-md);
   border: 0;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark));
+  background: var(--color-orange-deep); /* 2026-11-21 取消渐变：深橙纯色 */
   color: var(--color-ink-inverse);
   font: inherit;
   font-size: var(--text-sm);
@@ -394,7 +394,7 @@ onPageScroll((e) => {
   padding: 0 var(--space-md);
   border: 0;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark));
+  background: var(--color-orange-deep); /* 2026-11-21 取消渐变：深橙纯色 */
   color: var(--color-ink-inverse);
   font: inherit;
   font-size: var(--text-sm);

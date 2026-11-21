@@ -745,7 +745,7 @@ onPullDownRefresh(async () => {
 .map-canvas {
   position: relative;
   height: 200px;
-  background: linear-gradient(150deg, var(--color-accent-soft-2) 0%, var(--color-hero-bg) 60%, var(--color-accent-soft-2) 100%);
+  background: var(--color-hero-bg); /* 2026-11-21 取消渐变：地图底纯色 */
 }
 
 .map-canvas > svg {
@@ -868,7 +868,7 @@ onPullDownRefresh(async () => {
 .btn--block-warn {
   font-weight: 700;
   color: var(--color-ink-inverse);
-  background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark));
+  background: var(--color-orange-deep); /* 2026-11-21 取消渐变：深橙纯色 */
   border-color: transparent;
 }
 
@@ -876,7 +876,7 @@ onPullDownRefresh(async () => {
 .safety-card {
   margin: var(--space-sm) var(--page-gutter) var(--space-xl);
   padding: var(--space-md);
-  background: linear-gradient(150deg, var(--color-card-green) 0%, var(--color-paper) 80%);
+  background: var(--color-card-green); /* 2026-11-21 取消渐变：浅绿纯色 */
   border: 1px solid var(--card-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -934,7 +934,7 @@ onPullDownRefresh(async () => {
 .btn--sos {
   font-weight: 700;
   color: var(--color-ink-inverse);
-  background: linear-gradient(135deg, var(--color-alert-strong), var(--color-alert));
+  background: var(--color-alert-strong); /* 2026-11-21 取消渐变：深珊瑚纯色 */
   border-color: transparent;
 }
 

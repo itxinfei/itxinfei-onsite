@@ -40,7 +40,7 @@
 .app .page-head {
   position: relative;
   padding: var(--space-md) var(--page-gutter) 0;
-  background: linear-gradient(180deg, var(--color-head-mint) 0%, var(--color-page-bg) 100%);
+  background: var(--color-head-mint); /* 2026-11-21 取消渐变：浅绿纯色 */
 }
 
 /* 底部留白 lg（消息） */
@@ -1629,11 +1629,11 @@ textarea.input {
 
 /* ---- 登录/启动壳 ---- */
 .app--launch {
-  background: linear-gradient(180deg, var(--color-accent-soft-2) 0%, var(--color-login-bg) 100%);
+  background: var(--color-accent-soft-2); /* 2026-11-21 取消渐变：浅绿纯色 */
 }
 
 .app--wechat {
-  background: linear-gradient(180deg, var(--color-login-grad) 0%, var(--color-login-bg) 60%);
+  background: var(--color-login-grad); /* 2026-11-21 取消渐变：浅绿纯色 */
 }
 
 .app--bottom-3xl {

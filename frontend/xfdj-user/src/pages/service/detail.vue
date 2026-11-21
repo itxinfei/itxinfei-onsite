@@ -235,15 +235,6 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
   height: 100%;
 }
 
-.cover::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 72px;
-  background: linear-gradient(180deg, transparent, var(--color-page-bg));
-  pointer-events: none;
-}
-
 /* ============ 项目信息卡 ============ */
 .info {
   position: relative;
