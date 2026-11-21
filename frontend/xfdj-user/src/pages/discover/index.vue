@@ -166,7 +166,7 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
 </template>
 
 <style scoped lang="scss">
-/* 顶部浅绿渐变 + 分类横滑 Tab */
+/* 顶部浅绿 + 分类横滑 Tab */
 .cat-tabs {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

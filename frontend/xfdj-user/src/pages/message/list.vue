@@ -320,8 +320,8 @@ function handleManage() {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  /* 四宫格统一翠绿体系（§1.4.7）；圆底用既有底色令牌做柔和径向晕 */
-  background: radial-gradient(circle, var(--color-icon-green-bg) 52%, transparent 78%);
+  /* 四宫格统一翠绿体系（§1.4.7）；圆底用既有底色令牌 */
+  background: var(--color-icon-green-bg);
   color: var(--color-accent);
 }
 

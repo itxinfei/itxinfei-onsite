@@ -415,24 +415,13 @@ onPullDownRefresh(async () => {
   padding: var(--space-md) var(--page-gutter) 0;
   overflow: hidden;
   color: var(--color-ink-inverse);
-  background: linear-gradient(180deg, oklch(100% 0 0 / 0) 0%, oklch(100% 0 0 / 0.22) 100%), var(--color-accent-gradient);
+  background: var(--color-accent-gradient);
   border-radius: 0 0 50% 50% / 0 0 9px 9px;
 }
 
 /* 真机首屏折叠顶部 3 秒区（原型口径，恢复时删此行） */
 .hero .top__bar.hero__aux {
   display: none;
-}
-
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: auto -50px -120px auto;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  background: radial-gradient(circle, oklch(100% 0 0 / 0.14), transparent 62%);
-  pointer-events: none;
 }
 
 .top__bar {
@@ -761,7 +750,7 @@ onPullDownRefresh(async () => {
   box-shadow: var(--shadow-card);
 
   &--green {
-    background: linear-gradient(150deg, var(--color-cat-green) 0%, #fff 72%);
+    background: var(--color-cat-green);
   }
 
   &--pink {
@@ -777,14 +766,6 @@ onPullDownRefresh(async () => {
     font-weight: 800;
     color: var(--color-ink-deep);
   }
-}
-
-.cat-card--pink::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(90deg, oklch(100% 0 0 / 0.86) 0%, oklch(100% 0 0 / 0.62) 32%, oklch(100% 0 0 / 0.08) 60%, oklch(100% 0 0 / 0) 76%);
 }
 
 .cat-card__head {
@@ -975,7 +956,7 @@ onPullDownRefresh(async () => {
   line-height: 21px;
   color: oklch(100% 0 0);
   text-align: center;
-  background: linear-gradient(180deg, var(--color-coupon-cta-light) 0%, var(--color-coupon-cta) 100%);
+  background: var(--color-coupon-cta);
   border-radius: var(--radius-xs);
 }
 

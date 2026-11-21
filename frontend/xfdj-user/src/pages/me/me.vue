@@ -420,7 +420,7 @@ function handleFn(page: string) {
   font-size: var(--text-md);
   font-weight: 800;
   color: var(--color-ink-inverse);
-  background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark));
+  background: var(--color-orange-deep);
   border-radius: var(--radius-sm);
 
   small {
@@ -485,7 +485,7 @@ function handleFn(page: string) {
 .btn--coupon {
   font-weight: 600;
   color: var(--color-ink-inverse);
-  background: linear-gradient(135deg, var(--color-orange-deep), var(--color-orange-dark));
+  background: var(--color-orange-deep);
   border-color: transparent;
 }
 
