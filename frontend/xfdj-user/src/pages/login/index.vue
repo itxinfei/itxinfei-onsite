@@ -374,12 +374,13 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-accent);
-  color: var(--color-ink-inverse);
   font: inherit;
   font-size: var(--text-lg);
   font-weight: 700;
   text-align: center;
   box-shadow: var(--shadow-btn);
+  /* 绿底文字用深墨字（对比度 7.64），白字压翠绿仅 2.21 不达标，口径同 .btn--primary */
+  color: var(--color-on-accent);
 
   &--disabled {
     background: var(--color-login-btn);

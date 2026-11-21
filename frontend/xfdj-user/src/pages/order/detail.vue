@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
+import { onHide, onLoad, onPullDownRefresh, onShow, onUnload } from '@dcloudio/uni-app'
+import EmptyState from '@/components/empty-state.vue'
 import {
   cancelOrder,
   confirmEnd,
@@ -26,6 +27,8 @@ definePage({
 
 const orderNo = ref('')
 const loading = ref(false)
+// 网络失败与「订单不存在」区分展示，失败给重试入口
+const loadError = ref(false)
 // 防重复提交：催单接口调用期间锁定（54 报告 U-P1-10）
 const urging = ref(false)
 const detail = ref<IOrderDetail | null>(null)
@@ -41,6 +44,7 @@ function say(msg: string) {
 async function loadData() {
   if (!orderNo.value) return
   loading.value = true
+  loadError.value = false
   try {
     const [d, t] = await Promise.all([
       getOrderDetail(orderNo.value),
@@ -51,6 +55,7 @@ async function loadData() {
   }
   catch (err) {
     console.error('加载订单详情失败', err)
+    loadError.value = true
   }
   finally {
     loading.value = false
@@ -87,13 +92,34 @@ const stateIcon = computed(() =>
 )
 
 // ---- 服务计时（态 5）：起点取履约轨迹「服务开始」事件，无轨迹时归零 ----
+// computed 依赖 Date.now() 不会自动重算，需响应式 now 由 interval 每秒驱动
+const now = ref(Date.now())
+let tickTimer: ReturnType<typeof setInterval> | undefined
+
+onShow(() => {
+  now.value = Date.now()
+  tickTimer = setInterval(() => {
+    now.value = Date.now()
+  }, 1000)
+})
+
+onHide(stopTick)
+onUnload(stopTick)
+
+function stopTick() {
+  if (tickTimer) {
+    clearInterval(tickTimer)
+    tickTimer = undefined
+  }
+}
+
 const timerText = computed(() => {
   const start = track.value?.tracks?.find(t => t.eventType === 3)?.createdAt
   let sec = 0
   if (start) {
     const t = Date.parse(start.replace(' ', 'T'))
     if (!Number.isNaN(t))
-      sec = Math.max(0, Math.floor((Date.now() - t) / 1000))
+      sec = Math.max(0, Math.floor((now.value - t) / 1000))
   }
   const hh = String(Math.floor(sec / 3600)).padStart(2, '0')
   const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0')
@@ -443,7 +469,7 @@ onPullDownRefresh(async () => {
             <rect x="220" y="40" width="86" height="50" rx="6" fill="var(--color-rule-strong)" />
             <rect x="30" y="120" width="80" height="60" rx="6" fill="var(--color-rule)" />
             <rect x="140" y="112" width="66" height="70" rx="6" fill="var(--color-rule-strong)" />
-            <path d="M0 100 H320 M150 0 V200" stroke="var(--color-bg)" stroke-width="10" stroke-linecap="round" />
+            <path d="M0 100 H320 M150 0 V200" stroke="var(--color-paper)" stroke-width="10" stroke-linecap="round" />
             <path d="M180 60 C 200 80, 160 95, 180 130" fill="none" stroke="var(--color-accent)" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" />
             <circle cx="180" cy="130" r="7" fill="var(--color-icon-blue)" />
             <circle cx="180" cy="130" r="12" fill="color-mix(in oklab, var(--color-icon-blue) 22%, transparent)" />
@@ -530,7 +556,19 @@ onPullDownRefresh(async () => {
       </view>
     </template>
 
-    <view v-if="!loading && !detail" class="empty-state">
+    <!-- 网络失败：可重试，不再与「订单不存在」共用同一空文案 -->
+    <EmptyState
+      v-if="loadError"
+      icon="no-content"
+      text="订单加载失败"
+      subtext="请检查网络后重试"
+    >
+      <template #action>
+        <view class="empty-state__btn" @tap="loadData">重新加载</view>
+      </template>
+    </EmptyState>
+
+    <view v-else-if="!loading && !detail" class="empty-state">
       <text>订单不存在或已删除</text>
     </view>
 
@@ -867,8 +905,9 @@ onPullDownRefresh(async () => {
 
 .btn--block-warn {
   font-weight: 700;
+  /* 白字压 --color-orange-deep 仅 2.6:1 不达标，改深珊瑚 --color-alert-strong（白字 4.88），口径同 .btn--sos */
   color: var(--color-ink-inverse);
-  background: var(--color-orange-deep);
+  background: var(--color-alert-strong);
   border-color: transparent;
 }
 
@@ -962,7 +1001,8 @@ onPullDownRefresh(async () => {
 }
 
 .modal-content {
-  width: 600rpx;
+  /* fixed 视口弹窗不用 rpx（宽窗口会随视口放大失真），300px 上限并留出两侧 lg 间距 */
+  width: min(300px, calc(100vw - var(--space-lg) * 2));
   padding: var(--space-lg);
   background: var(--color-paper);
   border-radius: var(--radius-card);
@@ -977,7 +1017,7 @@ onPullDownRefresh(async () => {
 
 .modal-textarea {
   width: 100%;
-  height: 200rpx;
+  height: 100px;
   margin-top: var(--space-sm);
   padding: var(--space-snug);
   font-size: var(--text-sm);

@@ -200,8 +200,8 @@ onLoad((options) => {
       <text class="xs muted">点击「确认支付」即表示同意《心飞到家服务协议》与《退款规则》；M1 阶段为 Mock 支付，不产生真实扣款。</text>
     </view>
 
-    <!-- 底部提交栏 -->
-    <view class="submit-bar">
+    <!-- 底部支付栏：支付类 fixed 常驻（09 §1.4.22），自带底部安全区 -->
+    <view class="submit-bar submit-bar--fixed">
       <view class="btn btn--primary" :class="{ 'is-disabled': phase === 'paying' }" @tap="handlePay">
         {{ phase === 'paying' ? '支付中...' : submitText() }}
       </view>

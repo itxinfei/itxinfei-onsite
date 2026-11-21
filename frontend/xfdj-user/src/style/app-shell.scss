@@ -103,6 +103,7 @@
 
 /* 顶栏胶囊操作钮（消息「清除未读」） */
 .head-action {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -120,6 +121,14 @@
   font-weight: 600;
 }
 
+/* 热区：高 32 → 44（只上下外扩，左右不扩避免与相邻元素重叠） */
+.head-action::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+  border-radius: inherit;
+}
+
 .head-action .icon {
   width: var(--icon-md);
   height: var(--icon-md);
@@ -128,6 +137,7 @@
 /* 顶栏图标钮（消息「消息管理」）。原型是 <button>，浏览器默认 padding 1px 6px
  * 参与 34 高的构成；vue 用 view 无默认 padding，显式补齐保持 1:1。 */
 .head-icon {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
@@ -138,6 +148,14 @@
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-ink);
+}
+
+/* 热区：34×34 → 44×44（透明 ::after 外扩，09 §1.4.18） */
+.head-icon::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
 }
 
 .head-icon .icon {
@@ -741,6 +759,24 @@
   display: flex;
   flex-direction: column;
   padding-bottom: var(--tabbar-h);
+}
+
+/* 支付/操作类常驻底栏（冻结口径 09 §1.4.22：支付类=fixed 常驻，区别于滚到底才出现的流内提交栏）。
+ * 非 tab 页不沿用 tabbar-h 让位，按底栏自身高度 + 底部安全区占位。 */
+.submit-bar--fixed {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-sticky-nav);
+  padding: var(--space-sm) var(--page-gutter) calc(var(--space-sm) + env(safe-area-inset-bottom));
+  background: var(--color-paper);
+  box-shadow: var(--shadow-pin);
+}
+
+/* 规则置于流内 :has 之后以覆盖其 tabbar-h 让位；flex 列布局保持不变 */
+.app:has(> .submit-bar--fixed) {
+  padding-bottom: calc(var(--control-h-lg) + var(--space-sm) * 2 + env(safe-area-inset-bottom));
 }
 
 .app:has(> .submit-bar) > .page-body,

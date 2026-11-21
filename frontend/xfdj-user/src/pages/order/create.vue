@@ -181,32 +181,44 @@ async function loadAddresses() {
   }
 }
 
+// 试算请求序号：切换选择时只接收最后一次响应，防旧请求晚返回覆盖新金额
+let calcSeq = 0
+
 async function loadCalc() {
   if (!canQuote.value)
     return
+  const seq = ++calcSeq
   calcLoading.value = true
   try {
-    calcResult.value = await calcOrder({
+    const result = await calcOrder({
       serviceId: selectedService.value!.serviceId,
       therapistId: therapistId.value,
       appointTime: appointTimeFull.value,
       addressId: selectedAddress.value!.id,
       durationMinutes: selectedService.value!.durationMin,
     })
+    if (seq === calcSeq)
+      calcResult.value = result
   }
   catch (e) {
-    console.error('费用试算失败:', e)
+    if (seq === calcSeq)
+      console.error('费用试算失败:', e)
   }
   finally {
-    calcLoading.value = false
+    if (seq === calcSeq)
+      calcLoading.value = false
   }
 }
 
-// 服务/时段/地址齐备后自动试算
-watch(canQuote, (ok) => {
-  if (ok)
-    loadCalc()
-})
+// 监听具体选择而非 canQuote 布尔：齐备后再切换服务/时段/地址也必须重新试算，
+// 否则显示金额停留在旧选择、提交却用新 ID（watch 布尔只会在 false→true 跳变时触发一次）
+watch(
+  [selectedServiceId, selectedSlot, selectedAddressId],
+  () => {
+    if (canQuote.value)
+      loadCalc()
+  },
+)
 
 // ============ 交互 ============
 function handleBack() {
@@ -284,18 +296,14 @@ onLoad((options) => {
   therapistId.value = options.therapistId
   if (options.serviceId)
     selectedServiceId.value = options.serviceId
-  activeDate.value = formatDate(new Date())
+  activeDate.value = options.appointDate || formatDate(new Date())
 
   loadDetail()
   loadServices()
+  // 带 appointDate 进入时只按该日期拉一次，避免今日+指定日双发竞态
   loadSchedule(activeDate.value)
   loadAddresses()
 
-  // 从详情页排班预选
-  if (options.appointDate) {
-    activeDate.value = options.appointDate
-    loadSchedule(options.appointDate)
-  }
   if (options.appointTime) {
     const preTime = options.appointTime
     const unwatch = watch(schedule, (val) => {
@@ -303,6 +311,7 @@ onLoad((options) => {
         const match = val.slots.find(s => s.start === preTime && s.available === 1)
         if (match)
           selectedSlot.value = match
+        // 数据到达即收口：无匹配也停止监听，避免 watcher 长期残留
         unwatch()
       }
     })
