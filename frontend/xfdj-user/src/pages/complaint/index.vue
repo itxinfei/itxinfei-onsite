@@ -57,6 +57,8 @@ const desc = ref('')
 const descCount = computed(() => `${desc.value.length} 字`)
 const descWarn = computed(() => desc.value.trim().length === 0)
 const submitDisabled = computed(() => !(selectedType.value && desc.value.trim().length > 0))
+// 防重复提交：工单接口调用期间锁定（54 报告 U-P1-10）
+const submitting = ref(false)
 
 function selectType(key: string) {
   selectedType.value = key
@@ -92,7 +94,10 @@ async function handleSubmit() {
     say('请选择投诉类型并填写问题描述')
     return
   }
+  if (submitting.value)
+    return
   const t = types.find(x => x.key === selectedType.value)
+  submitting.value = true
   try {
     // 08 §5.27：title 必填，原型无独立标题输入 → 取所选类型名；关联订单为原型占位，不传
     await createTicket({
@@ -105,6 +110,9 @@ async function handleSubmit() {
   catch (e) {
     console.error('提交工单失败:', e)
     say('提交失败，请稍后重试')
+  }
+  finally {
+    submitting.value = false
   }
 }
 
@@ -253,8 +261,8 @@ const imMessages = [
 
     <!-- 提交区 -->
     <view class="submit-bar">
-      <view class="btn btn--primary" :aria-disabled="submitDisabled" @tap="handleSubmit">
-        <text>提交投诉</text>
+      <view class="btn btn--primary" :aria-disabled="submitDisabled || submitting" @tap="handleSubmit">
+        <text>{{ submitting ? '提交中...' : '提交投诉' }}</text>
       </view>
     </view>
 

@@ -26,6 +26,8 @@ definePage({
 
 const orderNo = ref('')
 const loading = ref(false)
+// 防重复提交：催单接口调用期间锁定（54 报告 U-P1-10）
+const urging = ref(false)
 const detail = ref<IOrderDetail | null>(null)
 const track = ref<IOrderTrack | null>(null)
 
@@ -267,6 +269,9 @@ async function handleCancel() {
 }
 
 async function handleUrge() {
+  if (urging.value)
+    return
+  urging.value = true
   try {
     const res = await urgeOrder(orderNo.value)
     uni.showToast({
@@ -276,6 +281,9 @@ async function handleUrge() {
   }
   catch (err) {
     console.error('催单失败', err)
+  }
+  finally {
+    urging.value = false
   }
 }
 
@@ -688,6 +696,14 @@ onPullDownRefresh(async () => {
 .fulfill-actions .icon-btn {
   width: 34px;
   height: 34px;
+
+  /* 热区：34×34 → 44×44（09 §1.4.18 透明 ::after 外扩，视觉零变化） */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: inherit;
+  }
 }
 
 .fulfill-actions .icon-btn .icon {

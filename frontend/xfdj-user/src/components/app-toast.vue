@@ -30,7 +30,7 @@ defineExpose({ show })
 </script>
 
 <template>
-  <view class="toast" :class="{ 'is-on': visible }">
+  <view class="toast" :class="{ 'is-on': visible }" role="alert" aria-live="assertive">
     {{ text }}
   </view>
 </template>

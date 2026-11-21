@@ -100,7 +100,7 @@ function handleFn(page: string) {
     <header class="page-head page-head--fixed">
       <view class="head-top">
         <view class="head-avatar" aria-label="用户头像" @tap="handleAvatarTap">
-          <image class="head-avatar__img" src="/static/proto/avatars/mine-avatar.jpg" mode="aspectFill" />
+          <image class="head-avatar__img" :src="userInfo?.avatar || '/static/images/default-avatar.png'" mode="aspectFill" />
         </view>
         <view class="head-id">
           <view class="head-name">

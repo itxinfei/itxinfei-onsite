@@ -980,6 +980,15 @@ textarea.input {
   height: 12px;
 }
 
+/* 热区：20×20 → 44×44（口径同原型 app.css `.upload-tile__del::after` inset -12px；
+ * 本元素为 absolute，伪元素锚定自身，视觉零变化） */
+.upload-tile__del::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: inherit;
+}
+
 .upload-tile[hidden] {
   display: none;
 }

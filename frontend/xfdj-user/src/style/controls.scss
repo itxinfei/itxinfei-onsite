@@ -815,3 +815,12 @@
 .profile__fav::after {
   inset: -5px 0;
 }
+
+/* 图标钮热区：基类 38×38 → 44×44（口径同原型 app.css `.icon-btn::after`，09 §1.4.18）。
+ * 基类已含 position: relative（见上方 .icon-btn），伪元素锚定自身，视觉零变化。 */
+.icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+}

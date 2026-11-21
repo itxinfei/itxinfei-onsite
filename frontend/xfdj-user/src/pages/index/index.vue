@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onPullDownRefresh, onLoad } from '@dcloudio/uni-app'
 import { getBanners, getCategories, getCities, getRecommend, getReviewFeed } from '@/api/home'
 import type { IBanner, ICategoryNode, ICity, IRecommendTherapist, IReviewFeedItem } from '@/api/types/home'
 
@@ -146,6 +146,12 @@ function pickTime(t: string) {
 onLoad(() => {
   loadHomeData()
 })
+
+// 下拉刷新：重新拉取首页数据（54 报告 U-P1-5）
+onPullDownRefresh(async () => {
+  await loadHomeData()
+  uni.stopPullDownRefresh()
+})
 </script>
 
 <template>
@@ -162,7 +168,7 @@ onLoad(() => {
           <text class="wordmark">心飞到家</text>
         </view>
         <view class="top__actions">
-          <view class="icon-btn" @tap="handleNotify">
+          <view class="icon-btn" aria-label="消息通知" @tap="handleNotify">
             <image class="icon" src="/static/proto/icons/bell.svg" mode="aspectFit" />
             <text class="badge">3</text>
           </view>
@@ -320,7 +326,7 @@ onLoad(() => {
           <text class="p">张小芳 · {{ current.name }}</text>
           <text class="span">4.9 分 · 8 年经验 · 800 m · 可上门</text>
         </view>
-        <view class="sheet__close" @tap="closeSheet">
+        <view class="sheet__close" aria-label="关闭" @tap="closeSheet">
           <image src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" />
         </view>
       </view>
@@ -708,7 +714,7 @@ onLoad(() => {
   gap: 0;
   padding: 7px 7px 6px;
   margin: var(--space-tight) 0 0;
-  background: linear-gradient(180deg, oklch(72.2% 0.17 155 / 0.9) 0%, oklch(71.2% 0.152 163 / 0.9) 100%);
+  background: var(--color-accent);
   border-radius: 10px 10px 0 0;
   box-shadow: 0 6px 14px oklch(30% 0.09 160 / 0.1);
 }
@@ -1264,6 +1270,7 @@ onLoad(() => {
 }
 
 .sheet__close {
+  position: relative;
   display: grid;
   place-items: center;
   width: 32px;
@@ -1275,6 +1282,14 @@ onLoad(() => {
   image {
     width: 14px;
     height: 14px;
+  }
+
+  /* 热区：32×32 → 44×44（09 §1.4.18 透明 ::after 外扩，视觉零变化） */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: inherit;
   }
 }
 

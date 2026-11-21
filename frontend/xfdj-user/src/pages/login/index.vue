@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useTokenStore } from '@/stores/token'
 
@@ -49,6 +49,14 @@ onLoad((options) => {
   }
 })
 
+// 计时器泄漏防护：页面卸载时清理倒计时（54 报告 U-P1-3）
+onUnmounted(() => {
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+  }
+})
+
 function startCountdown() {
   countdown.value = 60
   timer = setInterval(() => {
@@ -88,6 +96,7 @@ function handleResend() {
     })
     .catch((err: any) => {
       console.error('发送验证码失败:', err)
+      uni.showToast({ title: '验证码发送失败，请稍后重试', icon: 'none' })
     })
     .finally(() => {
       sending.value = false
@@ -120,6 +129,7 @@ async function handleLogin() {
   }
   catch (err: any) {
     console.error('登录失败:', err)
+    uni.showToast({ title: '登录失败，请稍后重试', icon: 'none' })
   }
   finally {
     logging.value = false
@@ -243,6 +253,15 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
     .icon {
       width: var(--icon-md);
       height: var(--icon-md);
+    }
+
+    /* 热区：36×36 → 44×44（口径同原型 app.css `.hero__close::after` inset -4px；
+     * 本元素为 absolute，伪元素锚定自身，视觉零变化） */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
     }
   }
 

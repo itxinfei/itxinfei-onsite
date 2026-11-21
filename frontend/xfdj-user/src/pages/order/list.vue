@@ -17,34 +17,11 @@ import EmptyState from '@/components/empty-state.vue'
 defineOptions({ name: 'OrderList' })
 
 /**
- * 原型示例订单 —— 逐条对应 docs/prototypes/c-order-list.html 的 5 张卡。
- * 仅用于「未登录 / 接口不可用」时的首屏兜底，让页面与原型 1:1；
- * 已登录且接口正常时走真实数据。
- *
- * 字段缺口（不得自造接口，已登记 45 §8）：
+ * 字段口径（不得自造接口，缺口登记 45 §8）：
  *   08 §2.5 OrderListResp 只有 orderNo/status/statusLabel/serviceName/payAmount/
  *   appointTime/createdAt，没有 technicianName / duration / 封面，
- *   所以示例里的「张师傅 · 90 分钟」与封面在真实数据下要降级。
+ *   所以技师行降级为「下单时间」、封面按订单号散列取图。
  */
-interface IDemoOrder {
-  orderNo: string
-  status: number
-  statusLabel: string
-  serviceName: string
-  payAmount: string
-  appointTime: string
-  technicianName: string
-  duration: number
-  cover: string
-}
-
-const DEMO_ORDERS: IDemoOrder[] = [
-  { orderNo: 'XF202610260001', status: ORDER_STATUS.PENDING_PAY, statusLabel: '待付款', serviceName: '中式全身推拿', payAmount: '22600', appointTime: '2026-10-27 14:30:00', technicianName: '张师傅', duration: 90, cover: 'deal-tuina.jpg' },
-  { orderNo: 'XF202610250007', status: ORDER_STATUS.DEPARTED, statusLabel: '进行中', serviceName: '肩颈疏通', payAmount: '16600', appointTime: '2026-10-26 19:00:00', technicianName: '李师傅', duration: 60, cover: 'deal-shoulder.jpg' },
-  { orderNo: 'XF202610240013', status: ORDER_STATUS.IN_SERVICE, statusLabel: '进行中', serviceName: '泰式 SPA', payAmount: '39800', appointTime: '2026-10-25 20:00:00', technicianName: '王师傅', duration: 120, cover: 'deal-thai.jpg' },
-  { orderNo: 'XF202610230021', status: ORDER_STATUS.PENDING_CONFIRM, statusLabel: '待确认', serviceName: '沉浸式头部减压', payAmount: '29800', appointTime: '2026-10-24 21:00:00', technicianName: '陈师傅', duration: 80, cover: 'deal-head.jpg' },
-  { orderNo: 'XF202610210032', status: ORDER_STATUS.REFUNDING, statusLabel: '退款中', serviceName: '脊柱舒压', payAmount: '18080', appointTime: '2026-10-22 18:30:00', technicianName: '赵师傅', duration: 60, cover: 'deal-spine.jpg' },
-]
 
 definePage({
   style: {
@@ -73,7 +50,7 @@ const tabs: { key: TabKey, label: string }[] = [
 ]
 const activeTab = ref<TabKey>('all')
 
-type OrderItem = IOrderListItem | IDemoOrder
+type OrderItem = IOrderListItem
 
 function inGroup(item: OrderItem, key: TabKey): boolean {
   const s = item.status
@@ -97,33 +74,28 @@ function showCount(key: TabKey): boolean {
 
 // ---- 数据 ----
 const loading = ref(false)
+const loadError = ref(false)
 const allOrders = ref<OrderItem[]>([])
-/** true = 当前渲染的是原型示例数据（未登录，或已登录但接口失败） */
-const isDemo = ref(false)
+// 防重复提交：确认验收接口调用期间锁定该订单（54 报告 U-P1-10）
+const confirmingOrderNo = ref('')
 
 const filteredOrders = computed(() => allOrders.value.filter(o => inGroup(o, activeTab.value)))
 
-function useDemo(reason: string) {
-  allOrders.value = DEMO_ORDERS
-  isDemo.value = true
-  console.warn('订单列表回落原型示例数据：', reason)
-}
-
 async function loadData() {
   if (!tokenStore.hasLogin) {
-    useDemo('未登录')
+    allOrders.value = []
     return
   }
   loading.value = true
+  loadError.value = false
   try {
     allOrders.value = await getOrderList()
-    isDemo.value = false
-    if (!allOrders.value.length) useDemo('接口返回空列表')
   }
   catch (err) {
     console.error('加载订单列表失败', err)
-    useDemo('接口不可用')
-    say('订单列表加载失败，已显示示例订单')
+    loadError.value = true
+    allOrders.value = []
+    say('订单列表加载失败，请稍后重试')
   }
   finally {
     loading.value = false
@@ -137,30 +109,21 @@ function switchTab(key: TabKey) {
 // ---- 展示映射 ----
 const COVERS = ['deal-tuina.jpg', 'deal-shoulder.jpg', 'deal-thai.jpg', 'deal-head.jpg', 'deal-spine.jpg']
 
-/** 示例数据带显式封面（与原型逐张一致）；真实数据按订单号散列取图 */
+/** 真实数据无封面字段（45 §8 缺口），按订单号散列取图 */
 function coverOf(o: OrderItem): string {
-  const demo = (o as Partial<IDemoOrder>).cover
-  if (demo) return `/static/proto/deals/${demo}`
   let h = 0
   for (let i = 0; i < o.orderNo.length; i++) h = (h * 31 + o.orderNo.charCodeAt(i)) % 9973
   return `/static/proto/deals/${COVERS[h % COVERS.length]}`
 }
 
-/** 头像字：优先技师姓氏，其次项目名首字 */
+/** 头像字：取项目名首字 */
 function avatarTextOf(o: OrderItem): string {
-  const name = (o as Partial<IDemoOrder>).technicianName
-  return (name || o.serviceName || '服').slice(0, 1)
+  return (o.serviceName || '服').slice(0, 1)
 }
 
-/**
- * 原型 tech 行 = 「{姓氏}师傅 · {时长}分钟」。
- * 真实接口没有 technicianName / duration（45 §8 缺口），降级为下单时间。
- */
+/** 真实接口没有 technicianName / duration（45 §8 缺口），降级为下单时间 */
 function techTextOf(o: OrderItem): string {
-  const demo = o as Partial<IDemoOrder>
-  if (demo.technicianName && demo.duration) return `${demo.technicianName} · ${demo.duration} 分钟`
-  // 真实接口 OrderItem 含 createdAt（IDemoOrder 不含），按 IOrderListItem 取，缺失回退空串
-  return `${mdTime((o as Partial<IOrderListItem>).createdAt || '')} 下单`
+  return `${mdTime(o.createdAt || '')} 下单`
 }
 
 function mdTime(s: string): string {
@@ -224,6 +187,9 @@ function goReview(orderNo: string) {
 }
 
 async function handleConfirm(o: OrderItem) {
+  if (confirmingOrderNo.value)
+    return
+  confirmingOrderNo.value = o.orderNo
   try {
     await confirmStart(o.orderNo)
     say('已确认开始验收')
@@ -231,6 +197,9 @@ async function handleConfirm(o: OrderItem) {
   }
   catch (err) {
     console.error('确认验收失败', err)
+  }
+  finally {
+    confirmingOrderNo.value = ''
   }
 }
 
@@ -327,9 +296,21 @@ onPullDownRefresh(async () => {
       </view>
     </view>
 
-    <!-- 空态（示例数据兜底时按原型渲染卡片，不显示空态） -->
+    <!-- 加载失败 -->
     <EmptyState
-      v-else-if="!loading && tokenStore.hasLogin && !isDemo"
+      v-else-if="!loading && loadError"
+      icon="no-content"
+      text="订单列表加载失败"
+      subtext="请检查网络后重试"
+    >
+      <template #action>
+        <view class="empty-state__btn" @tap="loadData">重新加载</view>
+      </template>
+    </EmptyState>
+
+    <!-- 空态 -->
+    <EmptyState
+      v-else-if="!loading && tokenStore.hasLogin"
       icon="no-result"
       :text="`暂无${activeTab === 'all' ? '' : tabs.find(t => t.key === activeTab)?.label || ''}订单`"
       subtext="下单后可在此查看订单进度"
@@ -339,8 +320,8 @@ onPullDownRefresh(async () => {
       </template>
     </EmptyState>
 
-    <!-- 未登录（示例数据模式下不重复提示登录） -->
-    <EmptyState v-if="!tokenStore.hasLogin && !isDemo" icon="lock" text="请先登录">
+    <!-- 未登录 -->
+    <EmptyState v-else-if="!tokenStore.hasLogin" icon="lock" text="请先登录">
       <template #action>
         <navigator url="/pages/login/index" class="empty-state__btn">去登录</navigator>
       </template>
