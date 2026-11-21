@@ -376,18 +376,7 @@ onPullDownRefresh(async () => {
  * meta-row/avatar/tag 变体）全部由全局 style/ 提供，本页无页面私有样式。 -->
 
 <style scoped lang="scss">
-/* ── 演示数据角标条（56 计划 §5-Q3 甲）── */
-.demo-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--page-gutter);
-}
-
-.demo-bar__tip {
-  font-size: var(--text-xs);
-  color: var(--color-ink-2);
-}
+/* 演示数据角标条 .demo-bar 已收敛共享层 style/app-shell.scss（56 计划 §5-Q3 甲）。 */
 
 /* ── 动效层（design-taste-frontend 微交互口径）──
  * 入场：订单列表加载即一次轻升（仅一次）。

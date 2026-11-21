@@ -8,6 +8,7 @@
  * 数据：M1 先用原型示例数据（婉娜健康 6 个项目），后续版本接 08 接口
  */
 import { computed, ref } from 'vue'
+import DemoBadge from '@/components/demo-badge.vue'
 
 defineOptions({ name: 'MerchantProjects' })
 
@@ -89,6 +90,12 @@ function go(url: string) {
 
     <!-- 吸顶页头 -->
     <app-page-head title="全部项目" sub="婉娜健康 · 6 个项目" mode="bar" modifier="page-head--float" back-label="返回商户详情" @back="handleBack" />
+
+    <!-- 演示数据角标（56 计划 §5-Q3 甲：M1 无接口，展示原型示例数据） -->
+    <view class="demo-bar">
+      <DemoBadge />
+      <text class="demo-bar__tip">当前展示原型示例数据，后续版本接入真实接口</text>
+    </view>
 
     <!-- 分类筛选 -->
     <view class="chips chips--scroll" aria-label="项目分类筛选">

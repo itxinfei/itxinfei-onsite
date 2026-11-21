@@ -6,6 +6,7 @@
  * 数据：M1 先用原型示例数据（3 位技师 / 23 位总量），后续版本接 08 接口
  */
 import { computed, ref } from 'vue'
+import DemoBadge from '@/components/demo-badge.vue'
 
 defineOptions({ name: 'TherapistList' })
 
@@ -229,6 +230,12 @@ function handleExpand() {
         <view class="filter-btn__dot" />
       </view>
     </header>
+
+    <!-- 演示数据角标（56 计划 §5-Q3 甲：M1 无接口，展示原型示例数据） -->
+    <view class="demo-bar">
+      <DemoBadge />
+      <text class="demo-bar__tip">当前展示原型示例数据，后续版本接入真实接口</text>
+    </view>
 
     <!-- C 排序条 -->
     <view class="sort-bar">
