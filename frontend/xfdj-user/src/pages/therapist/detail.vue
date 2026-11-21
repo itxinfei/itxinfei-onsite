@@ -3,6 +3,17 @@
 // 结构 / 样式 / 文案 / 素材全部来自原型；交互按真实链路接通（预约 → order/create）。
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+import { fenToYuan } from '@/api/service'
+import {
+  getTherapistDetail,
+  getTherapistSchedule,
+  getTherapistServices,
+
+  levelLabel,
+  onlineStatusText,
+  toggleFavorite,
+} from '@/api/therapist'
+import type { IScheduleDay, IScheduleSlot, ITherapistDetail, ITherapistService } from '@/api/therapist'
 
 defineOptions({ name: 'TherapistDetail' })
 
@@ -13,113 +24,128 @@ definePage({
   },
 })
 
-interface IBadge { label: string; type: 'brand' | 'ok' }
-interface IService { id: string; name: string; hot: string; meta: string; price: string; unit: string; cover: string }
-interface IReview { id: string; name: string; time: string; stars: number; text: string; tags: string[] }
-interface IRatingBar { star: string; w: number; pct: string }
-interface IDateChip { day: string; date: string }
-interface ITimeSlot { time: string; state: 'disabled' | 'few' | 'active' | 'normal' }
+interface IBadge { label: string, type: 'brand' | 'ok' }
+interface IDateChip { day: string, date: string }
+interface ICert { name: string, icon: string, on: boolean }
 
-// ============ 静态数据（原型 c-therapist-detail.html 逐项） ============
+/**
+ * 技师详情：结构 / 样式 1:1 复刻 docs/prototypes/c-therapist-detail.html，
+ * 数据接 08 §2.3 GET /user/therapist/{id} + /{id}/services + /{id}/schedule（2026-11-21 接线）。
+ *
+ * M1 字段口径（TherapistDetailResp）：无「距离/好评率/评分分布/评价摘要/标签云」字段，
+ * 评价列表聚合属 M2（G11），故评价 Tab 显示占位提示，不渲染原型静态假数据（不发明字段，AGENTS §3.1）。
+ */
+
+// ============ 数据 ============
 const therapistId = ref('')
-const therapistName = ref('王师傅')
-const followed = ref(false)
+const detail = ref<ITherapistDetail | null>(null)
+const services = ref<ITherapistService[]>([])
+const slots = ref<IScheduleDay | null>(null)
+const scheduleLoading = ref(false)
 
-const stats = [
-  { label: '从业', value: '8 年' },
-  { label: '已接', value: '2,341 单' },
-  { label: '好评', value: '98%' },
-]
-const badges = ref<IBadge[]>([
-  { label: '实名认证', type: 'brand' },
-  { label: '健康证', type: 'ok' },
-  { label: '人脸识别', type: 'ok' },
-])
+const followed = computed(() => detail.value?.isFavorite ?? false)
 
-const ratingBars = ref<IRatingBar[]>([
-  { star: '5★', w: 89, pct: '89%' },
-  { star: '4★', w: 8, pct: '8%' },
-  { star: '3★', w: 2, pct: '2%' },
-  { star: '2★', w: 1, pct: '1%' },
-])
-const summaryTags = ['专业 23', '准时 18', '力度适中 15', '手法好 13', '会回购 9']
+const stats = computed(() => {
+  const d = detail.value
+  if (!d)
+    return []
+  return [
+    { label: '从业', value: `${d.workYears} 年` },
+    { label: '已接', value: `${d.totalOrders} 单` },
+    { label: '评价', value: `${d.ratingCount} 条` },
+  ]
+})
 
-const certs = ref([
-  { name: '实名认证', icon: '/static/proto/icons/i-cert-realname.svg' },
-  { name: '健康证', icon: '/static/proto/icons/i-cert-health.svg' },
-  { name: '人脸识别', icon: '/static/proto/icons/i-cert-face.svg' },
-  { name: '培训合格', icon: '/static/proto/icons/i-cert-train.svg' },
-  { name: '从业资格', icon: '/static/proto/icons/i-cert-qual.svg' },
-])
+/** 认证徽章：仅 M1 有的 3 项（人脸/健康证/技能证），未认证不展示 */
+const badges = computed<IBadge[]>(() => {
+  const d = detail.value
+  if (!d)
+    return []
+  const list: IBadge[] = []
+  if (d.authFace)
+    list.push({ label: '人脸识别', type: 'ok' })
+  if (d.authHealth)
+    list.push({ label: '健康证', type: 'ok' })
+  if (d.authSkill)
+    list.push({ label: '技能证', type: 'ok' })
+  return list
+})
+
+const certs = computed<ICert[]>(() => {
+  const d = detail.value
+  if (!d)
+    return []
+  return [
+    { name: '人脸识别', icon: '/static/proto/icons/i-cert-face.svg', on: d.authFace },
+    { name: '健康证', icon: '/static/proto/icons/i-cert-health.svg', on: d.authHealth },
+    { name: '技能证', icon: '/static/proto/icons/i-cert-qual.svg', on: d.authSkill },
+  ]
+})
+
+const statusText = computed(() => onlineStatusText(detail.value?.onlineStatus))
+const minPrice = computed(() => (services.value.length ? `¥${fenToYuan(services.value[0].effectivePrice)}` : ''))
 
 type TabKey = 'services' | 'reviews' | 'schedule'
-const tabs: { key: TabKey; label: string }[] = [
+const tabs: { key: TabKey, label: string }[] = [
   { key: 'services', label: '服务项目' },
   { key: 'reviews', label: '用户评价' },
   { key: 'schedule', label: 'TA 的排班' },
 ]
 const activeTab = ref<TabKey>('services')
 
-const services = ref<IService[]>([
-  { id: 's1', name: '中式全身推拿', hot: '热销中', meta: '60 分钟 · 肩颈重点', price: '¥218', unit: '/ 60min', cover: '/static/proto/deals/deal-tuina.jpg' },
-  { id: 's2', name: '肩颈专项调理', hot: '热销中', meta: '60 分钟 · 久坐人群', price: '¥198', unit: '/ 60min', cover: '/static/proto/deals/deal-shoulder.jpg' },
-  { id: 's3', name: '泰式拉伸 SPA', hot: '热销中', meta: '90 分钟 · 全身拉伸', price: '¥398', unit: '/ 90min', cover: '/static/proto/deals/deal-thai.jpg' },
-])
+/** 近 7 天日期（本地生成，date=yyyy-MM-dd 供排班接口使用） */
+function buildDates(): IDateChip[] {
+  const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+  const today = new Date()
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(today)
+    d.setDate(today.getDate() + i)
+    const day = i === 0 ? '今天' : i === 1 ? '明天' : weekNames[d.getDay()]
+    const mm = String(d.getMonth() + 1).padStart(2, '0')
+    const dd = String(d.getDate()).padStart(2, '0')
+    return { day, date: `${d.getFullYear()}-${mm}-${dd}` }
+  })
+}
 
-const reviews = ref<IReview[]>([
-  {
-    id: 'r1',
-    name: '匿名用户',
-    time: '2026-10-20',
-    stars: 5,
-    text: '手法很好，力道适中，全程很放松。师傅准时到达，服务前会主动确认状态，体验很棒，已回购第三次。',
-    tags: ['全身推拿', '已回购第 3 次'],
-  },
-  {
-    id: 'r2',
-    name: '匿名用户',
-    time: '2026-10-18',
-    stars: 5,
-    text: '肩颈这一块师傅拿捏得很到位，按完之后脖子轻松多了，会持续预约。',
-    tags: ['肩颈专项调理'],
-  },
-  {
-    id: 'r3',
-    name: '匿名用户',
-    time: '2026-10-15',
-    stars: 5,
-    text: '泰式拉伸很专业，师傅手法老练，整体体验超出预期，值得推荐。',
-    tags: ['泰式拉伸 SPA'],
-  },
-])
+const dates = ref<IDateChip[]>([])
+const activeDate = ref('')
 
-const dates = ref<IDateChip[]>([
-  { day: '今天', date: '11/16' },
-  { day: '明天', date: '11/17' },
-  { day: '周二', date: '11/18' },
-  { day: '周三', date: '11/19' },
-  { day: '周四', date: '11/20' },
-  { day: '周五', date: '11/21' },
-  { day: '周六', date: '11/22' },
-])
-const activeDate = ref('11/16')
+/** 时段状态：available=1 可约（normal）/ 0 占用（disabled）；「余位≤2」M1 无字段 */
+function slotState(slot: IScheduleSlot): 'disabled' | 'normal' {
+  return slot.available === 1 ? 'normal' : 'disabled'
+}
 
-const slots = ref<ITimeSlot[]>([
-  { time: '10:00', state: 'disabled' },
-  { time: '10:30', state: 'disabled' },
-  { time: '11:00', state: 'few' },
-  { time: '13:00', state: 'disabled' },
-  { time: '14:00', state: 'active' },
-  { time: '14:30', state: 'normal' },
-  { time: '15:00', state: 'normal' },
-  { time: '15:30', state: 'few' },
-  { time: '16:00', state: 'normal' },
-  { time: '16:30', state: 'normal' },
-  { time: '17:00', state: 'normal' },
-  { time: '19:00', state: 'disabled' },
-])
+async function loadDetail() {
+  if (!therapistId.value)
+    return
+  try {
+    const [d, svcs] = await Promise.all([
+      getTherapistDetail(therapistId.value),
+      getTherapistServices(therapistId.value),
+    ])
+    detail.value = d
+    services.value = svcs ?? []
+  }
+  catch (e) {
+    console.error('加载技师详情失败:', e)
+  }
+}
 
-const minPrice = computed(() => '¥218')
+async function loadSchedule() {
+  if (!therapistId.value || !activeDate.value || scheduleLoading.value)
+    return
+  scheduleLoading.value = true
+  try {
+    slots.value = await getTherapistSchedule(therapistId.value, activeDate.value)
+  }
+  catch (e) {
+    console.error('加载技师排班失败:', e)
+    slots.value = null
+  }
+  finally {
+    scheduleLoading.value = false
+  }
+}
 
 // ============ 轻提示 ============
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
@@ -137,58 +163,62 @@ function handleShare() {
   say('分享给好友或朋友圈')
 }
 
-function handleFollow() {
-  followed.value = !followed.value
-  say(followed.value ? '已关注' : '已取消关注')
+async function handleFollow() {
+  if (!therapistId.value)
+    return
+  try {
+    const res = await toggleFavorite(therapistId.value)
+    if (detail.value)
+      detail.value = { ...detail.value, isFavorite: res.favorited }
+    say(res.favorited ? '已收藏' : '已取消收藏')
+  }
+  catch (e) {
+    console.error('收藏操作失败:', e)
+  }
 }
 
 function handleTab(key: TabKey) {
   activeTab.value = key
 }
 
-function handleCert(name: string) {
-  say(`查看${name}详情`)
+function handleCert(cert: ICert) {
+  say(cert.on ? `${cert.name}已认证` : `${cert.name}未认证`)
 }
 
 function handleDateTap(d: IDateChip) {
+  if (activeDate.value === d.date)
+    return
   activeDate.value = d.date
+  loadSchedule()
 }
 
-function handleSlotTap(slot: ITimeSlot) {
-  if (slot.state === 'disabled')
+function handleSlotTap(slot: IScheduleSlot) {
+  if (slot.available !== 1)
     return
-  const svc = services.value[0]
   const params = new URLSearchParams({
     therapistId: therapistId.value,
     appointDate: activeDate.value,
-    appointTime: slot.time,
+    appointTime: slot.start,
   })
-  if (svc) {
-    params.set('serviceId', svc.id)
-    params.set('serviceName', svc.name)
-    params.set('price', svc.price.replace('¥', ''))
-  }
+  const svc = services.value[0]
+  if (svc)
+    params.set('serviceId', svc.serviceId)
   uni.navigateTo({ url: `/pages/order/create?${params.toString()}` })
 }
 
-function handleServiceTap(svc: IService) {
+function handleServiceTap(svc: ITherapistService) {
   const params = new URLSearchParams({
     therapistId: therapistId.value,
-    serviceId: svc.id,
-    serviceName: svc.name,
-    price: svc.price.replace('¥', ''),
+    serviceId: svc.serviceId,
   })
   uni.navigateTo({ url: `/pages/order/create?${params.toString()}` })
 }
 
 function handleBook() {
-  const svc = services.value[0]
   const params = new URLSearchParams({ therapistId: therapistId.value })
-  if (svc) {
-    params.set('serviceId', svc.id)
-    params.set('serviceName', svc.name)
-    params.set('price', svc.price.replace('¥', ''))
-  }
+  const svc = services.value[0]
+  if (svc)
+    params.set('serviceId', svc.serviceId)
   uni.navigateTo({ url: `/pages/order/create?${params.toString()}` })
 }
 
@@ -201,9 +231,15 @@ function handleIm() {
 }
 
 onLoad((options) => {
-  therapistId.value = options?.id || 't1'
-  if (options?.name)
-    therapistName.value = options.name
+  therapistId.value = options?.id || ''
+  dates.value = buildDates()
+  activeDate.value = dates.value[0]?.date || ''
+  if (!therapistId.value) {
+    say('缺少技师 ID')
+    return
+  }
+  loadDetail()
+  loadSchedule()
 })
 </script>
 
@@ -224,15 +260,15 @@ onLoad((options) => {
     <!-- ① 基本信息卡 -->
     <section class="detail-head">
       <view class="detail-head__avatar">
-        <image class="detail-head__img" src="/static/proto/avatars/tech-senior.jpg" mode="aspectFill" />
+        <image class="detail-head__img" :src="detail?.avatar || '/static/proto/avatars/tech-senior.jpg'" mode="aspectFill" />
       </view>
       <view class="detail-head__body">
         <view class="detail-head__top">
-          <text class="detail-head__name">{{ therapistName }}</text>
-          <text class="detail-head__level">金牌</text>
+          <text class="detail-head__name">{{ detail?.name || '技师' }}</text>
+          <text v-if="levelLabel(detail?.level)" class="detail-head__level">{{ levelLabel(detail?.level) }}</text>
           <view class="detail-head__rating">
             <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-            4.9
+            {{ detail ? Number(detail.rating).toFixed(1) : '--' }}
           </view>
         </view>
         <view class="detail-head__stats">
@@ -242,56 +278,40 @@ onLoad((options) => {
           </template>
         </view>
         <!-- 原型是 <span inline-flex> 包 svg + 文本节点；用 view+text 避免 uni-text 的
-             pre-line 渲染使行盒高多 1px（实测 39.4 vs 原型 38.4） -->
-        <view class="detail-head__distance">
+             pre-line 渲染使行盒高多 1px（实测 39.4 vs 原型 38.4）。原型此处为距离，
+             M1 详情无距离字段，改显运行态（08 §2.3 onlineStatus）。 -->
+        <view v-if="statusText" class="detail-head__distance">
           <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
-          <text>距您 0.8km · 武汉·洪山区</text>
+          <text>{{ statusText }}</text>
         </view>
-        <view class="detail-head__badges">
+        <view v-if="badges.length" class="detail-head__badges">
           <text v-for="b in badges" :key="b.label" class="tag" :class="`tag--${b.type}`">{{ b.label }}</text>
         </view>
       </view>
       <view class="detail-head__follow card-cta card-cta--soft" :class="{ 'is-on': followed }" @tap="handleFollow">
         <image class="icon" :src="followed ? '/static/proto/icons/i-plus-ink2.svg' : '/static/proto/icons/i-plus-accent.svg'" mode="aspectFit" />
-        {{ followed ? '已关注' : '关注' }}
+        {{ followed ? '已收藏' : '收藏' }}
       </view>
     </section>
 
     <!-- ② 评价概览 -->
     <section class="summary-card">
       <view class="summary-card__head">
-        <text class="summary-card__score">4.9</text>
-        <text class="summary-card__count">57 条评价 · 98% 好评</text>
-      </view>
-      <view class="rating-bars">
-        <view v-for="bar in ratingBars" :key="bar.star" class="rating-bar">
-          <text class="rating-bar__star">{{ bar.star }}</text>
-          <view class="rating-bar__track">
-            <view class="rating-bar__fill" :style="{ '--w': `${bar.w}%` }" />
-          </view>
-          <text class="rating-bar__pct">{{ bar.pct }}</text>
-        </view>
-      </view>
-      <view class="summary-tags">
-        <text
-          v-for="t in summaryTags"
-          :key="t"
-          class="tag"
-          :class="{ 'tag--brand': t === '专业 23' || t === '准时 18' || t === '力度适中 15' }"
-        >{{ t }}</text>
+        <text class="summary-card__score">{{ detail ? Number(detail.rating).toFixed(1) : '--' }}</text>
+        <text class="summary-card__count">{{ detail?.ratingCount ?? 0 }} 条评价</text>
       </view>
     </section>
 
     <!-- ③ 资质认证 -->
     <section class="cert-card">
       <text class="cert-card__title">资质认证</text>
-      <view class="cert-grid cert-grid--5">
-        <view v-for="c in certs" :key="c.name" class="cert-item" @tap="handleCert(c.name)">
+      <view class="cert-grid">
+        <view v-for="c in certs" :key="c.name" class="cert-item" @tap="handleCert(c)">
           <view class="cert-item__icon">
             <image class="icon" :src="c.icon" mode="aspectFit" />
           </view>
           <text class="cert-item__name">{{ c.name }}</text>
-          <text class="cert-item__state">已认证</text>
+          <text class="cert-item__state" :class="{ 'is-off': !c.on }">{{ c.on ? '已认证' : '未认证' }}</text>
         </view>
       </view>
     </section>
@@ -304,49 +324,39 @@ onLoad((options) => {
         class="detail-tab"
         :class="{ 'is-on': activeTab === t.key }"
         @tap="handleTab(t.key)"
-      >{{ t.label }}</view>
+      >
+        {{ t.label }}
+      </view>
     </nav>
 
     <!-- Tab: 服务项目 -->
     <view class="detail-panel" :class="{ 'is-active': activeTab === 'services' }">
       <view class="service-list">
-        <view v-for="svc in services" :key="svc.id" class="service-card" @tap="handleServiceTap(svc)">
+        <view v-for="svc in services" :key="svc.serviceId" class="service-card" @tap="handleServiceTap(svc)">
           <view class="service-card__cover">
-            <image class="service-card__img" :src="svc.cover" lazy-load mode="aspectFill" />
+            <text class="service-card__cover-text">{{ svc.name.slice(0, 1) }}</text>
           </view>
           <view class="service-card__body">
             <view class="service-card__top">
               <text class="service-card__name">{{ svc.name }}</text>
-              <text class="service-card__hot">{{ svc.hot }}</text>
             </view>
-            <text class="service-card__meta">{{ svc.meta }}</text>
+            <text class="service-card__meta">{{ svc.durationMin }} 分钟</text>
             <view class="service-card__foot">
-              <text class="service-card__price"><text class="b">{{ svc.price }}</text><text class="s">{{ svc.unit }}</text></text>
-              <view class="service-card__book card-cta card-cta--inline" @tap.stop="handleServiceTap(svc)">去预约</view>
+              <text class="service-card__price"><text class="b">¥{{ fenToYuan(svc.effectivePrice) }}</text><text class="s">/ {{ svc.durationMin }}min</text></text>
+              <view class="service-card__book card-cta card-cta--inline" @tap.stop="handleServiceTap(svc)">
+                去预约
+              </view>
             </view>
           </view>
         </view>
+        <text v-if="!services.length" class="load-more">暂无可约服务</text>
       </view>
     </view>
 
     <!-- Tab: 用户评价 -->
     <view class="detail-panel" :class="{ 'is-active': activeTab === 'reviews' }">
       <view class="review-list">
-        <view v-for="r in reviews" :key="r.id" class="review-card">
-          <view class="review-card__head">
-            <view class="review-card__avatar">匿</view>
-            <text class="review-card__name">{{ r.name }}</text>
-            <text class="review-card__time">{{ r.time }}</text>
-          </view>
-          <view class="review-card__stars" :aria-label="`${r.stars} 星`">
-            <image v-for="n in r.stars" :key="n" class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-          </view>
-          <text class="review-card__text">{{ r.text }}</text>
-          <view class="review-card__tags">
-            <text v-for="t in r.tags" :key="t" class="review-card__tag">{{ t }}</text>
-          </view>
-        </view>
-        <text class="load-more">上拉加载更多 · 已加载 3 / 57 条评价</text>
+        <text class="load-more">评价列表 M2 接入（M1 不返回评价聚合，见 08 §2.3 G11）</text>
       </view>
     </view>
 
@@ -362,19 +372,23 @@ onLoad((options) => {
             @tap="handleDateTap(d)"
           >
             <text class="date-chip__day">{{ d.day }}</text>
-            <text class="date-chip__date">{{ d.date }}</text>
+            <text class="date-chip__date">{{ d.date.slice(5) }}</text>
           </view>
         </view>
-        <view class="schedule-times">
+        <view v-if="slots?.slots?.length" class="schedule-times">
           <view
-            v-for="s in slots"
-            :key="s.time"
+            v-for="s in slots.slots"
+            :key="s.start"
             class="time-slot"
-            :class="[{ 'is-on': s.state === 'active' }, `time-slot--${s.state}`]"
+            :class="`time-slot--${slotState(s)}`"
             @tap="handleSlotTap(s)"
-          >{{ s.time }}</view>
+          >
+            {{ s.start }}
+          </view>
         </view>
-        <text class="schedule-note">亮色为可约时段，浅黄表示余位 ≤ 2，灰色为已占用 · 点击可约时段直接进入预约下单页</text>
+        <text v-else-if="scheduleLoading" class="load-more">排班加载中…</text>
+        <text v-else class="load-more">当日暂无排班</text>
+        <text class="schedule-note">亮色为可约时段，灰色为已占用 · 点击可约时段直接进入预约下单页</text>
       </view>
     </view>
 
@@ -658,6 +672,10 @@ onLoad((options) => {
   color: var(--color-success-text);
 }
 
+.cert-item__state.is-off {
+  color: var(--color-muted);
+}
+
 /* ── Tab 栏 ── */
 .detail-tabs {
   position: sticky;
@@ -732,10 +750,15 @@ onLoad((options) => {
   border-radius: var(--radius-sm);
 }
 
-.service-card__img {
-  display: block;
+/* 服务卡封面：TherapistServiceResp 无封面图字段，用项目名首字占位（不发明图片） */
+.service-card__cover-text {
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-accent-ink);
 }
 
 .service-card__body {
@@ -980,12 +1003,24 @@ onLoad((options) => {
   animation: td-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > section:nth-of-type(1) { animation-delay: 0ms; }
-.app > section:nth-of-type(2) { animation-delay: 60ms; }
-.app > section:nth-of-type(3) { animation-delay: 120ms; }
-.app > nav.detail-tabs { animation-delay: 180ms; }
-.app > .detail-panel { animation-delay: 220ms; }
-.app > nav.bottom-cta { animation-delay: 300ms; }
+.app > section:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.app > section:nth-of-type(2) {
+  animation-delay: 60ms;
+}
+.app > section:nth-of-type(3) {
+  animation-delay: 120ms;
+}
+.app > nav.detail-tabs {
+  animation-delay: 180ms;
+}
+.app > .detail-panel {
+  animation-delay: 220ms;
+}
+.app > nav.bottom-cta {
+  animation-delay: 300ms;
+}
 
 .detail-head__follow,
 .cert-item,
@@ -996,7 +1031,8 @@ onLoad((options) => {
 .time-slot,
 .cta-btn,
 .cta-book {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     color var(--dur-micro) var(--ease-out),

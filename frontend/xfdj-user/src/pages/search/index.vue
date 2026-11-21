@@ -2,10 +2,16 @@
 /**
  * 心飞到家 · C 端搜索页
  * 1:1 复刻 docs/prototypes/c-search.html
- * 结构：返回顶栏「搜索」→ 搜索框 → 最近搜索 / 热门搜索标签组 → 猜你想搜列表
- * 依赖 08 user/therapist/search、user/service/list（M1 占位：回车/标签先 toast）
+ * 结构：返回顶栏「搜索」→ 搜索框 → 最近搜索 / 热门搜索标签组 → 搜索结果列表
+ * 数据：08 §2.3 GET /api/v1/user/therapist/search（2026-11-21 接线）
+ *
+ * 口径说明：service/list 无 keyword 入参（08 §2.2），故搜索仅覆盖技师；
+ * 原型「猜你想搜」3 条静态推荐无接口来源，已移除（不发明数据，AGENTS §3.1）。
  */
 import { ref } from 'vue'
+import { fenToYuan } from '@/api/service'
+import { formatDistance, levelLabel, searchTherapists } from '@/api/therapist'
+import type { ITherapistListItem } from '@/api/therapist'
 
 defineOptions({ name: 'SearchIndexPage' })
 
@@ -17,10 +23,17 @@ definePage({
   },
 })
 
+const FALLBACK_AVATAR = '/static/proto/avatars/tech-senior.jpg'
+
 /* ============ 搜索词与中文输入组合态 ============ */
 const keyword = ref('')
 // 中文输入法候选确认也会触发 Enter，需跳过，避免误提交空搜索
 const composing = ref(false)
+
+/* ============ 搜索结果（08 §2.3） ============ */
+const results = ref<ITherapistListItem[]>([])
+const searched = ref(false)
+const searching = ref(false)
 
 /* ============ 轻提示 ============ */
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
@@ -30,7 +43,7 @@ function say(msg: string) {
 }
 
 function handleBack() {
-  say('返回上一页')
+  uni.navigateBack()
 }
 
 function handleCompositionStart() {
@@ -41,35 +54,45 @@ function handleCompositionEnd() {
   composing.value = false
 }
 
+async function doSearch(word?: string) {
+  const kw = (word ?? keyword.value).trim()
+  if (!kw) {
+    say('请输入搜索词')
+    return
+  }
+  keyword.value = kw
+  searching.value = true
+  try {
+    const res = await searchTherapists(kw)
+    results.value = res?.list ?? []
+    searched.value = true
+  }
+  catch (e) {
+    console.error('搜索技师失败:', e)
+    results.value = []
+    searched.value = true
+  }
+  finally {
+    searching.value = false
+  }
+}
+
 function handleConfirm() {
   if (composing.value) {
     return
   }
-  const kw = keyword.value.trim()
-  if (kw) {
-    say(`搜索「${kw}」（原型占位，接口 08 user/therapist/search）`)
-  }
+  doSearch()
 }
 
 /* ============ 搜索标签（最近 / 热门） ============ */
 function handleChip(word: string) {
   keyword.value = word
-  say(`按「${word}」搜索`)
+  doSearch(word)
 }
 
-/* ============ 猜你想搜结果跳转 ============ */
-function handleResult(target: string) {
-  const pages: Record<string, string> = {
-    'c-service-detail.html': '/pages/service/detail',
-    'c-therapist-detail.html': '/pages/therapist/detail',
-    'c-merchant-detail.html': '/pages/merchant/detail',
-  }
-  const url = pages[target]
-  if (url) {
-    uni.navigateTo({ url })
-    return
-  }
-  say('该入口暂无对应页面')
+/* ============ 结果跳转 ============ */
+function handleResultItem(item: ITherapistListItem) {
+  uni.navigateTo({ url: `/pages/therapist/detail?id=${item.id}` })
 }
 </script>
 
@@ -92,47 +115,73 @@ function handleResult(target: string) {
           @compositionstart="handleCompositionStart"
           @compositionend="handleCompositionEnd"
         >
-        <text class="form-row__hint">回车即搜索（08 user/therapist/search、user/service/list）</text>
+        <text class="form-row__hint">回车即搜索（08 user/therapist/search）</text>
       </view>
 
       <text class="sec-title">最近搜索</text>
       <view class="chips" aria-label="最近搜索">
-        <view class="chip" @tap="handleChip('肩颈舒缓')">肩颈舒缓</view>
-        <view class="chip" @tap="handleChip('深度保洁')">深度保洁</view>
-        <view class="chip" @tap="handleChip('中式推拿')">中式推拿</view>
-        <view class="chip" @tap="handleChip('李师傅')">李师傅</view>
-        <view class="chip" @tap="handleChip('汉阳店')">汉阳店</view>
+        <view class="chip" @tap="handleChip('肩颈舒缓')">
+          肩颈舒缓
+        </view>
+        <view class="chip" @tap="handleChip('深度保洁')">
+          深度保洁
+        </view>
+        <view class="chip" @tap="handleChip('中式推拿')">
+          中式推拿
+        </view>
+        <view class="chip" @tap="handleChip('李师傅')">
+          李师傅
+        </view>
+        <view class="chip" @tap="handleChip('汉阳店')">
+          汉阳店
+        </view>
       </view>
 
       <text class="sec-title">热门搜索</text>
       <view class="chips" aria-label="热门搜索">
-        <view class="chip" @tap="handleChip('到家推拿')">到家推拿</view>
-        <view class="chip" @tap="handleChip('开荒保洁')">开荒保洁</view>
-        <view class="chip" @tap="handleChip('夜间服务')">夜间服务</view>
-        <view class="chip" @tap="handleChip('男技师')">男技师</view>
-        <view class="chip" @tap="handleChip('头疗')">头疗</view>
-      </view>
-
-      <text class="sec-title">猜你想搜</text>
-      <view class="list-group" aria-label="推荐结果">
-        <view class="list-row" @tap="handleResult('c-service-detail.html')">
-          <text class="list-row__label">肩颈舒缓 60 分钟</text>
-          <text class="list-row__value num">¥158</text>
-          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
+        <view class="chip" @tap="handleChip('到家推拿')">
+          到家推拿
         </view>
-        <view class="list-row" @tap="handleResult('c-merchant-detail.html')">
-          <text class="list-row__label">江城到家 · 汉阳店</text>
-          <text class="list-row__value">4.9 · 1.2km</text>
-          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
+        <view class="chip" @tap="handleChip('开荒保洁')">
+          开荒保洁
         </view>
-        <view class="list-row" @tap="handleResult('c-therapist-detail.html')">
-          <text class="list-row__label">李师傅 · 推拿</text>
-          <text class="list-row__value">4.9 · 距你 1.8km</text>
-          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
+        <view class="chip" @tap="handleChip('夜间服务')">
+          夜间服务
+        </view>
+        <view class="chip" @tap="handleChip('男技师')">
+          男技师
+        </view>
+        <view class="chip" @tap="handleChip('头疗')">
+          头疗
         </view>
       </view>
 
-      <text class="xs muted">搜索词仅用于匹配商户、技师与服务，不做画像留存；最近搜索可在设置中清除。</text>
+      <template v-if="searched">
+        <text class="sec-title">搜索结果</text>
+        <view class="list-group" aria-label="搜索结果">
+          <view v-for="item in results" :key="item.id" class="t-result" @tap="handleResultItem(item)">
+            <view class="t-result__avatar">
+              <image class="t-result__img" :src="item.avatar || FALLBACK_AVATAR" mode="aspectFill" />
+            </view>
+            <view class="t-result__body">
+              <view class="t-result__top">
+                <text class="t-result__name">{{ item.name }}</text>
+                <text v-if="levelLabel(item.level)" class="t-result__level">{{ levelLabel(item.level) }}</text>
+                <text class="t-result__rating">★ {{ Number(item.rating).toFixed(1) }}</text>
+              </view>
+              <view class="t-result__meta">
+                <text>{{ formatDistance(item.distance) }}</text>
+                <text v-if="item.services.length"> · {{ item.services[0].name }} ¥{{ fenToYuan(item.services[0].price) }} 起</text>
+              </view>
+            </view>
+            <image class="t-result__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
+          </view>
+          <text v-if="searching" class="xs muted">搜索中…</text>
+          <text v-else-if="!results.length" class="xs muted">未找到相关技师，换个关键词试试</text>
+        </view>
+      </template>
+
+      <text class="xs muted">搜索词仅用于匹配技师姓名与专长标签，不做画像留存。</text>
     </section>
 
     <!-- 轻提示 -->
@@ -160,9 +209,84 @@ function handleResult(target: string) {
   animation: sq-rise var(--dur-long) var(--ease-out) both;
 }
 
+/* 搜索结果行（08 §2.3 TherapistListItemResp） */
+.t-result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+}
+
+.t-result__avatar {
+  flex: none;
+  width: var(--geo-avatar-lg);
+  height: var(--geo-avatar-lg);
+  overflow: hidden;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.t-result__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.t-result__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.t-result__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.t-result__name {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink-deep);
+}
+
+.t-result__level {
+  padding: 1px var(--space-tight);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-2xs);
+}
+
+.t-result__rating {
+  margin-left: auto;
+  font-family: var(--font-num);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-alert-strong);
+}
+
+.t-result__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: var(--space-3xs);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.t-result__chevron {
+  flex: none;
+}
+
 .chip,
-.list-row {
-  transition: transform var(--dur-micro) var(--ease-out),
+.list-row,
+.t-result {
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out);
 
   &:active {

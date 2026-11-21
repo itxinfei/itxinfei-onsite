@@ -2,10 +2,18 @@
 /**
  * 心飞到家 · C 端技师列表（搜索结果）
  * 1:1 复刻 docs/prototypes/c-therapist-list.html
- * 结构：返回 + 搜索 + 筛选顶栏 → 排序条 → 筛选 chip 条 → 技师卡列表（3 条）+ 加载更多 + 空态
- * 数据：M1 先用原型示例数据（3 位技师 / 23 位总量），后续版本接 08 接口
+ * 结构：返回 + 搜索 + 筛选顶栏 → 排序条 → 筛选 chip 条 → 技师卡列表 + 上拉加载 + 空态
+ * 数据：08 §2.3 GET /api/v1/user/therapist/list（真实数据，2026-11-21 接线）
+ *
+ * M1 字段口径（TherapistListItemResp）：仅 id/name/avatar/gender/rating/level/distance/
+ * tags[]/services[]（前 3 条摘要）/isFavorite。原型中「从业年限/接单量/好评率/评价摘要/
+ * 今晚可约时段」无后端字段来源，本页不渲染（不发明字段，AGENTS §3.1）。
  */
+import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+import { fenToYuan } from '@/api/service'
+import { formatDistance, getTherapistList, levelLabel } from '@/api/therapist'
+import type { ITherapistListItem, ITherapistListQuery } from '@/api/therapist'
 
 defineOptions({ name: 'TherapistList' })
 
@@ -16,26 +24,10 @@ definePage({
   },
 })
 
-interface ITherapist {
-  id: string
-  name: string
-  level: string
-  levelClass: string
-  rating: string
-  years: string
-  orders: string
-  goodRate: string
-  distance: string
-  duration: string
-  tags: { label: string, type: 'default' | 'brand' | 'alert' }[]
-  skills: string[]
-  review: string
-  slots: string
-  price: string
-  avatar: string
-}
-
-/** 排序条（原型 6 项；「综合」无箭头，距离/评分带排序箭头） */
+/**
+ * 排序条（原型 6 项；「综合」无箭头，距离/评分带排序箭头）
+ * 后端 sort 仅支持 distance/rating/orders（08 §2.3），其余项点击提示暂不支持。
+ */
 const SORTS = [
   { key: 'default', label: '综合', arrow: false },
   { key: 'distance', label: '距离', arrow: true },
@@ -57,71 +49,58 @@ const CHIPS = ref([
 
 const activeSort = ref<string>('default')
 
-const list = ref<ITherapist[]>([
-  {
-    id: '1',
-    name: '王师傅',
-    level: '金牌',
-    levelClass: '',
-    rating: '4.9',
-    years: '8 年',
-    orders: '2,341 单',
-    goodRate: '98%',
-    distance: '0.8km',
-    duration: '12min',
-    tags: [
-      { label: '红牌技师', type: 'alert' },
-      { label: '实名认证', type: 'brand' },
-      { label: '本月 TOP1', type: 'default' },
-    ],
-    skills: ['肩颈专精', '女客推荐'],
-    review: '手法专业，力道适中，推荐',
-    slots: '19:00 / 20:30',
-    price: '168',
-    avatar: '/static/proto/avatars/tech-senior.jpg',
-  },
-  {
-    id: '2',
-    name: '李师傅',
-    level: '专家',
-    levelClass: 'tc-level--expert',
-    rating: '4.8',
-    years: '6 年',
-    orders: '1,856 单',
-    goodRate: '96%',
-    distance: '1.2km',
-    duration: '18min',
-    tags: [
-      { label: '实名认证', type: 'brand' },
-      { label: '好评王', type: 'default' },
-    ],
-    skills: ['全身推拿', '精油 SPA'],
-    review: '手法很稳，全程很放松，会回购',
-    slots: '20:00 / 21:30',
-    price: '198',
-    avatar: '/static/proto/avatars/tech-expert.jpg',
-  },
-  {
-    id: '3',
-    name: '张师傅',
-    level: '专家',
-    levelClass: 'tc-level--expert',
-    rating: '4.7',
-    years: '5 年',
-    orders: '1,203 单',
-    goodRate: '95%',
-    distance: '1.8km',
-    duration: '22min',
-    tags: [{ label: '实名认证', type: 'brand' }],
-    skills: ['足疗', '头部减压'],
-    review: '足底手法很好，做完很解乏',
-    slots: '19:30 / 21:00',
-    price: '128',
-    avatar: '/static/proto/avatars/tech-care.jpg',
-  },
-])
+/* ============ 列表数据（08 §2.3 GET /user/therapist/list） ============ */
+const PAGE_SIZE = 20
+/** 头像缺省占位（后端 avatar 为空时） */
+const FALLBACK_AVATAR = '/static/proto/avatars/tech-senior.jpg'
+const list = ref<ITherapistListItem[]>([])
+const total = ref(0)
+const pageNum = ref(1)
+const loading = ref(false)
+const finished = ref(false)
 
-const empty = computed(() => list.value.length === 0)
+const query = ref<ITherapistListQuery>({
+  sort: 'rating',
+  pageNum: 1,
+  pageSize: PAGE_SIZE,
+})
+
+const empty = computed(() => !loading.value && list.value.length === 0)
+
+async function loadList(reset = false) {
+  if (loading.value)
+    return
+  loading.value = true
+  if (reset) {
+    pageNum.value = 1
+    finished.value = false
+  }
+  try {
+    query.value.pageNum = pageNum.value
+    query.value.pageSize = PAGE_SIZE
+    const res = await getTherapistList(query.value)
+    const rows = res?.list ?? []
+    list.value = reset ? rows : [...list.value, ...rows]
+    total.value = res?.total ?? 0
+    finished.value = list.value.length >= total.value
+    if (!reset)
+      pageNum.value += 1
+  }
+  catch (e) {
+    console.error('加载技师列表失败:', e)
+    finished.value = true
+  }
+  finally {
+    loading.value = false
+  }
+}
+
+onLoad(() => loadList(true))
+
+onReachBottom(() => {
+  if (!loading.value && !finished.value)
+    loadList()
+})
 
 /* ============ 交互 ============ */
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
@@ -135,7 +114,7 @@ function handleBack() {
 }
 
 function handleSearch() {
-  say('搜索技师或商圈')
+  uni.navigateTo({ url: '/pages/search/index' })
 }
 
 /* ============ 筛选面板（原型 c-therapist-list.html:188「弹出筛选面板」） ============ */
@@ -169,19 +148,30 @@ function resetFilter() {
   draft.value = { ...EMPTY_FILTER }
 }
 
-/** 确定：把面板条件写回 chip 条（距离/评分/等级/标签） */
+/**
+ * 确定：把面板条件写回 chip 条。
+ * 后端 list 仅支持 level 参数（08 §2.3），距离/评分/标签无对应入参，
+ * 选中这些条件时提示「M1 暂不支持」，不发明参数（AGENTS §3.1）。
+ */
 function applyFilter() {
   applied.value = { ...draft.value }
-  CHIPS.value[0].on = applied.value.distance === '5km 内'
-  CHIPS.value[1].on = applied.value.rating === '4.8 分以上'
   CHIPS.value[4].on = Boolean(applied.value.level)
-  CHIPS.value[5].on = Boolean(applied.value.tag)
+  query.value.level = applied.value.level ? LEVELS.indexOf(applied.value.level) + 1 : undefined
   filterOpen.value = false
-  say('已应用筛选条件')
+  if (!applied.value.level)
+    say('该筛选条件 M1 暂不支持')
+  loadList(true)
 }
 
+/** 排序：仅 distance/rating/orders 有后端参数（08 §2.3），其余提示暂不支持 */
 function handleSort(key: string) {
+  if (!['default', 'distance', 'rating', 'orders'].includes(key)) {
+    say('该排序方式 M1 暂不支持')
+    return
+  }
   activeSort.value = key
+  query.value.sort = key === 'default' ? 'rating' : key as ITherapistListQuery['sort']
+  loadList(true)
 }
 
 function toggleChip(index: number) {
@@ -191,13 +181,14 @@ function toggleChip(index: number) {
     return
   }
   CHIPS.value[index].on = !CHIPS.value[index].on
+  say('该筛选条件 M1 暂不支持')
 }
 
-function handleCard(item: ITherapist) {
+function handleCard(item: ITherapistListItem) {
   uni.navigateTo({ url: `/pages/therapist/detail?id=${item.id}` })
 }
 
-function handleBook(item: ITherapist) {
+function handleBook(item: ITherapistListItem) {
   uni.navigateTo({ url: `/pages/order/create?therapistId=${item.id}&therapistName=${encodeURIComponent(item.name)}` })
 }
 
@@ -271,59 +262,44 @@ function handleExpand() {
         @tap="handleCard(item)"
       >
         <view class="therapist-card__avatar">
-          <image class="therapist-card__img" :src="item.avatar" lazy-load mode="aspectFill" />
-          <view class="therapist-card__online" />
+          <image class="therapist-card__img" :src="item.avatar || FALLBACK_AVATAR" lazy-load mode="aspectFill" />
         </view>
 
         <view class="therapist-card__body">
           <view class="tc-top">
             <text class="tc-name">{{ item.name }}</text>
-            <text class="tc-level" :class="item.levelClass">{{ item.level }}</text>
+            <text v-if="levelLabel(item.level)" class="tc-level" :class="{ 'tc-level--expert': item.level === 3 || item.level === 4 }">
+              {{ levelLabel(item.level) }}
+            </text>
             <view class="tc-rating">
               <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              {{ item.rating }}
+              {{ Number(item.rating).toFixed(1) }}
             </view>
-          </view>
-
-          <view class="tc-stats">
-            <text>从业 <text class="b">{{ item.years }}</text></text>
-            <text class="dot-sep">·</text>
-            <text>已接 <text class="b">{{ item.orders }}</text></text>
-            <text class="dot-sep">·</text>
-            <text>好评 <text class="b">{{ item.goodRate }}</text></text>
           </view>
 
           <view class="tc-distance">
             <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
-            距您 {{ item.distance }} · 预计 {{ item.duration }} 到达
+            距您 {{ formatDistance(item.distance) }}
           </view>
 
-          <view class="tc-tags">
-            <text
-              v-for="t in item.tags"
-              :key="t.label"
-              class="tag"
-              :class="t.type === 'brand' ? 'tag--brand' : t.type === 'alert' ? 'tag--alert' : ''"
-            >
-              {{ t.label }}
+          <view v-if="item.tags.length" class="tc-tags">
+            <text v-for="t in item.tags" :key="t" class="tag">{{ t }}</text>
+          </view>
+
+          <!-- 已绑定服务摘要（TherapistListItemResp.services，前 3 条） -->
+          <view v-if="item.services.length" class="tc-services">
+            <text v-for="s in item.services" :key="s.serviceId" class="tc-service">
+              {{ s.name }} {{ s.duration }}min · ¥{{ fenToYuan(s.price) }}
             </text>
-          </view>
-
-          <view class="tc-skill-tags">
-            <text v-for="s in item.skills" :key="s" class="tag">{{ s }}</text>
-          </view>
-
-          <text class="tc-review">{{ item.review }}</text>
-
-          <view class="tc-slots">
-            <image class="icon" src="/static/proto/icons/i-slots-warn.svg" mode="aspectFit" />
-            今晚 {{ item.slots }} 可约
           </view>
 
           <view class="tc-foot">
             <view class="tc-price">
-              <text class="b">¥{{ item.price }}</text>
-              <text class="s">起</text>
+              <template v-if="item.services.length">
+                <text class="b">¥{{ fenToYuan(item.services[0].price) }}</text>
+                <text class="s">起</text>
+              </template>
+              <text v-else class="s">暂无可约服务</text>
             </view>
             <view class="btn" @tap.stop="handleBook(item)">
               立即预约
@@ -334,8 +310,8 @@ function handleExpand() {
 
       <!-- 加载更多 -->
       <view class="more-loading">
-        <image class="icon" src="/static/proto/icons/i-loading-muted.svg" mode="aspectFit" />
-        上拉加载更多 · 已加载 {{ list.length }} / 23 位技师
+        <image v-if="!finished" class="icon" src="/static/proto/icons/i-loading-muted.svg" mode="aspectFit" />
+        {{ finished ? '已加载全部' : '上拉加载更多' }} · 已加载 {{ list.length }} / {{ total }} 位技师
       </view>
     </view>
 
@@ -564,24 +540,6 @@ function handleExpand() {
   height: 13px;
 }
 
-.tc-stats {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  margin-top: 3px;
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-}
-
-.tc-stats .dot-sep {
-  opacity: 0.5;
-}
-
-.tc-stats .b {
-  font-weight: 600;
-  color: var(--color-ink-2);
-}
-
 .tc-distance {
   display: inline-flex;
   align-items: center;
@@ -604,45 +562,17 @@ function handleExpand() {
   margin-top: var(--space-xs);
 }
 
-.tc-skill-tags {
+/* 服务摘要（真实数据 TherapistListItemResp.services） */
+.tc-services {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2xs);
-  margin-top: var(--space-2xs);
+  flex-direction: column;
+  gap: var(--space-3xs);
+  margin-top: var(--space-xs);
 }
 
-/* 原型是 <p>（block），vue text 默认 inline，显式 block 保证行盒高度一致 */
-.tc-review {
-  display: block;
-  margin-top: 6px;
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--color-muted);
-}
-
-.tc-review::before {
-  content: '「';
-  color: var(--color-rule-strong);
-}
-
-.tc-review::after {
-  content: '」';
-  color: var(--color-rule-strong);
-}
-
-.tc-slots {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  margin-top: 6px;
+.tc-service {
   font-size: var(--text-xs);
   color: var(--color-ink-2);
-}
-
-.tc-slots .icon {
-  width: 12px;
-  height: 12px;
 }
 
 .tc-foot {
@@ -847,7 +777,8 @@ function handleExpand() {
 .filter-btn,
 .sort-btn,
 .chip {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out);
 
   &:active {
@@ -856,7 +787,8 @@ function handleExpand() {
 }
 
 .therapist-card {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {
@@ -866,7 +798,8 @@ function handleExpand() {
 }
 
 .tc-foot .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

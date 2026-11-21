@@ -1,7 +1,21 @@
 <script lang="ts" setup>
+/**
+ * 心飞到家 · C 端收货地址
+ * 1:1 复刻 docs/prototypes/c-address.html（结构 / 文案 / 素材）
+ * 数据：08 §2.9 地址簿 CRUD（2026-11-21 接线，真实数据替换原型示例数据）
+ * 新增 / 编辑为页内表单视图（无独立原型页，复用共享 .form-row / .input）
+ */
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { deleteAddress, getAddressList, setDefaultAddress, type IUserAddress } from '@/api/address'
+import {
+  createAddress,
+  deleteAddress,
+  getAddressList,
+
+  setDefaultAddress,
+  updateAddress,
+} from '@/api/address'
+import type { IAddressCreateReq, IUserAddress } from '@/api/address'
 
 defineOptions({ name: 'AddressPage' })
 
@@ -11,13 +25,6 @@ definePage({
     navigationStyle: 'custom',
   },
 })
-
-/* ============================================================
- * 心飞到家 · C 端收货地址
- * 1:1 复刻 docs/prototypes/c-address.html（结构 / 文案 / 素材）
- * 样式来源：c-address.html <style>（仅 body 底色）+ app.css 共享类
- * 图标：原型 #i-45（加号）在 /static/proto/icons 无同名文件，按语义最近取 i-plus-ink2.svg
- * ============================================================ */
 
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
@@ -29,73 +36,35 @@ interface Address {
   id: number
   name: string
   phone: string
-  tag?: string
   detail: string
   isDefault: boolean
-  tipSetDefault: string
 }
 
-/** 示例地址（接口无数据时回退，保持原型观感） */
-const fallback: Address[] = [
-  {
-    id: 1,
-    name: '王先生',
-    phone: '138****0000',
-    tag: '默认',
-    detail: '武汉市江汉区青年路 88 号 · 3 栋 16-2',
-    isDefault: true,
-    tipSetDefault: '当前已是默认地址，无需再设',
-  },
-  {
-    id: 2,
-    name: '李女士',
-    phone: '139****8888',
-    detail: '武汉市武昌区中南路 12 号 · 万商大厦 A 座 2201',
-    isDefault: false,
-    tipSetDefault: '设为默认地址（set-default）',
-  },
-  {
-    id: 3,
-    name: '王先生',
-    phone: '138****0000',
-    tag: '公司',
-    detail: '武汉市洪山区光谷大道 77 号 · 国际企业中心 5 号楼 9 层',
-    isDefault: false,
-    tipSetDefault: '设为默认地址（set-default）',
-  },
-]
-
-/** 真实地址（08 §2.9） */
-const remote = ref<Address[]>([])
-const usingRemote = ref(false)
+/** 地址簿原始数据（08 §2.9 UserAddressResp） */
+const rows = ref<IUserAddress[]>([])
+const usingRemote = computed(() => rows.value.length > 0)
 
 /** 手机号脱敏（19 §6 个人信息保护：列表不展示完整号码） */
 function maskMobile(mobile: string): string {
   return mobile.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
 }
 
-function toAddress(a: IUserAddress): Address {
-  const region = [a.province, a.city, a.district, a.street].filter(Boolean).join('')
-  return {
-    id: Number(a.id),
-    name: a.name,
-    phone: maskMobile(a.mobile || ''),
-    tag: a.isDefault === 1 ? '默认' : undefined,
-    detail: a.address ? `${region} · ${a.address}` : region,
-    isDefault: a.isDefault === 1,
-    tipSetDefault: '设为默认地址（set-default）',
-  }
-}
-
-const source = computed(() => (usingRemote.value ? remote.value : fallback))
+const source = computed<Address[]>(() =>
+  rows.value.map((a) => {
+    const region = [a.province, a.city, a.district, a.street].filter(Boolean).join('')
+    return {
+      id: Number(a.id),
+      name: a.name,
+      phone: maskMobile(a.mobile || ''),
+      detail: a.address ? `${region} · ${a.address}` : region,
+      isDefault: a.isDefault === 1,
+    }
+  }),
+)
 
 async function loadAddresses() {
   try {
-    const list = await getAddressList()
-    if (list?.length) {
-      remote.value = list.map(toAddress)
-      usingRemote.value = true
-    }
+    rows.value = (await getAddressList()) ?? []
   }
   catch (e) {
     console.error('加载收货地址失败:', e)
@@ -104,11 +73,97 @@ async function loadAddresses() {
 
 onLoad(loadAddresses)
 
-async function handleSetDefault(addr: Address) {
-  if (!usingRemote.value) {
-    say(addr.tipSetDefault)
+/* ============ 新增 / 编辑（页内表单，08 §2.9 create / update） ============ */
+const EMPTY_FORM: IAddressCreateReq = {
+  name: '',
+  mobile: '',
+  province: '',
+  city: '',
+  district: '',
+  street: '',
+  address: '',
+  isDefault: false,
+}
+
+const editing = ref(false)
+const editingId = ref('')
+const submitting = ref(false)
+const form = ref<IAddressCreateReq>({ ...EMPTY_FORM })
+
+function openCreate() {
+  editingId.value = ''
+  // 首个地址默认设为默认地址
+  form.value = { ...EMPTY_FORM, isDefault: !usingRemote.value }
+  editing.value = true
+}
+
+function openEdit(addr: Address) {
+  const raw = rows.value.find(r => String(r.id) === String(addr.id))
+  if (!raw)
+    return
+  editingId.value = String(raw.id)
+  form.value = {
+    name: raw.name,
+    mobile: raw.mobile,
+    province: raw.province || '',
+    city: raw.city || '',
+    district: raw.district || '',
+    street: raw.street || '',
+    address: raw.address || '',
+    isDefault: raw.isDefault === 1,
+  }
+  editing.value = true
+}
+
+function closeForm() {
+  editing.value = false
+}
+
+async function submitForm() {
+  const f = form.value
+  if (!f.name.trim()) {
+    say('请填写联系人')
     return
   }
+  if (!/^1\d{10}$/.test(f.mobile.trim())) {
+    say('请填写正确的手机号')
+    return
+  }
+  if (!f.city.trim()) {
+    say('请填写城市')
+    return
+  }
+  if (!f.address.trim()) {
+    say('请填写详细地址')
+    return
+  }
+  submitting.value = true
+  try {
+    if (editingId.value) {
+      await updateAddress(editingId.value, { ...f })
+      say('地址已更新')
+    }
+    else {
+      await createAddress({ ...f })
+      say('地址已新增')
+    }
+    editing.value = false
+    await loadAddresses()
+  }
+  catch (e) {
+    console.error('保存地址失败:', e)
+  }
+  finally {
+    submitting.value = false
+  }
+}
+
+/** 默认地址开关（uni switch change：e.detail.value） */
+function onDefaultChange(e: { detail: { value: boolean } }) {
+  form.value.isDefault = e.detail.value
+}
+
+async function handleSetDefault(addr: Address) {
   try {
     await setDefaultAddress(String(addr.id))
     await loadAddresses()
@@ -120,10 +175,6 @@ async function handleSetDefault(addr: Address) {
 }
 
 async function handleDelete(addr: Address) {
-  if (!usingRemote.value) {
-    say('删除前需二次确认')
-    return
-  }
   try {
     await uni.showModal({ title: '删除地址', content: `确认删除「${addr.name}」的地址？` })
   }
@@ -144,16 +195,17 @@ async function handleDelete(addr: Address) {
 <template>
   <view class="app">
     <text class="visually-hidden">收货地址</text>
-    <app-page-head title="收货地址">
+    <app-page-head :title="editing ? (editingId ? '编辑地址' : '新增地址') : '收货地址'">
       <template #right>
-        <view class="head-action" @tap="say('新增地址（单用户上限 20 条）')">
+        <view v-if="!editing" class="head-action" @tap="openCreate">
           <image class="icon" src="/static/proto/icons/i-plus-ink2.svg" mode="aspectFit" />
           <text>新增</text>
         </view>
       </template>
     </app-page-head>
 
-    <view class="page-body" aria-label="收货地址列表">
+    <!-- 地址列表 -->
+    <view v-if="!editing" class="page-body" aria-label="收货地址列表">
       <text class="sec-title">常用地址</text>
 
       <view
@@ -164,15 +216,17 @@ async function handleDelete(addr: Address) {
         <view class="row row--sm">
           <text class="strong">{{ addr.name }}</text>
           <text class="small muted num">{{ addr.phone }}</text>
-          <text v-if="addr.tag" class="tag" :class="{ 'tag--brand': addr.isDefault }">{{ addr.tag }}</text>
+          <text v-if="addr.isDefault" class="tag tag--brand">默认</text>
         </view>
-        <view class="small">{{ addr.detail }}</view>
+        <view class="small">
+          {{ addr.detail }}
+        </view>
         <view class="rule" />
         <view class="row row--sm">
           <view class="btn btn--sm btn--quiet" @tap="handleSetDefault(addr)">
             <text>设为默认</text>
           </view>
-          <view class="btn btn--sm btn--quiet" @tap="say('编辑该地址（user/address/{id}）')">
+          <view class="btn btn--sm btn--quiet" @tap="openEdit(addr)">
             <text>编辑</text>
           </view>
           <view class="btn btn--sm btn--danger" @tap="handleDelete(addr)">
@@ -181,13 +235,58 @@ async function handleDelete(addr: Address) {
         </view>
       </view>
 
+      <view v-if="!usingRemote" class="empty-state">
+        <image class="icon" src="/static/proto/icons/i-empty-rule.svg" mode="aspectFit" />
+        <view class="empty-state__text">
+          <text>还没有收货地址</text>
+          <text>新增一个地址，下单更便捷</text>
+        </view>
+      </view>
+
       <text class="xs muted">上门地址需精确到门牌号；超出服务范围时下单会提示不可预约（08 §2.2）。</text>
     </view>
 
-    <view class="submit-bar">
-      <view class="btn btn--primary" @tap="say('新增收货地址（user/address/create）')">
-        <text>新增收货地址</text>
+    <!-- 新增 / 编辑表单 -->
+    <view v-else class="page-body" aria-label="地址表单">
+      <view class="form-row">
+        <text class="form-row__label">联系人</text>
+        <input v-model="form.name" class="input" placeholder="收货人姓名" aria-label="联系人">
       </view>
+      <view class="form-row">
+        <text class="form-row__label">手机号</text>
+        <input v-model="form.mobile" class="input" type="tel" :maxlength="11" placeholder="联系手机号" aria-label="手机号">
+      </view>
+      <view class="form-row">
+        <text class="form-row__label">省 / 市 / 区</text>
+        <input v-model="form.province" class="input" placeholder="省（选填）" aria-label="省">
+        <input v-model="form.city" class="input" placeholder="市（必填）" aria-label="市">
+        <input v-model="form.district" class="input" placeholder="区（选填）" aria-label="区">
+      </view>
+      <view class="form-row">
+        <text class="form-row__label">详细地址</text>
+        <input v-model="form.street" class="input" placeholder="街道（选填）" aria-label="街道">
+        <input v-model="form.address" class="input" placeholder="楼栋、门牌号（必填）" aria-label="详细地址">
+      </view>
+      <view class="row row--sm">
+        <text class="form-row__label">设为默认地址</text>
+        <switch :checked="form.isDefault" @change="onDefaultChange" />
+      </view>
+    </view>
+
+    <view class="submit-bar">
+      <template v-if="!editing">
+        <view class="btn btn--primary" @tap="openCreate">
+          <text>新增收货地址</text>
+        </view>
+      </template>
+      <template v-else>
+        <view class="btn btn--quiet" @tap="closeForm">
+          <text>取消</text>
+        </view>
+        <view class="btn btn--primary" @tap="submitForm">
+          <text>{{ submitting ? '保存中…' : '保存' }}</text>
+        </view>
+      </template>
     </view>
 
     <app-toast ref="toastRef" />
@@ -217,7 +316,8 @@ async function handleDelete(addr: Address) {
 .list-row,
 .btn,
 .head-action {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
