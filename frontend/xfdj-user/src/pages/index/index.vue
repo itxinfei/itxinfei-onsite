@@ -290,6 +290,7 @@ onPullDownRefresh(async () => {
           v-for="d in deals"
           :key="d.name"
           class="proj-row"
+          @tap="openSheet(d)"
         >
           <view class="proj-row__cover">
             <image :src="d.cover" mode="aspectFill" />
@@ -307,7 +308,7 @@ onPullDownRefresh(async () => {
                 <text class="s">¥{{ d.orig }}</text>
                 <text class="dur">{{ d.durText }}</text>
               </view>
-              <view class="btn btn--primary btn--sm" @tap="openSheet(d)">去预约</view>
+              <view class="btn btn--primary btn--sm" @tap.stop="openSheet(d)">去预约</view>
             </view>
           </view>
         </view>
