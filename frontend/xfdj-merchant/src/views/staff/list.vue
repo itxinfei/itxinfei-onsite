@@ -243,7 +243,7 @@ onMounted(loadList)
 
 <style scoped>
 .filter-bar {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-md);
 }
 
 .filter-bar__inner {
@@ -253,7 +253,7 @@ onMounted(loadList)
 }
 
 .filter-bar__title {
-  font-size: 15px;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 </style>

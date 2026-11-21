@@ -197,15 +197,15 @@ onMounted(loadData)
 }
 
 .amount-highlight {
-  font-size: 16px;
+  font-size: var(--text-base);
   font-weight: 600;
-  color: var(--el-color-danger);
+  color: var(--color-alert-text);
 }
 
 .track-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-sm);
 }
 
 .track-item__label {
@@ -213,8 +213,8 @@ onMounted(loadData)
 }
 
 .track-item__geo {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
 }
 
 .track-item__img {

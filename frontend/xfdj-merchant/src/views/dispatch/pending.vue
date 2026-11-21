@@ -252,7 +252,7 @@ onMounted(loadPending)
         </el-tab-pane>
       </el-tabs>
 
-      <el-form label-position="top" style="margin-top: 12px">
+      <el-form label-position="top" style="margin-top: var(--space-sm)">
         <el-form-item label="派单备注（可选）">
           <el-input
             v-model="assignRemark"
@@ -281,7 +281,7 @@ onMounted(loadPending)
         type="warning"
         :closable="false"
         title="拒单后订单将取消并全额退款给用户"
-        style="margin-bottom: 16px"
+        style="margin-bottom: var(--space-md)"
       />
       <el-form label-position="top">
         <el-form-item label="拒单原因（可选）">

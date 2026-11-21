@@ -773,7 +773,7 @@ onMounted(() => {
   margin: 0 0 10px;
   font-size: var(--text-md);
   font-weight: 600;
-  color: var(--el-text-color-primary);
+  color: var(--color-ink);
 }
 
 .detail-row {
@@ -785,7 +785,7 @@ onMounted(() => {
 }
 
 .detail-row .k {
-  color: var(--el-text-color-secondary);
+  color: var(--color-ink-2);
 }
 
 .detail-row .v {
@@ -793,7 +793,7 @@ onMounted(() => {
 }
 
 .detail-row .v.num {
-  color: var(--el-color-danger);
+  color: var(--color-alert-text);
   font-weight: 600;
 }
 
@@ -809,7 +809,7 @@ onMounted(() => {
 
 .track-item__geo {
   font-size: var(--text-xs);
-  color: var(--el-text-color-secondary);
+  color: var(--color-ink-2);
 }
 
 .drawer-foot {

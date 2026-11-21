@@ -315,7 +315,7 @@ onMounted(loadList)
 
 <style scoped>
 .filter-bar {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-md);
 }
 
 .filter-bar__inner {
@@ -325,7 +325,7 @@ onMounted(loadList)
 }
 
 .filter-bar__title {
-  font-size: 15px;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
@@ -336,7 +336,7 @@ onMounted(loadList)
 }
 
 .tag-item {
-  margin-right: 4px;
-  margin-bottom: 2px;
+  margin-right: var(--space-2xs);
+  margin-bottom: var(--space-tight);
 }
 </style>

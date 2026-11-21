@@ -359,7 +359,7 @@ onMounted(loadList)
 
 <style scoped>
 .filter-bar {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-md);
 }
 
 .filter-bar__inner {
@@ -373,17 +373,17 @@ onMounted(loadList)
 }
 
 .detail-actions {
-  margin-top: 16px;
+  margin-top: var(--space-md);
   display: flex;
-  gap: 12px;
+  gap: var(--space-sm);
 }
 
 .audit-form {
-  margin-top: 16px;
+  margin-top: var(--space-md);
 }
 
 .hire-tip {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-md);
 }
 
 :deep(.row-selected) {

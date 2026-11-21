@@ -193,7 +193,7 @@ async function submitRegister() {
         :closable="false"
         show-icon
         title="提交后进入待审核状态，运营通过后即可用申请手机号登录。"
-        style="margin-bottom: 16px"
+        style="margin-bottom: var(--space-md)"
       />
       <el-form
         ref="registerFormRef"

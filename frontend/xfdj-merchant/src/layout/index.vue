@@ -132,7 +132,7 @@ async function handleLogout() {
           </template>
         </nav>
 
-        <button class="btn btn--sm btn--quiet sidebar__toggle" type="button" @click="isCollapse = !isCollapse">
+        <button class="btn btn--sm btn--quiet sidebar__toggle" type="button" :aria-label="isCollapse ? '展开侧栏' : '收起侧栏'" @click="isCollapse = !isCollapse">
           <AppIcon :name="isCollapse ? 'i-25' : 'i-06'" :size="14" />
           <span v-if="!isCollapse">收起</span>
         </button>
