@@ -136,7 +136,7 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
             <image class="icon" src="/static/proto/icons/i-06.svg" mode="aspectFit" />
             <text>视频</text>
           </view>
-          <image class="card__img" :src="f.cover" mode="aspectFill" />
+          <image class="card__img" :src="f.cover" lazy-load mode="aspectFill" />
         </view>
         <view class="card__body">
           <text class="card__title">{{ f.title }}</text>

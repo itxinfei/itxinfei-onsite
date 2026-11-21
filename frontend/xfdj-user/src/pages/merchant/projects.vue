@@ -114,7 +114,7 @@ function go(url: string) {
         :data-cat="d.cat"
       >
         <view class="proj-row__cover">
-          <image :src="d.cover" mode="aspectFill" />
+          <image :src="d.cover" lazy-load mode="aspectFill" />
         </view>
         <view class="proj-row__body">
           <view class="proj-row__top">

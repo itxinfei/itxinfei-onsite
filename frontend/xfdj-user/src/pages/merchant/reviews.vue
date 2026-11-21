@@ -167,7 +167,7 @@ function resetFilter() {
       >
         <view class="review-card__head">
           <view class="review-card__avatar">
-            <image :src="r.avatar" mode="aspectFill" />
+            <image :src="r.avatar" lazy-load mode="aspectFill" />
           </view>
           <text class="review-card__name">{{ r.name }}</text>
           <text class="review-card__time">{{ r.time }}</text>

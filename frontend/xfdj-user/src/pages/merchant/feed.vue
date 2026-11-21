@@ -139,7 +139,7 @@ function resetFilter() {
       >
         <view class="feed-card__head">
           <view class="feed-card__avatar">
-            <image :src="f.avatar" mode="aspectFill" />
+            <image :src="f.avatar" lazy-load mode="aspectFill" />
           </view>
           <view>
             <view class="feed-card__name">{{ f.name }}</view>
@@ -148,7 +148,7 @@ function resetFilter() {
           <text class="feed-card__time">{{ f.time }}</text>
         </view>
         <text class="feed-card__text">{{ f.text }}</text>
-        <image class="feed-card__img" :src="f.img" mode="aspectFill" />
+        <image class="feed-card__img" :src="f.img" lazy-load mode="aspectFill" />
       </article>
 
       <!-- 加载更多 -->

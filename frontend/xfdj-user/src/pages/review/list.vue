@@ -5,6 +5,7 @@ import { computed, onMounted, ref } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { useTokenStore } from '@/stores/token'
 import EmptyState from '@/components/empty-state.vue'
+import SkeletonList from '@/components/skeleton-list.vue'
 
 defineOptions({ name: 'ReviewList' })
 
@@ -219,16 +220,19 @@ function handleReply(item: ReviewItem) {
       <text class="xs muted">评价发布后不可删除，可在 30 日内追加一次；含真人信息的内容需过反作弊审核（08 §5.14）。</text>
     </view>
 
+    <!-- 加载骨架屏（首屏异步占位，54 报告阶段二 #6） -->
+    <SkeletonList v-else-if="loading" :rows="3" :cover="false" />
+
     <!-- 空态 -->
     <EmptyState
-      v-else-if="!loading && tokenStore.hasLogin && !isDemo"
+      v-else-if="tokenStore.hasLogin && !isDemo"
       icon="no-result"
       text="暂无评价"
       subtext="完成服务后可以评价哦"
     />
 
-    <!-- 未登录（示例数据模式下不重复提示登录） -->
-    <EmptyState v-if="!tokenStore.hasLogin && !isDemo" icon="lock" text="请先登录">
+    <!-- 未登录（示例数据模式下不重复提示登录；加载中由骨架屏占位） -->
+    <EmptyState v-if="!loading && !tokenStore.hasLogin && !isDemo" icon="lock" text="请先登录">
       <template #action>
         <navigator url="/pages/login/index" class="empty-state__btn">去登录</navigator>
       </template>

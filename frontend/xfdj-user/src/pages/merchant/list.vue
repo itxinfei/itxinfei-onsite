@@ -184,7 +184,7 @@ function say(msg: string) {
       >
         <view class="merchant__avatar">
           <text class="merchant__badge">{{ item.badge }}</text>
-          <image :src="item.avatar" mode="aspectFill" />
+          <image :src="item.avatar" lazy-load mode="aspectFill" />
         </view>
 
         <view class="merchant__body">

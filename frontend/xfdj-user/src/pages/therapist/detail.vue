@@ -312,7 +312,7 @@ onLoad((options) => {
       <view class="service-list">
         <view v-for="svc in services" :key="svc.id" class="service-card" @tap="handleServiceTap(svc)">
           <view class="service-card__cover">
-            <image class="service-card__img" :src="svc.cover" mode="aspectFill" />
+            <image class="service-card__img" :src="svc.cover" lazy-load mode="aspectFill" />
           </view>
           <view class="service-card__body">
             <view class="service-card__top">

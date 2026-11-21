@@ -271,7 +271,7 @@ function handleExpand() {
         @tap="handleCard(item)"
       >
         <view class="therapist-card__avatar">
-          <image class="therapist-card__img" :src="item.avatar" mode="aspectFill" />
+          <image class="therapist-card__img" :src="item.avatar" lazy-load mode="aspectFill" />
           <view class="therapist-card__online" />
         </view>
 

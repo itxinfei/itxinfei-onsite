@@ -13,6 +13,7 @@ import { ORDER_STATUS } from '@/api/types/order'
 import { formatPrice } from '@/utils'
 import { useTokenStore } from '@/stores/token'
 import EmptyState from '@/components/empty-state.vue'
+import SkeletonList from '@/components/skeleton-list.vue'
 
 defineOptions({ name: 'OrderList' })
 
@@ -264,7 +265,7 @@ onPullDownRefresh(async () => {
       >
         <view class="order-card__top">
           <view class="order-card__cover">
-            <image :src="coverOf(order)" mode="aspectFill" />
+            <image :src="coverOf(order)" lazy-load mode="aspectFill" />
           </view>
           <view class="order-card__head">
             <text class="order-card__name">{{ order.serviceName || '服务订单' }}</text>
@@ -296,9 +297,12 @@ onPullDownRefresh(async () => {
       </view>
     </view>
 
+    <!-- 加载骨架屏（首屏异步占位，54 报告阶段二 #6） -->
+    <SkeletonList v-else-if="loading" :rows="3" />
+
     <!-- 加载失败 -->
     <EmptyState
-      v-else-if="!loading && loadError"
+      v-else-if="loadError"
       icon="no-content"
       text="订单列表加载失败"
       subtext="请检查网络后重试"
@@ -310,7 +314,7 @@ onPullDownRefresh(async () => {
 
     <!-- 空态 -->
     <EmptyState
-      v-else-if="!loading && tokenStore.hasLogin"
+      v-else-if="tokenStore.hasLogin"
       icon="no-result"
       :text="`暂无${activeTab === 'all' ? '' : tabs.find(t => t.key === activeTab)?.label || ''}订单`"
       subtext="下单后可在此查看订单进度"

@@ -23,7 +23,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 @SpringBootApplication(scanBasePackages = "com.xinfei.xfdj")
 public class XfdjApplication {
-
     public static void main(String[] args) {
         SpringApplication.run(XfdjApplication.class, args);
     }
