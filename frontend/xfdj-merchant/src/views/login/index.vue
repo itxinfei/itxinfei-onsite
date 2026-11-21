@@ -4,6 +4,8 @@ defineOptions({ name: 'LoginPage' })
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import AppIcon from '@/components/AppIcon.vue'
+import logoMark from '@/assets/brand/logo-mark-mint-40.png'
 import { merchantLogin, merchantRegister } from '@/api/merchant'
 import type { IMerchantRegisterReq, IMerchantRegisterResp } from '@/api/merchant'
 import { useAuthStore } from '@/store/auth'
@@ -139,7 +141,7 @@ async function submitRegister() {
   <div class="login-page">
     <el-card class="login-card" shadow="always">
       <div class="login-brand">
-        <span class="login-brand__mark">🟢</span>
+        <img class="login-brand__logo" :src="logoMark" alt="心飞到家">
         <h1 class="login-brand__title">心飞到家 · 商户后台</h1>
       </div>
       <p class="login-tip">请使用商户子账号登录</p>
@@ -153,7 +155,7 @@ async function submitRegister() {
       >
         <el-form-item prop="mobile">
           <el-input v-model="form.mobile" placeholder="手机号" clearable>
-            <template #prefix>📱</template>
+            <template #prefix><AppIcon name="i-phone" :size="16" aria-hidden="true" /></template>
           </el-input>
         </el-form-item>
         <el-form-item prop="password">
@@ -163,7 +165,7 @@ async function submitRegister() {
             placeholder="密码"
             show-password
           >
-            <template #prefix>🔒</template>
+            <template #prefix><AppIcon name="i-lock" :size="16" aria-hidden="true" /></template>
           </el-input>
         </el-form-item>
         <el-form-item>
@@ -273,8 +275,10 @@ async function submitRegister() {
   gap: var(--space-xs);
 }
 
-.login-brand__mark {
-  font-size: var(--text-2xl);
+.login-brand__logo {
+  display: block;
+  width: var(--space-2xl);
+  height: var(--space-2xl);
 }
 
 .login-brand__title {

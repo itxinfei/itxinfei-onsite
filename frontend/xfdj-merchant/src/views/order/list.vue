@@ -3,6 +3,7 @@ defineOptions({ name: 'OrderListPage' })
 
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import AppIcon from '@/components/AppIcon.vue'
 import {
   assignOrder,
   getMerchantOrderDetail,
@@ -498,7 +499,7 @@ onMounted(() => {
           {{ drawerDetail.statusLabel || enumLabel(ORDER_STATUS_MAP, drawerDetail.status) }}
         </el-tag>
         <el-button class="drawer-close" link aria-label="关闭抽屉" @click="drawerVisible = false">
-          ✕
+          <AppIcon name="i-close" :size="16" aria-hidden="true" />
         </el-button>
       </div>
 

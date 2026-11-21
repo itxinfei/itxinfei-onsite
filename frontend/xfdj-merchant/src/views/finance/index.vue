@@ -234,7 +234,7 @@ onMounted(loadData)
 
 <style scoped>
 .summary-row {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-md);
 }
 
 .kpi-card {
@@ -242,45 +242,46 @@ onMounted(loadData)
 }
 
 .kpi-label {
-  font-size: 13px;
-  color: var(--el-text-color-secondary);
-  margin-bottom: 8px;
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  margin-bottom: var(--space-xs);
 }
 
 .kpi-value {
-  font-size: 22px;
+  font-size: var(--text-title-xl);
   font-weight: 700;
-  color: var(--el-text-color-primary);
+  color: var(--color-ink);
 }
 
+/* 53 M-P0-6：Element 默认色 → 品牌语义令牌（金额红绿走品牌族） */
 .kpi-value--warning {
-  color: var(--el-color-warning);
+  color: var(--color-warn-text);
 }
 
 .kpi-value--success {
-  color: var(--el-color-success);
+  color: var(--color-success);
 }
 
 .kpi-sub {
-  font-size: 12px;
-  color: var(--el-text-color-placeholder);
-  margin-top: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  margin-top: var(--space-tight);
 }
 
 .entry-filter {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  margin-bottom: 12px;
+  margin-bottom: var(--space-sm);
 }
 
 .amount-in {
-  color: var(--el-color-success);
+  color: var(--color-success);
   font-weight: 600;
 }
 
 .amount-out {
-  color: var(--el-color-danger);
+  color: var(--color-alert-text);
   font-weight: 600;
 }
 </style>

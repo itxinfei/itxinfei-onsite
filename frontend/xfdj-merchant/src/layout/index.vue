@@ -24,6 +24,7 @@ const menuGroups = [
   {
     label: '经营',
     items: [
+      { index: '/dispatch/pending', title: '待派单', icon: 'i-send' },
       { index: '/dashboard', title: '工作台', icon: 'i-12' },
       { index: '/order/list', title: '订单管理', icon: 'i-list-text' },
       { index: '/therapist/list', title: '技师管理', icon: 'i-user' },
