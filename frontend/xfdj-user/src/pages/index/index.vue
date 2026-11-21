@@ -516,7 +516,8 @@ onPullDownRefresh(async () => {
   height: 38px;
   padding: 0 var(--space-xs);
   font-size: var(--text-sm);
-  color: oklch(100% 0 0 / 0.92);
+  /* 裸 oklch 收敛（54 U-P1-2）：白 92% → color-mix，与项目 oklab 口径一致 */
+  color: color-mix(in oklab, var(--color-paper) 92%, transparent);
   border-radius: var(--radius-pill);
 
   .icon {
@@ -526,7 +527,7 @@ onPullDownRefresh(async () => {
 
   &.is-live {
     color: var(--color-accent-ink);
-    background: oklch(100% 0 0 / 0.92);
+    background: color-mix(in oklab, var(--color-paper) 92%, transparent);
   }
 }
 
@@ -598,7 +599,7 @@ onPullDownRefresh(async () => {
 
   .slogan {
     font-size: var(--text-2xs);
-    color: oklch(100% 0 0 / 0.88);
+    color: color-mix(in oklab, var(--color-paper) 88%, transparent);
     white-space: nowrap;
   }
 }
@@ -649,7 +650,7 @@ onPullDownRefresh(async () => {
   .spokes-text {
     font-size: var(--text-2xs);
     line-height: 1.3;
-    color: oklch(100% 0 0 / 0.72);
+    color: color-mix(in oklab, var(--color-paper) 72%, transparent);
     letter-spacing: 0.04em;
     writing-mode: vertical-rl;
   }
@@ -661,15 +662,15 @@ onPullDownRefresh(async () => {
   gap: var(--space-3xs);
   font-size: var(--text-md);
   line-height: 1.05;
-  color: oklch(100% 0 0 / 0.96);
-  text-shadow: 0 1px 3px oklch(28% 0.06 160 / 0.55);
+  color: color-mix(in oklab, var(--color-paper) 96%, transparent);
+  text-shadow: 0 1px 3px color-mix(in oklab, var(--color-ink) 55%, transparent);
   white-space: nowrap;
 
   .b {
     font-family: var(--font-num);
     font-size: var(--text-base);
     font-weight: 800;
-    color: oklch(100% 0 0);
+    color: var(--color-paper);
   }
 }
 
@@ -688,7 +689,7 @@ onPullDownRefresh(async () => {
   background: var(--glass-bg-strong);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
-  box-shadow: 0 2px 8px -4px oklch(40% 0.08 160 / 0.22);
+  box-shadow: 0 2px 8px -4px color-mix(in oklab, var(--color-ink) 22%, transparent);
 
   .b {
     font-family: var(--font-num);
@@ -707,7 +708,7 @@ onPullDownRefresh(async () => {
   margin: var(--space-tight) 0 0;
   background: var(--color-accent);
   border-radius: 10px 10px 0 0;
-  box-shadow: 0 6px 14px oklch(30% 0.09 160 / 0.1);
+  box-shadow: 0 6px 14px color-mix(in oklab, var(--color-ink) 10%, transparent);
 }
 
 .hkk {
@@ -832,7 +833,7 @@ onPullDownRefresh(async () => {
   margin-top: 7px;
   font-size: var(--text-sm);
   font-weight: 700;
-  color: oklch(100% 0 0);
+  color: var(--color-paper);
   background: var(--color-alert);
   border-radius: var(--radius-pill);
 }
@@ -956,7 +957,7 @@ onPullDownRefresh(async () => {
   font-size: var(--text-xs);
   font-weight: 700;
   line-height: 21px;
-  color: oklch(100% 0 0);
+  color: var(--color-paper);
   text-align: center;
   background: var(--color-coupon-cta);
   border-radius: var(--radius-xs);
@@ -1185,7 +1186,7 @@ onPullDownRefresh(async () => {
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  background: oklch(18% 0.02 160 / 0.42);
+  background: color-mix(in oklab, var(--color-ink) 42%, transparent);
 }
 
 .sheet {
@@ -1199,7 +1200,7 @@ onPullDownRefresh(async () => {
   max-height: 86vh;
   background: var(--color-paper);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  box-shadow: 0 -12px 40px -18px oklch(30% 0.04 160 / 0.5);
+  box-shadow: 0 -12px 40px -18px color-mix(in oklab, var(--color-ink) 50%, transparent);
   transform: translateX(-50%);
 }
 
