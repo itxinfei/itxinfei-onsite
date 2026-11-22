@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'OrderDetail' })
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getAdminOrderDetail, getAdminOrderFullTrack } from '@/api/admin'

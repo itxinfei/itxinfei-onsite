@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'AlertIndex' })
 import { onMounted, ref } from 'vue'
 import { getAlertList } from '@/api/admin'
 import type { IAlertItemResp } from '@/api/admin'

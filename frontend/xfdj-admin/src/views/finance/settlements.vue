@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'FinanceSettlements' })
 import { onMounted, reactive, ref } from 'vue'
 import { getFinanceSettlements } from '@/api/admin'
 import type { IAdminSplitResp } from '@/api/admin'

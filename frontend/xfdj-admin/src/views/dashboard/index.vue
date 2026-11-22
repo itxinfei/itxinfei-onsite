@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'DashboardIndex' })
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getFinanceDashboard, getTicketStats } from '@/api/admin'

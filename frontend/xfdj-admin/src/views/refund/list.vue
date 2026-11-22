@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'RefundList' })
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getAdminRefundList, auditRefund } from '@/api/admin'

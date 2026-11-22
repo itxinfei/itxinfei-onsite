@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'SysDict' })
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getSysDictList, batchUpdateSysDict } from '@/api/admin'

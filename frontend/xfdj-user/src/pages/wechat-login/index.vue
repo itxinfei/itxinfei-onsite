@@ -116,7 +116,7 @@ function handlePhoneLogin() {
   height: 88px;
   border-radius: var(--radius-lg);
   background: var(--color-accent-gradient);
-  box-shadow: 0 12px 32px -10px oklch(55% 0.16 155 / 0.45);
+  box-shadow: var(--shadow-hero);
 }
 
 .welcome__logo .icon {

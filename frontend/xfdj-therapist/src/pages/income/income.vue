@@ -260,7 +260,7 @@ onReachBottom(() => {
       <view class="sheet__head">
         <text class="sheet__title">筛选</text>
         <view class="sheet__close" @click="closeFilter">
-          <text class="sheet__close-x">✕</text>
+          <wd-icon name="close" class="sheet__close-x" size="16" />
         </view>
       </view>
       <view class="sheet__body">
@@ -414,7 +414,8 @@ onReachBottom(() => {
   border-radius: 50%;
 }
 .sheet__close-x {
-  font-size: var(--text-sm);
+  display: grid;
+  place-items: center;
   color: var(--color-ink-2);
 }
 .sheet__body {

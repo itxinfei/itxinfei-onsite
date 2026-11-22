@@ -271,7 +271,7 @@ function callCustomer() {
           <text class="appoint">{{ formatMd(item.appointTime) }} {{ formatHm(item.appointTime) }}</text>
         </view>
         <view class="addr">
-          📍 {{ item.address || '地址待同步' }}
+          <wd-icon name="location" class="addr__icon" size="14" /> {{ item.address || '地址待同步' }}
         </view>
         <view class="order-no">
           订单号 {{ item.orderNo }}
@@ -466,10 +466,18 @@ function callCustomer() {
   color: var(--color-ink-2);
 }
 .addr {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
   margin-top: var(--space-tight);
   font-size: var(--text-xs);
   color: var(--color-muted);
   line-height: var(--leading-snug);
+}
+
+.addr__icon {
+  flex: none;
+  color: var(--color-muted);
 }
 .order-no {
   margin-top: var(--space-2xs);

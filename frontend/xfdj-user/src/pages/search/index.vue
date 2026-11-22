@@ -167,7 +167,7 @@ function handleResultItem(item: ITherapistListItem) {
               <view class="t-result__top">
                 <text class="t-result__name">{{ item.name }}</text>
                 <text v-if="levelLabel(item.level)" class="t-result__level">{{ levelLabel(item.level) }}</text>
-                <text class="t-result__rating">★ {{ Number(item.rating).toFixed(1) }}</text>
+                <text class="t-result__rating"><wd-icon name="star-fill" class="t-result__star" size="12" /> {{ Number(item.rating).toFixed(1) }}</text>
               </view>
               <view class="t-result__meta">
                 <text>{{ formatDistance(item.distance) }}</text>
@@ -262,10 +262,18 @@ function handleResultItem(item: ITherapistListItem) {
 }
 
 .t-result__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
   margin-left: auto;
   font-family: var(--font-num);
   font-size: var(--text-sm);
   font-weight: 700;
+  color: var(--color-alert-strong);
+}
+
+.t-result__star {
+  flex: none;
   color: var(--color-alert-strong);
 }
 

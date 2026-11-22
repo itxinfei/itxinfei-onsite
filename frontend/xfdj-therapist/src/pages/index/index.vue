@@ -220,7 +220,8 @@ function rejectDispatch() {
               {{ profile?.name || '技师' }}
             </view>
             <view class="meta">
-              ⭐ {{ ratingText }} · {{ levelLabel }} · 累计 {{ profile?.totalOrders ?? 0 }} 单
+              <wd-icon name="star-fill" class="meta__star" size="12" />
+              <text>{{ ratingText }}</text> · {{ levelLabel }} · 累计 {{ profile?.totalOrders ?? 0 }} 单
             </view>
           </view>
         </view>
@@ -407,9 +408,18 @@ function rejectDispatch() {
   line-height: var(--leading-tight);
 }
 .meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
   margin-top: var(--space-3xs);
   color: var(--color-accent-mid);
   font-size: var(--text-2xs);
+}
+
+.meta__star {
+  flex: none;
+  color: var(--color-accent-mid);
 }
 .status-pill {
   flex: none;

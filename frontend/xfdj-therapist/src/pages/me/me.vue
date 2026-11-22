@@ -222,7 +222,7 @@ function logout() {
             ID: {{ profile?.id || '—' }} · {{ statusLabel }}
           </view>
           <view class="profile-meta">
-            <text class="meta-item">⭐ {{ ratingText }}</text>
+            <text class="meta-item"><wd-icon name="star-fill" class="meta-item__icon" size="12" /> {{ ratingText }}</text>
             <text class="meta-item">累计 {{ profile?.totalOrders ?? 0 }} 单</text>
             <text class="meta-item">本月 {{ profile?.monthOrders ?? 0 }} 单</text>
           </view>
@@ -246,7 +246,12 @@ function logout() {
       </view>
       <view class="qual-row">
         <view v-for="q in qualifications" :key="q.label" class="qual-item">
-          <text class="qual-icon" :class="q.ok ? 'qual-icon--ok' : 'qual-icon--no'">{{ q.ok ? '✓' : '✕' }}</text>
+          <wd-icon
+            :name="q.ok ? 'check' : 'close'"
+            class="qual-icon"
+            :class="q.ok ? 'qual-icon--ok' : 'qual-icon--no'"
+            size="14"
+          />
           <text class="qual-label">{{ q.label }}</text>
         </view>
       </view>
@@ -416,7 +421,15 @@ function logout() {
   margin-top: var(--space-3xs);
 }
 .meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
   font-size: var(--text-2xs);
+  color: var(--color-accent-mid);
+}
+
+.meta-item__icon {
+  flex: none;
   color: var(--color-accent-mid);
 }
 .profile-actions {
@@ -530,8 +543,9 @@ function logout() {
   background: var(--color-paper-2);
 }
 .qual-icon {
-  font-size: var(--text-xs);
-  font-weight: 700;
+  display: block;
+  width: 16px;
+  height: 16px;
 }
 .qual-icon--ok {
   color: var(--color-accent-ink);

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+defineOptions({ name: 'AuditIndex' })
 import { onMounted, reactive, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import {
   getMerchantAuditQueue,
   auditMerchant,

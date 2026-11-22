@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'ComplaintList' })
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getComplaintList, handleComplaint } from '@/api/admin'

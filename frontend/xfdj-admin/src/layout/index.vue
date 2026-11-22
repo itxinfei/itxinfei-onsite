@@ -75,8 +75,22 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
     <el-container>
       <el-header class="layout__header">
         <div class="layout__header-left">
-          <el-button text @click="toggleCollapse">
-            {{ isCollapse ? '☰' : '☰' }}
+          <el-button text aria-label="折叠侧栏" @click="toggleCollapse">
+            <svg
+              class="layout__collapse-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="4" x2="20" y1="6" y2="6" />
+              <line x1="4" x2="20" y1="12" y2="12" />
+              <line x1="4" x2="20" y1="18" y2="18" />
+            </svg>
           </el-button>
           <el-breadcrumb separator="/">
             <el-breadcrumb-item :to="{ path: '/dashboard' }">
@@ -132,7 +146,7 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-size: 15px;
+  font-size: var(--text-control);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -169,13 +183,20 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
   background: #fff;
   border-bottom: 1px solid var(--el-border-color-light);
   height: 48px;
-  padding: 0 16px;
+  padding: 0 var(--space-md);
 }
 
 .layout__header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-sm);
+}
+
+/* 折叠按钮图标：内联 Lucide menu（无 emoji；图标包未引入，见 13 §15.2 依赖清单） */
+.layout__collapse-icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  display: block;
 }
 
 .layout__header-right {
@@ -193,6 +214,6 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
 
 .layout__main {
   background: var(--el-bg-color-page);
-  padding: 16px;
+  padding: var(--space-md);
 }
 </style>

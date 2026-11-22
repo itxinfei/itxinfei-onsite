@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'ActivityList' })
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getActivityList, createActivity, updateActivity, onlineActivity, offlineActivity } from '@/api/admin'

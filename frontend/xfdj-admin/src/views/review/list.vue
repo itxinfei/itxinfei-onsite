@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'ReviewList' })
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getReviewList, auditReview } from '@/api/admin'

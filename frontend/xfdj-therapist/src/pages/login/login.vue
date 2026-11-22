@@ -194,7 +194,9 @@ async function handleWxLogin() {
         :aria-checked="agreed"
         @tap="agreed = !agreed"
       >
-        <text class="agreement__box">{{ agreed ? '✓' : '' }}</text>
+        <view class="agreement__box">
+          <wd-icon v-if="agreed" name="check" size="12" />
+        </view>
         <text class="agreement__text">已阅读并同意《用户协议》与《隐私政策》</text>
       </view>
     </view>

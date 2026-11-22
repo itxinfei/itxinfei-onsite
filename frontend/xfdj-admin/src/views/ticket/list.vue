@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'TicketList' })
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getTicketList } from '@/api/admin'

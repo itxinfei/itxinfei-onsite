@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'OrderList' })
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAdminOrderList } from '@/api/admin'

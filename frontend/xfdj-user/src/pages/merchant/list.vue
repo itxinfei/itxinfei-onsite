@@ -88,7 +88,7 @@ const list = ref<IMerchant[]>([
     name: '刘诗佳',
     avatar: '/static/proto/avatars/tech-care.jpg',
     badge: '优',
-    tags: [{ label: '🌱 初见', cls: 'mtag--new' }],
+    tags: [{ label: '初见', cls: 'mtag--new' }],
     eta: '最早可约今 14:00',
     score: '5.0分',
     shop: '诗佳个体',

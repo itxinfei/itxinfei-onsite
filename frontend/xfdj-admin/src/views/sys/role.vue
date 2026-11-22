@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'SysRole' })
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getSysRoleList, assignRolePermissions, getAdminPermissions } from '@/api/admin'

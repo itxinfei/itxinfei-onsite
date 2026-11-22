@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'SysUser' })
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getSysUserList, createSysUser, getSysRoleList } from '@/api/admin'
