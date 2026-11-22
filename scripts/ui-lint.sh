@@ -41,7 +41,11 @@ rc=0
 # 5) 图标单一来源：use 引用 ⊂ 本页 sprite ⊂ 权威库 icons-sprite.inc，禁止手抄重复图形（第 185 批）
 "$PY" "$root/scripts/ui-check.py" icon || rc=1
 # 6) 原型组件模板：页面区块必须与 _partials 模板一致，marker 外不得手抄组件结构（第 148 批）
-if command -v node >/dev/null 2>&1; then
+# 步骤 3-6 为原型侧检查，依赖 docs/prototypes/（按 AGENTS §8 不发布，读者克隆后缺失）——
+# 缺失时跳过且不阻断，工程代码步骤 1-2 仍执行；参见 ui-check.py proto_dir_available()。
+if [ ! -d "$root/docs/prototypes" ]; then
+  echo "○ 未找到 docs/prototypes，跳过原型侧检查（步骤 3-6；工程代码步骤 1-2 仍执行）。"
+elif command -v node >/dev/null 2>&1; then
   node "$root/scripts/build-prototypes.mjs" --check || rc=1
 else
   echo "✗ 组件模板校验未执行：未探测到 node——闸门按未通过处理，禁止静默放行。" >&2

@@ -1,7 +1,9 @@
+import type { Router } from 'vue-router'
+
 import { getTabbarRedirectPath, tabbarStore } from '@/tabbar/store'
 
 export const permission = {
-  install(router) {
+  install(router: Router) {
     router.beforeEach((to, from, next) => {
       const path = to.path
       // H5 直接输入地址栏、浏览器前进后退也要拦住角色不足的 tabbar 页面

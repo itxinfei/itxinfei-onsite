@@ -30,6 +30,7 @@
       "@wot-ui/ui/global"
     ],
     "allowJs": true,
+    "strict": true,
     "noImplicitThis": true,
     "outDir": "dist",
     "sourceMap": true,

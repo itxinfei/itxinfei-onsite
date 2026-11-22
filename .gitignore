@@ -106,11 +106,12 @@ scripts/__pycache__/
 **/sf-summary.txt
 
 # --- 内部 CI / 开发辅助脚本（内网 CI 触发、本地工具，非读者内容，见 AGENTS §8.2 第 9 条）---
+# 白名单（读者可复现闸门，见 AGENTS §8.2 第 6/9 条）：
+#   hooks/pre-commit · check-secrets.sh · ui-lint.sh · ui-check.py · style-baseline.json
+#   · audit-prototype-layout.mjs · build-prototypes.mjs · tokenize-colors.py · tokenize-rpx.py
 scripts/ci.sh
 scripts/ci-actions.sh
 scripts/lib-dbguard.sh
-scripts/ui-check.py
-scripts/style-baseline.json
 scripts/doc-link.py
 scripts/add-copyright.mjs
 scripts/generate-postman.mjs

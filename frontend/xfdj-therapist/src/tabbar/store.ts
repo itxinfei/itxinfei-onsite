@@ -14,9 +14,12 @@ import { tabbarList as _tabbarList, selectedTabbarStrategy, TABBAR_STRATEGY_MAP 
 const TABBAR_PATH_STORAGE_KEY = 'app-tabbar-path'
 
 /** tabbarList 里面的 path 从 pages.config.ts 得到 */
-const baseTabbarList = reactive<CustomTabBarItem[]>(_tabbarList.map(item => ({
+// tabbarList 在自定义 tabbar 策略下即 customTabbarList（CustomTabBarItem）；本 store 只服务
+// 自定义 tabbar 渲染（tabbar/index.vue），故按 CustomTabBarItem 收敛，避免联合类型透传。
+const baseTabbarList = reactive<CustomTabBarItem[]>((_tabbarList as CustomTabBarItem[]).map(item => ({
   ...item,
-  pagePath: item.pagePath.startsWith('/') ? item.pagePath : `/${item.pagePath}`, // 统一成 '/' 开头的路径
+  // 统一成单个 '/' 开头（pagePath 可能是 pages.json 口径，也可能已带斜杠）
+  pagePath: `/${item.pagePath.replace(/^\//, '')}` as CustomTabBarItem['pagePath'],
 })))
 
 const userRoles = computed<UserRole[]>(() => {

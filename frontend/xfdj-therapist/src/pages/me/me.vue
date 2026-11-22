@@ -143,7 +143,7 @@ function loadNotifySettings() {
   }
 }
 
-function toggleNotify(item: { key: string, on: boolean }) {
+function toggleNotify(item: { key: string, label: string, on: boolean }) {
   item.on = !item.on
   uni.setStorageSync(
     'therapist_notify_settings',

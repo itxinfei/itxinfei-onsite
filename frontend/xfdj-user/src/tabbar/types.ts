@@ -12,7 +12,7 @@ export type TabbarPagePath = RemoveLeadingSlashFromUnion<_LocationUrl | SwitchTa
 /**
  * 原生 tabbar 的单个选项配置
  */
-export type NativeTabBarItem = TabBar['list'][number] & {
+export type NativeTabBarItem = NonNullable<TabBar['list']>[number] & {
   pagePath: TabbarPagePath
 }
 
@@ -22,7 +22,12 @@ export type CustomTabBarItemBadge = number | 'dot'
 /** 自定义 tabbar 的单个选项配置 */
 export interface CustomTabBarItem {
   text: string
-  pagePath: TabbarPagePath
+  /**
+   * tabbar 页路径，两种形态都收：
+   * - 配置态（config.ts）写 pages.json 口径（无 '/' 前缀）
+   * - 运行时（store.ts）归一为 '/' 开头后与路由比对
+   */
+  pagePath: TabbarPagePath | `/${TabbarPagePath}`
   /** 图标类型，不建议用 image 模式，因为需要配置 2 张图，更麻烦 */
   iconType: 'uiLib' | 'unocss' | 'iconfont' | 'image'
   /**
