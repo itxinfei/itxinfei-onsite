@@ -7,7 +7,8 @@
 #   5) 图标单一来源 / 组件模板校验
 # 与 pre-commit 的机密扫描互补；规则与口径见 .impeccable.md「UI 事实源与冻结规则」。
 #
-# 退出码：0 通过；1 命中违规。由 pre-commit 捕获输出统一阻断。
+# 退出码：0 通过；1 命中违规或环境缺失（Python / node 不可用即视为环境不满足，不静默放行）。
+# 由 pre-commit 捕获输出统一阻断。
 set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -23,7 +24,10 @@ detect_py() {
   done
   return 1
 }
-PY="$(detect_py)" || { echo "无可用 Python，跳过 UI 断言"; exit 0; }
+if ! PY="$(detect_py)"; then
+  echo "✗ UI 断言未执行：未探测到可用 Python（需 3.12+，见 .impeccable.md 前置要求）——闸门按未通过处理，禁止静默放行。" >&2
+  exit 1
+fi
 
 rc=0
 # 1) 工程代码：暂存新增行
@@ -40,6 +44,7 @@ rc=0
 if command -v node >/dev/null 2>&1; then
   node "$root/scripts/build-prototypes.mjs" --check || rc=1
 else
-  echo "无 node，跳过组件模板校验"
+  echo "✗ 组件模板校验未执行：未探测到 node——闸门按未通过处理，禁止静默放行。" >&2
+  rc=1
 fi
 exit $rc
