@@ -72,6 +72,11 @@ onMounted(() => {
       <h1>角色权限</h1>
       <p>7 角色 × 48 功能点权限矩阵 · 前后端双校验</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never">

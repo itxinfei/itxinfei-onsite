@@ -36,6 +36,11 @@ onMounted(loadData)
       <h1>分账记录</h1>
       <p>订单分账明细 · 平台抽佣与商户分账</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never" class="filter-bar">

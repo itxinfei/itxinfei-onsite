@@ -95,6 +95,11 @@ onMounted(() => {
       <h1>运营账号</h1>
       <p>后台账号创建 · 状态与角色分配</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never" class="filter-bar">

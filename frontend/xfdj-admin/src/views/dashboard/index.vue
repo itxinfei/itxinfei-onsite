@@ -44,6 +44,11 @@ onMounted(loadData)
       <h1>经营看板</h1>
       <p>平台经营总览 · GMV / 订单 / 退款 / 工单核心指标</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div v-loading="loading" class="dashboard">
     <!-- KPI 卡片 -->

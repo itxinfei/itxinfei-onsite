@@ -66,6 +66,11 @@ onMounted(loadData)
       <h1>订单监控</h1>
       <p>全平台订单查询 · 状态流转与履约跟踪</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <!-- 筛选区 -->

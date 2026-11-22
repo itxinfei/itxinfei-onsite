@@ -109,6 +109,11 @@ onMounted(loadMerchants)
       <h1>商户审核</h1>
       <p>商户入驻审核队列 · 资质校验与审批</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never">

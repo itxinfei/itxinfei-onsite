@@ -61,6 +61,11 @@ onMounted(loadData)
       <h1>评价管理</h1>
       <p>用户评价审核 · 可见性控制</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never" class="filter-bar">

@@ -91,6 +91,11 @@ onMounted(loadData)
       <h1>用户管理</h1>
       <p>C 端用户账号 · 状态与订单查询</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never" class="filter-bar">

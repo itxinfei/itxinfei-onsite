@@ -55,6 +55,11 @@ onMounted(loadData)
       <h1>工单列表</h1>
       <p>客服工单统一队列 · 状态跟踪</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never" class="filter-bar">

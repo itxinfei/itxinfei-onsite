@@ -72,6 +72,11 @@ onMounted(loadData)
       <h1>审计日志</h1>
       <p>后台操作留痕 · 按时间检索</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never" class="filter-bar">

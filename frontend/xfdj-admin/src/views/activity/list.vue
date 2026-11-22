@@ -143,6 +143,11 @@ onMounted(loadData)
       <h1>营销活动</h1>
       <p>活动创建与上下架 · 状态管理</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never" class="filter-bar">

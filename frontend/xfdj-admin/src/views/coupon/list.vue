@@ -150,6 +150,11 @@ onMounted(loadData)
       <h1>优惠券模板</h1>
       <p>满减 / 折扣 / 立减 / 免单四类券模板</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <CrudPage

@@ -86,6 +86,11 @@ onMounted(loadData)
       <h1>字典管理</h1>
       <p>系统字典项维护 · 按类型分组</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never">

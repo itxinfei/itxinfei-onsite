@@ -78,6 +78,11 @@ onMounted(loadData)
       <h1>投诉处理</h1>
       <p>投诉受理 · 处理结果回填</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never" class="filter-bar">

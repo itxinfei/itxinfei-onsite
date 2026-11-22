@@ -26,6 +26,11 @@ onMounted(loadData)
       <h1>平台收入</h1>
       <p>按日聚合 · 平台收入与商户分账报表</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never">
