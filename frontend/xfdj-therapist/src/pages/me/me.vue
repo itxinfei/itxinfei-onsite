@@ -4,7 +4,7 @@
  * 数据：08 §3.8 GET /profile + GET /services + 08 §3.2 GET /onboarding/status
  *
  * M1 边界：消息通知中心、修改密码、虚拟号保护均无 M1 契约（38 §6 为 M2 规划），
- * 统一置灰提示「M1 未开放」，不发明接口。
+ * 统一置灰提示「暂未开放」，不发明接口。
  */
 import type { IOnboardingStatus, ITherapistProfile, ITherapistService } from '@/api/therapist/types'
 import { computed, ref } from 'vue'
@@ -113,7 +113,7 @@ onShow(() => {
 })
 
 function notOpen(name: string) {
-  uni.showToast({ icon: 'none', title: `${name} M1 未开放` })
+  uni.showToast({ icon: 'none', title: `${name} 暂未开放` })
 }
 
 /** ④ 消息通知中心（38 §6 ④）：6 项开关本地持久化，无 08 契约（M1 本地态） */

@@ -175,11 +175,11 @@ function goIncome() {
 
 /** M1：一键呼救无技师侧 08 契约（45 §8 O-96④），保持置灰提示 */
 function onSos() {
-  uni.showToast({ icon: 'none', title: '一键呼救 M1 未开放' })
+  uni.showToast({ icon: 'none', title: '一键呼救暂未开放' })
 }
 
 function callCustomer() {
-  uni.showToast({ icon: 'none', title: '虚拟号通话 M1 未开放' })
+  uni.showToast({ icon: 'none', title: '虚拟号通话暂未开放' })
 }
 
 /** 38 §7.2 派单推送弹层（评审演示：点「模拟派单推送」触发，默认隐藏） */
@@ -192,11 +192,11 @@ function closeDispatchPop() {
 }
 function acceptDispatch() {
   dispatchPopVisible.value = false
-  uni.showToast({ icon: 'none', title: '接单成功！请在出发截止时间前出发（25 §2.1：status 2 自环确认）' })
+  uni.showToast({ icon: 'none', title: '接单成功！请在出发截止时间前出发' })
 }
 function rejectDispatch() {
   dispatchPopVisible.value = false
-  uni.showToast({ icon: 'none', title: '已拒单：2→1 回待接单池，通知商户重新指派' })
+  uni.showToast({ icon: 'none', title: '已拒单，订单将回待接单池并通知商户重新指派' })
 }
 </script>
 
@@ -313,7 +313,7 @@ function rejectDispatch() {
           </view>
         </view>
         <view v-else class="empty-line">
-          暂无待处理消息（M1 消息中心未开放）
+          暂无待处理消息
         </view>
       </view>
 
@@ -351,7 +351,7 @@ function rejectDispatch() {
             立即接单
           </view>
         </view>
-        <text class="dispatch-pop__rule">接单/拒绝均由技师主动触发（无应答窗）；仅订单 status=1 满 10min 未被接单才整单取消（25 §2.1 · 参数 order.dispatch_timeout_minutes 可调）。拒单 2→1 回池，通知商户重新指派。</text>
+        <text class="dispatch-pop__rule">接单/拒绝均由技师主动触发；订单超过 10 分钟未被接单将自动取消，拒单后订单回池并通知商户重新指派。</text>
       </view>
     </view>
   </view>

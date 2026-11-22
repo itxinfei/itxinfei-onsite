@@ -239,7 +239,7 @@ function onUserConfirmEnd(item: IDispatchOrder) {
 }
 
 function callCustomer() {
-  uni.showToast({ icon: 'none', title: '虚拟号通话 M1 未开放' })
+  uni.showToast({ icon: 'none', title: '虚拟号通话暂未开放' })
 }
 </script>
 

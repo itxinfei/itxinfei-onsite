@@ -46,7 +46,7 @@ function handleAvatarTap() {
 
 function handleService() {
   // M1 客服入口置灰（35 #23 / 05 §7）
-  toast('在线客服 M1 置灰，后续版本接入')
+  toast('在线客服暂未开放，后续版本接入')
 }
 
 function handleSettings() {
