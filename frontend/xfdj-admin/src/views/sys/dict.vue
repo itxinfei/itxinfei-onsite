@@ -81,6 +81,12 @@ onMounted(loadData)
 </script>
 
 <template>
+  <div class="page-head">
+    <div>
+      <h1>字典管理</h1>
+      <p>系统字典项维护 · 按类型分组</p>
+    </div>
+  </div>
   <div>
     <el-card shadow="never">
       <template #header>

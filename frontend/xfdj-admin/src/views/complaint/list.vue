@@ -73,6 +73,12 @@ onMounted(loadData)
 </script>
 
 <template>
+  <div class="page-head">
+    <div>
+      <h1>投诉处理</h1>
+      <p>投诉受理 · 处理结果回填</p>
+    </div>
+  </div>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">

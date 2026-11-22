@@ -41,6 +41,12 @@ onMounted(loadData)
 </script>
 
 <template>
+  <div class="page-head">
+    <div>
+      <h1>支付流水</h1>
+      <p>支付流水查询 · 成功 / 失败与退款明细</p>
+    </div>
+  </div>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">

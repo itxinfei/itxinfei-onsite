@@ -56,6 +56,12 @@ onMounted(loadData)
 </script>
 
 <template>
+  <div class="page-head">
+    <div>
+      <h1>评价管理</h1>
+      <p>用户评价审核 · 可见性控制</p>
+    </div>
+  </div>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">

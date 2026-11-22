@@ -138,6 +138,12 @@ onMounted(loadData)
 </script>
 
 <template>
+  <div class="page-head">
+    <div>
+      <h1>营销活动</h1>
+      <p>活动创建与上下架 · 状态管理</p>
+    </div>
+  </div>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">

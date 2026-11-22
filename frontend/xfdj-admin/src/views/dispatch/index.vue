@@ -39,6 +39,12 @@ async function handleSubmit() {
 </script>
 
 <template>
+  <div class="page-head">
+    <div>
+      <h1>强制派单</h1>
+      <p>绕过商户归属直接指派技师（订单状态 1→2）· 谨慎操作</p>
+    </div>
+  </div>
   <div>
     <el-card shadow="never">
       <template #header>

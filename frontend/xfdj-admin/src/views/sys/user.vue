@@ -90,6 +90,12 @@ onMounted(() => {
 </script>
 
 <template>
+  <div class="page-head">
+    <div>
+      <h1>运营账号</h1>
+      <p>后台账号创建 · 状态与角色分配</p>
+    </div>
+  </div>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">

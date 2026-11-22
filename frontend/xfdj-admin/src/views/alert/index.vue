@@ -28,6 +28,12 @@ onMounted(loadData)
 </script>
 
 <template>
+  <div class="page-head">
+    <div>
+      <h1>预警中心</h1>
+      <p>技师离线 / 城市差评率 / 商户退款率实时告警</p>
+    </div>
+  </div>
   <div>
     <el-card shadow="never">
       <template #header>

@@ -13,3 +13,32 @@ body,
   margin: 0;
   padding: 0;
 }
+
+/* 页头（PC 版，与原型 o-* 页头同构；40 号运营后台布局 / 39 PC 骨架对齐）
+   结构单一来源：原型 page-head（h1 + 副标题 + actions）；令牌同源 tokens.css */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-md);
+  margin-top: var(--space-xs);
+  margin-bottom: var(--space-sm);
+}
+
+.page-head h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+}
+
+.page-head p {
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.page-head .actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}

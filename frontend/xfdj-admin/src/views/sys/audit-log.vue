@@ -67,6 +67,12 @@ onMounted(loadData)
 </script>
 
 <template>
+  <div class="page-head">
+    <div>
+      <h1>审计日志</h1>
+      <p>后台操作留痕 · 按时间检索</p>
+    </div>
+  </div>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="handleSearch">

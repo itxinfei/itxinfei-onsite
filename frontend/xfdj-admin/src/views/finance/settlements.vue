@@ -30,6 +30,12 @@ onMounted(loadData)
 </script>
 
 <template>
+  <div class="page-head">
+    <div>
+      <h1>结算单</h1>
+      <p>分账成功视图 · 按单结算明细</p>
+    </div>
+  </div>
   <div>
     <el-card shadow="never">
       <template #header>

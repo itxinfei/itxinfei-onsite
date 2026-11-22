@@ -145,6 +145,12 @@ onMounted(loadData)
 </script>
 
 <template>
+  <div class="page-head">
+    <div>
+      <h1>优惠券模板</h1>
+      <p>满减 / 折扣 / 立减 / 免单四类券模板</p>
+    </div>
+  </div>
   <div>
     <CrudPage
       :page="query.page"
