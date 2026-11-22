@@ -119,9 +119,9 @@ function handleComplaint() {
       <!-- 订单与技师信息卡 -->
       <section class="info-card">
         <view class="info-card__top">
-          <text class="info-card__cover">
+          <view class="info-card__cover">
             <image class="info-card__img" src="/static/proto/deals/deal-tuina.jpg" mode="aspectFill" />
-          </text>
+          </view>
           <!-- 注：原型此容器为无类名 <div>，作 flex 项按 max-content 收缩（宽 133.4），
                不补 flex:1；.info-card__tech 用 <view> 而非 <text>，否则 uni-text 内层
                <span> 会把 flex 子项包成一块，gap 失效（实测差 4px）。 -->
@@ -234,9 +234,9 @@ function handleComplaint() {
 
       <!-- 阶段三：验收完成（状态 7） -->
       <section v-show="stage === 2" id="stageDone" class="stage stage--done">
-        <text class="tick" aria-hidden="true">
+        <view class="tick" aria-hidden="true">
           <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />
-        </text>
+        </view>
         <text class="stage-done__text">验收已通过，订单已完成</text>
         <text class="muted">用户确认 · 已完成</text>
       </section>
@@ -246,27 +246,27 @@ function handleComplaint() {
         <text class="timeline-card__title">验收状态时间轴</text>
         <view class="step-track">
           <view class="step-track__item is-done">
-            <text class="step-track__dot" aria-hidden="true">
+            <view class="step-track__dot" aria-hidden="true">
               <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />
-            </text>
+            </view>
             <view class="step-track__body">
               <text class="step-track__title">完成服务</text>
               <text class="step-track__time">16:10 · 技师提交服务完成</text>
             </view>
           </view>
           <view :class="tlStartClass">
-            <text class="step-track__dot" aria-hidden="true">
+            <view class="step-track__dot" aria-hidden="true">
               <image class="icon" src="/static/proto/icons/i-dot.svg" mode="aspectFit" />
-            </text>
+            </view>
             <view class="step-track__body">
               <text class="step-track__title">发起验收</text>
               <text class="step-track__time">{{ tlStartTime }}</text>
             </view>
           </view>
           <view :class="tlEndClass">
-            <text class="step-track__dot" aria-hidden="true">
+            <view class="step-track__dot" aria-hidden="true">
               <image class="icon" src="/static/proto/icons/i-dot.svg" mode="aspectFit" />
-            </text>
+            </view>
             <view class="step-track__body">
               <text class="step-track__title">确认通过</text>
               <text class="step-track__time">{{ tlEndTime }}</text>

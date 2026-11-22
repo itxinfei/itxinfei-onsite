@@ -435,9 +435,9 @@ onLoad((options) => {
           <text class="coupon-row__desc">暂无可用优惠券，将自动选择最优优惠</text>
         </view>
         <text class="coupon-row__amount">-¥0</text>
-        <text class="coupon-row__arrow">
+        <view class="coupon-row__arrow">
           <image class="icon" src="/static/proto/icons/i-chevron-right-rule.svg" mode="aspectFit" />
-        </text>
+        </view>
       </view>
     </section>
 

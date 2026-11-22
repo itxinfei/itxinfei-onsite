@@ -109,9 +109,9 @@ function goOrder() {
 
     <!-- 结果区 -->
     <view class="result" role="status">
-      <text class="result__icon" aria-hidden="true">
+      <view class="result__icon" aria-hidden="true">
         <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />
-      </text>
+      </view>
       <text class="result__title">{{ resultTitle }}</text>
       <text class="result__desc">订单已提交，技师将在 30 分钟内接单；接单结果以消息通知为准。</text>
     </view>

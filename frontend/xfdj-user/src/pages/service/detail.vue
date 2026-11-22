@@ -148,43 +148,43 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
     <!-- 三入口行：选技师 / 选时间 / 选地址 -->
     <view class="entry-list">
       <view class="entry-row" @tap="handleEntry('therapist')">
-        <text class="entry-row__icon">
+        <view class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/i-16.svg" mode="aspectFit" />
-        </text>
+        </view>
         <view class="entry-row__body">
           <text class="entry-row__title">选择技师（可选）</text>
           <text class="entry-row__desc">可指定技师，不选则由平台就近派单</text>
         </view>
         <text class="entry-row__value entry-row__value--empty">未选择</text>
-        <text class="entry-row__arrow">
+        <view class="entry-row__arrow">
           <image class="icon" src="/static/proto/icons/i-chevron-right-rule.svg" mode="aspectFit" />
-        </text>
+        </view>
       </view>
       <view class="entry-row" @tap="handleEntry('time')">
-        <text class="entry-row__icon">
+        <view class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/msg-cat-order-accent.svg" mode="aspectFit" />
-        </text>
+        </view>
         <view class="entry-row__body">
           <text class="entry-row__title">选择时间</text>
           <text class="entry-row__desc">选择上门服务日期与时段</text>
         </view>
         <text class="entry-row__value entry-row__value--empty">未选择</text>
-        <text class="entry-row__arrow">
+        <view class="entry-row__arrow">
           <image class="icon" src="/static/proto/icons/i-chevron-right-rule.svg" mode="aspectFit" />
-        </text>
+        </view>
       </view>
       <view class="entry-row" @tap="handleEntry('address')">
-        <text class="entry-row__icon">
+        <view class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
-        </text>
+        </view>
         <view class="entry-row__body">
           <text class="entry-row__title">选择服务地址</text>
           <text class="entry-row__desc">从地址簿选择上门地址</text>
         </view>
         <text class="entry-row__value entry-row__value--empty">未选择</text>
-        <text class="entry-row__arrow">
+        <view class="entry-row__arrow">
           <image class="icon" src="/static/proto/icons/i-chevron-right-rule.svg" mode="aspectFit" />
-        </text>
+        </view>
       </view>
     </view>
 
