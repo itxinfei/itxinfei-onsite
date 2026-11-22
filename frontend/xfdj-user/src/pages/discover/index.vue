@@ -148,14 +148,14 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
               <text class="card__author">{{ f.author }}</text>
               <text v-if="f.tag" class="card__tag">{{ f.tag }}</text>
             </template>
-            <text v-else-if="f.cat" class="card__cat">
+            <view v-else-if="f.cat" class="card__cat">
               <image class="icon" src="/static/proto/icons/i-sparkle-accent.svg" mode="aspectFit" />
-              {{ f.cat }}
-            </text>
-            <text class="card__views">
+              <text>{{ f.cat }}</text>
+            </view>
+            <view class="card__views">
               <image class="icon" src="/static/proto/icons/i-eye-muted.svg" mode="aspectFit" />
-              {{ f.views }}
-            </text>
+              <text>{{ f.views }}</text>
+            </view>
           </view>
         </view>
       </view>
