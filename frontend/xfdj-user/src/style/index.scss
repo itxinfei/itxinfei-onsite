@@ -49,6 +49,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* 原型为静态页，无滚动条；H5 默认滚动条会多出右侧竖条，全站隐藏（对齐原型） */
+html,
+body {
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 /* 排版基线：标题类 .h1 / .h2 / .h3（口径 docs/prototypes/app.css 第 7 行
  * h1, h2, h3, h4 { font-family: --font-display; line-height: --leading-tight }）。
  * 必须显式 height:auto：工程启用 UnoCSS，原子类 .h1/.h2/.h3 会生成

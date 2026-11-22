@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { IMockPayResp } from '@/api/types/order'
 import { onLoad } from '@dcloudio/uni-app'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { getPayStatus, mockPayCallback, payOrder } from '@/api/order'
 import { useTokenStore } from '@/stores/token'
 
@@ -53,7 +53,9 @@ function yuan2(cents: string | number | null | undefined): string {
   return (n / 100).toFixed(2)
 }
 
-const amountText = () => `¥${yuan2(payAmount.value)}`
+/** 应付金额：优先取 URL 传入的分值，缺失时用费用明细合计，避免顶部 0.00 与明细矛盾 */
+const amountYuan = computed(() => (payAmount.value ? yuan2(payAmount.value) : feeTotal.value))
+const amountText = () => `¥${amountYuan.value}`
 const submitText = () => `确认支付 ${amountText()}`
 
 /** 费用数值 → 带符号金额文本（原型口径：负号在 ¥ 之前，如 -¥0.00） */
@@ -131,7 +133,7 @@ function goBack() {
 // ============ 生命周期 ============
 onLoad((options) => {
   if (!options?.orderNo) {
-    uni.showToast({ title: '参数错误', icon: 'none' })
+    uni.showToast({ title: '页面参数缺失，请返回重试', icon: 'none' })
     setTimeout(() => uni.navigateBack(), 1000)
     return
   }

@@ -23,8 +23,12 @@ function say(msg: string) {
   toastRef.value?.show(msg)
 }
 
-/* 弹层常驻 DOM、加载即显示；关闭/改约白天隐藏（遮罩不响应点击，强制二选一） */
-const modalVisible = ref(true)
+/* 弹层默认隐藏（对齐原型：本页为弹窗触发页，点击入口才弹出）；关闭/改约白天隐藏 */
+const modalVisible = ref(false)
+
+function openModal() {
+  modalVisible.value = true
+}
 
 function closeModal() {
   modalVisible.value = false
@@ -109,6 +113,14 @@ const slots = [
       </view>
     </view>
 
+    <!-- 弹窗触发入口（对齐原型：本页为触发页，点击后弹出夜间服务提示） -->
+    <view class="night-trigger">
+      <text class="night-trigger__hint">本页为弹窗触发页 · 预约时段落入 22:00-09:00 时弹出夜间服务提示</text>
+      <view class="btn btn--primary night-trigger__btn" @tap="openModal">
+        <text>查看夜间服务提示</text>
+      </view>
+    </view>
+
     <app-toast ref="toastRef" />
   </view>
 
@@ -146,7 +158,7 @@ const slots = [
         </view>
       </view>
 
-      <text class="modal__text">夜间服务需额外加收<text class="modal__em">夜间服务费</text>，按平台夜间规则（商家 night_config 的 surcharge_ratio 动态计算）收取，用于夜间安全运营与报警响应。</text>
+      <text class="modal__text">夜间服务需额外加收<text class="modal__em">夜间服务费</text>，按平台夜间规则收取，用于夜间安全运营与报警响应。</text>
 
       <text class="modal__fee">夜间加收：<text class="modal__fee-em">按平台夜间规则加收</text>，金额以下单试算为准</text>
 
@@ -273,6 +285,21 @@ const slots = [
   font-size: var(--text-md);
   font-weight: 700;
   color: var(--color-alert);
+}
+
+/* ============ 弹窗触发入口（原型 .night-trigger） ============ */
+.night-trigger {
+  padding: var(--space-md) var(--page-gutter) var(--space-xl);
+}
+
+.night-trigger__hint {
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.night-trigger__btn {
+  width: 100%;
 }
 
 /* ============ 模态遮罩 + 弹窗 ============ */

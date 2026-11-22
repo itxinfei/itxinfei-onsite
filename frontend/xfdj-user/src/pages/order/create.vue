@@ -281,7 +281,7 @@ function weekdayLabel(d: Date): string {
 // ============ 生命周期 ============
 onLoad((options) => {
   if (!options?.therapistId) {
-    uni.showToast({ title: '参数错误', icon: 'none' })
+    uni.showToast({ title: '请先选择技师再下单', icon: 'none' })
     setTimeout(() => uni.navigateBack(), 1000)
     return
   }

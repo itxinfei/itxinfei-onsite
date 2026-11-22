@@ -126,7 +126,7 @@ function handleSubmit() {
       </view>
       <view class="refund-note">
         <image class="icon" src="/static/proto/icons/i-complaint-ink2.svg" mode="aspectFit" />
-        退款比例按 07 refund_rule 表 TIER_1-4（距服务时长分档，运营后台可热更新），出行费同比例退；试算金额均为示例数据。
+        退款比例按距服务时长分档，运营后台可热更新；出行费同比例退，试算金额均为示例数据。
       </view>
     </section>
 
