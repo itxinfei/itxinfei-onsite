@@ -359,6 +359,20 @@ onMounted(() => {
 
 <template>
   <div>
+    <!-- 页头（39 §3.1：标题 + 操作说明 + 导出） -->
+    <div class="page-head">
+      <div>
+        <h1>订单管理</h1>
+        <p>接单派单 · 改派催单 · 退款审批，全链路在此操作</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn--sm" type="button" disabled title="报表导出在后续版本接入">
+          <AppIcon name="i-download" :size="14" />
+          导出
+        </button>
+      </div>
+    </div>
+
     <!-- ① 筛选栏（39 §3.2 折叠区） -->
     <el-card shadow="never" class="filter-bar">
       <el-form :inline="true" class="filter-form">

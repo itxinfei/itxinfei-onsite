@@ -14,6 +14,7 @@ import type {
   IMerchantSettlementResp,
 } from '@/api/merchant'
 import { enumLabel, fenToYuan, formatTime, SETTLE_STATUS_MAP } from '@/utils/format'
+import AppIcon from '@/components/AppIcon.vue'
 
 const loading = ref(false)
 const loadError = ref(false)
@@ -73,6 +74,20 @@ onMounted(loadData)
 
 <template>
   <div v-loading="loading">
+    <!-- 页头（39 §6.1：标题 + 结算说明 + 导出） -->
+    <div class="page-head">
+      <div>
+        <h1>财务报表</h1>
+        <p>结算概览 · 阶梯抽佣 · 收支流水 · T+1 自动结算</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn--sm" type="button" disabled title="报表导出在后续版本接入">
+          <AppIcon name="i-download" :size="14" />
+          导出
+        </button>
+      </div>
+    </div>
+
     <!-- 53 M-P1-11：接口全失败错误态 + 重试 -->
     <div v-if="loadError" class="load-error" role="alert">
       <p>财务数据加载失败，请检查网络后重试。</p>

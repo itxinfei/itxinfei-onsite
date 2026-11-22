@@ -12,6 +12,7 @@ import {
   hireTherapist,
 } from '@/api/merchant'
 import type { IMerchantTherapistResp } from '@/api/merchant'
+import AppIcon from '@/components/AppIcon.vue'
 import { enumLabel, formatTime, ONLINE_STATUS_MAP, THERAPIST_LEVEL_MAP, THERAPIST_STATUS_MAP } from '@/utils/format'
 
 const loading = ref(false)
@@ -41,6 +42,10 @@ const filteredList = computed(() => {
       return list.value
   }
 })
+
+// 页头统计（39 §4：共 N 位技师 · 在线 X 人 · 待审核 Y 人）
+const onlineCount = computed(() => list.value.filter(t => t.onlineStatus === 1 || t.onlineStatus === 2).length)
+const pendingCount = computed(() => list.value.filter(t => t.status === 0).length)
 
 async function loadList() {
   loading.value = true
@@ -173,6 +178,24 @@ onMounted(loadList)
 
 <template>
   <div>
+    <!-- 页头（39 §4：标题 + 技师统计 + 导出/新增） -->
+    <div class="page-head">
+      <div>
+        <h1>技师管理</h1>
+        <p>共 {{ list.length }} 位技师 · 在线 {{ onlineCount }} 人 · 待审核 {{ pendingCount }} 人</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn--sm" type="button" disabled title="报表导出在后续版本接入">
+          <AppIcon name="i-download" :size="14" />
+          导出
+        </button>
+        <button class="btn btn--primary btn--sm" type="button" @click="openHire">
+          <AppIcon name="i-28" :size="14" />
+          新增技师
+        </button>
+      </div>
+    </div>
+
     <el-row :gutter="16">
       <!-- 左：筛选 + 列表 -->
       <el-col :span="14">

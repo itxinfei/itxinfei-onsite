@@ -72,13 +72,13 @@ const pendingAudit = computed(() => therapists.value.filter(t => t.status === 0)
 const onlineTechs = computed(() => therapists.value.filter(t => t.onlineStatus !== 0).length)
 
 const kpis = computed(() => [
-  { k: '今日营收', v: `¥${fenToYuan(summary.value?.todayIncome || '0')}`, d: '含出行费', tone: '' },
-  { k: '今日订单', v: String(summary.value?.todayOrders ?? 0), d: '全部状态', tone: '' },
-  { k: '今日技师', v: String(onDutyTechs.value), d: '当前在排班', tone: '' },
+  { k: '今日营收', v: `¥${fenToYuan(summary.value?.todayIncome || '0')}`, d: '含出行费', tone: '', unit: '' },
+  { k: '今日订单', v: String(summary.value?.todayOrders ?? 0), d: '全部状态', tone: '', unit: '单' },
+  { k: '今日技师', v: String(onDutyTechs.value), d: '当前在排班', tone: '', unit: '人' },
   // 今日客诉无 08 契约（O-103），先置「—」不造假数据
-  { k: '今日客诉', v: '—', d: '暂未接入', tone: 'warn' },
-  { k: '待审核', v: String(pendingAudit.value), d: pendingAudit.value > 0 ? '技师实名认证待处理' : '无待办', tone: pendingAudit.value > 0 ? 'alert' : '' },
-  { k: '实时在线', v: `${onlineTechs.value} / ${therapists.value.length}`, d: '30 秒刷新', tone: 'ok' },
+  { k: '今日客诉', v: '—', d: '暂未接入', tone: 'warn', unit: '' },
+  { k: '待审核', v: String(pendingAudit.value), d: pendingAudit.value > 0 ? '技师实名认证待处理' : '无待办', tone: pendingAudit.value > 0 ? 'alert' : '', unit: '人' },
+  { k: '实时在线', v: `${onlineTechs.value} / ${therapists.value.length}`, d: '30 秒刷新', tone: 'ok', unit: '' },
 ])
 
 // ── 订单流转带（39 §2.5：待接单 → 待派单 → 服务中 → 待结算；25 号态映射）─────
@@ -94,10 +94,10 @@ const flowStages = computed(() => {
     }
   }
   return [
-    { k: '待接单', ...seg([1]), to: '/order/list', alert: true },
-    { k: '待派单', ...seg([2, 3, 4]), to: '/order/list', alert: false },
-    { k: '服务中', ...seg([5]), to: '/order/list', alert: false },
-    { k: '待结算', ...seg([8]), to: '/finance', alert: false },
+    { k: '待接单', ...seg([1]), to: '/dispatch/pending', link: '立即派单', alert: true },
+    { k: '待派单', ...seg([2, 3, 4]), to: '/order/list', link: '手动派单', alert: false },
+    { k: '服务中', ...seg([5]), to: '/order/list', link: '查看进度', alert: false },
+    { k: '待结算', ...seg([8]), to: '/finance', link: '对账明细', alert: false },
   ]
 })
 
@@ -148,11 +148,36 @@ const CHART_W = 520
 const CHART_H = 180
 const PAD = { l: 36, r: 20, t: 20, b: 30 }
 
+/** X 轴周几标签（原型：一 … 日） */
+const WEEK_LABELS = ['日', '一', '二', '三', '四', '五', '六']
+function weekLabel(date: string) {
+  const d = new Date(date)
+  return Number.isNaN(d.getTime()) ? date.slice(5) : WEEK_LABELS[d.getDay()]
+}
+
+/** Y 轴刻度（原型：3k / 2k / 1k / 0） */
+function tickLabel(v: number) {
+  if (v >= 1000) {
+    const k = v / 1000
+    return `${Number.isInteger(k) ? k : k.toFixed(1)}k`
+  }
+  return String(Math.round(v))
+}
+
+function chartTicks(max: number) {
+  const innerH = CHART_H - PAD.t - PAD.b
+  return [max, max * 2 / 3, max / 3, 0].map(v => ({
+    v,
+    y: PAD.t + innerH - (v / max) * innerH,
+    label: tickLabel(v),
+  }))
+}
+
 const lineChart = computed(() => {
   const values = trend.value.map(t => Number(t.income) / 100)
   const n = values.length
   if (n === 0)
-    return { points: [] as Array<{ x: number, y: number }>, labels: [] as string[], line: '', area: '' }
+    return { points: [] as Array<{ x: number, y: number }>, labels: [] as string[], line: '', area: '', ticks: [] as Array<{ v: number, y: number, label: string }> }
   const innerW = CHART_W - PAD.l - PAD.r
   const innerH = CHART_H - PAD.t - PAD.b
   const max = Math.max(...values, 1)
@@ -165,14 +190,14 @@ const lineChart = computed(() => {
   const firstPt = pts[0]!
   const lastPt = pts[pts.length - 1]!
   const area = `${line} L${lastPt.x} ${base} L${firstPt.x} ${base} Z`
-  return { points: pts, labels: trend.value.map(t => t.date.slice(5)), line, area }
+  return { points: pts, labels: trend.value.map(t => weekLabel(t.date)), line, area, ticks: chartTicks(max) }
 })
 
 const barChart = computed(() => {
   const values = trend.value.map(t => t.orders)
   const n = values.length
   if (n === 0)
-    return { bars: [] as Array<{ x: number, y: number, w: number, h: number }>, labels: [] as string[] }
+    return { bars: [] as Array<{ x: number, y: number, w: number, h: number }>, labels: [] as string[], ticks: [] as Array<{ v: number, y: number, label: string }> }
   const innerW = CHART_W - PAD.l - PAD.r
   const innerH = CHART_H - PAD.t - PAD.b
   const max = Math.max(...values, 1)
@@ -183,7 +208,7 @@ const barChart = computed(() => {
     const h = (v / max) * innerH
     return { x: cx - barW / 2, y: PAD.t + innerH - h, w: barW, h }
   })
-  return { bars, labels: trend.value.map(t => t.date.slice(5)) }
+  return { bars, labels: trend.value.map(t => weekLabel(t.date)), ticks: chartTicks(max) }
 })
 
 function go(to: string) {
@@ -221,7 +246,7 @@ function go(to: string) {
     <section class="kpi-tape kpi-tape--6" aria-label="今日关键指标">
       <div v-for="c in kpis" :key="c.k" class="kpi" :class="`kpi--${c.tone}`">
         <p class="kpi__k">{{ c.k }}</p>
-        <p class="kpi__v">{{ c.v }}</p>
+        <p class="kpi__v">{{ c.v }}<small v-if="c.unit"> {{ c.unit }}</small></p>
         <p class="kpi__d">{{ c.d }}</p>
       </div>
     </section>
@@ -249,7 +274,7 @@ function go(to: string) {
           <p class="stage__k">{{ s.k }}</p>
           <p class="stage__n">{{ s.n }}</p>
           <p class="stage__meta">{{ s.meta }}</p>
-          <a class="stage__link link-more" href="#" @click.prevent="go(s.to)">查看
+          <a class="stage__link link-more" href="#" @click.prevent="go(s.to)">{{ s.link }}
             <AppIcon name="i-arrow-right" :size="12" />
           </a>
         </div>
@@ -271,6 +296,9 @@ function go(to: string) {
                 <line x1="36" y1="80" x2="500" y2="80" />
                 <line x1="36" y1="130" x2="500" y2="130" />
                 <line x1="36" y1="150" x2="500" y2="150" />
+              </g>
+              <g class="chart__axis" text-anchor="end">
+                <text v-for="(t, i) in lineChart.ticks" :key="i" :x="PAD.l - 6" :y="t.y + 4">{{ t.label }}</text>
               </g>
               <path v-if="lineChart.area" :d="lineChart.area" fill="var(--color-accent-soft)" />
               <path v-if="lineChart.line" :d="lineChart.line" fill="none" stroke="var(--color-accent-deep)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -295,6 +323,9 @@ function go(to: string) {
                 <line x1="36" y1="80" x2="500" y2="80" />
                 <line x1="36" y1="130" x2="500" y2="130" />
                 <line x1="36" y1="150" x2="500" y2="150" />
+              </g>
+              <g class="chart__axis" text-anchor="end">
+                <text v-for="(t, i) in barChart.ticks" :key="i" :x="PAD.l - 6" :y="t.y + 4">{{ t.label }}</text>
               </g>
               <g fill="var(--color-accent-mid)">
                 <rect
