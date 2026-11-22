@@ -159,9 +159,9 @@ onReachBottom(() => {
 
 <template>
   <view class="page">
-    <!-- ① 顶栏（自绘：标题 + 筛选入口） -->
+    <!-- ① 顶栏（自绘：标题 + 筛选入口；口径 = 原型 t-earnings.html:180 .tt-header） -->
     <view class="tt-header">
-      <text class="tt-header__title">收入</text>
+      <text class="tt-header__title">收入明细</text>
       <view class="spacer" />
       <view class="tt-header__filter" :class="{ 'is-on': appliedRange !== '全部' }" @click="openFilter">
         <text>筛选</text>
@@ -312,35 +312,40 @@ onReachBottom(() => {
   gap: var(--space-sm);
 }
 
-/* ① 顶栏（原型 t-earnings.html tt-header） */
+/* ① 顶栏（口径 = app.css .tt-header：accent 渐变 + 反白；原型 t-earnings.html:180） */
 .tt-header {
   display: flex;
   align-items: center;
-  height: var(--control-h);
-  margin-bottom: var(--space-xs);
+  gap: var(--space-sm);
+  /* 通栏：抵消 .page 的顶部（状态栏高度 + sm）与左右 gutter，渐变背景铺到屏幕边缘 */
+  margin: calc(-1 * (var(--status-bar-height, 0px) + var(--space-sm))) calc(-1 * var(--page-gutter)) 0;
+  padding: calc(var(--status-bar-height, 0px) + var(--space-md)) var(--page-gutter) var(--space-md);
+  background: var(--color-accent-gradient);
+  color: var(--color-ink-inverse);
 }
 .tt-header__title {
   font-size: var(--text-lg);
   font-weight: 700;
-  color: var(--color-ink);
+  letter-spacing: -0.01em;
+  color: inherit;
 }
 .spacer {
   flex: 1;
   min-width: 0;
 }
+/* 原型 button.tt-header__filter.tt-action：反白 15% 半透明底（同 .tt-back 口径） */
 .tt-header__filter {
-  padding: 0 var(--space-sm);
-  height: var(--control-h-sm);
   display: inline-flex;
   align-items: center;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-sm);
   border-radius: var(--radius-pill);
-  background: var(--color-paper-3);
+  background: color-mix(in oklab, var(--color-ink-inverse) 15%, transparent);
   font-size: var(--text-sm);
-  color: var(--color-ink-2);
+  color: inherit;
 }
 .tt-header__filter.is-on {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-ink);
+  background: color-mix(in oklab, var(--color-ink-inverse) 28%, transparent);
   font-weight: 600;
 }
 
