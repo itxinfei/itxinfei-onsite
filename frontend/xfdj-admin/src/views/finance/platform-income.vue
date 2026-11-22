@@ -29,9 +29,6 @@ onMounted(loadData)
   </div>
   <div>
     <el-card shadow="never">
-      <template #header>
-        平台收入报表（按日聚合）
-      </template>
       <el-table v-loading="loading" :data="list" stripe>
         <el-table-column prop="statDate" label="日期" width="130" />
         <el-table-column prop="platformAmount" label="平台收入" width="130" align="right">

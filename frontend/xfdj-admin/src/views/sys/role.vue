@@ -75,9 +75,6 @@ onMounted(() => {
   </div>
   <div>
     <el-card shadow="never">
-      <template #header>
-        角色权限管理
-      </template>
       <el-table v-loading="loading" :data="list" stripe>
         <el-table-column prop="roleCode" label="角色编码" width="160" />
         <el-table-column prop="roleName" label="角色名称" width="160" />

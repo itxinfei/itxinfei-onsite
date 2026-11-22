@@ -47,9 +47,6 @@ async function handleSubmit() {
   </div>
   <div>
     <el-card shadow="never">
-      <template #header>
-        强制派单
-      </template>
       <el-alert
         title="强制指派将绕过商户归属校验，直接将订单指派给指定技师（订单状态 1→2）。请谨慎操作。"
         type="warning"

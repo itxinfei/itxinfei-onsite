@@ -38,9 +38,6 @@ onMounted(loadData)
   </div>
   <div>
     <el-card shadow="never">
-      <template #header>
-        结算单（分账成功视图）
-      </template>
       <el-table v-loading="loading" :data="list" stripe>
         <el-table-column prop="orderNo" label="订单号" min-width="180" show-overflow-tooltip />
         <el-table-column prop="paidAmount" label="实付金额" width="110" align="right">

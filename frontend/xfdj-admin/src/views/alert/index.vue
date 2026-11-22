@@ -33,17 +33,14 @@ onMounted(loadData)
       <h1>预警中心</h1>
       <p>技师离线 / 城市差评率 / 商户退款率实时告警</p>
     </div>
+    <div class="actions">
+      <el-button size="small" @click="loadData">
+        刷新
+      </el-button>
+    </div>
   </div>
   <div>
     <el-card shadow="never">
-      <template #header>
-        <div class="alert-header">
-          <span>预警中心</span>
-          <el-button text type="primary" @click="loadData">
-            刷新
-          </el-button>
-        </div>
-      </template>
       <el-alert
         title="M1 为查询型看板，实时计算 3 类告警规则（技师离线 / 城市差评率 / 商户退款率），不持久化告警记录。"
         type="info"
@@ -79,12 +76,6 @@ onMounted(loadData)
 </template>
 
 <style scoped>
-.alert-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .alert-tip {
   margin-bottom: 16px;
 }
