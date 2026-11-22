@@ -96,6 +96,8 @@ function handleFn(page: string) {
 
 <template>
   <view class="app">
+    <!-- 无障碍标题：与原型 c-mine.html 的 H1.vi 对齐（视觉隐藏，仅读屏可见） -->
+    <text class="visually-hidden">我的</text>
     <!-- 浅绿顶区：资料头 -->
     <header class="page-head page-head--fixed">
       <view class="head-top">

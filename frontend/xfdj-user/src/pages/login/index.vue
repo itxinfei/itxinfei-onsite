@@ -148,6 +148,7 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
 
 <template>
   <view class="app app--login">
+    <text class="visually-hidden">登录</text>
     <header class="login-hero">
       <view class="login-hero__close" aria-label="关闭" @tap="handleClose">
         <image class="icon" src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" />
