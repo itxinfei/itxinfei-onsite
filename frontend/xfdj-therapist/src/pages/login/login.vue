@@ -128,6 +128,11 @@ async function handleWxLogin() {
     logging.value = false
   }
 }
+
+/** 技师入驻：M1 未开放（原型 t-login.html join 区仅作流程说明） */
+function handleJoin() {
+  uni.showToast({ title: '入驻申请暂未开放', icon: 'none' })
+}
 </script>
 
 <template>
@@ -136,11 +141,16 @@ async function handleWxLogin() {
       <view class="login__close" aria-label="关闭" @tap="handleClose">
         ×
       </view>
-      <view class="login__title">
-        技师登录
-      </view>
-      <view class="login__sub">
-        登录后即可接单、排班、查看收入
+      <view class="login__wrap">
+        <view class="login__text">
+          <view class="login__title">
+            师傅好
+          </view>
+          <view class="login__sub">
+            心飞到家技师端
+          </view>
+        </view>
+        <image class="login__art" src="/static/app/icons/login-hero.svg" mode="aspectFit" />
       </view>
     </view>
 
@@ -187,6 +197,11 @@ async function handleWxLogin() {
         微信一键登录
       </view>
 
+      <!-- 新技师入驻入口（原型 t-login.html onboard-entry） -->
+      <view class="onboard-entry">
+        新技师？<text class="onboard-entry__link" @tap="handleJoin">入驻成为心飞技师</text>
+      </view>
+
       <view
         class="agreement"
         :class="{ 'is-on': agreed }"
@@ -199,6 +214,44 @@ async function handleWxLogin() {
         </view>
         <text class="agreement__text">已阅读并同意《用户协议》与《隐私政策》</text>
       </view>
+    </view>
+
+    <!-- 技师入驻流程说明（口径 = 原型 t-login.html .join；M1 仅说明，不开放申请） -->
+    <view class="join" aria-labelledby="join-title">
+      <view class="join__head">
+        <view class="join__icon" aria-hidden="true">
+          <wd-icon name="warning" size="20" />
+        </view>
+        <view class="join__text">
+          <text id="join-title" class="join__title">技师入驻</text>
+          <text class="join__sub">完成资质审核，开启接单赚钱</text>
+        </view>
+      </view>
+      <view class="join__steps">
+        <view class="join__step">
+          <text class="join__num">1</text>
+          <view class="join__step-text">
+            <text class="join__step-title">提交资质材料</text>
+            <text class="join__step-desc">身份证、健康证、技能证书等，线上拍照上传即可</text>
+          </view>
+        </view>
+        <view class="join__step">
+          <text class="join__num">2</text>
+          <view class="join__step-text">
+            <text class="join__step-title">等待平台审核</text>
+            <text class="join__step-desc">平台 1-3 个工作日完成审核，结果通过短信与站内消息通知</text>
+          </view>
+        </view>
+        <view class="join__step">
+          <text class="join__num">3</text>
+          <view class="join__step-text">
+            <text class="join__step-title">审核通过，上线接单</text>
+            <text class="join__step-desc">设置服务区域与排班后，即可在抢单池中接单履约</text>
+          </view>
+        </view>
+      </view>
+      <view class="join__cta" @tap="handleJoin">立即申请入驻</view>
+      <text class="join__note">入驻审核全程免费，平台不收取任何入驻费用</text>
     </view>
   </view>
 </template>
@@ -213,8 +266,34 @@ async function handleWxLogin() {
 
 .login__hero {
   position: relative;
-  padding: var(--space-3xl, 48px) 0 var(--space-2xl, 32px);
-  text-align: center;
+  /* 口径 = app.css .login-hero：上 space-xl / 下 space-2xl（水平由 .login 承担） */
+  padding: var(--space-xl) 0 var(--space-2xl);
+}
+
+.login__wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.login__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.login__art {
+  flex: none;
+  width: 150px;
+  height: 150px;
+}
+
+.login__sub {
+  margin-top: var(--space-sm);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-accent-ink);
 }
 
 .login__close {
@@ -230,15 +309,10 @@ async function handleWxLogin() {
 }
 
 .login__title {
-  font-size: var(--text-2xl, 24px);
-  font-weight: 800;
+  font-size: var(--text-display-xl);
+  font-weight: 900;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
-}
-
-.login__sub {
-  margin-top: var(--space-sm, 8px);
-  font-size: var(--text-md, 14px);
-  color: var(--color-muted);
 }
 
 .login__form {
@@ -336,5 +410,115 @@ async function handleWxLogin() {
 .agreement.is-on .agreement__box {
   background: var(--color-accent);
   border-color: var(--color-accent);
+}
+
+/* 新技师入驻入口（原型 t-login.html onboard-entry） */
+.onboard-entry {
+  margin-top: var(--space-md, 16px);
+  font-size: var(--text-sm, 13px);
+  color: var(--color-muted);
+  text-align: center;
+}
+.onboard-entry__link {
+  color: var(--color-accent-deep);
+  font-weight: 600;
+}
+
+/* 技师入驻流程说明（口径 = 原型 t-login.html .join，令牌见 tokens.scss） */
+.join {
+  margin: var(--space-lg) 0 0;
+  padding: var(--space-lg) var(--space-md);
+  background: var(--color-paper, #fff);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-card);
+}
+.join__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.join__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+}
+.join__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+.join__title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.join__sub {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.join__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+.join__step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+.join__num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.join__step-text {
+  flex: 1;
+  min-width: 0;
+}
+.join__step-title {
+  font-size: var(--text-md, 14px);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.join__step-desc {
+  margin-top: var(--space-2xs);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  color: var(--color-muted);
+}
+.join__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  margin-top: var(--space-md, 16px);
+  border: 1px solid var(--color-accent-deep);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+.join__note {
+  display: block;
+  margin-top: var(--space-sm, 8px);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  text-align: center;
 }
 </style>
