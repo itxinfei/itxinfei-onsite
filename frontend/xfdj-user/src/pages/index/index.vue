@@ -653,9 +653,24 @@ onPullDownRefresh(async () => {
     background: transparent;
     border-radius: 0;
 
-    image {
+    /* 原型 .avatar img = contain + top center；uni-image 内部 div 默认
+     * background-position: center center，需一并穿透覆盖，否则人像垂直居中、
+     * 头部落点与原型不一致。 */
+    :deep(uni-image) {
       width: 100%;
       height: 100%;
+      object-fit: contain;
+      object-position: top center;
+    }
+
+    :deep(uni-image > div) {
+      /* 该 div 的 background-position 是 uni-image 内联写入的，外部规则需 !important 覆盖 */
+      background-position: top center !important;
+    }
+
+    :deep(uni-image img) {
+      object-fit: contain;
+      object-position: top center;
     }
   }
 
@@ -701,6 +716,8 @@ onPullDownRefresh(async () => {
   background: var(--glass-bg-strong);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
   box-shadow: 0 2px 8px -4px color-mix(in oklab, var(--color-ink) 22%, transparent);
 
   .b {
