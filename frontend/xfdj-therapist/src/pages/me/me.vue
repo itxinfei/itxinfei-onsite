@@ -18,6 +18,8 @@ defineOptions({ name: 'TherapistMe' })
 
 definePage({
   style: {
+    // 自绘顶栏（原型 t-mine.html:162 tt-header：标题 + 评级）
+    navigationStyle: 'custom',
     navigationBarTitleText: '我的',
   },
 })
@@ -201,6 +203,15 @@ function logout() {
 
 <template>
   <view class="page">
+    <!-- ① 顶栏（口径 = 原型 t-mine.html:162 .tt-header：标题 + 评级） -->
+    <view class="tt-header">
+      <text class="tt-header__title">我的</text>
+      <view class="spacer" />
+      <view class="tt-header__rate">
+        <wd-icon name="star-fill" size="14" /><text>{{ ratingText }}</text>
+      </view>
+    </view>
+
     <!-- ① 资料卡 -->
     <view class="profile-card">
       <view class="profile-top">
@@ -359,6 +370,37 @@ function logout() {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+}
+
+/* ① 顶栏（口径 = app.css .tt-header：accent 渐变 + 反白；原型 t-mine.html:162） */
+.tt-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  /* 通栏：抵消 .page 的顶部 sm 与左右 gutter */
+  margin: calc(-1 * var(--space-sm)) calc(-1 * var(--page-gutter)) 0;
+  padding: calc(var(--status-bar-height, 0px) + var(--space-md)) var(--page-gutter) var(--space-md);
+  background: var(--color-accent-gradient);
+  color: var(--color-ink-inverse);
+}
+.tt-header__title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+.spacer {
+  flex: 1;
+  min-width: 0;
+}
+/* 原型 .tt-header__rate（t-mine.html:18） */
+.tt-header__rate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: inherit;
 }
 
 /* ① 资料卡 */

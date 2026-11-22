@@ -28,7 +28,9 @@ defineOptions({ name: 'OrderCenter' })
 
 definePage({
   style: {
-    navigationBarTitleText: '订单',
+    // 自绘顶栏（原型 t-orders.html:140 tt-header，标题 + 搜索入口）
+    navigationStyle: 'custom',
+    navigationBarTitleText: '订单中心',
     enablePullDownRefresh: true,
   },
 })
@@ -241,10 +243,23 @@ function onUserConfirmEnd(item: IDispatchOrder) {
 function callCustomer() {
   uni.showToast({ icon: 'none', title: '虚拟号通话暂未开放' })
 }
+
+function onSearch() {
+  uni.showToast({ icon: 'none', title: '搜索用户暂未开放' })
+}
 </script>
 
 <template>
   <view class="page">
+    <!-- ① 顶栏（口径 = 原型 t-orders.html:140 .tt-header：标题 + 搜索入口） -->
+    <view class="tt-header">
+      <text class="tt-header__title">订单中心</text>
+      <view class="spacer" />
+      <view class="tt-search" aria-label="搜索用户" @click="onSearch">
+        <wd-icon name="search" size="20" />
+      </view>
+    </view>
+
     <!-- 4 Tab -->
     <view class="tabs">
       <view
@@ -355,10 +370,41 @@ function callCustomer() {
   padding-bottom: calc(var(--tabbar-h) + var(--space-lg));
 }
 
+/* ① 顶栏（口径 = app.css .tt-header：accent 渐变 + 反白；原型 t-orders.html:140） */
+.tt-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: calc(var(--status-bar-height, 0px) + var(--space-md)) var(--page-gutter) var(--space-md);
+  background: var(--color-accent-gradient);
+  color: var(--color-ink-inverse);
+}
+.tt-header__title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+.spacer {
+  flex: 1;
+  min-width: 0;
+}
+/* 原型 .tt-search：36x36 圆底反白 15%（t-orders.html:18） */
+.tt-search {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--color-ink-inverse) 15%, transparent);
+  color: inherit;
+}
+
 /* 4 Tab */
 .tabs {
   position: sticky;
-  top: 0;
+  top: var(--status-bar-height, 0px);
   z-index: var(--z-sticky);
   display: flex;
   gap: var(--space-2xs);
