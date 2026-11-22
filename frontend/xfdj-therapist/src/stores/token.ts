@@ -2,7 +2,6 @@ import type { ITherapistLoginReq, ITherapistLoginResp } from '@/api/therapist/ty
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { therapistLogin, therapistMiniLogin } from '@/api/therapist/auth'
-import { isDoubleTokenMode } from '@/utils'
 import { useUserStore } from './user'
 
 // 08 §3.1 技师端登录响应为 Sa-Token 单 token（token + expiresIn），无双 token 模式
@@ -65,7 +64,7 @@ export const useTokenStore = defineStore(
     })
 
     // 单 token 模式无 refresh token，始终视为过期（不启用刷新）
-    const isRefreshTokenExpired = computed(() => !isDoubleTokenMode ? true : true)
+    const isRefreshTokenExpired = computed(() => true)
 
     async function _postLogin(res: ITherapistLoginResp) {
       setTokenInfo(res)

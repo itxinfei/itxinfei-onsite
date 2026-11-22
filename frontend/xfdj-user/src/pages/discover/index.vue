@@ -195,7 +195,7 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
 }
 
 .cat-tab.is-on::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   right: 0;
@@ -376,7 +376,8 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
 }
 
 .cat-tab {
-  transition: color var(--dur-micro) var(--ease-out),
+  transition:
+    color var(--dur-micro) var(--ease-out),
     transform var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 
@@ -395,7 +396,8 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
 }
 
 .card--feed {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 

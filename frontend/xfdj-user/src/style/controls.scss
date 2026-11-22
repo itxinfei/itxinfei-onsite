@@ -20,7 +20,12 @@
   background: var(--color-paper);
   border: 1px solid var(--color-rule-strong);
   border-radius: var(--radius-sm);
-  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
 }
 
 .btn--primary {
@@ -53,7 +58,10 @@
   background: var(--color-paper);
   border: 1px solid var(--color-rule-strong);
   border-radius: var(--radius-pill);
-  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
 }
 
 /* 选中态：原型用 aria-pressed="true"，vue 侧统一加 .is-on */
@@ -376,7 +384,9 @@
 }
 
 @keyframes ctrl-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ── 返回钮（页头左侧） ── */
@@ -446,7 +456,9 @@
   background: var(--color-paper);
   border: 1.5px solid var(--color-rule-strong);
   border-radius: var(--radius-2xs);
-  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
 }
 
 .check-line__box .icon {
@@ -721,7 +733,7 @@
 
 .search-bar__city::after,
 .search-bar__btn::after {
-  content: "";
+  content: '';
   position: absolute;
   border-radius: inherit;
 }
@@ -756,7 +768,7 @@
 }
 
 .field__clear::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: -9px;
   border-radius: inherit;
@@ -775,7 +787,7 @@
 }
 
 .field__resend::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: -11px 0;
   border-radius: inherit;
@@ -799,7 +811,7 @@
 .profile__fav::after,
 .profile__follow::after,
 .merchant__action::after {
-  content: "";
+  content: '';
   position: absolute;
   border-radius: inherit;
 }
@@ -828,7 +840,7 @@
 /* 图标钮热区：基类 38×38 → 44×44（口径同原型 app.css `.icon-btn::after`，09 §1.4.18）。
  * 基类已含 position: relative（见上方 .icon-btn），伪元素锚定自身，视觉零变化。 */
 .icon-btn::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: -3px;
   border-radius: inherit;

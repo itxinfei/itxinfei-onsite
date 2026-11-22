@@ -26,7 +26,8 @@ export default uniHelper({
     'no-useless-return': 'off',
     // 前端质量红线（13 §19，第 151 批）：禁止 console / 未使用变量 / 未使用导入
     'no-console': 'error',
-    'no-unused-vars': 'error',
+    // TS 项目关闭核心 no-unused-vars：它不理解 enum/类型导出，会误报 enum 成员（见 ts/no-unused-vars 与 unused-imports 接管）
+    'no-unused-vars': 'off',
     'unused-imports/no-unused-vars': 'error',
     'unused-imports/no-unused-imports': 'error',
     'vue/no-unused-refs': 'off',

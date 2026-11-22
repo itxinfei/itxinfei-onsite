@@ -46,7 +46,8 @@ function shortAppoint(iso: string): string {
 }
 
 const PAY_INFO = computed<IPayInfo[]>(() => {
-  if (!orderNo.value) return fallbackInfo
+  if (!orderNo.value)
+    return fallbackInfo
   return [
     { label: '订单号', value: orderNo.value, num: true },
     // 原型为「微信支付」；08 订单详情无支付方式字段，保留占位
@@ -60,7 +61,8 @@ const resultTitle = computed(() => (payStatus.value === 'UNPAID' ? '待支付' :
 
 onLoad(async (options) => {
   const no = options?.orderNo
-  if (!no) return
+  if (!no)
+    return
   orderNo.value = no
   try {
     const [detail, status] = await Promise.allSettled([getOrderDetail(no), getPayStatus(no)])
@@ -116,7 +118,7 @@ function goOrder() {
 
     <!-- 支付信息 -->
     <section class="page-body page-body--flush page-body--tight" aria-label="支付信息">
-      <view class="card center stack stack--xs">
+      <view class="card stack stack--xs center">
         <text class="xs muted">实付金额</text>
         <text class="pay-amount">¥{{ payAmount ? Number(fenToYuan(payAmount)).toFixed(2) : '226.00' }}</text>
       </view>
@@ -134,8 +136,12 @@ function goOrder() {
 
     <!-- 底部操作 -->
     <view class="submit-bar">
-      <view class="btn btn--quiet" @tap="goHome">返回首页</view>
-      <view class="btn btn--primary" @tap="goOrder">查看订单</view>
+      <view class="btn btn--quiet" @tap="goHome">
+        返回首页
+      </view>
+      <view class="btn btn--primary" @tap="goOrder">
+        查看订单
+      </view>
     </view>
 
     <!-- 轻提示 -->
@@ -182,12 +188,19 @@ function goOrder() {
   animation: pr-rise var(--dur-long) var(--ease-out) both;
 }
 
-.result__title { animation-delay: 60ms; }
-.result__sub { animation-delay: 120ms; }
-.submit-bar { animation-delay: 180ms; }
+.result__title {
+  animation-delay: 60ms;
+}
+.result__sub {
+  animation-delay: 120ms;
+}
+.submit-bar {
+  animation-delay: 180ms;
+}
 
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

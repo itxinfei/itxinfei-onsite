@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
-
 defineOptions({ name: 'PrivacyPage' })
 
 definePage({
@@ -14,12 +12,6 @@ definePage({
  * 心飞到家 · 隐私政策
  * 1:1 复刻 docs/prototypes/c-privacy.html（结构 / 文案 / 素材）
  * ============================================================ */
-
-const toastRef = ref<{ show: (text: string) => void } | null>(null)
-
-function say(msg: string) {
-  toastRef.value?.show(msg)
-}
 
 function handleBack() {
   // 原型 data-page="c-login.html"：目标页存在 → uni.navigateTo
@@ -57,8 +49,6 @@ function handleBack() {
       <text class="doc-doc__h2">七、联系我们</text>
       <text class="doc-doc__p">隐私相关疑问可通过消息中心的在线客服提交，我们将在收到后按流程答复。</text>
     </view>
-
-    <app-toast ref="toastRef" />
   </view>
 </template>
 

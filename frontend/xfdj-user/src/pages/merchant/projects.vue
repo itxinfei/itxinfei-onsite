@@ -18,7 +18,7 @@ definePage({
   },
 })
 
-interface IChip { label: string; key: string }
+interface IChip { label: string, key: string }
 interface IDeal {
   name: string
   cat: string
@@ -51,7 +51,7 @@ const list = ref<IDeal[]>([
 const visible = computed(() =>
   activeKey.value === 'all'
     ? list.value
-    : list.value.filter((d) => d.cat === activeKey.value),
+    : list.value.filter(d => d.cat === activeKey.value),
 )
 
 /* 空态：筛选无结果时展示；加载更多：无结果时隐藏（对齐 list-filter.js） */
@@ -128,7 +128,9 @@ function go(url: string) {
               <text class="s">¥{{ d.orig }}</text>
               <text class="dur">{{ d.durText }}</text>
             </view>
-            <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')">去预约</view>
+            <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')">
+              去预约
+            </view>
           </view>
         </view>
       </article>
@@ -147,7 +149,9 @@ function go(url: string) {
         <text>该分类暂无项目</text>
         <text>看看其他分类？</text>
       </view>
-      <view class="btn btn--primary" @tap="resetFilter">看全部项目</view>
+      <view class="btn btn--primary" @tap="resetFilter">
+        看全部项目
+      </view>
     </view>
 
     <!-- 轻提示 -->
@@ -228,7 +232,8 @@ function go(url: string) {
 
 .btn,
 .proj-row {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

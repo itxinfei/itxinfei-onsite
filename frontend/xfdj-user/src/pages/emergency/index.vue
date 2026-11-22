@@ -4,10 +4,11 @@ import { onLoad } from '@dcloudio/uni-app'
 import {
   deleteEmergencyContact,
   getEmergencyContacts,
-  setDefaultEmergencyContact,
+
   RELATIONSHIP_MAP,
-  type IEmergencyContact,
+  setDefaultEmergencyContact,
 } from '@/api/safety'
+import type { IEmergencyContact } from '@/api/safety'
 
 defineOptions({ name: 'EmergencyPage' })
 
@@ -169,10 +170,14 @@ function handleAdd() {
                 <text>默认</text>
               </view>
             </view>
-            <view class="contact-card__rel">{{ c.isDefault ? '默认联系人' : '紧急联系人' }}</view>
+            <view class="contact-card__rel">
+              {{ c.isDefault ? '默认联系人' : '紧急联系人' }}
+            </view>
           </view>
         </view>
-        <view class="contact-card__phone">{{ c.phone }}</view>
+        <view class="contact-card__phone">
+          {{ c.phone }}
+        </view>
         <view class="contact-card__actions">
           <view class="btn btn--sm" @tap="say('编辑联系人表单为原型占位')">
             <text>编辑</text>
@@ -284,7 +289,7 @@ function handleAdd() {
 }
 
 .contact-card.is-default::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   top: 0;
@@ -501,14 +506,25 @@ function handleAdd() {
   animation: em-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > .limit-note { animation-delay: 0ms; }
-.app > .contact-list { animation-delay: 50ms; }
-.app > .add-btn { animation-delay: 110ms; }
-.app > .info-note { animation-delay: 170ms; }
-.app > .safe-stack { animation-delay: 230ms; }
+.app > .limit-note {
+  animation-delay: 0ms;
+}
+.app > .contact-list {
+  animation-delay: 50ms;
+}
+.app > .add-btn {
+  animation-delay: 110ms;
+}
+.app > .info-note {
+  animation-delay: 170ms;
+}
+.app > .safe-stack {
+  animation-delay: 230ms;
+}
 
 .contact-card {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {
@@ -521,7 +537,8 @@ function handleAdd() {
 .add-btn,
 .sos-btn,
 .share-btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

@@ -26,7 +26,7 @@ function say(msg: string) {
 <template>
   <view class="app">
     <text class="visually-hidden">保险保单</text>
-  <app-page-head title="保险保单" />
+    <app-page-head title="保险保单" />
 
     <view class="page-body" aria-label="保险保单">
       <view class="card stack stack--xs">
@@ -34,8 +34,12 @@ function say(msg: string) {
           <text class="strong">家政服务责任险</text>
           <text class="tag tag--ok">保障中</text>
         </view>
-        <view class="small muted">众安在线财产保险股份有限公司</view>
-        <view class="xs num">保单号 PA2026111700088</view>
+        <view class="small muted">
+          众安在线财产保险股份有限公司
+        </view>
+        <view class="xs num">
+          保单号 PA2026111700088
+        </view>
         <view class="rule" />
         <view class="row row--sm">
           <text class="xs muted">保障期</text>
@@ -117,7 +121,8 @@ function say(msg: string) {
 }
 
 .list-row {
-  transition: background-color var(--dur-micro) var(--ease-out),
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
     transform var(--dur-micro) var(--ease-out);
 
   &:active {
@@ -127,7 +132,8 @@ function say(msg: string) {
 }
 
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

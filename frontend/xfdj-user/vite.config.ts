@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- 构建/运维脚本（Node 侧），日志为正常输出；no-console 红线只约束运行时 src/ */
 import path from 'node:path'
 import process from 'node:process'
 import Uni from '@uni-helper/plugin-uni'

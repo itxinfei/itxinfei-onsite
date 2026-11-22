@@ -37,12 +37,17 @@ const avatarText = computed(() => nickname.value.slice(0, 1))
 onLoad(async () => {
   try {
     const info = await getUserInfo()
-    if (!info) return
-    if (info.nickname) nickname.value = info.nickname
-    if (info.gender != null) genderText.value = GENDER_MAP[info.gender] || '未知'
-    if (info.mobile) mobile.value = info.mobile
+    if (!info)
+      return
+    if (info.nickname)
+      nickname.value = info.nickname
+    if (info.gender != null)
+      genderText.value = GENDER_MAP[info.gender] || '未知'
+    if (info.mobile)
+      mobile.value = info.mobile
     // faceVerify：0未认证 1已认证（08 UserProfileResp）
-    if (info.faceVerify != null) realnameText.value = info.faceVerify === 1 ? '已认证' : '未认证'
+    if (info.faceVerify != null)
+      realnameText.value = info.faceVerify === 1 ? '已认证' : '未认证'
   }
   catch (e) {
     console.error('加载个人资料失败:', e)
@@ -92,21 +97,21 @@ function go(page: string) {
       <view class="card stack stack--sm">
         <view class="form-row">
           <text class="form-row__label">昵称</text>
-          <input class="input" type="text" :value="nickname" :maxlength="20" />
+          <input class="input" type="text" :value="nickname" :maxlength="20">
           <text class="form-row__hint">2–20 个字符，仅在本人与技师可见姓名处展示</text>
         </view>
         <view class="form-row">
           <text class="form-row__label">性别</text>
-          <input class="input" type="text" :value="genderText" readonly />
+          <input class="input" type="text" :value="genderText" readonly>
         </view>
         <view class="form-row">
           <text class="form-row__label">手机号</text>
-          <input class="input num" type="tel" :value="mobile" readonly />
+          <input class="input num" type="tel" :value="mobile" readonly>
           <text class="form-row__hint">更换手机号需原手机号验证（08 user/phone-change）</text>
         </view>
         <view class="form-row">
           <text class="form-row__label">常驻城市</text>
-          <input class="input" type="text" value="武汉市" readonly />
+          <input class="input" type="text" value="武汉市" readonly>
           <text class="form-row__hint">城市切换 M2 开放，影响可预约的商户范围</text>
         </view>
       </view>
@@ -161,7 +166,8 @@ function go(page: string) {
 .head-action,
 .list-row,
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 

@@ -154,6 +154,8 @@ async function loadServices() {
   }
 }
 
+const scheduleLoading = ref(false)
+
 async function loadSchedule(date: string) {
   scheduleLoading.value = true
   try {
@@ -167,8 +169,6 @@ async function loadSchedule(date: string) {
     scheduleLoading.value = false
   }
 }
-
-const scheduleLoading = ref(false)
 
 async function loadAddresses() {
   try {
@@ -343,7 +343,9 @@ onLoad((options) => {
       </view>
       <view class="step__line is-done" />
       <view class="step is-current">
-        <view class="step__dot">3</view>
+        <view class="step__dot">
+          3
+        </view>
         <text class="step__label">确认</text>
       </view>
     </view>
@@ -478,7 +480,9 @@ onLoad((options) => {
           <text class="pay-sum__label">实付金额</text>
           <text class="pay-sum__val">{{ payAmount }}</text>
         </view>
-        <view class="pay-btn" :class="{ 'is-disabled': !canSubmit }" @tap="handleSubmit">立即支付</view>
+        <view class="pay-btn" :class="{ 'is-disabled': !canSubmit }" @tap="handleSubmit">
+          立即支付
+        </view>
       </view>
     </nav>
 
@@ -942,19 +946,34 @@ onLoad((options) => {
   animation: oc-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > .section--panel:nth-of-type(1) { animation-delay: 0ms; }
-.app > .section--panel:nth-of-type(2) { animation-delay: 50ms; }
-.app > .section--panel:nth-of-type(3) { animation-delay: 100ms; }
-.app > .section--panel:nth-of-type(4) { animation-delay: 150ms; }
-.app > .section--panel:nth-of-type(5) { animation-delay: 200ms; }
-.app > .section--panel:nth-of-type(6) { animation-delay: 250ms; }
-.app > .flow-pay-bar { animation: oc-rise var(--dur-long) var(--ease-out) 300ms both; }
+.app > .section--panel:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.app > .section--panel:nth-of-type(2) {
+  animation-delay: 50ms;
+}
+.app > .section--panel:nth-of-type(3) {
+  animation-delay: 100ms;
+}
+.app > .section--panel:nth-of-type(4) {
+  animation-delay: 150ms;
+}
+.app > .section--panel:nth-of-type(5) {
+  animation-delay: 200ms;
+}
+.app > .section--panel:nth-of-type(6) {
+  animation-delay: 250ms;
+}
+.app > .flow-pay-bar {
+  animation: oc-rise var(--dur-long) var(--ease-out) 300ms both;
+}
 
 .contact-row,
 .time-display__change,
 .coupon-row,
 .check-line {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 
@@ -973,7 +992,8 @@ onLoad((options) => {
 }
 
 .pay-btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 

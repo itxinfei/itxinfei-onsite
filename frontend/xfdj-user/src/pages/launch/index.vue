@@ -1,6 +1,5 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onUnload } from '@dcloudio/uni-app'
 import { useTokenStore } from '@/stores/token'
 
 defineOptions({ name: 'LaunchPage' })
@@ -23,12 +22,6 @@ const tokenStore = useTokenStore()
 
 let jumpTimer: ReturnType<typeof setTimeout> | undefined
 
-const toastRef = ref<{ show: (text: string) => void } | null>(null)
-
-function say(msg: string) {
-  toastRef.value?.show(msg)
-}
-
 onLoad((options) => {
   // 原型脚注：启动页展示 1.5s 后自动跳转
   if (options?.preview === '1')
@@ -37,6 +30,11 @@ onLoad((options) => {
     const url = tokenStore.hasLogin ? '/pages/index/index' : '/pages/login/index'
     uni.reLaunch({ url })
   }, 1500)
+})
+
+onUnload(() => {
+  if (jumpTimer)
+    clearTimeout(jumpTimer)
 })
 </script>
 
@@ -58,8 +56,6 @@ onLoad((options) => {
       </view>
       <text class="launch__foot">启动页展示 1.5s 后自动跳转（无 token → 登录页 / 有 token → 首页）</text>
     </view>
-
-    <app-toast ref="toastRef" />
   </view>
 </template>
 

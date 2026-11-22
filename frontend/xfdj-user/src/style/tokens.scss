@@ -4,19 +4,43 @@
  * 字阶：固定步长，四端不另起字号 · 动效：微交互层（悬停抬升 / 按压 / 首屏入场）
  * 注：子页面其余色阶/组件细节以东郊线上可访问真机为准逐屏复核；头部纯色见 --color-accent-gradient */
 /* 移植适配：静态原型是纯 H5（:root），uni-app 双端编译需并挂 page（小程序根元素），否则小程序端令牌不生效 */
-:root, page {
+:root,
+page {
   /* scale: fixed app steps, ratio 1.125–1.2 */
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px; --space-3xl: 64px; --space-4xl: 96px;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-4xl: 96px;
   /* 字号唯一来源：9 级固定步长（真机对齐东郊，勿再加密）；语义角色见 09 §1.4.16。
      辅助 2xs/xs · 正文 sm/md/base · 标题 lg/xl/2xl/3xl —— 同名不再另起别名。 */
-  --text-2xs: 0.6875rem; --text-xs: 0.75rem; --text-sm: 0.8125rem; --text-md: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 1.75rem;
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.75rem;
   /* 语义扩展：仅承接真机特例，等像素值，禁止再新增同类 */
-  --text-display-xl: 2.5rem;  /* 40px 大展示数字 / 登录问候 */
-  --text-title-xl: 1.375rem;  /* 22px 页面主标题 */
-  --text-control: 0.9375rem;  /* 15px 按钮文字 */
-  --leading-tight: 1.18; --leading-snug: 1.35; --leading-body: 1.6;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --text-display-xl: 2.5rem; /* 40px 大展示数字 / 登录问候 */
+  --text-title-xl: 1.375rem; /* 22px 页面主标题 */
+  --text-control: 0.9375rem; /* 15px 按钮文字 */
+  --leading-tight: 1.18;
+  --leading-snug: 1.35;
+  --leading-body: 1.6;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
 
   /* brand surfaces — 暖中性纸面 */
   --color-paper: oklch(100% 0 0);
@@ -32,74 +56,78 @@
   /* brand green family — 翠绿（09 §1.4 v1.15，真机实测）：填充、主操作、关键数字、成功态
    * 第 85 批（09 v1.26）用户拍板：唯一绿取 index.html 品牌色板首块「翠绿」--color-accent，
    * 不另设计色板、不新增色值；同义主绿一律 alias 到它，深浅/浅底沿用原型色板既有 -ink/-mid/-soft。 */
-  --color-accent: oklch(72.5% 0.169 155);   /* #27C475 翠绿 · 全站唯一主绿（index.html 品牌色板首块） */
-  --color-on-accent: var(--color-ink);      /* 绿底文字：深墨字，对比度 7.64（白字仅 2.21，a11y 不达标） */
+  --color-accent: oklch(72.5% 0.169 155); /* #27C475 翠绿 · 全站唯一主绿（index.html 品牌色板首块） */
+  --color-on-accent: var(--color-ink); /* 绿底文字：深墨字，对比度 7.64（白字仅 2.21，a11y 不达标） */
   --color-accent-ink: oklch(47% 0.092 167); /* #0C6B50 深墨绿，浅绿底文字/深色外壳/焦点环（色板第二块） */
   --color-accent-deep: var(--color-accent-ink); /* 收敛：白底可点文字/链接 → 深墨绿 accent-ink（原 #16A96B） */
   --color-accent-soft: var(--color-accent-mid); /* 收敛：选中/提示/悬停底 → 浅绿底（原 #EFFFFB） */
-  --color-accent-mid: oklch(94.4% 0.037 168);  /* #D6F5E8 浅绿底（色板第三块） */
-  --color-accent-gradient: var(--color-accent); /* 2026-11-21 用户拍板取消渐变：原三段采样 #2CC578→#36C686→#3BCA8A → 翠绿纯色 */
+  --color-accent-mid: oklch(94.4% 0.037 168); /* #D6F5E8 浅绿底（色板第三块） */
+  --color-accent-gradient: var(
+    --color-accent
+  ); /* 2026-11-21 用户拍板取消渐变：原三段采样 #2CC578→#36C686→#3BCA8A → 翠绿纯色 */
   /* 细节层色值：2026-11-15 真机同坐标取样，见 measurements.md §4.4。头部主绿（--color-accent）不变。 */
-  --color-accent-mint: var(--color-accent);  /* 原 #18C183 青绿 → 唯一翠绿 */
-  --color-coupon-cta: #FF7948;       /* 券「去使用」按钮浅橙（真机 255,121,72），区别于 #FF502D */
+  --color-accent-mint: var(--color-accent); /* 原 #18C183 青绿 → 唯一翠绿 */
+  --color-coupon-cta: #ff7948; /* 券「去使用」按钮浅橙（真机 255,121,72），区别于 #FF502D */
   --color-focus: var(--color-accent-ink); /* 收敛：焦点环 → 深墨绿（原同值） */
   --color-toast-bg: oklch(24% 0.02 160 / 0.92); /* 轻提示 toast 底（多页共用，原各页内联收敛） */
 
   /* ── 真机采样色值令牌（2026-11-15 canvas 采样，对齐东郊真机）──
    * 金刚条深绿 / 券条底 / 分类卡底 / 橙红 CTA，统一各页写法，消除同语义色多值。 */
-  --color-kk-top: var(--color-accent);     /* 原 #1FC277 → 唯一翠绿 */
-  --color-kk-bottom: var(--color-accent);  /* 原 #15C17F → 唯一翠绿 */
-  --color-coupon-bg: #FFF8F7;    /* 券条底 真机(255,248,247) */
-  --color-cat-green: var(--color-accent-mid);    /* 收敛：分类卡绿底 → 浅绿底（原 #F3FFF9） */
-  --color-cat-pink: #FFF0EC;     /* 分类卡粉底 */
-  --color-alert-cta: #FF502D;    /* 橙红 CTA 统一值（价格/券金额/按钮，真机主橙红）——白底仅 3.26，达大字(≥18px)3:1；正文级(<18px)一律用 --color-alert-strong(5.34) */
-  --color-page-bg: #F3F6F8;      /* 页面底色（真机(243,246,248)） */
-  --color-ink-deep: #192422;     /* 深墨绿主文字色 */
-  --color-coupon-inner: #FFF1EF; /* 券块内底 */
-  --color-coupon-name: var(--color-alert-strong);  /* 券名文字（深珊瑚：券底 4.55 / 白底 5.34 达标；原 #FF7A5E 仅 2.34） */
-  --color-coupon-cta-light: #FF8A55; /* 券「去使用」浅橙 */
+  --color-kk-top: var(--color-accent); /* 原 #1FC277 → 唯一翠绿 */
+  --color-kk-bottom: var(--color-accent); /* 原 #15C17F → 唯一翠绿 */
+  --color-coupon-bg: #fff8f7; /* 券条底 真机(255,248,247) */
+  --color-cat-green: var(--color-accent-mid); /* 收敛：分类卡绿底 → 浅绿底（原 #F3FFF9） */
+  --color-cat-pink: #fff0ec; /* 分类卡粉底 */
+  --color-alert-cta: #ff502d; /* 橙红 CTA 统一值（价格/券金额/按钮，真机主橙红）——白底仅 3.26，达大字(≥18px)3:1；正文级(<18px)一律用 --color-alert-strong(5.34) */
+  --color-page-bg: #f3f6f8; /* 页面底色（真机(243,246,248)） */
+  --color-ink-deep: #192422; /* 深墨绿主文字色 */
+  --color-coupon-inner: #fff1ef; /* 券块内底 */
+  --color-coupon-name: var(
+    --color-alert-strong
+  ); /* 券名文字（深珊瑚：券底 4.55 / 白底 5.34 达标；原 #FF7A5E 仅 2.34） */
+  --color-coupon-cta-light: #ff8a55; /* 券「去使用」浅橙 */
   --color-tag-brand: var(--color-accent-ink); /* 原 #06B886 青绿文字 → 深墨绿（白底可读） */
-  --color-soft-pink: #FCEEEA;    /* 粉底软色（tagline 等） */
+  --color-soft-pink: #fceeea; /* 粉底软色（tagline 等） */
   --color-cta-grad: var(--color-accent); /* 2026-11-21 取消渐变：原 #1FC277→#09C08A 双绿 → 翠绿纯色 */
 
   /* ── 次级表面色（多页面共用，对齐东郊真机） ── */
-  --color-head-mint: var(--color-accent-mid);      /* 收敛：浅绿顶区 → 浅绿底（原 #DDFBF0） */
-  --color-accent-soft-2: var(--color-accent-mid);  /* 收敛：绿软底 → 浅绿底（原 #E8FCF4） */
-  --color-coupon-card: #FDF3EE;    /* 券卡底 */
-  --color-card-green: var(--color-accent-mid);     /* 收敛：绿卡底 → 浅绿底（原 #F0FBF6） */
-  --color-orange-deep: #FF6239;    /* 深橙（券 tag） */
-  --color-orange-dark: #FF512E;    /* 更深橙 */
-  --color-gold: #F6D9A0;           /* 金底（优角标） */
+  --color-head-mint: var(--color-accent-mid); /* 收敛：浅绿顶区 → 浅绿底（原 #DDFBF0） */
+  --color-accent-soft-2: var(--color-accent-mid); /* 收敛：绿软底 → 浅绿底（原 #E8FCF4） */
+  --color-coupon-card: #fdf3ee; /* 券卡底 */
+  --color-card-green: var(--color-accent-mid); /* 收敛：绿卡底 → 浅绿底（原 #F0FBF6） */
+  --color-orange-deep: #ff6239; /* 深橙（券 tag） */
+  --color-orange-dark: #ff512e; /* 更深橙 */
+  --color-gold: #f6d9a0; /* 金底（优角标） */
   --color-gold-ink: oklch(48% 0.104 75); /* 金字：加深至金底 5.59 达标（原 54% 仅 4.32） */
   --color-banner-grad: var(--color-accent-mid); /* 2026-11-21 取消渐变：APP banner → 浅绿纯色 */
-  --color-coupon-strip: #FFF2F0;   /* 券条 strip 底 */
-  --color-hero-bg: #F2F3F8;        /* 详情页 hero 背景底 */
+  --color-coupon-strip: #fff2f0; /* 券条 strip 底 */
+  --color-hero-bg: #f2f3f8; /* 详情页 hero 背景底 */
   --color-title-underline: var(--color-accent-mid); /* 收敛：标题下划线 → 浅绿底（原 #D6F2E6） */
-  --color-icon-green-bg: var(--color-accent-mid);  /* 收敛：消息图标绿底 → 浅绿底（原 #E8F8F0） */
-  --color-icon-blue-bg: #E8F2FC;   /* 语义状态色：订单"进行中"标签底（c-order-list） */
-  --color-icon-blue: #3B9DFF;      /* 语义状态色：地图定位点（c-order-detail） */
+  --color-icon-green-bg: var(--color-accent-mid); /* 收敛：消息图标绿底 → 浅绿底（原 #E8F8F0） */
+  --color-icon-blue-bg: #e8f2fc; /* 语义状态色：订单"进行中"标签底（c-order-list） */
+  --color-icon-blue: #3b9dff; /* 语义状态色：地图定位点（c-order-detail） */
   /* 封面占位：全站统一浅绿底（2026-11-16 拍板 A 方案，原 a-f 多彩渐变废弃） */
   --color-cover: var(--color-accent-mid); /* 2026-11-21 取消渐变：封面占位浅绿纯色 */
   /* 登录页 */
-  --color-login-bg: #F0F0F3;       /* 登录页底色 */
+  --color-login-bg: #f0f0f3; /* 登录页底色 */
   --color-login-grad: var(--color-accent-mid); /* 2026-11-21 取消渐变：登录 hero → 浅绿纯色 */
-  --color-login-btn: #EDF1F3;      /* 登录按钮灰底 */
+  --color-login-btn: #edf1f3; /* 登录按钮灰底 */
 
   /* functional signals — 价格珊瑚红（09 §1.4.1 珊瑚红系），文本色加深保 4.5:1 */
-  --color-alert: #D43D1F;     /* 价格珊瑚红（加深：白底 4.68 / 红底白字 4.68 达标；原 #FF7358 仅 2.68） */
-  --color-alert-strong: #C23B1A; /* 深珊瑚，白字红底条（白字 4.88 达标；原 #E55A3F 仅 3.3） */
-  --color-alert-text: oklch(54% 0.19 33);   /* 白底错误文字 */
+  --color-alert: #d43d1f; /* 价格珊瑚红（加深：白底 4.68 / 红底白字 4.68 达标；原 #FF7358 仅 2.68） */
+  --color-alert-strong: #c23b1a; /* 深珊瑚，白字红底条（白字 4.88 达标；原 #E55A3F 仅 3.3） */
+  --color-alert-text: oklch(54% 0.19 33); /* 白底错误文字 */
   --color-alert-soft: oklch(96.5% 0.04 37);
-  --color-warn: oklch(69.6% 0.201 40);      /* #FF6525 秒杀橙 */
+  --color-warn: oklch(69.6% 0.201 40); /* #FF6525 秒杀橙 */
   --color-warn-text: oklch(50% 0.12 70);
   --color-warn-soft: oklch(97% 0.03 80);
-  --color-success: oklch(72.5% 0.169 155);  /* 主绿同族 #27C475 */
+  --color-success: oklch(72.5% 0.169 155); /* 主绿同族 #27C475 */
   --color-success-text: var(--color-accent-ink); /* 收敛：完成态文字 → 深墨绿（原同值） */
   --color-success-soft: var(--color-accent-mid); /* 收敛：完成态软底 → 浅绿底（原 96% 0.03 148） */
   --color-star: oklch(85% 0.155 88);
-  --color-gender-male: #4A90D9;   /* 性别男徽章底（第 151 批：承接页面散写值 → 令牌） */
-  --color-gender-female: #E8739E; /* 性别女徽章底（第 151 批：承接页面散写值 → 令牌） */
-  --color-tag-purple: #722ED1;    /* 活动消息标签紫（第 151 批：承接页面散写值 → 令牌） */
+  --color-gender-male: #4a90d9; /* 性别男徽章底（第 151 批：承接页面散写值 → 令牌） */
+  --color-gender-female: #e8739e; /* 性别女徽章底（第 151 批：承接页面散写值 → 令牌） */
+  --color-tag-purple: #722ed1; /* 活动消息标签紫（第 151 批：承接页面散写值 → 令牌） */
   --color-ink-inverse: oklch(99% 0 0);
   --color-shade: oklch(4% 0.02 40);
 
@@ -110,18 +138,29 @@
   --color-shell-ink-3: oklch(78% 0.035 60);
   --color-shell-rule: oklch(45% 0.06 30);
 
-  --font-display: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
-  --font-num: "SF Pro Text", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    'PingFang SC', 'HarmonyOS Sans SC', 'Source Han Sans SC', 'Noto Sans SC', 'Microsoft YaHei', ui-sans-serif,
+    system-ui, sans-serif;
+  --font-body:
+    'PingFang SC', 'HarmonyOS Sans SC', 'Source Han Sans SC', 'Noto Sans SC', 'Microsoft YaHei', ui-sans-serif,
+    system-ui, sans-serif;
+  --font-num: 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-body);
 
-  --radius-2xs: 6px; --radius-xs: 8px; --radius-sm: 12px; --radius-card: 12px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px; --rule-hair: 1px;
+  --radius-2xs: 6px;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-card: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
   /* 卡片层次（统一规矩，所有实体内容卡复用，苹果扁平口径）：页面灰底托底 → 1px 主绿相浅描边 → 卡面填充 → --shadow-card 轻浮影。
      描边/圆角/阴影一律引用本令牌，禁止各页内联散写色值；浅彩软底条（券条/保障条/banner）不走描边。 */
   --card-border: var(--color-accent-mid); /* 收敛：卡片浅绿描边 → 浅绿底（原 93.5% 0.022 155） */
-  --avatar-ring: var(--color-accent-mid);          /* 收敛：头像浅绿细环 → 浅绿底（原 #C2E2D2） */
+  --avatar-ring: var(--color-accent-mid); /* 收敛：头像浅绿细环 → 浅绿底（原 #C2E2D2） */
   /* 阴影叠加：扁平口径，不做顶部白内高光；仅近距柔影 + 轻扩散柔光，中性灰相与页面底同族，不做零偏移彩色光晕，描边与阴影不叠出幽灵卡 */
-  --shadow-card: 0 1px 2px oklch(40% 0.005 260 / 0.06), 0 4px 12px -8px oklch(40% 0.005 260 / 0.10);
+  --shadow-card: 0 1px 2px oklch(40% 0.005 260 / 0.06), 0 4px 12px -8px oklch(40% 0.005 260 / 0.1);
   --shadow-lift: 0 2px 6px oklch(40% 0.005 260 / 0.08), 0 18px 36px -18px oklch(40% 0.01 260 / 0.22);
   --shadow-pin: 0 -6px 24px -12px oklch(40% 0.006 260 / 0.14);
   /* 按钮/主操作品牌投影（翠绿）：默认态与按压态，消除全站重复裸写阴影 */
@@ -137,9 +176,22 @@
   --glass-blur: 12px;
 
   /* layout */
-  --container: 1440px; --gutter: 32px; --gap-columns: 24px; --section-gap-s: 32px; --section-gap: 48px;
-  --sidebar: 232px; --topbar: 56px; --mobile: 390px;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --container: 1440px;
+  --gutter: 32px;
+  --gap-columns: 24px;
+  --section-gap-s: 32px;
+  --section-gap: 48px;
+  --sidebar: 232px;
+  --topbar: 56px;
+  --mobile: 390px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
 
   --tracking-display: -0.01em;
 
@@ -156,52 +208,52 @@
    *   保障条 590–636 / 项目 Tab 647–686 / 首张项目卡 696–790。
    * 真机 discover / message 关键带见 §4.3（渐变/图片型页面，起点为强边界估读 ±5px）。
    */
-  --geo-hero-intro-gap: 33px;   /* home 绿头内品牌区上间距（按 home.png 真机 1:1 对齐：标题顶 y49；原 16 偏上 17px） */
-  --geo-proof-gap: 18px;        /* home 背书块上边距（按真机胶囊顶 y90 对齐；原 11） */
-  --geo-kk-pad: 8px;            /* home 金刚条上下内边距（原 10） */
-  --geo-cat-card-h: 117px;      /* home 分类双栏卡：真机 204–321 */
-  --geo-gift-h: 118px;          /* home 新人券条：真机 332–450 */
-  --geo-section-gap: 12px;      /* 区块间距：真机 11–12px */
-  --geo-deal-row-h: 110px;      /* home 推荐横卡：真机 494–604 */
-  --geo-deal-cover: 90px;       /* home 横卡封面边长（= 卡高 − 上下内边距，垂直居中） */
-  --geo-page-head-h: 100px;     /* mine 资料头：真机 0–100 */
-  --geo-asset-card-h: 104px;    /* mine 资产双卡：真机 100–204 */
-  --geo-news-card-h: 40px;      /* mine 城市快讯：真机 510–550 */
-  --geo-banner-card-h: 87px;    /* mine APP banner：真机 562–649 */
-  --geo-card-pad: 10px;         /* 卡片内边距（通用） */
-  --geo-deal-pad: 10px;         /* deal-list 内卡片内边距，上下左右统一（对齐 --geo-card-pad） */
+  --geo-hero-intro-gap: 33px; /* home 绿头内品牌区上间距（按 home.png 真机 1:1 对齐：标题顶 y49；原 16 偏上 17px） */
+  --geo-proof-gap: 18px; /* home 背书块上边距（按真机胶囊顶 y90 对齐；原 11） */
+  --geo-kk-pad: 8px; /* home 金刚条上下内边距（原 10） */
+  --geo-cat-card-h: 117px; /* home 分类双栏卡：真机 204–321 */
+  --geo-gift-h: 118px; /* home 新人券条：真机 332–450 */
+  --geo-section-gap: 12px; /* 区块间距：真机 11–12px */
+  --geo-deal-row-h: 110px; /* home 推荐横卡：真机 494–604 */
+  --geo-deal-cover: 90px; /* home 横卡封面边长（= 卡高 − 上下内边距，垂直居中） */
+  --geo-page-head-h: 100px; /* mine 资料头：真机 0–100 */
+  --geo-asset-card-h: 104px; /* mine 资产双卡：真机 100–204 */
+  --geo-news-card-h: 40px; /* mine 城市快讯：真机 510–550 */
+  --geo-banner-card-h: 87px; /* mine APP banner：真机 562–649 */
+  --geo-card-pad: 10px; /* 卡片内边距（通用） */
+  --geo-deal-pad: 10px; /* deal-list 内卡片内边距，上下左右统一（对齐 --geo-card-pad） */
 
   /* ── 第二轮（P1/P2）真机几何目标 ──────────────────────────────────
    * 依据：2026-11-15 逐行「纯白卡边界 / 行平均色差 / 行平均色突边」实测，
    * 详见 reference/measurements.md §4.3。这些是目标尺寸，不是原型原值。
    */
-  --geo-merchant-card-pad: 10px;  /* 商户列表单卡内边距（原 16），使卡高 123→111 */
-  --geo-profile-offset: -12px;    /* 详情页资料卡叠压量（原 -56），使起点 244→288 */
-  --geo-profile-avatar: 56px;     /* 详情页头像边长（原 82） */
-  --geo-facts-gap: 3px;           /* 资料卡→资料网格间距（原 16） */
-  --geo-facts-row-gap: 5px;       /* 资料网格行距（原 16；实测 6px 使卡高多 2，收敛到 5） */
-  --geo-guarantee-gap: 8px;       /* 简介→服务保障间距（原 16） */
+  --geo-merchant-card-pad: 10px; /* 商户列表单卡内边距（原 16），使卡高 123→111 */
+  --geo-profile-offset: -12px; /* 详情页资料卡叠压量（原 -56），使起点 244→288 */
+  --geo-profile-avatar: 56px; /* 详情页头像边长（原 82） */
+  --geo-facts-gap: 3px; /* 资料卡→资料网格间距（原 16） */
+  --geo-facts-row-gap: 5px; /* 资料网格行距（原 16；实测 6px 使卡高多 2，收敛到 5） */
+  --geo-guarantee-gap: 8px; /* 简介→服务保障间距（原 16） */
   --geo-shop-cover: 300px; /* 商户详情门店封面高度（第 179 批） */
-  --geo-avatar-lg: 80px;   /* 详情页大方形头像（第 179 批） */
-  --geo-site-max: 1120px;  /* 官网内容区最大宽度（第 179 批） */
-  --geo-tabs-gap: 11px;           /* 保障条→项目 Tab 间距（原 16） */
-  --geo-proj-list-gap: 10px;      /* 项目 Tab→首张横卡间距（原 12） */
-  --geo-linked-order-cover: 52px;  /* 投诉页关联订单卡封面（52，页面私有组件） */
-      --geo-discover-cover: 175px;    /* 发现首卡封面高（原 195），真机 66–241 */
+  --geo-avatar-lg: 80px; /* 详情页大方形头像（第 179 批） */
+  --geo-site-max: 1120px; /* 官网内容区最大宽度（第 179 批） */
+  --geo-tabs-gap: 11px; /* 保障条→项目 Tab 间距（原 16） */
+  --geo-proj-list-gap: 10px; /* 项目 Tab→首张横卡间距（原 12） */
+  --geo-linked-order-cover: 52px; /* 投诉页关联订单卡封面（52，页面私有组件） */
+  --geo-discover-cover: 175px; /* 发现首卡封面高（原 195），真机 66–241 */
   --geo-message-empty-gap: 185px; /* 消息空态上留白（原 96），使文案落在 y=454 */
-  --tabbar-h: 75px;               /* TabBar 实测渲染高度（headless 430×932），底部 fixed/sticky 操作栏让位用 */
+  --tabbar-h: 75px; /* TabBar 实测渲染高度（headless 430×932），底部 fixed/sticky 操作栏让位用 */
   /* ── 尺寸刻度（全站唯一刻度，页面禁止写绝对值）─────────────────────
    * 间距 2/4/6/8/10/12/16/24/32 · 字号 11/12/13/14/16/18/20/24
    * 圆角 6/8/12/20/999 · 控件高 34/40/46 · 图标 16/20/24
    * 用法与判定见 docs/prototypes/STYLE-RULES.md §9
    */
-  --page-gutter: 12px;            /* 页面内容左右边距 · 全站唯一值（2026-11-17 定版：12px，禁止再改） */
-  --space-tight: 6px;             /* 8 与 4 之间的补充档：图标与文字、标签内间隙 */
-  --space-snug: 10px;             /* 12 与 8 之间的补充档：卡片内边距、按钮组间隙 */
-  --control-h-sm: 34px;           /* 小号按钮高度（卡内 CTA，如 72×34） */
-  --control-h: 40px;              /* 标准按钮高度（表单 / 次级操作） */
-  --control-h-lg: 46px;           /* 主操作高度（submit-bar / action-bar） */
-  --icon-sm: 16px;                /* 正文内嵌图标 */
-  --icon-md: 20px;                /* 次级图标（列表项、输入框前） */
-  --icon-lg: 24px;                /* 主导图标（TabBar、空态） */
+  --page-gutter: 12px; /* 页面内容左右边距 · 全站唯一值（2026-11-17 定版：12px，禁止再改） */
+  --space-tight: 6px; /* 8 与 4 之间的补充档：图标与文字、标签内间隙 */
+  --space-snug: 10px; /* 12 与 8 之间的补充档：卡片内边距、按钮组间隙 */
+  --control-h-sm: 34px; /* 小号按钮高度（卡内 CTA，如 72×34） */
+  --control-h: 40px; /* 标准按钮高度（表单 / 次级操作） */
+  --control-h-lg: 46px; /* 主操作高度（submit-bar / action-bar） */
+  --icon-sm: 16px; /* 正文内嵌图标 */
+  --icon-md: 20px; /* 次级图标（列表项、输入框前） */
+  --icon-lg: 24px; /* 主导图标（TabBar、空态） */
 }

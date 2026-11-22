@@ -131,7 +131,8 @@ function go(page: string) {
 }
 
 .list-row {
-  transition: background-color var(--dur-micro) var(--ease-out),
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
     transform var(--dur-micro) var(--ease-out);
 
   &:active {

@@ -42,7 +42,8 @@ function say(msg: string) {
 }
 
 async function loadData() {
-  if (!orderNo.value) return
+  if (!orderNo.value)
+    return
   loading.value = true
   loadError.value = false
   try {
@@ -132,26 +133,31 @@ const therapist = computed(() => track.value?.therapist ?? null)
 
 // "2026-10-26 19:00:00.000" -> "10-26 19:00"
 function mdTime(s?: string | null) {
-  if (!s) return ''
+  if (!s)
+    return ''
   const m = s.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/)
   return m ? `${m[2]}-${m[3]} ${m[4]}:${m[5]}` : s
 }
 function hm(s?: string | null) {
-  if (!s) return ''
+  if (!s)
+    return ''
   const m = s.match(/(\d{2}):(\d{2})/)
   return m ? `${m[1]}:${m[2]}` : s
 }
 
 const fulfillSub = computed(() => {
-  if (!detail.value) return ''
+  if (!detail.value)
+    return ''
   return `${detail.value.serviceName} ${detail.value.duration} 分钟 · ${mdTime(detail.value.appointTime)}`
 })
 
 const timeRange = computed(() => {
-  if (!detail.value?.appointTime) return '-'
+  if (!detail.value?.appointTime)
+    return '-'
   const start = hm(detail.value.appointTime)
   const m = detail.value.appointTime.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/)
-  if (!m) return start
+  if (!m)
+    return start
   const end = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]))
   end.setMinutes(end.getMinutes() + Number(detail.value.duration || 0))
   return `${start} - ${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`
@@ -159,7 +165,8 @@ const timeRange = computed(() => {
 
 // ---- 地址快照解析 ----
 const addressText = computed(() => {
-  if (!detail.value?.addressSnapshot) return '-'
+  if (!detail.value?.addressSnapshot)
+    return '-'
   try {
     const snap = JSON.parse(detail.value.addressSnapshot)
     return [snap.province, snap.city, snap.district, snap.detail].filter(Boolean).join('')
@@ -222,16 +229,6 @@ const timelineNodes = computed(() => {
 // ---- 操作按钮区（按态动态；5/6 两组对齐原型，其余态按 25 状态机扩展） ----
 interface ActionBtn { key: string, label: string, cls: string, handler: () => void }
 
-const canPay = computed(() => status.value === ORDER_STATUS.PENDING_PAY)
-const canCancel = computed(() => status.value === ORDER_STATUS.PENDING_PAY || status.value === ORDER_STATUS.PENDING_ACCEPT)
-const canUrge = computed(() => status.value >= ORDER_STATUS.PENDING_ACCEPT && status.value <= ORDER_STATUS.DEPARTED)
-const canRefund = computed(() =>
-  status.value === ORDER_STATUS.PENDING_CONFIRM
-  || status.value === ORDER_STATUS.COMPLETED
-  || status.value === ORDER_STATUS.SETTLEMENT_PENDING,
-)
-const canReview = computed(() => status.value === ORDER_STATUS.COMPLETED)
-
 function goPay() {
   uni.navigateTo({ url: `/pages/order/pay?orderNo=${orderNo.value}` })
 }
@@ -266,7 +263,8 @@ function handleService() {
 }
 
 function goReview() {
-  if (!detail.value) return
+  if (!detail.value)
+    return
   uni.navigateTo({
     url: `/pages/review/submit?orderId=${detail.value.orderId}&orderNo=${orderNo.value}&serviceName=${encodeURIComponent(detail.value.serviceName)}`,
   })
@@ -426,7 +424,9 @@ onPullDownRefresh(async () => {
           </view>
           <text v-if="showTimer" class="state-head__timer">{{ timerText }}</text>
         </view>
-        <view class="state-head__orderno">订单号 <text class="b">{{ detail.orderNo }}</text></view>
+        <view class="state-head__orderno">
+          订单号 <text class="b">{{ detail.orderNo }}</text>
+        </view>
       </view>
 
       <!-- ② 履约信息区 -->
@@ -482,12 +482,18 @@ onPullDownRefresh(async () => {
             <view class="map-pill">
               <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />距您<text class="b">0.5 km</text>
             </view>
-            <view class="map-pill">预计 <text class="b">12 min</text> 后到达</view>
+            <view class="map-pill">
+              预计 <text class="b">12 min</text> 后到达
+            </view>
           </view>
         </view>
         <view class="map-foot">
-          <view class="btn btn--quiet" @tap="say('刷新技师实时位置')">刷新位置</view>
-          <view class="btn btn--quiet" @tap="say('查看完整路线规划')">查看路线</view>
+          <view class="btn btn--quiet" @tap="say('刷新技师实时位置')">
+            刷新位置
+          </view>
+          <view class="btn btn--quiet" @tap="say('查看完整路线规划')">
+            查看路线
+          </view>
         </view>
       </view>
 
@@ -515,10 +521,18 @@ onPullDownRefresh(async () => {
 
       <!-- ⑤ 费用结算卡 -->
       <view class="fee-card" aria-label="费用结算">
-        <view class="fee-line"><text>{{ detail.serviceName }} {{ detail.duration }} 分钟</text><text class="b">{{ formatPrice(detail.amount, true) }}</text></view>
-        <view class="fee-line"><text @tap="say('出行费规则按项目配置（07 service.travel_fee_type / travel_fee_rule JSON，运营后台可改）')">出行费（0.8km × 10 元/km）</text><text class="b">{{ formatPrice(detail.travelFee, true) }}</text></view>
-        <view class="fee-line"><text>优惠</text><text class="b">−{{ formatPrice(detail.discountAmount, true) }}</text></view>
-        <view class="fee-line is-total"><text>下单实付</text><text class="b">{{ formatPrice(detail.payAmount, true) }}</text></view>
+        <view class="fee-line">
+          <text>{{ detail.serviceName }} {{ detail.duration }} 分钟</text><text class="b">{{ formatPrice(detail.amount, true) }}</text>
+        </view>
+        <view class="fee-line">
+          <text @tap="say('出行费规则按项目配置（07 service.travel_fee_type / travel_fee_rule JSON，运营后台可改）')">出行费（0.8km × 10 元/km）</text><text class="b">{{ formatPrice(detail.travelFee, true) }}</text>
+        </view>
+        <view class="fee-line">
+          <text>优惠</text><text class="b">−{{ formatPrice(detail.discountAmount, true) }}</text>
+        </view>
+        <view class="fee-line is-total">
+          <text>下单实付</text><text class="b">{{ formatPrice(detail.payAmount, true) }}</text>
+        </view>
         <view v-if="detail.payTime" class="fee-paid">
           <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />下单已全额预付
         </view>
@@ -550,8 +564,12 @@ onPullDownRefresh(async () => {
           </view>
         </view>
         <view class="safety-actions">
-          <view class="btn btn--sos" @tap="handleSos">一键报警</view>
-          <view class="btn btn--quiet" @tap="handleTicket">客服工单</view>
+          <view class="btn btn--sos" @tap="handleSos">
+            一键报警
+          </view>
+          <view class="btn btn--quiet" @tap="handleTicket">
+            客服工单
+          </view>
         </view>
       </view>
     </template>
@@ -564,7 +582,9 @@ onPullDownRefresh(async () => {
       subtext="请检查网络后重试"
     >
       <template #action>
-        <view class="empty-state__btn" @tap="loadData">重新加载</view>
+        <view class="empty-state__btn" @tap="loadData">
+          重新加载
+        </view>
       </template>
     </EmptyState>
 
@@ -583,8 +603,12 @@ onPullDownRefresh(async () => {
           :maxlength="500"
         />
         <view class="modal-actions">
-          <view class="btn btn--quiet" @tap="refundVisible = false">取消</view>
-          <view class="btn btn--block-primary" @tap="submitRefund">提交申请</view>
+          <view class="btn btn--quiet" @tap="refundVisible = false">
+            取消
+          </view>
+          <view class="btn btn--block-primary" @tap="submitRefund">
+            提交申请
+          </view>
         </view>
       </view>
     </view>
@@ -1059,15 +1083,24 @@ onPullDownRefresh(async () => {
   animation: od-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > section:nth-of-type(1) { animation-delay: 0ms; }
-.app > section:nth-of-type(2) { animation-delay: 60ms; }
-.app > section:nth-of-type(3) { animation-delay: 120ms; }
-.app > section:nth-of-type(4) { animation-delay: 180ms; }
+.app > section:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.app > section:nth-of-type(2) {
+  animation-delay: 60ms;
+}
+.app > section:nth-of-type(3) {
+  animation-delay: 120ms;
+}
+.app > section:nth-of-type(4) {
+  animation-delay: 180ms;
+}
 
 .head-action,
 .icon-btn,
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out);
 

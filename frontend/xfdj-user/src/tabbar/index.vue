@@ -69,10 +69,7 @@ onLoad(() => {
   needHideNativeTabbar
   && uni.hideTabBar({
     fail(err) {
-      console.log('hideTabBar fail: ', err)
-    },
-    success(res) {
-      // console.log('hideTabBar success: ', res)
+      console.error('hideTabBar fail: ', err)
     },
   })
 })
@@ -84,10 +81,7 @@ onMounted(() => {
   customTabbarEnable
   && uni.hideTabBar({
     fail(err) {
-      console.log('hideTabBar fail: ', err)
-    },
-    success(res) {
-      // console.log('hideTabBar success: ', res)
+      console.error('hideTabBar fail: ', err)
     },
   })
 })

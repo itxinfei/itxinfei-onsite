@@ -38,10 +38,10 @@ function getImageByIndex(index: number, item: CustomTabBarItem) {
     <!-- 角标显示 -->
     <view v-if="item.badge">
       <template v-if="item.badge === 'dot'">
-        <view class="absolute right-0 top-0 h-2 w-2 rounded-full bg-var(--color-alert-text)" />
+        <view class="bg-var(--color-alert-text) absolute right-0 top-0 h-2 w-2 rounded-full" />
       </template>
       <template v-else>
-        <view class="absolute top-0 box-border h-5 min-w-5 center rounded-full bg-var(--color-alert-text) px-1 text-center text-xs text-white -right-3">
+        <view class="bg-var(--color-alert-text) absolute top-0 box-border h-5 min-w-5 center rounded-full px-1 text-center text-xs text-white -right-3">
           {{ item.badge > 99 ? '99+' : item.badge }}
         </view>
       </template>

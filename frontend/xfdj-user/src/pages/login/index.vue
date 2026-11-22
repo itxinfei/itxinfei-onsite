@@ -451,16 +451,27 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
   animation: lg-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app--login > .login-hero { animation-delay: 0ms; }
-.app--login > .login-field:nth-of-type(1) { animation-delay: 60ms; }
-.app--login > .login-field:nth-of-type(2) { animation-delay: 120ms; }
-.app--login > .login-btn { animation-delay: 180ms; }
-.app--login > .agreement { animation-delay: 240ms; }
+.app--login > .login-hero {
+  animation-delay: 0ms;
+}
+.app--login > .login-field:nth-of-type(1) {
+  animation-delay: 60ms;
+}
+.app--login > .login-field:nth-of-type(2) {
+  animation-delay: 120ms;
+}
+.app--login > .login-btn {
+  animation-delay: 180ms;
+}
+.app--login > .agreement {
+  animation-delay: 240ms;
+}
 
 .agreement__check,
 .link,
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

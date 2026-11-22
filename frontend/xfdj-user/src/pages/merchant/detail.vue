@@ -18,7 +18,6 @@ definePage({
   },
 })
 
-interface ITag { label: string }
 interface IDeal {
   name: string
   tag: string
@@ -28,15 +27,9 @@ interface IDeal {
   durText: string
   cover: string
 }
-interface IFact { label: string; value: string }
+interface IFact { label: string, value: string }
 
 const navOn = ref(false)
-
-const stats = [
-  { label: '全部', value: '153', unit: '单' },
-  { label: '收藏', value: '106', unit: '' },
-  { label: '直线', value: '386m', unit: '' },
-]
 
 const facts = ref<IFact[]>([
   { label: '综合评分', value: '4.8' },
@@ -68,13 +61,6 @@ const deals = ref<IDeal[]>([
   },
 ])
 
-const tabs: ITag[] = [
-  { label: '推荐项目' },
-  { label: '全部项目' },
-  { label: '用户评价' },
-  { label: '商户动态' },
-]
-
 /* ============ 交互 ============ */
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
@@ -97,7 +83,8 @@ onMounted(() => {
     .select('.shop-cover')
     .boundingClientRect((rect) => {
       const node = Array.isArray(rect) ? rect[0] : rect
-      if (node && node.height) threshold = node.height - 40
+      if (node && node.height)
+        threshold = node.height - 40
     })
     .exec()
 })
@@ -116,7 +103,9 @@ onPageScroll((e) => {
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
       <text class="detail-nav__name">婉娜</text>
-      <view class="detail-nav__fav" @tap="say('收藏在后续版本接入')">收藏</view>
+      <view class="detail-nav__fav" @tap="say('收藏在后续版本接入')">
+        收藏
+      </view>
     </view>
 
     <!-- 门店封面大图 -->
@@ -126,7 +115,9 @@ onPageScroll((e) => {
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
       <text class="hero__date">2026.10.01上传</text>
-      <view class="hero__feed" @tap="go('/pages/merchant/feed')">商户动态 ›</view>
+      <view class="hero__feed" @tap="go('/pages/merchant/feed')">
+        商户动态 ›
+      </view>
     </header>
 
     <!-- 资料主卡（向上叠压封面） -->
@@ -137,15 +128,17 @@ onPageScroll((e) => {
         </view>
         <view class="profile__id">
           <text class="profile__name">婉娜</text>
-          <text class="profile__sub">商家：<text class="b">婉娜健康</text>　地址：<text class="b">武汉市</text></text>
+          <text class="profile__sub">商家：<text class="b">婉娜健康</text> 地址：<text class="b">武汉市</text></text>
         </view>
-        <view class="profile__fav" @tap="say('收藏在后续版本接入')">收藏</view>
+        <view class="profile__fav" @tap="say('收藏在后续版本接入')">
+          收藏
+        </view>
       </view>
       <view class="profile__stats">
-        <text>全部 <text class="b num">153</text> 单</text>
-        <text>收藏 <text class="b num">106</text></text>
+        <text>全部 <text class="num b">153</text> 单</text>
+        <text>收藏 <text class="num b">106</text></text>
         <view class="spacer" />
-        <text>直线 <text class="b num">386m</text></text>
+        <text>直线 <text class="num b">386m</text></text>
       </view>
       <view class="profile__meta">
         <text class="profile__badge">优</text>
@@ -156,7 +149,9 @@ onPageScroll((e) => {
     <!-- 资料网格 -->
     <section class="facts" aria-label="商户资料">
       <view class="facts__grid">
-        <view v-for="f in facts" :key="f.label" class="fact">{{ f.label }} <text class="b">{{ f.value }}</text></view>
+        <view v-for="f in facts" :key="f.label" class="fact">
+          {{ f.label }} <text class="b">{{ f.value }}</text>
+        </view>
       </view>
     </section>
 
@@ -183,10 +178,18 @@ onPageScroll((e) => {
 
     <!-- 项目 Tab -->
     <nav class="proj-tabs" role="tablist" aria-label="商户内容">
-      <view class="proj-tab is-on" @tap="say('当前选中：推荐项目')">推荐项目</view>
-      <view class="proj-tab" @tap="go('/pages/merchant/projects')">全部项目</view>
-      <view class="proj-tab" @tap="go('/pages/merchant/reviews')">用户评价</view>
-      <view class="proj-tab" @tap="go('/pages/merchant/feed')">商户动态</view>
+      <view class="proj-tab is-on" @tap="say('当前选中：推荐项目')">
+        推荐项目
+      </view>
+      <view class="proj-tab" @tap="go('/pages/merchant/projects')">
+        全部项目
+      </view>
+      <view class="proj-tab" @tap="go('/pages/merchant/reviews')">
+        用户评价
+      </view>
+      <view class="proj-tab" @tap="go('/pages/merchant/feed')">
+        商户动态
+      </view>
     </nav>
 
     <!-- 推荐项目 -->
@@ -207,13 +210,17 @@ onPageScroll((e) => {
               <text class="s">¥{{ d.orig }}</text>
               <text class="dur">{{ d.durText }}</text>
             </view>
-            <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')">去预约</view>
+            <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')">
+              去预约
+            </view>
           </view>
         </view>
       </article>
 
       <nav class="proj-more" aria-label="查看更多项目">
-        <view class="proj-more__link link-more" @tap="go('/pages/merchant/projects')">查看全部项目 ›</view>
+        <view class="proj-more__link link-more" @tap="go('/pages/merchant/projects')">
+          查看全部项目 ›
+        </view>
       </nav>
     </section>
 
@@ -562,7 +569,7 @@ onPageScroll((e) => {
 }
 
 .proj-tab.is-on::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   right: 0;
@@ -649,15 +656,24 @@ onPageScroll((e) => {
   animation: md-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > section:nth-of-type(1) { animation-delay: 0ms; }
-.app > section:nth-of-type(2) { animation-delay: 60ms; }
-.app > section:nth-of-type(3) { animation-delay: 120ms; }
-.app > nav.proj-tabs { animation-delay: 180ms; }
+.app > section:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.app > section:nth-of-type(2) {
+  animation-delay: 60ms;
+}
+.app > section:nth-of-type(3) {
+  animation-delay: 120ms;
+}
+.app > nav.proj-tabs {
+  animation-delay: 180ms;
+}
 
 .proj-tab,
 .link-more,
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out);
 

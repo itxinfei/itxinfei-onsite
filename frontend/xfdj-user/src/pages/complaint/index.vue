@@ -737,15 +737,28 @@ const imMessages = [
   animation: cp-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > .section--panel:nth-of-type(1) { animation-delay: 0ms; }
-.app > .section--panel:nth-of-type(2) { animation-delay: 60ms; }
-.app > .section--panel:nth-of-type(3) { animation-delay: 120ms; }
-.app > .section--panel:nth-of-type(4) { animation-delay: 180ms; }
-.app > .progress-card { animation-delay: 240ms; }
-.app > .im-card { animation-delay: 300ms; }
+.app > .section--panel:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.app > .section--panel:nth-of-type(2) {
+  animation-delay: 60ms;
+}
+.app > .section--panel:nth-of-type(3) {
+  animation-delay: 120ms;
+}
+.app > .section--panel:nth-of-type(4) {
+  animation-delay: 180ms;
+}
+.app > .progress-card {
+  animation-delay: 240ms;
+}
+.app > .im-card {
+  animation-delay: 300ms;
+}
 
 .type-row {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 
@@ -766,7 +779,8 @@ const imMessages = [
 
 .upload-tile--add,
 .upload-tile__del {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 
@@ -786,7 +800,8 @@ const imMessages = [
 
 .icon-btn,
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 

@@ -27,12 +27,6 @@ interface IFaqItem {
   a: string
 }
 
-const toastRef = ref<{ show: (text: string) => void } | null>(null)
-
-function say(msg: string) {
-  toastRef.value?.show(msg)
-}
-
 function handleBack() {
   // 原型 data-page="c-mine.html"：目标页存在 → uni.navigateTo
   uni.navigateTo({ url: '/pages/me/me' })
@@ -116,8 +110,8 @@ const visibleFaqs = computed(() =>
   activeFilter.value === 'all'
     ? faqs.map((item, index) => ({ item, index }))
     : faqs
-      .map((item, index) => ({ item, index }))
-      .filter(({ item }) => item.cat === activeFilter.value),
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => item.cat === activeFilter.value),
 )
 
 const emptyVisible = computed(() => visibleFaqs.value.length === 0)
@@ -179,8 +173,6 @@ function isOpen(index: number) {
       <image class="icon" src="/static/proto/icons/i-empty-rule.svg" mode="aspectFit" />
       <text class="empty-state__text">{{ '该分类下暂无相关问题\n换个分类看看？' }}</text>
     </view>
-
-    <app-toast ref="toastRef" />
   </view>
 </template>
 
@@ -244,7 +236,8 @@ function isOpen(index: number) {
 
 .chip,
 .faq__summary {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out);
 
   &:active {

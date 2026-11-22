@@ -39,7 +39,9 @@ function say(msg: string) {
           <text class="strong">王**</text>
           · 证件 4201**********1234
         </view>
-        <view class="xs muted">实名用于合规核验与保险投保；下单前必须完成，未认证不可预约（30 §1.3）。</view>
+        <view class="xs muted">
+          实名用于合规核验与保险投保；下单前必须完成，未认证不可预约（30 §1.3）。
+        </view>
       </view>
 
       <text class="sec-title">认证信息</text>
@@ -60,7 +62,9 @@ function say(msg: string) {
 
       <text class="sec-title">隐私说明</text>
       <view class="card stack stack--xs">
-        <view class="small">身份证信息仅用于实名核验与保险投保，不做营销用途；存储与传输全程加密，见 19 数据分级与 26 密钥管理。</view>
+        <view class="small">
+          身份证信息仅用于实名核验与保险投保，不做营销用途；存储与传输全程加密，见 19 数据分级与 26 密钥管理。
+        </view>
         <view class="btn btn--sm btn--quiet" @tap="say('查看《个人信息处理规则》全文（M2 开放）')">
           <text>查看处理规则</text>
         </view>
@@ -105,7 +109,8 @@ function say(msg: string) {
 }
 
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

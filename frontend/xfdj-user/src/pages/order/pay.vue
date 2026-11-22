@@ -160,7 +160,7 @@ onLoad((options) => {
 
     <view class="page-body" aria-label="收银台">
       <!-- 应付金额卡 -->
-      <view class="card center stack stack--xs">
+      <view class="card stack stack--xs center">
         <text class="xs muted">应付金额</text>
         <text class="pay-amount">{{ amountText() }}</text>
         <text class="xs muted">请在 14:58 内完成支付，超时订单自动取消（35 支付超时口径）</text>
@@ -239,7 +239,8 @@ onLoad((options) => {
 .list-row,
 .radio,
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 

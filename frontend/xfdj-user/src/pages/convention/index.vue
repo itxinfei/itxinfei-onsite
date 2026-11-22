@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
-
 defineOptions({ name: 'ConventionPage' })
 
 definePage({
@@ -14,12 +12,6 @@ definePage({
  * 心飞到家 · 平台公约
  * 1:1 复刻 docs/prototypes/c-convention.html（结构 / 文案 / 素材）
  * ============================================================ */
-
-const toastRef = ref<{ show: (text: string) => void } | null>(null)
-
-function say(msg: string) {
-  toastRef.value?.show(msg)
-}
 
 function handleBack() {
   // 原型 data-page="c-login.html"：目标页存在 → uni.navigateTo
@@ -55,8 +47,6 @@ function handleBack() {
       <text class="doc-doc__h2">六、举报渠道</text>
       <text class="doc-doc__p">可通过订单详情内的投诉入口、消息中心在线客服或页面公示的举报入口提交，平台按流程核实处理。</text>
     </view>
-
-    <app-toast ref="toastRef" />
   </view>
 </template>
 

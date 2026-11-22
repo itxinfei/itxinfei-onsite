@@ -199,7 +199,9 @@ async function handleSubmit() {
 
     <!-- 分项评分 -->
     <view class="section--panel" aria-label="分项评分">
-      <view class="sec-label"><text>分项评分</text></view>
+      <view class="sec-label">
+        <text>分项评分</text>
+      </view>
       <view class="score-list">
         <view v-for="row in subScores" :key="row.key" class="score-row">
           <text class="score-row__label">{{ row.label }}</text>
@@ -228,7 +230,9 @@ async function handleSubmit() {
 
     <!-- 标签多选 -->
     <view class="section--panel" aria-label="评价标签">
-      <view class="sec-label"><text>评价标签</text><text class="sec-hint">可多选</text></view>
+      <view class="sec-label">
+        <text>评价标签</text><text class="sec-hint">可多选</text>
+      </view>
       <view class="tag-grid">
         <view
           v-for="tag in TAG_OPTIONS"
@@ -245,7 +249,9 @@ async function handleSubmit() {
 
     <!-- 图文评价 -->
     <view class="section--panel" aria-label="图文评价">
-      <view class="sec-label"><text>图文评价</text><text class="sec-hint">选填</text></view>
+      <view class="sec-label">
+        <text>图文评价</text><text class="sec-hint">选填</text>
+      </view>
       <view class="upload-grid upload-grid--loose">
         <view v-for="(img, i) in images" :key="img" class="upload-tile">
           <image class="upload-tile__img" :src="img" mode="aspectFill" />
@@ -290,7 +296,9 @@ async function handleSubmit() {
 
     <!-- 提交区 -->
     <view class="submit-bar">
-      <view class="btn btn--primary" @tap="handleSubmit">提交评价</view>
+      <view class="btn btn--primary" @tap="handleSubmit">
+        提交评价
+      </view>
     </view>
 
     <app-toast ref="toastRef" />
@@ -452,15 +460,28 @@ async function handleSubmit() {
   animation: rv-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > .section--panel:nth-of-type(1) { animation-delay: 0ms; }
-.app > .section--panel:nth-of-type(2) { animation-delay: 60ms; }
-.app > .section--panel:nth-of-type(3) { animation-delay: 120ms; }
-.app > .section--panel:nth-of-type(4) { animation-delay: 180ms; }
-.app > .section--panel:nth-of-type(5) { animation-delay: 240ms; }
-.app > .submit-bar { animation-delay: 300ms; }
+.app > .section--panel:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.app > .section--panel:nth-of-type(2) {
+  animation-delay: 60ms;
+}
+.app > .section--panel:nth-of-type(3) {
+  animation-delay: 120ms;
+}
+.app > .section--panel:nth-of-type(4) {
+  animation-delay: 180ms;
+}
+.app > .section--panel:nth-of-type(5) {
+  animation-delay: 240ms;
+}
+.app > .submit-bar {
+  animation-delay: 300ms;
+}
 
 .chip {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     border-color var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
@@ -480,7 +501,8 @@ async function handleSubmit() {
 }
 
 .upload-tile--add {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 
@@ -508,7 +530,8 @@ async function handleSubmit() {
 }
 
 .switch {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-short) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 
@@ -523,7 +546,8 @@ async function handleSubmit() {
 }
 
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 

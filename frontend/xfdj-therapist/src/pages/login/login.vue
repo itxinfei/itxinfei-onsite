@@ -133,9 +133,15 @@ async function handleWxLogin() {
 <template>
   <view class="login">
     <view class="login__hero">
-      <view class="login__close" aria-label="关闭" @tap="handleClose">×</view>
-      <view class="login__title">技师登录</view>
-      <view class="login__sub">登录后即可接单、排班、查看收入</view>
+      <view class="login__close" aria-label="关闭" @tap="handleClose">
+        ×
+      </view>
+      <view class="login__title">
+        技师登录
+      </view>
+      <view class="login__sub">
+        登录后即可接单、排班、查看收入
+      </view>
     </view>
 
     <view class="login__form">
@@ -149,7 +155,9 @@ async function handleWxLogin() {
           placeholder="请输入手机号"
           aria-label="手机号"
         >
-        <view v-if="mobile" class="field__clear" aria-label="清空" @tap="handleClearMobile">×</view>
+        <view v-if="mobile" class="field__clear" aria-label="清空" @tap="handleClearMobile">
+          ×
+        </view>
       </view>
 
       <view class="field">

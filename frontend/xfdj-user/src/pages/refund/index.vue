@@ -78,7 +78,9 @@ function handleSubmit() {
 
     <!-- 订单摘要 -->
     <section class="section section--panel" aria-label="关联订单">
-      <view class="sec-label">关联订单</view>
+      <view class="sec-label">
+        关联订单
+      </view>
       <view class="summary-top">
         <view class="summary-cover">
           <image class="summary-cover__img" src="/static/proto/deals/deal-tuina.jpg" mode="aspectFill" />
@@ -90,14 +92,20 @@ function handleSubmit() {
         <text class="summary-price">¥218</text>
       </view>
       <view class="summary-rows">
-        <view class="summary-row">距服务开始<text class="summary-row__val">18 小时</text></view>
-        <view class="summary-row">下单实付<text class="summary-row__val">¥226（含出行费）</text></view>
+        <view class="summary-row">
+          距服务开始<text class="summary-row__val">18 小时</text>
+        </view>
+        <view class="summary-row">
+          下单实付<text class="summary-row__val">¥226（含出行费）</text>
+        </view>
       </view>
     </section>
 
     <!-- 预计可退试算 -->
     <section class="section section--panel" aria-label="预计可退试算">
-      <view class="sec-label">预计可退<text class="sec-hint">实时试算</text></view>
+      <view class="sec-label">
+        预计可退<text class="sec-hint">实时试算</text>
+      </view>
       <view class="refund-amount">
         <text class="refund-amount__num"><text class="refund-amount__unit">¥</text>180.80</text>
         <view class="refund-badges">
@@ -106,9 +114,15 @@ function handleSubmit() {
         </view>
       </view>
       <view class="refund-detail">
-        <view class="fee-line"><text>服务费退（80%）</text><text class="b">¥174.40</text></view>
-        <view class="fee-line"><text>出行费退（同比例 80%）</text><text class="b">¥6.40</text></view>
-        <view class="fee-line is-total"><text>预计可退</text><text class="b">¥180.80</text></view>
+        <view class="fee-line">
+          <text>服务费退（80%）</text><text class="b">¥174.40</text>
+        </view>
+        <view class="fee-line">
+          <text>出行费退（同比例 80%）</text><text class="b">¥6.40</text>
+        </view>
+        <view class="fee-line is-total">
+          <text>预计可退</text><text class="b">¥180.80</text>
+        </view>
       </view>
       <view class="refund-note">
         <image class="icon" src="/static/proto/icons/i-complaint-ink2.svg" mode="aspectFit" />
@@ -118,7 +132,9 @@ function handleSubmit() {
 
     <!-- 审批分级四档 -->
     <section class="section section--panel" aria-label="审批分级">
-      <view class="sec-label">审批分级<text class="sec-hint">按退款金额</text></view>
+      <view class="sec-label">
+        审批分级<text class="sec-hint">按退款金额</text>
+      </view>
       <view class="tier-list">
         <view class="tier-item is-now">
           <text class="tier-item__range">≤ ¥200</text>
@@ -145,7 +161,9 @@ function handleSubmit() {
 
     <!-- 退款原因 -->
     <section class="section section--panel" aria-label="退款原因">
-      <view class="sec-label">退款原因<text class="req">*</text></view>
+      <view class="sec-label">
+        退款原因<text class="req">*</text>
+      </view>
       <view class="reason-grid">
         <view
           v-for="(item, index) in REASONS"
@@ -153,13 +171,17 @@ function handleSubmit() {
           class="chip"
           :aria-pressed="reasonIndex === index"
           @tap="handleReason(item)"
-        >{{ item.label }}</view>
+        >
+          {{ item.label }}
+        </view>
       </view>
     </section>
 
     <!-- 举证上传（选填） -->
     <section class="section section--panel" aria-label="举证上传">
-      <view class="sec-label">举证上传<text class="sec-hint">选填 · 最多 9 张</text></view>
+      <view class="sec-label">
+        举证上传<text class="sec-hint">选填 · 最多 9 张</text>
+      </view>
       <view class="upload-grid">
         <view class="upload-tile upload-tile--add" aria-label="上传举证图片（JPG/PNG，单张 ≤10MB）" @tap="handleUpload">
           <image class="icon" src="/static/proto/icons/i-plus-accent.svg" mode="aspectFit" />
@@ -169,8 +191,12 @@ function handleSubmit() {
 
     <!-- 提交区 -->
     <view class="submit-bar">
-      <view class="btn btn--quiet" @tap="handleCancel">再想想</view>
-      <view class="btn btn--primary" @tap="handleSubmit">提交申请</view>
+      <view class="btn btn--quiet" @tap="handleCancel">
+        再想想
+      </view>
+      <view class="btn btn--primary" @tap="handleSubmit">
+        提交申请
+      </view>
     </view>
 
     <!-- 轻提示 -->
@@ -406,14 +432,25 @@ function handleSubmit() {
   animation: rf-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > .section--panel:nth-of-type(1) { animation-delay: 0ms; }
-.app > .section--panel:nth-of-type(2) { animation-delay: 60ms; }
-.app > .section--panel:nth-of-type(3) { animation-delay: 120ms; }
-.app > .section--panel:nth-of-type(4) { animation-delay: 180ms; }
-.app > .section--panel:nth-of-type(5) { animation-delay: 240ms; }
+.app > .section--panel:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.app > .section--panel:nth-of-type(2) {
+  animation-delay: 60ms;
+}
+.app > .section--panel:nth-of-type(3) {
+  animation-delay: 120ms;
+}
+.app > .section--panel:nth-of-type(4) {
+  animation-delay: 180ms;
+}
+.app > .section--panel:nth-of-type(5) {
+  animation-delay: 240ms;
+}
 
 .chip {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     border-color var(--dur-micro) var(--ease-out);
 
@@ -423,7 +460,8 @@ function handleSubmit() {
 }
 
 .upload-tile--add {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out);
 
   &:active {
@@ -432,7 +470,8 @@ function handleSubmit() {
 }
 
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

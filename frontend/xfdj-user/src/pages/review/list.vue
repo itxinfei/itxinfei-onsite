@@ -213,7 +213,9 @@ function handleReply(item: ReviewItem) {
             <text class="spacer" />
             <text class="xs muted num">{{ mdTime(item.createdAt) }}</text>
           </view>
-          <view v-if="!item.reply" class="btn btn--sm btn--quiet" @tap="handleReply(item)">追加评价</view>
+          <view v-if="!item.reply" class="btn btn--sm btn--quiet" @tap="handleReply(item)">
+            追加评价
+          </view>
         </view>
       </template>
 
@@ -234,7 +236,9 @@ function handleReply(item: ReviewItem) {
     <!-- 未登录（示例数据模式下不重复提示登录；加载中由骨架屏占位） -->
     <EmptyState v-if="!loading && !tokenStore.hasLogin && !isDemo" icon="lock" text="请先登录">
       <template #action>
-        <navigator url="/pages/login/index" class="empty-state__btn">去登录</navigator>
+        <navigator url="/pages/login/index" class="empty-state__btn">
+          去登录
+        </navigator>
       </template>
     </EmptyState>
 
@@ -269,7 +273,8 @@ function handleReply(item: ReviewItem) {
 .head-action,
 .btn,
 .list-row {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 

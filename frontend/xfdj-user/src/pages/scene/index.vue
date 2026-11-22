@@ -194,7 +194,9 @@ function handleConfirm() {
             <text class="opt">≤30 字</text>
           </view>
           <textarea class="input" placeholder="请简要描述服务场景" aria-label="场景描述" :value="desc" @input="onDescInput" />
-          <view class="scene-count">{{ desc.length }} / 30 字</view>
+          <view class="scene-count">
+            {{ desc.length }} / 30 字
+          </view>
         </view>
       </view>
     </section>
@@ -265,7 +267,9 @@ function handleConfirm() {
   border-radius: var(--radius-sm);
   background: var(--color-paper);
   cursor: pointer;
-  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
 }
 
 .scene-chip__icon {
@@ -428,12 +432,19 @@ function handleConfirm() {
   animation: sc-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > .section--panel:nth-of-type(1) { animation-delay: 0ms; }
-.app > .section--panel:nth-of-type(2) { animation-delay: 60ms; }
-.app > .section--panel:nth-of-type(3) { animation-delay: 120ms; }
+.app > .section--panel:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.app > .section--panel:nth-of-type(2) {
+  animation-delay: 60ms;
+}
+.app > .section--panel:nth-of-type(3) {
+  animation-delay: 120ms;
+}
 
 .scene-chip {
-  transition: border-color var(--dur-micro) var(--ease-out),
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     transform var(--dur-micro) var(--ease-out);
 
@@ -443,7 +454,8 @@ function handleConfirm() {
 }
 
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

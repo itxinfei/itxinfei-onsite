@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- 构建/运维脚本（Node 侧），日志为正常输出；no-console 红线只约束运行时 src/ */
 // # 执行 `pnpm upgrade` 后会升级 `uniapp` 相关依赖
 // # 在升级完后，会自动添加很多无用依赖，这需要删除以减小依赖包体积
 // # 只需要执行下面的命令即可

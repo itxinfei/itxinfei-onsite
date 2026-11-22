@@ -1,9 +1,9 @@
-import { getUserInfo } from '@/api/login'
+import { getProfile } from '@/api/therapist/profile'
 import { describe, expect, it, vi } from 'vitest'
 import { useUserStore } from './user'
 
-vi.mock('@/api/login', () => ({
-  getUserInfo: vi.fn(),
+vi.mock('@/api/therapist/profile', () => ({
+  getProfile: vi.fn(),
 }))
 
 describe('useUserStore', () => {
@@ -56,15 +56,19 @@ describe('useUserStore', () => {
     expect(uni.removeStorageSync).toHaveBeenCalledWith('user')
   })
 
-  it('fetchUserInfo：调用 API 并将结果写入 store', async () => {
+  it('fetchUserInfo：调用 getProfile 并映射到 userInfo（userId 固定 -1，避免雪花 ID 精度丢失）', async () => {
     const store = useUserStore()
-    const mockUser = { userId: 42, username: 'api_user', nickname: 'API User', avatar: 'https://x.com/a.png' }
-    vi.mocked(getUserInfo).mockResolvedValue(mockUser)
+    vi.mocked(getProfile).mockResolvedValue({
+      id: '42',
+      name: 'API User',
+      avatar: 'https://x.com/a.png',
+      mobile: '138****8000',
+    } as any)
 
     await store.fetchUserInfo()
 
-    expect(store.userInfo.userId).toBe(42)
-    expect(store.userInfo.username).toBe('api_user')
+    expect(store.userInfo.userId).toBe(-1)
+    expect(store.userInfo.username).toBe('138****8000')
     expect(store.userInfo.nickname).toBe('API User')
     expect(store.userInfo.avatar).toBe('https://x.com/a.png')
   })

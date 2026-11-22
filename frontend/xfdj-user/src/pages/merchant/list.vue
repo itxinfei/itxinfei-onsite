@@ -154,7 +154,9 @@ function say(msg: string) {
         <view class="search-bar__divider" />
         <image class="search-bar__icon" src="/static/proto/icons/i-search-muted.svg" mode="aspectFit" />
         <input class="search-bar__input" type="search" placeholder="请搜索商户姓名">
-        <view class="search-bar__btn" @tap="say('商户搜索在后续版本开放')">搜索</view>
+        <view class="search-bar__btn" @tap="say('商户搜索在后续版本开放')">
+          搜索
+        </view>
       </view>
     </header>
 
@@ -195,7 +197,9 @@ function say(msg: string) {
               :key="t.label"
               class="mtag"
               :class="t.cls"
-            >{{ t.label }}</text>
+            >
+              {{ t.label }}
+            </text>
             <text class="merchant__eta">{{ item.eta }}</text>
           </view>
 
@@ -222,7 +226,9 @@ function say(msg: string) {
           </view>
         </view>
 
-        <view class="merchant__action card-cta" @tap.stop="say('去下单跳转预约（城市未开通占位）')">去下单</view>
+        <view class="merchant__action card-cta" @tap.stop="say('去下单跳转预约（城市未开通占位）')">
+          去下单
+        </view>
       </article>
     </section>
 
@@ -451,7 +457,8 @@ function say(msg: string) {
 }
 
 .chip {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     border-color var(--dur-micro) var(--ease-out);
 
@@ -461,7 +468,8 @@ function say(msg: string) {
 }
 
 .merchant {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

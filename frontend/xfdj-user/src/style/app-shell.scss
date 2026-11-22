@@ -203,7 +203,9 @@
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, var(--space-xs));
-  transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+  transition:
+    opacity var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
 }
 
 .toast.is-on {
@@ -832,7 +834,9 @@
   background: var(--color-paper);
   border: 1px solid var(--color-rule-strong);
   border-radius: var(--radius-sm);
-  transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
 }
 
 .input::placeholder {
@@ -893,7 +897,9 @@ textarea.input {
   padding: var(--space-3xs);
   color: var(--color-rule-strong);
   background: transparent;
-  transition: color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
 }
 
 .star-btn .icon {
@@ -1016,7 +1022,7 @@ textarea.input {
 /* 热区：20×20 → 44×44（口径同原型 app.css `.upload-tile__del::after` inset -12px；
  * 本元素为 absolute，伪元素锚定自身，视觉零变化） */
 .upload-tile__del::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: -12px;
   border-radius: inherit;
@@ -1091,7 +1097,7 @@ textarea.input {
 
 .head-clear::after,
 .head-share::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: -8px 0;
   border-radius: inherit;
@@ -1383,7 +1389,7 @@ textarea.input {
 .proj-tab::after,
 .proj-more__link::after,
 .merchant__action::after {
-  content: "";
+  content: '';
   position: absolute;
   border-radius: inherit;
 }
@@ -1480,7 +1486,7 @@ textarea.input {
 }
 
 .tl__item::before {
-  content: "";
+  content: '';
   position: absolute;
   left: var(--tl-line, 47px);
   top: 14px;
@@ -1582,7 +1588,7 @@ textarea.input {
 }
 
 .faq__item summary::after {
-  content: "";
+  content: '';
   margin-left: auto;
   flex: none;
   width: var(--space-xs);

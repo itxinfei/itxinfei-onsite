@@ -135,8 +135,10 @@ export interface IOrderTrack {
   currentLocation: ITrackLocation | null
 }
 
-/** 订单状态枚举（唯一权威 25 v1.13 §1.1 / 07 §2 枚举表，0-13；禁按旧前端口径改写）
- * 注：6a「用户确认中」为 status=6 + confirm_status=1 的子态，不单独占状态值。 */
+/**
+ * 订单状态枚举（唯一权威 25 v1.13 §1.1 / 07 §2 枚举表，0-13；禁按旧前端口径改写）
+ * 注：6a「用户确认中」为 status=6 + confirm_status=1 的子态，不单独占状态值。
+ */
 export const ORDER_STATUS = {
   PENDING_PAY: 0, // 待支付
   PENDING_ACCEPT: 1, // 待接单

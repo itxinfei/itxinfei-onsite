@@ -4,7 +4,8 @@
 // 数据：优先 08 §2.9 通知接口（有数据用真实值），无数据回退原型示例（保持 1:1 观感）
 import { computed, reactive, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { getNotificationList, readAllNotifications, type INotificationItem } from '@/api/notification'
+import { getNotificationList, readAllNotifications } from '@/api/notification'
+import type { INotificationItem } from '@/api/notification'
 
 defineOptions({ name: 'MessageList' })
 
@@ -152,18 +153,21 @@ const activeCat = ref<CatKey | null>(null)
 const source = computed(() => (usingRemote.value ? remote.value : messages))
 
 const isEmpty = computed(() => {
-  if (!activeCat.value) return true
+  if (!activeCat.value)
+    return true
   return !source.value.some(m => CAT_TYPES[activeCat.value!].includes(m.type))
 })
 
 const emptyText = computed(() => {
-  if (!activeCat.value) return '暂无消息'
+  if (!activeCat.value)
+    return '暂无消息'
   const cat = CATS.find(c => c.key === activeCat.value)
   return `暂无${cat?.label ?? ''}消息`
 })
 
 const groups = computed(() => {
-  if (!activeCat.value || isEmpty.value) return []
+  if (!activeCat.value || isEmpty.value)
+    return []
   const types = CAT_TYPES[activeCat.value]
   const items = source.value.filter(m => types.includes(m.type))
   return GROUP_ORDER
@@ -187,7 +191,8 @@ function handleCat(key: CatKey) {
 }
 
 function handleCard(m: Msg) {
-  if (!m.unread) return
+  if (!m.unread)
+    return
   m.unread = false
   say('已标记为已读')
 }
@@ -512,7 +517,8 @@ function handleManage() {
 }
 
 .list-row {
-  transition: background-color var(--dur-micro) var(--ease-out),
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
     transform var(--dur-micro) var(--ease-out);
 
   &:active {

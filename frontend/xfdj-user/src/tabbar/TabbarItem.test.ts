@@ -29,11 +29,11 @@ describe('tabbarItem', () => {
     expect(wrapper.text()).toContain('首页')
   })
 
-  it('isBulge=true 时不渲染文本', () => {
+  it('isBulge=true 时走鼓包分支，渲染文字（原型 .cta-disc 显示「预约」）', () => {
     wrapper = mount(TabbarItem, {
       props: { item: baseItem, index: 0, isBulge: true },
     })
-    expect(wrapper.text()).not.toContain('首页')
+    expect(wrapper.find('.bulge-text').text()).toBe('首页')
   })
 
   it('iconType=unocss 时渲染图标 class', () => {

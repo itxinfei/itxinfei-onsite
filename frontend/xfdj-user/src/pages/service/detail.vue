@@ -546,15 +546,24 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
   animation: sd-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > section:nth-of-type(1) { animation-delay: 0ms; }
-.app > section:nth-of-type(2) { animation-delay: 60ms; }
-.app > section:nth-of-type(3) { animation-delay: 120ms; }
-.app > .submit-bar { animation-delay: 180ms; }
+.app > section:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.app > section:nth-of-type(2) {
+  animation-delay: 60ms;
+}
+.app > section:nth-of-type(3) {
+  animation-delay: 120ms;
+}
+.app > .submit-bar {
+  animation-delay: 180ms;
+}
 
 .entry-row,
 .cost-btn,
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 

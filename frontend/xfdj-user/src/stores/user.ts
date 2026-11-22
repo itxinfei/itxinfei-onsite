@@ -27,7 +27,7 @@ export const useUserStore = defineStore(
         val.avatar = userInfoState.avatar
       }
       if (!val.nickname) {
-        val.nickname = '用户' + (val.mobile?.slice(-4) || val.id?.slice(-4) || '')
+        val.nickname = `用户${val.mobile?.slice(-4) || val.id?.slice(-4) || ''}`
       }
       userInfo.value = val
     }

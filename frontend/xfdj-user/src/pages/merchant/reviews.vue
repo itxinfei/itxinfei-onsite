@@ -90,7 +90,7 @@ const list = ref<IReview[]>([
 const visible = computed(() =>
   activeKey.value === 'all'
     ? list.value
-    : list.value.filter((r) => r.cat === activeKey.value),
+    : list.value.filter(r => r.cat === activeKey.value),
 )
 
 /* 空态：筛选无结果时展示；加载更多：无结果时隐藏（对齐 list-filter.js） */
@@ -128,7 +128,9 @@ function resetFilter() {
     <!-- 评分汇总卡 -->
     <section class="score-card" aria-label="评分汇总">
       <!-- uni-app <text> 会丢弃内部非 text 标签，故用 view 承载，保留原型 <small> 子元素 -->
-      <view class="score-card__num">5.0<small> / 5</small></view>
+      <view class="score-card__num">
+        5.0<small> / 5</small>
+      </view>
       <view class="score-card__meta">
         <view class="stars" aria-hidden="true">
           <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
@@ -201,7 +203,9 @@ function resetFilter() {
         <text>该评分区间暂无评价</text>
         <text>换个筛选看看？</text>
       </view>
-      <view class="btn btn--primary" @tap="resetFilter">看全部评价</view>
+      <view class="btn btn--primary" @tap="resetFilter">
+        看全部评价
+      </view>
     </view>
 
     <!-- 轻提示 -->
@@ -294,7 +298,8 @@ function resetFilter() {
 }
 
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

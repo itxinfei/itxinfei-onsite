@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
-
 defineOptions({ name: 'AgreementPage' })
 
 definePage({
@@ -16,12 +14,6 @@ definePage({
  * 共享类（.app / .page-head--bar / .page-head--float / .head-back / .head-title /
  *        .doc-doc / .doc-doc__meta / .toast）见全局样式。
  * ============================================================ */
-
-const toastRef = ref<{ show: (text: string) => void } | null>(null)
-
-function say(msg: string) {
-  toastRef.value?.show(msg)
-}
 
 function handleBack() {
   // 原型 data-page="c-login.html"：目标页存在 → uni.navigateTo
@@ -68,8 +60,6 @@ function handleBack() {
       <text class="doc-doc__p">平台可根据法律法规与业务调整修订本协议，修订后在页面公告，继续使用即视为接受。</text>
       <text class="doc-doc__p">因本协议产生的争议，双方应友好协商；协商不成的，按中华人民共和国法律在有管辖权的人民法院解决。</text>
     </view>
-
-    <app-toast ref="toastRef" />
   </view>
 </template>
 

@@ -64,6 +64,8 @@ function inGroup(item: OrderItem, key: TabKey): boolean {
   }
 }
 
+const allOrders = ref<OrderItem[]>([])
+
 function tabCount(key: TabKey): number {
   return allOrders.value.filter(o => inGroup(o, key)).length
 }
@@ -76,7 +78,6 @@ function showCount(key: TabKey): boolean {
 // ---- 数据 ----
 const loading = ref(false)
 const loadError = ref(false)
-const allOrders = ref<OrderItem[]>([])
 // 防重复提交：确认验收接口调用期间锁定该订单（54 报告 U-P1-10）
 const confirmingOrderNo = ref('')
 
@@ -128,7 +129,8 @@ function techTextOf(o: OrderItem): string {
 }
 
 function mdTime(s: string): string {
-  if (!s) return '-'
+  if (!s)
+    return '-'
   // "2026-10-27 14:30:00.000" -> "10-27 14:30"
   const m = s.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/)
   return m ? `${m[2]}-${m[3]} ${m[4]}:${m[5]}` : s
@@ -136,22 +138,29 @@ function mdTime(s: string): string {
 
 /** 状态标签文案（tag 语义色 09 §2.9） */
 function tagClass(s: number): string {
-  if (s === ORDER_STATUS.PENDING_PAY) return 'tag--pay'
-  if (s >= ORDER_STATUS.PENDING_ACCEPT && s <= ORDER_STATUS.IN_SERVICE) return 'tag--doing'
-  if (s === ORDER_STATUS.PENDING_CONFIRM) return 'tag--confirm'
-  if (s >= ORDER_STATUS.AFTER_SALE && s <= ORDER_STATUS.REFUNDED) return 'tag--refund'
-  if (s === ORDER_STATUS.COMPLETED || s === ORDER_STATUS.SETTLEMENT_PENDING || s === ORDER_STATUS.SETTLED) return 'tag--done'
+  if (s === ORDER_STATUS.PENDING_PAY)
+    return 'tag--pay'
+  if (s >= ORDER_STATUS.PENDING_ACCEPT && s <= ORDER_STATUS.IN_SERVICE)
+    return 'tag--doing'
+  if (s === ORDER_STATUS.PENDING_CONFIRM)
+    return 'tag--confirm'
+  if (s >= ORDER_STATUS.AFTER_SALE && s <= ORDER_STATUS.REFUNDED)
+    return 'tag--refund'
+  if (s === ORDER_STATUS.COMPLETED || s === ORDER_STATUS.SETTLEMENT_PENDING || s === ORDER_STATUS.SETTLED)
+    return 'tag--done'
   return ''
 }
 
 /** 金额行标签随状态（原型：应付/实付/退款金额） */
 function amountLabel(s: number): string {
-  if (s === ORDER_STATUS.PENDING_PAY) return '应付金额'
-  if (s >= ORDER_STATUS.AFTER_SALE && s <= ORDER_STATUS.REFUNDED) return '退款金额'
+  if (s === ORDER_STATUS.PENDING_PAY)
+    return '应付金额'
+  if (s >= ORDER_STATUS.AFTER_SALE && s <= ORDER_STATUS.REFUNDED)
+    return '退款金额'
   return '实付金额'
 }
 
-type FootAction = { text: string, variant: 'primary' | 'quiet', run: (o: OrderItem) => void }
+interface FootAction { text: string, variant: 'primary' | 'quiet', run: (o: OrderItem) => void }
 
 function footActions(o: OrderItem): FootAction[] {
   const s = o.status
@@ -165,12 +174,18 @@ function footActions(o: OrderItem): FootAction[] {
   const extend: FootAction = { text: '加钟', variant: 'quiet', run: () => say('加钟由技师发起，请在订单详情等待技师发起后确认') }
   const cancel: FootAction = { text: '取消', variant: 'quiet', run: () => handleCancel(o) }
 
-  if (s === ORDER_STATUS.PENDING_PAY) return [cancel, pay]
-  if (s >= ORDER_STATUS.PENDING_ACCEPT && s <= ORDER_STATUS.DEPARTED) return [detail, contact]
-  if (s === ORDER_STATUS.ARRIVED || s === ORDER_STATUS.IN_SERVICE) return [extend, contact]
-  if (s === ORDER_STATUS.PENDING_CONFIRM) return [confirm, refund]
-  if (s === ORDER_STATUS.COMPLETED) return [review, refund]
-  if (s >= ORDER_STATUS.AFTER_SALE && s <= ORDER_STATUS.REFUNDED) return [detail, service]
+  if (s === ORDER_STATUS.PENDING_PAY)
+    return [cancel, pay]
+  if (s >= ORDER_STATUS.PENDING_ACCEPT && s <= ORDER_STATUS.DEPARTED)
+    return [detail, contact]
+  if (s === ORDER_STATUS.ARRIVED || s === ORDER_STATUS.IN_SERVICE)
+    return [extend, contact]
+  if (s === ORDER_STATUS.PENDING_CONFIRM)
+    return [confirm, refund]
+  if (s === ORDER_STATUS.COMPLETED)
+    return [review, refund]
+  if (s >= ORDER_STATUS.AFTER_SALE && s <= ORDER_STATUS.REFUNDED)
+    return [detail, service]
   return []
 }
 
@@ -210,7 +225,8 @@ function handleCancel(o: OrderItem) {
     editable: true,
     placeholderText: '请填写取消原因',
     success: async (res) => {
-      if (!res.confirm) return
+      if (!res.confirm)
+        return
       try {
         await cancelOrder(o.orderNo, res.content || '用户取消')
         say('订单已取消')
@@ -278,9 +294,15 @@ onPullDownRefresh(async () => {
         </view>
 
         <view class="order-card__meta">
-          <view class="meta-row"><text class="meta-label">预约时间</text><text class="meta-val">{{ mdTime(order.appointTime) }}</text></view>
-          <view class="meta-row"><text class="meta-label">订单号</text><text class="meta-val">{{ order.orderNo }}</text></view>
-          <view class="meta-row"><text class="meta-label">{{ amountLabel(order.status) }}</text><text class="meta-val is-num">{{ formatPrice(order.payAmount, true) }}</text></view>
+          <view class="meta-row">
+            <text class="meta-label">预约时间</text><text class="meta-val">{{ mdTime(order.appointTime) }}</text>
+          </view>
+          <view class="meta-row">
+            <text class="meta-label">订单号</text><text class="meta-val">{{ order.orderNo }}</text>
+          </view>
+          <view class="meta-row">
+            <text class="meta-label">{{ amountLabel(order.status) }}</text><text class="meta-val is-num">{{ formatPrice(order.payAmount, true) }}</text>
+          </view>
         </view>
 
         <view v-if="footActions(order).length" class="order-card__foot">
@@ -308,7 +330,9 @@ onPullDownRefresh(async () => {
       subtext="请检查网络后重试"
     >
       <template #action>
-        <view class="empty-state__btn" @tap="loadData">重新加载</view>
+        <view class="empty-state__btn" @tap="loadData">
+          重新加载
+        </view>
       </template>
     </EmptyState>
 
@@ -320,14 +344,18 @@ onPullDownRefresh(async () => {
       subtext="下单后可在此查看订单进度"
     >
       <template #action>
-        <navigator url="/pages/index/index" open-type="switchTab" class="empty-state__btn">去下单</navigator>
+        <navigator url="/pages/index/index" open-type="switchTab" class="empty-state__btn">
+          去下单
+        </navigator>
       </template>
     </EmptyState>
 
     <!-- 未登录 -->
     <EmptyState v-else-if="!tokenStore.hasLogin" icon="lock" text="请先登录">
       <template #action>
-        <navigator url="/pages/login/index" class="empty-state__btn">去登录</navigator>
+        <navigator url="/pages/login/index" class="empty-state__btn">
+          去登录
+        </navigator>
       </template>
     </EmptyState>
 
@@ -359,7 +387,8 @@ onPullDownRefresh(async () => {
 }
 
 .filter-tab {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     color var(--dur-micro) var(--ease-out);
 
@@ -369,7 +398,8 @@ onPullDownRefresh(async () => {
 }
 
 .order-card {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {
@@ -380,7 +410,8 @@ onPullDownRefresh(async () => {
 
 .btn,
 .head-action {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

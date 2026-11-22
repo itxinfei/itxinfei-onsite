@@ -18,7 +18,20 @@ async function invoke(url: string, userInfo?: { roles?: string[] }) {
   return navigateToInterceptor.invoke({ url })
 }
 
-// 用真实的 tabbar 配置跑：其中 'pages/about/about' 配了 roles: ['admin']
+// 业务 tabbar 配置已不含 roles（心飞到家 5 项均对所有用户可见），
+// 这里注入一份带受限页的配置来覆盖运行时守卫分支。
+beforeEach(() => {
+  vi.doMock('@/tabbar/config', () => ({
+    TABBAR_STRATEGY_MAP: { NO_TABBAR: 0, NATIVE_TABBAR: 1, CUSTOM_TABBAR: 2 },
+    selectedTabbarStrategy: 2,
+    tabbarList: [
+      { text: '首页', pagePath: 'pages/index/index', iconType: 'unocss', icon: 'i-carbon-home' },
+      { text: '关于', pagePath: 'pages/about/about', iconType: 'unocss', icon: 'i-carbon-user', roles: ['admin'] },
+      { text: '我的', pagePath: 'pages/me/me', iconType: 'unocss', icon: 'i-carbon-user' },
+    ],
+  }))
+})
+
 describe('navigateToInterceptor 角色守卫', () => {
   it('角色不足时阻止进入受限 tabbar 页，并回退到可见的 tabbar 页', async () => {
     const result = await invoke('/pages/about/about')

@@ -97,7 +97,9 @@ const slots = [
             :key="index"
             class="bg-slot"
             :class="{ 'is-night-on': slot.night }"
-          >{{ slot.label }}</text>
+          >
+            {{ slot.label }}
+          </text>
         </view>
       </view>
 
@@ -125,7 +127,7 @@ const slots = [
           <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
         </svg>
       </text>
-      <text class="modal__title" id="nightRuleTitle">夜间服务提示</text>
+      <text id="nightRuleTitle" class="modal__title">夜间服务提示</text>
       <view class="modal__close head-icon head-icon--chip" aria-label="关闭弹窗" @tap="handleClose">
         <image class="icon" src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" />
       </view>
@@ -454,7 +456,8 @@ const slots = [
 .modal__close,
 .modal__note,
 .modal__foot .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

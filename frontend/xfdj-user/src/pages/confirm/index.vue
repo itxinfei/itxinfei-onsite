@@ -22,20 +22,26 @@ definePage({
 const stage = ref<0 | 1 | 2>(0)
 
 const bannerClass = computed(() => {
-  if (stage.value === 1) return 'banner is-doing'
-  if (stage.value === 2) return 'banner is-done'
+  if (stage.value === 1)
+    return 'banner is-doing'
+  if (stage.value === 2)
+    return 'banner is-done'
   return 'banner'
 })
 
 const bannerTitle = computed(() => {
-  if (stage.value === 1) return '验收进行中'
-  if (stage.value === 2) return '验收已通过'
+  if (stage.value === 1)
+    return '验收进行中'
+  if (stage.value === 2)
+    return '验收已通过'
   return '待您确认验收'
 })
 
 const bannerDesc = computed(() => {
-  if (stage.value === 1) return '您已发起验收，请完成服务验收（确认服务结束）'
-  if (stage.value === 2) return '订单已完成，进入后续结算与评价流程'
+  if (stage.value === 1)
+    return '您已发起验收，请完成服务验收（确认服务结束）'
+  if (stage.value === 2)
+    return '订单已完成，进入后续结算与评价流程'
   return '技师已完成服务，请点击下方按钮开始验收'
 })
 
@@ -47,8 +53,10 @@ const tlEndClass = computed(() => (stage.value === 2 ? 'step-track__item is-done
 const tlEndTime = computed(() => (stage.value === 2 ? '16:20 · 用户确认通过（confirm-end）' : '超时将默认通过'))
 
 const barMainText = computed(() => {
-  if (stage.value === 1) return '确认服务结束'
-  if (stage.value === 2) return '验收完成'
+  if (stage.value === 1)
+    return '确认服务结束'
+  if (stage.value === 2)
+    return '验收完成'
   return '确认服务开始'
 })
 
@@ -95,7 +103,6 @@ function handleComplaint() {
     <app-page-head title="服务验收" @back="handleBack" />
 
     <view class="confirm-body">
-
       <!-- 状态横幅 -->
       <section class="banner" :class="bannerClass" aria-live="polite">
         <text class="banner__dot" aria-hidden="true" />
@@ -127,9 +134,15 @@ function handleComplaint() {
           <text class="tag tag--ok">状态 6 · 待用户确认</text>
         </view>
         <view class="info-card__meta">
-          <view class="meta-row"><text class="meta-label">订单号</text><text class="meta-val num">XF202611150086</text></view>
-          <view class="meta-row"><text class="meta-label">项目费</text><text class="meta-val is-num">¥218</text></view>
-          <view class="meta-row"><text class="meta-label">实际服务</text><text class="meta-val num">14:40 - 16:10</text></view>
+          <view class="meta-row">
+            <text class="meta-label">订单号</text><text class="meta-val num">XF202611150086</text>
+          </view>
+          <view class="meta-row">
+            <text class="meta-label">项目费</text><text class="meta-val is-num">¥218</text>
+          </view>
+          <view class="meta-row">
+            <text class="meta-label">实际服务</text><text class="meta-val num">14:40 - 16:10</text>
+          </view>
         </view>
       </section>
 
@@ -141,13 +154,17 @@ function handleComplaint() {
         </view>
         <text class="safe-card__desc">状态 6 报警走客服/安全工单分流，短信同步通知紧急联系人</text>
         <view class="safe-actions">
-          <view class="btn" @tap="handleSafeOrder">安全工单</view>
-          <view class="btn" @tap="handleShare">行程分享</view>
+          <view class="btn" @tap="handleSafeOrder">
+            安全工单
+          </view>
+          <view class="btn" @tap="handleShare">
+            行程分享
+          </view>
         </view>
       </section>
 
       <!-- 阶段一：待发起验收（状态 6 · confirm_status=0） -->
-      <section v-show="stage === 0" class="stage" id="stageStart">
+      <section v-show="stage === 0" id="stageStart" class="stage">
         <text class="stage__label">服务完成确认 · 双确认</text>
         <text class="stage__desc">订单状态机：状态 6 →（确认服务开始）→ 6a →（确认服务结束）→ 7</text>
         <view class="stage__flow">
@@ -164,7 +181,7 @@ function handleComplaint() {
       </section>
 
       <!-- 阶段二：验收中（状态 6a · confirm_status=1） -->
-      <section v-show="stage === 1" class="stage" id="stageDoing">
+      <section v-show="stage === 1" id="stageDoing" class="stage">
         <text class="stage__label">您已发起验收，请完成服务验收</text>
         <text class="stage__desc">确认服务结束时一并提交评价（confirm-end，6a→7），订单进入状态 7 完成；评价字段对齐 08 §2.8（overallRating / skillRating / serviceRating / punctualRating）</text>
         <view class="eval-rows">
@@ -216,7 +233,7 @@ function handleComplaint() {
       </section>
 
       <!-- 阶段三：验收完成（状态 7） -->
-      <section v-show="stage === 2" class="stage stage--done" id="stageDone">
+      <section v-show="stage === 2" id="stageDone" class="stage stage--done">
         <text class="tick" aria-hidden="true">
           <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />
         </text>
@@ -257,13 +274,16 @@ function handleComplaint() {
           </view>
         </view>
       </section>
-
     </view>
 
     <!-- 流内确认栏：双签按钮 -->
     <view class="action-bar">
-      <view class="btn btn--primary" @tap="handleBarMain">{{ barMainText }}</view>
-      <view class="btn btn--ghost" @tap="handleComplaint">我不满意，我要投诉</view>
+      <view class="btn btn--primary" @tap="handleBarMain">
+        {{ barMainText }}
+      </view>
+      <view class="btn btn--ghost" @tap="handleComplaint">
+        我不满意，我要投诉
+      </view>
     </view>
 
     <!-- 轻提示 -->
@@ -615,9 +635,17 @@ function handleComplaint() {
 }
 
 @keyframes tickPop {
-  0% { transform: scale(0.6); opacity: 0; }
-  60% { transform: scale(1.06); opacity: 1; }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -645,11 +673,16 @@ function handleComplaint() {
   animation: cf-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > section:nth-of-type(1) { animation-delay: 0ms; }
-.app > section:nth-of-type(2) { animation-delay: 60ms; }
+.app > section:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.app > section:nth-of-type(2) {
+  animation-delay: 60ms;
+}
 
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

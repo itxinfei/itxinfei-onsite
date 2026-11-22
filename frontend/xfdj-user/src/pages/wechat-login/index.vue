@@ -231,7 +231,8 @@ function handlePhoneLogin() {
 
 .btn,
 .consent {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out);
 

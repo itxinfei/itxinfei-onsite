@@ -226,7 +226,9 @@ function handleFn(page: string) {
 
     <!-- APP 下载地址 banner -->
     <section class="banner-card" aria-label="APP 下载地址">
-      <view class="banner-title">心飞到家官方APP<text class="em">下载地址</text></view>
+      <view class="banner-title">
+        心飞到家官方APP<text class="em">下载地址</text>
+      </view>
       <view class="banner-search">
         <image class="icon" src="/static/proto/icons/i-search-muted.svg" mode="aspectFit" />
         <text class="banner-url num">anmo.com</text>
@@ -236,7 +238,9 @@ function handleFn(page: string) {
 
     <!-- 服务保障背书 -->
     <section class="mine-note" aria-label="服务保障">
-      <view class="guarantee__head">你的服务 我来保障</view>
+      <view class="guarantee__head">
+        你的服务 我来保障
+      </view>
       <view class="guarantee-grid">
         <view class="guarantee-item">
           <image class="icon" src="/static/proto/icons/i-guarantee-price-muted.svg" mode="aspectFit" />
@@ -748,7 +752,7 @@ function handleFn(page: string) {
 
   &::before,
   &::after {
-    content: "";
+    content: '';
     width: 32px;
     height: 1px;
     background: var(--color-rule-strong);
@@ -807,16 +811,29 @@ function handleFn(page: string) {
   animation: me-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > section:nth-of-type(1) { animation-delay: 40ms; }
-.app > section:nth-of-type(2) { animation-delay: 90ms; }
-.app > section:nth-of-type(3) { animation-delay: 140ms; }
-.app > section:nth-of-type(4) { animation-delay: 190ms; }
-.app > section:nth-of-type(5) { animation-delay: 240ms; }
-.app > section:nth-of-type(6) { animation-delay: 290ms; }
+.app > section:nth-of-type(1) {
+  animation-delay: 40ms;
+}
+.app > section:nth-of-type(2) {
+  animation-delay: 90ms;
+}
+.app > section:nth-of-type(3) {
+  animation-delay: 140ms;
+}
+.app > section:nth-of-type(4) {
+  animation-delay: 190ms;
+}
+.app > section:nth-of-type(5) {
+  animation-delay: 240ms;
+}
+.app > section:nth-of-type(6) {
+  animation-delay: 290ms;
+}
 
 .head-icon-action,
 .head-avatar {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     color var(--dur-micro) var(--ease-out);
 
   &:hover {
@@ -829,7 +846,8 @@ function handleFn(page: string) {
 }
 
 .asset-card {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:hover {
@@ -846,7 +864,8 @@ function handleFn(page: string) {
 .order-state,
 .fn,
 .news-link {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     color var(--dur-micro) var(--ease-out);
 
   &:hover {
@@ -859,7 +878,8 @@ function handleFn(page: string) {
 }
 
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 

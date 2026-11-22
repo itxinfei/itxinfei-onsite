@@ -79,7 +79,7 @@ const list = ref<IFeed[]>([
 const visible = computed(() =>
   activeKey.value === 'all'
     ? list.value
-    : list.value.filter((f) => f.cat === activeKey.value),
+    : list.value.filter(f => f.cat === activeKey.value),
 )
 
 /* 空态：筛选无结果时展示；加载更多：无结果时隐藏（对齐 list-filter.js） */
@@ -142,8 +142,12 @@ function resetFilter() {
             <image :src="f.avatar" lazy-load mode="aspectFill" />
           </view>
           <view>
-            <view class="feed-card__name">{{ f.name }}</view>
-            <view class="feed-card__sub">{{ f.sub }}</view>
+            <view class="feed-card__name">
+              {{ f.name }}
+            </view>
+            <view class="feed-card__sub">
+              {{ f.sub }}
+            </view>
           </view>
           <text class="feed-card__time">{{ f.time }}</text>
         </view>
@@ -165,7 +169,9 @@ function resetFilter() {
         <text>该分类暂无动态</text>
         <text>看看其他分类？</text>
       </view>
-      <view class="btn btn--primary" @tap="resetFilter">看全部动态</view>
+      <view class="btn btn--primary" @tap="resetFilter">
+        看全部动态
+      </view>
     </view>
 
     <!-- 轻提示 -->
@@ -285,7 +291,8 @@ function resetFilter() {
 }
 
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 
   &:active {

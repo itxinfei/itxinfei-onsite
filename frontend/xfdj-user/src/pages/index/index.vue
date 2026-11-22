@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import { onPullDownRefresh, onLoad } from '@dcloudio/uni-app'
+import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
 import { getBanners, getCategories, getCities, getRecommend, getReviewFeed } from '@/api/home'
 import type { IBanner, ICategoryNode, ICity, IRecommendTherapist, IReviewFeedItem } from '@/api/types/home'
 
@@ -32,16 +32,20 @@ const cityName = computed(() => cities.value[0]?.cityName || '武汉')
 
 async function loadHomeData() {
   const tasks: Promise<unknown>[] = [
-    getBanners().then(res => { banners.value = res }).catch(() => {}),
-    getCategories().then(res => { categories.value = res }).catch(() => {}),
-    getCities().then(res => { cities.value = res }).catch(() => {}),
-    getRecommend().then(res => { recommendTherapists.value = res.therapists }).catch(() => {}),
+    getBanners().then((res) => { banners.value = res }).catch(() => {}),
+    getCategories().then((res) => { categories.value = res }).catch(() => {}),
+    getCities().then((res) => { cities.value = res }).catch(() => {}),
+    getRecommend().then((res) => { recommendTherapists.value = res.therapists }).catch(() => {}),
   ]
   await Promise.allSettled(tasks)
   // 评价流依赖城市 ID（08 §2.2 review-feed?cityId=）
   const cityId = cities.value[0]?.cityId
   if (cityId) {
-    getReviewFeed(cityId).then(res => { reviewList.value = res.list }).catch(() => {})
+    getReviewFeed(cityId)
+      .then((res) => {
+        reviewList.value = res.list
+      })
+      .catch(() => {})
   }
 }
 
@@ -275,7 +279,9 @@ onPullDownRefresh(async () => {
             <text>{{ amount }}</text>
           </view>
           <text class="coupon__name">现金券</text>
-          <view class="coupon__use" @tap="handleCoupon">去使用</view>
+          <view class="coupon__use" @tap="handleCoupon">
+            去使用
+          </view>
         </view>
       </view>
     </view>
@@ -308,7 +314,9 @@ onPullDownRefresh(async () => {
                 <text class="s">¥{{ d.orig }}</text>
                 <text class="dur">{{ d.durText }}</text>
               </view>
-              <view class="btn btn--primary btn--sm" @tap.stop="openSheet(d)">去预约</view>
+              <view class="btn btn--primary btn--sm" @tap.stop="openSheet(d)">
+                去预约
+              </view>
             </view>
           </view>
         </view>
@@ -382,7 +390,9 @@ onPullDownRefresh(async () => {
           <text class="span">合计</text>
           <text class="b">¥{{ sum() }}</text>
         </view>
-        <view class="btn btn--primary" @tap="confirmBook">确认预约</view>
+        <view class="btn btn--primary" @tap="confirmBook">
+          确认预约
+        </view>
       </view>
       <view class="sheet__done">
         <view class="sheet__tick">
@@ -396,7 +406,9 @@ onPullDownRefresh(async () => {
           <text class="b">{{ current.name }} {{ selectedDur }} 分钟</text>
           <text> 合计 ¥{{ sum() }}，下单预付</text>
         </view>
-        <view class="btn btn--primary" @tap="closeSheet">完成</view>
+        <view class="btn btn--primary" @tap="closeSheet">
+          完成
+        </view>
       </view>
     </view>
   </view>
@@ -909,7 +921,7 @@ onPullDownRefresh(async () => {
 
   &::before,
   &::after {
-    content: "";
+    content: '';
     position: absolute;
     top: 50%;
     width: var(--space-snug);
@@ -1466,15 +1478,24 @@ onPullDownRefresh(async () => {
   animation: idx-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > section:nth-of-type(1) { animation-delay: 0ms; }
-.app > section:nth-of-type(2) { animation-delay: 50ms; }
-.app > section:nth-of-type(3) { animation-delay: 100ms; }
-.app > section:nth-of-type(4) { animation-delay: 150ms; }
+.app > section:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+.app > section:nth-of-type(2) {
+  animation-delay: 50ms;
+}
+.app > section:nth-of-type(3) {
+  animation-delay: 100ms;
+}
+.app > section:nth-of-type(4) {
+  animation-delay: 150ms;
+}
 
 .icon-btn,
 .search-entry,
 .link-more {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 
@@ -1493,7 +1514,8 @@ onPullDownRefresh(async () => {
 }
 
 .cat-card {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 
@@ -1514,7 +1536,8 @@ onPullDownRefresh(async () => {
 }
 
 .btn {
-  transition: transform var(--dur-micro) var(--ease-out),
+  transition:
+    transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 
