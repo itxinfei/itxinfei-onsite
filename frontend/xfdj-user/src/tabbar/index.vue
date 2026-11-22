@@ -138,6 +138,14 @@ onMounted(() => {
   box-sizing: border-box;
 }
 
+/* 桌面浏览器（>移动端宽度）下与页面内容同宽居中，避免 tab 被拉满整个窗口。
+ * 断点写字面 391px：CSS @media 条件不支持 var()，令牌值 390 见 tokens.scss。 */
+@media (min-width: 391px) {
+  .tabbar {
+    max-width: var(--mobile);
+  }
+}
+
 .tab {
   position: relative;
   display: flex;
