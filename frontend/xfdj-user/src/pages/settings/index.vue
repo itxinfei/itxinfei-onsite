@@ -45,7 +45,7 @@ function go(page: string) {
     <view class="page-body" aria-label="设置项">
       <text class="sec-title">账号与安全</text>
       <view class="list-group" aria-label="账号与安全设置">
-        <view class="list-row" @tap="say('更换手机号需原手机号验证（M2 开放）')">
+        <view class="list-row" @tap="say('更换手机号需原手机号验证（即将开放）')">
           <text class="list-row__label">手机号</text>
           <text class="list-row__value num">138****0000</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
@@ -60,7 +60,7 @@ function go(page: string) {
           <text class="list-row__value">已绑定</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="say('设置登录密码（M2 开放）')">
+        <view class="list-row" @tap="say('设置登录密码（即将开放）')">
           <text class="list-row__label">登录密码</text>
           <text class="list-row__value">未设置</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
@@ -79,7 +79,7 @@ function go(page: string) {
           <text class="list-row__value num">12.4 MB</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="say('心飞到家 v1.0.0（M1 原型版本）')">
+        <view class="list-row" @tap="say('心飞到家 v1.0.0')">
           <text class="list-row__label">关于我们</text>
           <text class="list-row__value">v1.0.0</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
@@ -103,7 +103,7 @@ function go(page: string) {
         </view>
       </view>
 
-      <text class="xs muted center">心飞到家 v1.0.0 · M1 原型</text>
+      <text class="xs muted center">心飞到家 v1.0.0</text>
     </view>
 
     <app-toast ref="toastRef" />

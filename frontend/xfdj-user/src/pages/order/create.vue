@@ -432,7 +432,7 @@ onLoad((options) => {
         </view>
         <view class="coupon-row__body">
           <text class="coupon-row__title">使用优惠券</text>
-          <text class="coupon-row__desc">M1 无券体系，可选最优券</text>
+          <text class="coupon-row__desc">暂无可用优惠券，将自动选择最优优惠</text>
         </view>
         <text class="coupon-row__amount">-¥0</text>
         <text class="coupon-row__arrow">

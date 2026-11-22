@@ -45,11 +45,11 @@ function handleEntry(kind: 'therapist' | 'time' | 'address') {
     uni.navigateTo({ url: '/pages/address/index' })
     return
   }
-  say('M1 未开放：日历时段矩阵页未实现（原型为跳转选择，45 §8 待补）')
+  say('日历时段选择暂未开放')
 }
 
 function handleTravelFee() {
-  say('出行费规则按项目配置（07 service.travel_fee_type / travel_fee_rule JSON，运营后台可改）')
+  say('出行费规则按项目配置，以项目详情为准')
 }
 
 function handleSubmit() {

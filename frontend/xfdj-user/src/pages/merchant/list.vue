@@ -226,7 +226,7 @@ function say(msg: string) {
           </view>
         </view>
 
-        <view class="merchant__action card-cta" @tap.stop="say('去下单跳转预约（城市未开通占位）')">
+        <view class="merchant__action card-cta" @tap.stop="say('该城市暂未开通服务')">
           去下单
         </view>
       </article>

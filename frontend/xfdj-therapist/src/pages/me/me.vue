@@ -324,11 +324,11 @@ function logout() {
       </view>
       <view class="link-row" @click="notOpen('虚拟号码保护')">
         <text class="link-label">虚拟号码保护</text>
-        <text class="link-value">M1 未开放</text>
+        <text class="link-value">即将开放</text>
       </view>
       <view class="link-row" @click="notOpen('一键呼救')">
         <text class="link-label">一键呼救</text>
-        <text class="link-value">M1 未开放</text>
+        <text class="link-value">即将开放</text>
       </view>
       <view class="link-row" @click="clearCache">
         <text class="link-label">清除缓存</text>

@@ -48,9 +48,9 @@ const bannerDesc = computed(() => {
 const flowRow2Active = computed(() => stage.value >= 1)
 
 const tlStartClass = computed(() => (stage.value >= 1 ? 'step-track__item is-done' : 'step-track__item is-todo'))
-const tlStartTime = computed(() => (stage.value >= 1 ? '16:18 · 用户发起验收（confirm-start）' : '待发起'))
+const tlStartTime = computed(() => (stage.value >= 1 ? '16:18 · 用户发起验收' : '待发起'))
 const tlEndClass = computed(() => (stage.value === 2 ? 'step-track__item is-done' : 'step-track__item is-todo'))
-const tlEndTime = computed(() => (stage.value === 2 ? '16:20 · 用户确认通过（confirm-end）' : '超时将默认通过'))
+const tlEndTime = computed(() => (stage.value === 2 ? '16:20 · 用户确认通过' : '超时将默认通过'))
 
 const barMainText = computed(() => {
   if (stage.value === 1)
@@ -74,11 +74,11 @@ function handleBack() {
 function handleBarMain() {
   if (stage.value === 0) {
     stage.value = 1
-    say('已确认服务开始（confirm-start）：状态 6 → 6a')
+    say('已确认服务开始')
   }
   else if (stage.value === 1) {
     stage.value = 2
-    say('已确认服务结束（confirm-end）：状态 6a → 7，验收通过')
+    say('已确认服务结束，验收通过')
   }
 }
 
@@ -91,7 +91,7 @@ function handleShare() {
 }
 
 function handleComplaint() {
-  say('不满意走售后工单，订单不进入分账（不触发 7→8）')
+  say('不满意可走售后工单处理')
 }
 </script>
 
@@ -131,7 +131,7 @@ function handleComplaint() {
               <text class="avatar avatar--sm">张</text>技师 张小芳 · 4.9 分
             </view>
           </view>
-          <text class="tag tag--ok">状态 6 · 待用户确认</text>
+          <text class="tag tag--ok">待用户确认</text>
         </view>
         <view class="info-card__meta">
           <view class="meta-row">
@@ -152,7 +152,7 @@ function handleComplaint() {
           <image class="icon" src="/static/proto/icons/i-guarantee-insurance-muted.svg" mode="aspectFit" />
           安全与服务
         </view>
-        <text class="safe-card__desc">状态 6 报警走客服/安全工单分流，短信同步通知紧急联系人</text>
+        <text class="safe-card__desc">如遇紧急情况将转客服/安全工单处理，并短信通知紧急联系人</text>
         <view class="safe-actions">
           <view class="btn" @tap="handleSafeOrder">
             安全工单
@@ -166,15 +166,15 @@ function handleComplaint() {
       <!-- 阶段一：待发起验收（状态 6 · confirm_status=0） -->
       <section v-show="stage === 0" id="stageStart" class="stage">
         <text class="stage__label">服务完成确认 · 双确认</text>
-        <text class="stage__desc">订单状态机：状态 6 →（确认服务开始）→ 6a →（确认服务结束）→ 7</text>
+        <text class="stage__desc">服务流程：待确认 → 服务进行中 → 已完成</text>
         <view class="stage__flow">
           <view class="flow-row is-active">
             <text class="flow-step">1</text>
-            <text>确认服务开始（confirm-start，6 → 6a）</text>
+            <text>确认服务开始</text>
           </view>
           <view class="flow-row" :class="{ 'is-active': flowRow2Active }">
             <text class="flow-step">2</text>
-            <text>确认服务结束（confirm-end，6a → 7）</text>
+            <text>确认服务结束</text>
             <text class="flow-arrow">›</text>
           </view>
         </view>
@@ -238,7 +238,7 @@ function handleComplaint() {
           <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />
         </text>
         <text class="stage-done__text">验收已通过，订单已完成</text>
-        <text class="muted">confirm_type：用户确认 · 状态 6a → 7</text>
+        <text class="muted">用户确认 · 已完成</text>
       </section>
 
       <!-- 验收状态时间轴 -->

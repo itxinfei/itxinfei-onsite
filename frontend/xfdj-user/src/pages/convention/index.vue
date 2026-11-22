@@ -26,7 +26,7 @@ function handleBack() {
     <app-page-head title="平台公约" mode="bar" modifier="page-head--float" back-label="返回登录" @back="handleBack" />
 
     <view class="doc-doc">
-      <text class="doc-doc__meta doc-doc__p">生效日期 2026-11-17 · 本页为原型示意文本，正式条款以上线版本为准</text>
+      <text class="doc-doc__meta doc-doc__p">生效日期 2026-11-17 · 本页为示意文本，正式条款以上线版本为准</text>
       <text class="doc-doc__h2">一、平台定位</text>
       <text class="doc-doc__p">心飞到家是连接用户与商户、技师的到家服务预约平台，服务由具备资质的商户与技师实际提供。</text>
       <text class="doc-doc__p">平台负责信息展示、订单撮合、支付结算与售后协调，不替代商户与技师的服务主体责任。</text>

@@ -190,13 +190,13 @@ onReachBottom(() => {
     <view class="card settle-card">
       <view class="settle-head">
         <text class="settle-title">T+1 自动结算</text>
-        <text class="settle-tag">M1 Mock</text>
+        <text class="settle-tag">模拟结算</text>
       </view>
       <view class="settle-line">
         可结算余额：<text class="settle-amount">{{ formatPrice(summary?.pendingSettle, true) }}</text>
       </view>
       <view class="settle-tip">
-        M1 走 Mock 支付，分账通道 M2 接入；实际到账以运营结算单为准。
+        实际到账以运营结算单为准，结算周期以平台规则为准。
       </view>
     </view>
 
@@ -249,7 +249,7 @@ onReachBottom(() => {
         平台抽佣说明
       </view>
       <view class="commission-tip">
-        M1 收入展示为订单实付金额合计，未扣平台抽佣；阶梯抽佣与分账明细随 M2 分账流水上线后开放。
+        收入展示为订单实付金额合计，未扣平台抽佣；阶梯抽佣与分账明细将在结算功能上线后开放。
       </view>
     </view>
 
@@ -285,7 +285,7 @@ onReachBottom(() => {
               <text>服务报酬</text>
             </view>
           </view>
-          <text class="sheet__hint">M1 收入类型仅「服务报酬」，其余类型随 M2 分账流水开放</text>
+          <text class="sheet__hint">当前收入类型仅「服务报酬」，其余类型将在结算功能上线后开放</text>
         </view>
       </view>
       <view class="sheet__foot">

@@ -165,12 +165,12 @@ interface FootAction { text: string, variant: 'primary' | 'quiet', run: (o: Orde
 function footActions(o: OrderItem): FootAction[] {
   const s = o.status
   const detail: FootAction = { text: '查看进度', variant: 'quiet', run: () => goDetail(o.orderNo) }
-  const contact: FootAction = { text: '联系技师', variant: 'primary', run: () => say('虚拟号拨号：M1 未接入，后续版本开通') }
+  const contact: FootAction = { text: '联系技师', variant: 'primary', run: () => say('虚拟号拨号暂未开通，后续版本接入') }
   const pay: FootAction = { text: '立即支付', variant: 'primary', run: () => goPay(o.orderNo) }
   const refund: FootAction = { text: '申请退款', variant: 'quiet', run: () => goDetail(o.orderNo) }
   const confirm: FootAction = { text: '确认验收', variant: 'primary', run: () => handleConfirm(o) }
   const review: FootAction = { text: '去评价', variant: 'primary', run: () => goReview(o.orderNo) }
-  const service: FootAction = { text: '联系客服', variant: 'primary', run: () => say('在线客服 M1 置灰，后续版本接入') }
+  const service: FootAction = { text: '联系客服', variant: 'primary', run: () => say('在线客服暂未开放，后续版本接入') }
   const extend: FootAction = { text: '加钟', variant: 'quiet', run: () => say('加钟由技师发起，请在订单详情等待技师发起后确认') }
   const cancel: FootAction = { text: '取消', variant: 'quiet', run: () => handleCancel(o) }
 
@@ -252,7 +252,7 @@ onPullDownRefresh(async () => {
     <text class="visually-hidden">我的订单</text>
     <app-page-head title="我的订单">
       <template #right>
-        <view class="head-action" @tap="say('在线客服 M1 置灰，后续版本接入')">
+        <view class="head-action" @tap="say('在线客服暂未开放，后续版本接入')">
           <image class="icon" src="/static/proto/icons/i-57.svg" mode="aspectFit" />客服
         </view>
       </template>

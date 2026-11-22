@@ -304,6 +304,9 @@ function handleManage() {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
+  /* head-row 空间紧张时 flex item 默认会被压缩，文字竖排；禁止收缩并保持单行 */
+  flex: none;
+  white-space: nowrap;
   min-height: var(--control-h-sm);
   padding: 0 var(--space-sm);
   font-size: var(--text-sm);
@@ -316,6 +319,10 @@ function handleManage() {
   .icon {
     width: var(--icon-md);
     height: var(--icon-md);
+  }
+
+  &__text {
+    white-space: nowrap;
   }
 }
 

@@ -26,7 +26,7 @@ function handleBack() {
     <app-page-head title="隐私政策" mode="bar" modifier="page-head--float" back-label="返回登录" @back="handleBack" />
 
     <view class="doc-doc">
-      <text class="doc-doc__meta doc-doc__p">生效日期 2026-11-17 · 本页为原型示意文本，正式条款以上线版本为准</text>
+      <text class="doc-doc__meta doc-doc__p">生效日期 2026-11-17 · 本页为示意文本，正式条款以上线版本为准</text>
       <text class="doc-doc__h2">一、我们收集的信息</text>
       <text class="doc-doc__p">账号信息：手机号、登录状态、实名认证结果（证件信息由具备资质的通道校验，平台不留存完整证件影像）。</text>
       <text class="doc-doc__p">服务信息：上门地址、联系人、预约时间、项目与技师、订单与支付记录、评价与投诉内容。</text>

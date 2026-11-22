@@ -242,7 +242,7 @@ function handleContact() {
 }
 
 function handleIm() {
-  say('IM 联系入口 M1 置灰，后续版本接入')
+  say('IM 联系暂未开放，后续版本接入')
 }
 
 function handleExtend() {
@@ -255,11 +255,11 @@ function handleTicket() {
 }
 
 function handleSos() {
-  say('一键报警：长按 3s 触发，状态 2-5 走 SOS 链路，状态 6+ 走客服安全工单')
+  say('一键报警：长按 3s 触发，平台将介入并同步紧急联系人')
 }
 
 function handleService() {
-  say('在线客服 M1 置灰，后续版本接入')
+  say('在线客服暂未开放，后续版本接入')
 }
 
 function goReview() {
@@ -443,7 +443,7 @@ onPullDownRefresh(async () => {
             <view class="icon-btn" aria-label="虚拟号拨号联系技师" @tap="handleContact">
               <image class="icon" src="/static/proto/icons/i-phone.svg" mode="aspectFit" />
             </view>
-            <view class="icon-btn" aria-label="IM 联系入口 M1 置灰，后续版本接入" @tap="handleIm">
+            <view class="icon-btn" aria-label="IM 联系暂未开放，后续版本接入" @tap="handleIm">
               <image class="icon" src="/static/proto/icons/i-im.svg" mode="aspectFit" />
             </view>
           </view>
@@ -525,7 +525,7 @@ onPullDownRefresh(async () => {
           <text>{{ detail.serviceName }} {{ detail.duration }} 分钟</text><text class="b">{{ formatPrice(detail.amount, true) }}</text>
         </view>
         <view class="fee-line">
-          <text @tap="say('出行费规则按项目配置（07 service.travel_fee_type / travel_fee_rule JSON，运营后台可改）')">出行费（0.8km × 10 元/km）</text><text class="b">{{ formatPrice(detail.travelFee, true) }}</text>
+          <text @tap="say('出行费规则按项目配置，以项目详情为准')">出行费（0.8km × 10 元/km）</text><text class="b">{{ formatPrice(detail.travelFee, true) }}</text>
         </view>
         <view class="fee-line">
           <text>优惠</text><text class="b">−{{ formatPrice(detail.discountAmount, true) }}</text>

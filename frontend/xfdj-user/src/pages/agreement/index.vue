@@ -28,7 +28,7 @@ function handleBack() {
     <app-page-head title="用户服务协议" mode="bar" modifier="page-head--float" back-label="返回登录" @back="handleBack" />
 
     <view class="doc-doc">
-      <text class="doc-doc__meta doc-doc__p">生效日期 2026-11-17 · 本页为原型示意文本，正式条款以上线版本为准</text>
+      <text class="doc-doc__meta doc-doc__p">生效日期 2026-11-17 · 本页为示意文本，正式条款以上线版本为准</text>
       <text class="doc-doc__h2">一、协议范围</text>
       <text class="doc-doc__p">本协议是你（以下简称「用户」）与心飞到家平台之间的服务约定，适用于从浏览商户与项目、预约下单、支付、履约、验收、评价到售后处理的完整链路。</text>
       <text class="doc-doc__p">你在勾选同意并完成下单，即视为已阅读并接受本协议全部条款。若你不接受，请停止使用相关服务。</text>

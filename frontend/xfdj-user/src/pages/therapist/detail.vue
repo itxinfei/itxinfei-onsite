@@ -227,7 +227,7 @@ function handlePhone() {
 }
 
 function handleIm() {
-  say('IM 联系 M1 置灰，后续版本接入')
+  say('IM 联系暂未开放，后续版本接入')
 }
 
 onLoad((options) => {

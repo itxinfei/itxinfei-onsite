@@ -136,7 +136,7 @@ function handleAdd() {
     say('最多 3 位，请先删除')
     return
   }
-  say('新增联系人表单为原型占位')
+  say('联系人表单暂未开放')
 }
 </script>
 
@@ -179,7 +179,7 @@ function handleAdd() {
           {{ c.phone }}
         </view>
         <view class="contact-card__actions">
-          <view class="btn btn--sm" @tap="say('编辑联系人表单为原型占位')">
+          <view class="btn btn--sm" @tap="say('联系人表单暂未开放')">
             <text>编辑</text>
           </view>
           <view class="btn btn--sm" :class="{ 'btn--quiet': c.isDefault }" @tap="setDefault(c.id)">
@@ -215,7 +215,7 @@ function handleAdd() {
 
     <!-- 安全操作 -->
     <view class="safe-stack">
-      <view class="sos-btn" @tap="say('长按 3s 触发一键报警（仅下单在途 status 2-5 可用）：采集证据包、短信通知所有联系人、自动创建 P0 工单')">
+      <view class="sos-btn" @tap="say('长按 3s 触发一键报警：采集证据、短信通知所有紧急联系人，平台将立即介入')">
         <image class="icon" src="/static/proto/icons/i-guarantee-insurance-muted.svg" mode="aspectFit" />
         一键报警
       </view>

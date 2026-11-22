@@ -74,7 +74,7 @@ function go(page: string) {
     <text class="visually-hidden">个人信息</text>
     <app-page-head title="个人信息">
       <template #right>
-        <view class="head-action" @tap="say('资料已保存（08 profile）')">
+        <view class="head-action" @tap="say('资料已保存')">
           <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
           <text>保存</text>
         </view>
@@ -86,9 +86,9 @@ function go(page: string) {
         <text class="avatar avatar--lg">{{ avatarText }}</text>
         <view class="spacer stack">
           <text class="strong">{{ nickname }}</text>
-          <text class="xs muted">头像上传 M2 开放</text>
+          <text class="xs muted">头像上传即将开放</text>
         </view>
-        <view class="btn btn--sm btn--quiet" @tap="say('更换头像（M2 开放）')">
+        <view class="btn btn--sm btn--quiet" @tap="say('更换头像（即将开放）')">
           <text>更换头像</text>
         </view>
       </view>
@@ -112,7 +112,7 @@ function go(page: string) {
         <view class="form-row">
           <text class="form-row__label">常驻城市</text>
           <input class="input" type="text" value="武汉市" readonly>
-          <text class="form-row__hint">城市切换 M2 开放，影响可预约的商户范围</text>
+          <text class="form-row__hint">城市切换即将开放，影响可预约的商户范围</text>
         </view>
       </view>
 
@@ -123,7 +123,7 @@ function go(page: string) {
           <text class="list-row__value">{{ realnameText }}</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="say('继续填写非关键字段，需隐私审批（privacy/profile-edit-request）')">
+        <view class="list-row" @tap="say('继续填写非关键字段，需隐私审批')">
           <text class="list-row__label">关键资料修改</text>
           <text class="list-row__value">需审批</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
@@ -134,7 +134,7 @@ function go(page: string) {
     </view>
 
     <view class="submit-bar">
-      <view class="btn btn--primary" @tap="say('保存成功（08 profile）')">
+      <view class="btn btn--primary" @tap="say('保存成功')">
         <text>保存修改</text>
       </view>
     </view>

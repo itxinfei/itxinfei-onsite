@@ -63,9 +63,9 @@ function say(msg: string) {
       <text class="sec-title">隐私说明</text>
       <view class="card stack stack--xs">
         <view class="small">
-          身份证信息仅用于实名核验与保险投保，不做营销用途；存储与传输全程加密，见 19 数据分级与 26 密钥管理。
+          身份证信息仅用于实名核验与保险投保，不做营销用途；存储与传输全程加密。
         </view>
-        <view class="btn btn--sm btn--quiet" @tap="say('查看《个人信息处理规则》全文（M2 开放）')">
+        <view class="btn btn--sm btn--quiet" @tap="say('查看《个人信息处理规则》全文（即将开放）')">
           <text>查看处理规则</text>
         </view>
       </view>
@@ -75,7 +75,7 @@ function say(msg: string) {
       <view class="btn btn--quiet" @tap="say('转人工客服处理认证异常')">
         <text>联系客服</text>
       </view>
-      <view class="btn btn--primary" @tap="say('重新进行人脸核验（08 user/auth/real-name）')">
+      <view class="btn btn--primary" @tap="say('重新进行人脸核验')">
         <text>重新认证</text>
       </view>
     </view>

@@ -54,7 +54,7 @@ function handleReason(item: IReason) {
 }
 
 function handleUpload() {
-  say('图片上传为原型占位，一期演示上传流程')
+  say('图片上传（演示流程）')
 }
 
 function handleCancel() {

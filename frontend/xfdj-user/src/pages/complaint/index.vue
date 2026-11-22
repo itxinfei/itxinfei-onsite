@@ -77,7 +77,7 @@ function handleAddUpload() {
     say('举证附件最多 9 张')
     return
   }
-  say('图片上传为原型占位，一期演示上传流程')
+  say('图片上传（演示流程）')
 }
 
 function removeUpload(index: number) {
@@ -105,7 +105,7 @@ async function handleSubmit() {
       title: t?.name || '投诉工单',
       description: desc.value.trim(),
     })
-    say('投诉工单已提交，客服将按 SLA 受理')
+    say('投诉工单已提交，客服将尽快受理')
   }
   catch (e) {
     console.error('提交工单失败:', e)
@@ -117,7 +117,7 @@ async function handleSubmit() {
 }
 
 function handleSend() {
-  say('IM 会话 M1 为 STUB 置灰，后续版本接入')
+  say('IM 会话暂未开放，后续版本接入')
 }
 
 const progressNodes: IPgNode[] = [
@@ -267,7 +267,7 @@ const imMessages = [
     </view>
 
     <!-- 工单详情六态进度示意 -->
-    <text class="divider">工单进度示意（六态 90-95）</text>
+    <text class="divider">工单进度</text>
     <section class="progress-card" aria-label="工单进度">
       <view class="progress-head">
         <text class="progress-head__title">工单 #TK202610260001</text>

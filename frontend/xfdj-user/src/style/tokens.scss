@@ -75,6 +75,10 @@ page {
    * 金刚条深绿 / 券条底 / 分类卡底 / 橙红 CTA，统一各页写法，消除同语义色多值。 */
   --color-kk-top: var(--color-accent); /* 原 #1FC277 → 唯一翠绿 */
   --color-kk-bottom: var(--color-accent); /* 原 #15C17F → 唯一翠绿 */
+  /* 服务金刚（hero__kk）玻璃拟态三件套，取自原型 c-home.html 同坐标取样 */
+  --color-hero-glass: oklch(72.2% 0.17 155 / 0.9); /* 半透绿底 */
+  --color-hero-shadow: oklch(30% 0.09 160 / 0.1); /* 接触阴影 */
+  --color-hero-edge: oklch(77.8% 0.162 160); /* 上缘 1px 高光描边 */
   --color-coupon-bg: #fff8f7; /* 券条底 真机(255,248,247) */
   --color-cat-green: var(--color-accent-mid); /* 收敛：分类卡绿底 → 浅绿底（原 #F3FFF9） */
   --color-cat-pink: #fff0ec; /* 分类卡粉底 */

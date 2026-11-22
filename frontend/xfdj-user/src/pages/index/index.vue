@@ -709,7 +709,7 @@ onPullDownRefresh(async () => {
   }
 }
 
-/* 服务金刚（苹果式磨砂玻璃卡片嵌于绿头下缘） */
+/* 服务金刚（苹果式磨砂玻璃卡片嵌于绿头下缘，对齐心飞真机/原型 c-home.html） */
 .hero__kk {
   position: relative;
   z-index: 2;
@@ -718,9 +718,31 @@ onPullDownRefresh(async () => {
   gap: 0;
   padding: 7px 7px 6px;
   margin: var(--space-tight) 0 0;
-  background: var(--color-accent);
+  background: var(--color-hero-glass);
   border-radius: 10px 10px 0 0;
-  box-shadow: 0 6px 14px color-mix(in oklab, var(--color-ink) 10%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+  box-shadow: 0 6px 14px var(--color-hero-shadow);
+
+  /* 上 + 左 + 右 1px 边框：圆角色条沿 10px 圆角连续，底部由绿头弧线裁断 */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 1px 1px 0;
+    border-radius: 10px 10px 0 0;
+    background: var(--color-hero-edge);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
 }
 
 .hkk {

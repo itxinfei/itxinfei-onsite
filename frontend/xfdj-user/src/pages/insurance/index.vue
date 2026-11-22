@@ -80,11 +80,11 @@ function say(msg: string) {
         </view>
       </view>
 
-      <text class="xs muted">保单随订单生效，订单取消或退款后同步失效；理赔进度可在客服工单中查询（35 #23）。</text>
+      <text class="xs muted">保单随订单生效，订单取消或退款后同步失效；理赔进度可在客服工单中查询。</text>
     </view>
 
     <view class="submit-bar">
-      <view class="btn btn--quiet" @tap="say('保单 PDF 下载（M2 开放）')">
+      <view class="btn btn--quiet" @tap="say('保单 PDF 下载（即将开放）')">
         <text>下载保单</text>
       </view>
       <view class="btn btn--primary" @tap="say('提交理赔材料')">

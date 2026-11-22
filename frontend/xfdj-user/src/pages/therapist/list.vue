@@ -159,14 +159,14 @@ function applyFilter() {
   query.value.level = applied.value.level ? LEVELS.indexOf(applied.value.level) + 1 : undefined
   filterOpen.value = false
   if (!applied.value.level)
-    say('该筛选条件 M1 暂不支持')
+    say('该筛选条件暂不支持')
   loadList(true)
 }
 
 /** 排序：仅 distance/rating/orders 有后端参数（08 §2.3），其余提示暂不支持 */
 function handleSort(key: string) {
   if (!['default', 'distance', 'rating', 'orders'].includes(key)) {
-    say('该排序方式 M1 暂不支持')
+    say('该排序方式暂不支持')
     return
   }
   activeSort.value = key
@@ -181,7 +181,7 @@ function toggleChip(index: number) {
     return
   }
   CHIPS.value[index].on = !CHIPS.value[index].on
-  say('该筛选条件 M1 暂不支持')
+  say('该筛选条件暂不支持')
 }
 
 function handleCard(item: ITherapistListItem) {

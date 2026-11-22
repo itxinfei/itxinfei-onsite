@@ -62,7 +62,7 @@ function go(page: string) {
     <text class="visually-hidden">我的足迹</text>
     <app-page-head title="我的足迹">
       <template #right>
-        <view class="head-action" @tap="say('清空全部足迹（footprint 清空接口，需二次确认）')">
+        <view class="head-action" @tap="say('清空全部足迹（需二次确认）')">
           <image class="icon" src="/static/proto/icons/msg-clear-ink2.svg" mode="aspectFit" />
           <text>清空</text>
         </view>

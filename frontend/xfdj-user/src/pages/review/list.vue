@@ -170,8 +170,8 @@ function goSubmit() {
   uni.navigateTo({ url: '/pages/review/submit' })
 }
 
-function handleReply(item: ReviewItem) {
-  say(`对该评价补充追评（08 user/review/${item.reviewId}/reply）`)
+function handleReply() {
+  say('对该评价补充追评')
 }
 </script>
 
@@ -213,7 +213,7 @@ function handleReply(item: ReviewItem) {
             <text class="spacer" />
             <text class="xs muted num">{{ mdTime(item.createdAt) }}</text>
           </view>
-          <view v-if="!item.reply" class="btn btn--sm btn--quiet" @tap="handleReply(item)">
+          <view v-if="!item.reply" class="btn btn--sm btn--quiet" @tap="handleReply()">
             追加评价
           </view>
         </view>
