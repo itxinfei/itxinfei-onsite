@@ -16,6 +16,7 @@ import type {
 import { enumLabel, fenToYuan, formatTime, SETTLE_STATUS_MAP } from '@/utils/format'
 
 const loading = ref(false)
+const loadError = ref(false)
 const summary = ref<IMerchantFinanceSummaryResp | null>(null)
 const settlements = ref<IMerchantSettlementResp[]>([])
 const entries = ref<IMerchantFinanceEntryResp[]>([])
@@ -36,12 +37,16 @@ function handleEntryExport() {
 
 async function loadData() {
   loading.value = true
+  loadError.value = false
   try {
     const [s, st, e] = await Promise.allSettled([
       getMerchantFinanceSummary(),
       getMerchantSettlements(),
       getMerchantFinanceEntries(),
     ])
+    // 53 M-P1-11：三项全失败才提示；部分失败静默降级
+    if ([s, st, e].every(r => r.status === 'rejected'))
+      loadError.value = true
     if (s.status === 'fulfilled')
       summary.value = s.value
     if (st.status === 'fulfilled')
@@ -68,6 +73,13 @@ onMounted(loadData)
 
 <template>
   <div v-loading="loading">
+    <!-- 53 M-P1-11：接口全失败错误态 + 重试 -->
+    <div v-if="loadError" class="load-error" role="alert">
+      <p>财务数据加载失败，请检查网络后重试。</p>
+      <button class="btn btn--sm" type="button" @click="loadData">重新加载</button>
+    </div>
+
+    <template v-else>
     <!-- 营收概览卡片 -->
     <el-row :gutter="16" class="summary-row">
       <el-col :span="4">
@@ -229,6 +241,7 @@ onMounted(loadData)
         </el-tab-pane>
       </el-tabs>
     </el-card>
+    </template>
   </div>
 </template>
 

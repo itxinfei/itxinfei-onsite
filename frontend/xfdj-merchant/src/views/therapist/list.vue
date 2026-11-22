@@ -1,7 +1,7 @@
 <script setup lang="ts">
 defineOptions({ name: 'TherapistListPage' })
 
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import {
@@ -27,7 +27,7 @@ const STATUS_CHIPS = [
 ] as const
 const statusFilter = ref<string>('')
 
-const filteredList = () => {
+const filteredList = computed(() => {
   switch (statusFilter.value) {
     case 'pending':
       return list.value.filter(t => t.status === 0)
@@ -40,7 +40,7 @@ const filteredList = () => {
     default:
       return list.value
   }
-}
+})
 
 async function loadList() {
   loading.value = true
@@ -95,6 +95,7 @@ async function onRowClick(row: IMerchantTherapistResp) {
 
 /* ---------- 审核弹窗 ---------- */
 const auditVisible = ref(false)
+const submitting = ref(false)
 const auditTarget = ref<IMerchantTherapistResp | null>(null)
 const auditForm = reactive({ approved: true, auditRemark: '' })
 
@@ -108,13 +109,19 @@ function openAudit(row: IMerchantTherapistResp) {
 async function submitAudit() {
   if (!auditTarget.value)
     return
-  await auditTherapist(auditTarget.value.id, {
-    approved: auditForm.approved,
-    auditRemark: auditForm.auditRemark || undefined,
-  })
-  ElMessage.success(auditForm.approved ? '已通过审核' : '已驳回')
-  auditVisible.value = false
-  loadList()
+  submitting.value = true
+  try {
+    await auditTherapist(auditTarget.value.id, {
+      approved: auditForm.approved,
+      auditRemark: auditForm.auditRemark || undefined,
+    })
+    ElMessage.success(auditForm.approved ? '已通过审核' : '已驳回')
+    auditVisible.value = false
+    loadList()
+  }
+  finally {
+    submitting.value = false
+  }
 }
 
 /* ---------- 新增技师弹窗 ---------- */
@@ -137,10 +144,16 @@ function openHire() {
 
 async function submitHire() {
   await hireFormRef.value?.validate()
-  await hireTherapist({ ...hireForm })
-  ElMessage.success('招募申请已提交，技师确认后即可绑定')
-  hireVisible.value = false
-  loadList()
+  submitting.value = true
+  try {
+    await hireTherapist({ ...hireForm })
+    ElMessage.success('招募申请已提交，技师确认后即可绑定')
+    hireVisible.value = false
+    loadList()
+  }
+  finally {
+    submitting.value = false
+  }
 }
 
 /* ---------- 解除绑定 ---------- */
@@ -179,7 +192,7 @@ onMounted(loadList)
         <el-card shadow="never">
           <el-table
             v-loading="loading"
-            :data="filteredList()"
+            :data="filteredList"
             stripe
             highlight-current-row
             :row-class-name="({ row }: { row: IMerchantTherapistResp }) => (row.id === selectedId ? 'row-selected' : '')"
@@ -322,7 +335,7 @@ onMounted(loadList)
         <el-button @click="auditVisible = false">
           取消
         </el-button>
-        <el-button type="primary" @click="submitAudit">
+        <el-button type="primary" :loading="submitting" :disabled="submitting" @click="submitAudit">
           确认
         </el-button>
       </template>
@@ -349,7 +362,7 @@ onMounted(loadList)
         <el-button @click="hireVisible = false">
           取消
         </el-button>
-        <el-button type="primary" @click="submitHire">
+        <el-button type="primary" :loading="submitting" :disabled="submitting" @click="submitHire">
           发起招募
         </el-button>
       </template>

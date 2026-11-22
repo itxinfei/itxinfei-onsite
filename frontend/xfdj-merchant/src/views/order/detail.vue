@@ -10,6 +10,7 @@ import { enumLabel, fenToYuan, formatTime, ORDER_STATUS_MAP, TRACK_EVENT_MAP } f
 const route = useRoute()
 
 const loading = ref(false)
+const loadError = ref(false)
 const detail = ref<IOrderDetailResp | null>(null)
 const track = ref<ITrackPointResp[]>([])
 
@@ -29,11 +30,15 @@ const addressInfo = computed(() => {
 
 async function loadData() {
   loading.value = true
+  loadError.value = false
   try {
     const [d, t] = await Promise.allSettled([
       getMerchantOrderDetail(orderNo.value),
       getMerchantOrderTrack(orderNo.value),
     ])
+    // 53 M-P1-11：两项全失败才提示；部分失败降级展示已有数据
+    if (d.status === 'rejected' && t.status === 'rejected')
+      loadError.value = true
     if (d.status === 'fulfilled')
       detail.value = d.value
     if (t.status === 'fulfilled')
@@ -71,7 +76,12 @@ onMounted(loadData)
   <div v-loading="loading">
     <el-page-header content="订单详情" @back="$router.back()" />
 
-    <template v-if="detail">
+    <div v-if="loadError" class="load-error" role="alert">
+      <p>订单数据加载失败，请检查网络后重试。</p>
+      <button class="btn btn--sm" type="button" @click="loadData">重新加载</button>
+    </div>
+
+    <template v-else-if="detail">
       <!-- 基本信息 -->
       <el-card shadow="never" class="section">
         <template #header>

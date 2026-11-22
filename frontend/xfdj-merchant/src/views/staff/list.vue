@@ -31,6 +31,7 @@ function roleTagType(role: number) {
 
 /* ---------- 新增/编辑弹窗 ---------- */
 const dialogVisible = ref(false)
+const submitting = ref(false)
 const dialogTitle = ref('新增子账号')
 const editingId = ref<string | null>(null)
 const formRef = ref<FormInstance>()
@@ -94,16 +95,22 @@ async function submitForm() {
     status: form.status,
   }
 
-  if (editingId.value) {
-    await updateStaff(editingId.value, payload)
-    ElMessage.success('子账号已更新')
+  submitting.value = true
+  try {
+    if (editingId.value) {
+      await updateStaff(editingId.value, payload)
+      ElMessage.success('子账号已更新')
+    }
+    else {
+      await createStaff(payload)
+      ElMessage.success('子账号已创建')
+    }
+    dialogVisible.value = false
+    loadList()
   }
-  else {
-    await createStaff(payload)
-    ElMessage.success('子账号已创建')
+  finally {
+    submitting.value = false
   }
-  dialogVisible.value = false
-  loadList()
 }
 
 /* ---------- 启用/禁用 ---------- */
@@ -233,7 +240,7 @@ onMounted(loadList)
         <el-button @click="dialogVisible = false">
           取消
         </el-button>
-        <el-button type="primary" @click="submitForm">
+        <el-button type="primary" :loading="submitting" :disabled="submitting" @click="submitForm">
           确认
         </el-button>
       </template>

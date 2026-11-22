@@ -36,6 +36,7 @@ function statusTagType(status: number) {
 
 /* ---------- 新增/编辑弹窗 ---------- */
 const dialogVisible = ref(false)
+const submitting = ref(false)
 const dialogTitle = ref('新增服务')
 const editingId = ref<string | null>(null)
 const formRef = ref<FormInstance>()
@@ -108,40 +109,46 @@ async function submitForm() {
   const tags = parseTags(form.tagsInput)
   const priceFen = yuanToFen(form.price)
 
-  if (editingId.value) {
-    await updateMerchantService(editingId.value, {
-      categoryId: form.categoryId,
-      cityId: form.cityId,
-      name: form.name,
-      description: form.description || undefined,
-      coverImage: form.coverImage || undefined,
-      durationMin: form.durationMin,
-      price: priceFen,
-      originalPrice: form.originalPrice ? yuanToFen(form.originalPrice) : undefined,
-      travelFeeType: form.travelFeeType,
-      travelFeeRule: form.travelFeeRule || undefined,
-      tags: tags.length ? tags : undefined,
-    })
-    ElMessage.success('服务已更新')
+  submitting.value = true
+  try {
+    if (editingId.value) {
+      await updateMerchantService(editingId.value, {
+        categoryId: form.categoryId,
+        cityId: form.cityId,
+        name: form.name,
+        description: form.description || undefined,
+        coverImage: form.coverImage || undefined,
+        durationMin: form.durationMin,
+        price: priceFen,
+        originalPrice: form.originalPrice ? yuanToFen(form.originalPrice) : undefined,
+        travelFeeType: form.travelFeeType,
+        travelFeeRule: form.travelFeeRule || undefined,
+        tags: tags.length ? tags : undefined,
+      })
+      ElMessage.success('服务已更新')
+    }
+    else {
+      await createMerchantService({
+        categoryId: form.categoryId,
+        cityId: form.cityId,
+        name: form.name,
+        description: form.description || undefined,
+        coverImage: form.coverImage || undefined,
+        durationMin: form.durationMin,
+        price: priceFen,
+        originalPrice: form.originalPrice ? yuanToFen(form.originalPrice) : undefined,
+        travelFeeType: form.travelFeeType,
+        travelFeeRule: form.travelFeeRule || undefined,
+        tags: tags.length ? tags : undefined,
+      })
+      ElMessage.success('服务已创建')
+    }
+    dialogVisible.value = false
+    loadList()
   }
-  else {
-    await createMerchantService({
-      categoryId: form.categoryId,
-      cityId: form.cityId,
-      name: form.name,
-      description: form.description || undefined,
-      coverImage: form.coverImage || undefined,
-      durationMin: form.durationMin,
-      price: priceFen,
-      originalPrice: form.originalPrice ? yuanToFen(form.originalPrice) : undefined,
-      travelFeeType: form.travelFeeType,
-      travelFeeRule: form.travelFeeRule || undefined,
-      tags: tags.length ? tags : undefined,
-    })
-    ElMessage.success('服务已创建')
+  finally {
+    submitting.value = false
   }
-  dialogVisible.value = false
-  loadList()
 }
 
 /* ---------- 上下架 ---------- */
@@ -305,7 +312,7 @@ onMounted(loadList)
         <el-button @click="dialogVisible = false">
           取消
         </el-button>
-        <el-button type="primary" @click="submitForm">
+        <el-button type="primary" :loading="submitting" :disabled="submitting" @click="submitForm">
           确认
         </el-button>
       </template>

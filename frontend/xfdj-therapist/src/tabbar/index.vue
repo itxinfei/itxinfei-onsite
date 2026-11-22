@@ -88,8 +88,9 @@ onMounted(() => {
   })
 })
 // #endif
-const activeColor = 'var(--wot-color-theme, var(--color-icon-blue))'
-const inactiveColor = '#666'
+// 54 T-P0-1：选中色统一品牌墨绿（原 fallback 蓝 --color-icon-blue 违规）
+const activeColor = 'var(--color-accent-ink)'
+const inactiveColor = 'var(--color-muted)'
 function getColorByIndex(index: number) {
   return tabbarStore.curIdx === index ? activeColor : inactiveColor
 }

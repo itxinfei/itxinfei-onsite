@@ -13,6 +13,7 @@ const authStore = useAuthStore()
 
 const loading = ref(false)
 const editing = ref(false)
+const submitting = ref(false)
 const info = ref<IMerchantInfoResp | null>(null)
 const formRef = ref<FormInstance>()
 
@@ -78,24 +79,30 @@ function cancelEdit() {
 
 async function saveForm() {
   await formRef.value?.validate()
-  await updateMerchantInfo({
-    merchantName: form.merchantName,
-    logo: form.logo || undefined,
-    contactName: form.contactName,
-    mobile: form.mobile,
-    province: form.province || undefined,
-    district: form.district || undefined,
-    address: form.address,
-    longitude: form.longitude || undefined,
-    latitude: form.latitude || undefined,
-    intro: form.intro || undefined,
-    businessHours: form.businessHours || undefined,
-  })
-  ElMessage.success('商户信息已更新')
-  editing.value = false
-  await loadInfo()
-  // 同步刷新 authStore 中的商户名
-  authStore.loadMerchantInfo()
+  submitting.value = true
+  try {
+    await updateMerchantInfo({
+      merchantName: form.merchantName,
+      logo: form.logo || undefined,
+      contactName: form.contactName,
+      mobile: form.mobile,
+      province: form.province || undefined,
+      district: form.district || undefined,
+      address: form.address,
+      longitude: form.longitude || undefined,
+      latitude: form.latitude || undefined,
+      intro: form.intro || undefined,
+      businessHours: form.businessHours || undefined,
+    })
+    ElMessage.success('商户信息已更新')
+    editing.value = false
+    await loadInfo()
+    // 同步刷新 authStore 中的商户名
+    authStore.loadMerchantInfo()
+  }
+  finally {
+    submitting.value = false
+  }
 }
 
 function statusTagType(status: number) {
@@ -124,7 +131,7 @@ onMounted(loadInfo)
             <el-button @click="cancelEdit">
               取消
             </el-button>
-            <el-button type="primary" @click="saveForm">
+            <el-button type="primary" :loading="submitting" :disabled="submitting" @click="saveForm">
               保存
             </el-button>
           </div>

@@ -23,12 +23,14 @@ const router = useRouter()
 
 const loading = ref(false)
 const summary = ref<IMerchantFinanceSummaryResp | null>(null)
+const loadError = ref(false)
 const trend = ref<IMerchantIncomeTrendResp[]>([])
 const therapists = ref<IMerchantTherapistResp[]>([])
 const orders = ref<IDispatchOrderResp[]>([])
 
 async function loadData() {
   loading.value = true
+  loadError.value = false
   try {
     const [s, t, th, od] = await Promise.allSettled([
       getMerchantFinanceSummary(),
@@ -36,6 +38,9 @@ async function loadData() {
       getMerchantTherapistList(),
       getMerchantOrderList(),
     ])
+    // 53 M-P1-11：全部失败才提示（部分失败静默降级，不整页阻断）
+    if ([s, t, th, od].every(r => r.status === 'rejected'))
+      loadError.value = true
     if (s.status === 'fulfilled')
       summary.value = s.value
     if (t.status === 'fulfilled')
@@ -205,6 +210,13 @@ function go(to: string) {
       </div>
     </div>
 
+    <!-- 53 M-P1-11：接口全失败错误态 + 重试 -->
+    <div v-if="loadError" class="load-error" role="alert">
+      <p>数据加载失败，请检查网络后重试。</p>
+      <button class="btn btn--sm" type="button" @click="loadData">重新加载</button>
+    </div>
+
+    <template v-else>
     <!-- ① KPI 带（39 §2.5：6 卡等高、左侧状态条） -->
     <section class="kpi-tape kpi-tape--6" aria-label="今日关键指标">
       <div v-for="c in kpis" :key="c.k" class="kpi" :class="`kpi--${c.tone}`">
@@ -360,5 +372,6 @@ function go(to: string) {
         </section>
       </aside>
     </div>
+    </template>
   </div>
 </template>

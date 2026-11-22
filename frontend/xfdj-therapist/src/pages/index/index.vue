@@ -5,8 +5,9 @@
  */
 import type { IDispatchOrder, ITherapistProfile, IWorkbench } from '@/api/therapist/types'
 import { computed, ref } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { getDispatchList } from '@/api/therapist/order'
+import { reportLocation } from '@/api/therapist/location'
 import { getProfile } from '@/api/therapist/profile'
 import { getWorkbench, goOffline, goOnline } from '@/api/therapist/workbench'
 import { formatHm, formatMd, formatPrice } from '@/utils'
@@ -24,6 +25,10 @@ definePage({
 const profile = ref<ITherapistProfile | null>(null)
 const workbench = ref<IWorkbench | null>(null)
 const dispatchList = ref<IDispatchOrder[]>([])
+
+/** 位置上报定时器（08 §7.1：在线技师每 30s 上报一次） */
+const locTimer = ref<ReturnType<typeof setInterval> | null>(null)
+const lastLocAt = ref<number | null>(null)
 
 /** 在线接单中：online_status 1 空闲 / 2 服务中 均视为在线 */
 const online = computed(() => profile.value?.onlineStatus === 1 || profile.value?.onlineStatus === 2)
@@ -58,6 +63,13 @@ const todayOrdersText = computed(() => {
   return `${workbench.value.todayOrders}`
 })
 
+/** 位置上报状态文案（真实反映是否已上报，不做虚假承诺） */
+const locText = computed(() => {
+  if (!online.value)
+    return '上线后自动上报位置'
+  return lastLocAt.value ? '位置已上报 · 每 30s 更新' : '位置上报中…'
+})
+
 async function loadAll() {
   const [profileRes, workbenchRes, dispatchRes] = await Promise.allSettled([
     getProfile(),
@@ -72,9 +84,52 @@ async function loadAll() {
     dispatchList.value = dispatchRes.value
 }
 
-onShow(() => {
-  loadAll()
+function getLocation(): Promise<{ longitude: number, latitude: number }> {
+  return new Promise((resolve, reject) => {
+    uni.getLocation({
+      type: 'gcj02',
+      success: res => resolve({ longitude: res.longitude, latitude: res.latitude }),
+      fail: err => reject(err),
+    })
+  })
+}
+
+/** 单次上报：定位失败或网络异常均静默，等下一轮 30s 重试 */
+async function reportOnce() {
+  try {
+    const loc = await getLocation()
+    await reportLocation({ longitude: loc.longitude, latitude: loc.latitude })
+    lastLocAt.value = Date.now()
+  }
+  catch {
+    // 定位权限未开 / 网络异常：静默，下轮重试
+  }
+}
+
+function startLocReport() {
+  if (locTimer.value)
+    return
+  reportOnce()
+  locTimer.value = setInterval(reportOnce, 30_000)
+}
+
+function stopLocReport() {
+  if (locTimer.value) {
+    clearInterval(locTimer.value)
+    locTimer.value = null
+  }
+}
+
+onShow(async () => {
+  await loadAll()
+  if (online.value)
+    startLocReport()
+  else
+    stopLocReport()
 })
+
+onHide(() => stopLocReport())
+onUnload(() => stopLocReport())
 
 async function toggleOnline() {
   if (!profile.value) {
@@ -90,6 +145,7 @@ async function toggleOnline() {
           return
         await goOffline()
         profile.value = { ...profile.value!, onlineStatus: 0 }
+        stopLocReport()
         uni.showToast({ icon: 'none', title: '已切换为休息' })
       },
     })
@@ -97,6 +153,7 @@ async function toggleOnline() {
   }
   await goOnline()
   profile.value = { ...profile.value!, onlineStatus: 1 }
+  startLocReport()
   uni.showToast({ icon: 'none', title: '已开始接单' })
 }
 
@@ -172,7 +229,7 @@ function rejectDispatch() {
         </view>
       </view>
       <view class="hero-loc">
-        📍 实时位置已上报 · 每 30s 更新
+        📍 {{ locText }}
       </view>
     </view>
 
@@ -367,7 +424,7 @@ function rejectDispatch() {
   color: var(--color-on-accent);
 }
 .status-pill--off {
-  background: oklch(100% 0 0 / 0.16);
+  background: color-mix(in oklab, var(--color-ink-inverse) 16%, transparent);
   color: var(--color-ink-inverse);
 }
 .hero-loc {

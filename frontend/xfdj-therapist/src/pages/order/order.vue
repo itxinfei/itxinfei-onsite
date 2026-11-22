@@ -105,6 +105,14 @@ function switchTab(key: TabKey) {
   activeTab.value = key
 }
 
+/** 查看详情：按订单归属切到对应 tab（done/closed），修正原固定跳 done 致已取消误跳 */
+function goDetail(item: IDispatchOrder) {
+  if (inTab(item, 'done'))
+    switchTab('done')
+  else if (inTab(item, 'closed'))
+    switchTab('closed')
+}
+
 function statusClass(status: number) {
   if (status === ORDER_STATUS.PENDING_ACCEPT || status === ORDER_STATUS.DISPATCHED)
     return 'tag tag--warn'
@@ -324,7 +332,7 @@ function callCustomer() {
             </view>
           </template>
           <template v-else>
-            <view class="btn btn--ghost" @click="switchTab('done')">
+            <view class="btn btn--ghost" @click="goDetail(item)">
               查看详情
             </view>
           </template>
