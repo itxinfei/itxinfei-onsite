@@ -206,6 +206,11 @@ function clearWeek() {
 
 <template>
   <view class="page">
+    <!-- ① 顶栏（口径 = 原型 t-schedule.html:180 .tt-header：标题） -->
+    <view class="tt-header">
+      <text class="tt-header__title">排班日历</text>
+    </view>
+
     <!-- 周切换 -->
     <view class="week-bar">
       <view class="week-tab" :class="{ 'week-tab--active': weekOffset === 0 }" @click="switchWeek(0)">
@@ -299,10 +304,30 @@ function clearWeek() {
 .page {
   min-height: 100vh;
   background: var(--color-page-bg);
-  padding: var(--space-sm) var(--page-gutter) calc(var(--tabbar-h) + var(--space-3xl));
+  /* 自绘顶栏：留出状态栏高度 */
+  padding: calc(var(--status-bar-height, 0px) + var(--space-sm)) var(--page-gutter)
+    calc(var(--tabbar-h) + var(--space-3xl));
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+}
+
+/* ① 顶栏（口径 = app.css .tt-header：accent 渐变 + 反白；原型 t-schedule.html:180） */
+.tt-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  /* 通栏：抵消 .page 的顶部（状态栏高度 + sm）与左右 gutter，渐变背景铺到屏幕边缘 */
+  margin: calc(-1 * (var(--status-bar-height, 0px) + var(--space-sm))) calc(-1 * var(--page-gutter)) 0;
+  padding: calc(var(--status-bar-height, 0px) + var(--space-md)) var(--page-gutter) var(--space-md);
+  background: var(--color-accent-gradient);
+  color: var(--color-ink-inverse);
+}
+.tt-header__title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: inherit;
 }
 
 /* 周切换 */
