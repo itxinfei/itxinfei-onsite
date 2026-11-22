@@ -183,7 +183,7 @@ function handleComplaint() {
       <!-- 阶段二：验收中（状态 6a · confirm_status=1） -->
       <section v-show="stage === 1" id="stageDoing" class="stage">
         <text class="stage__label">您已发起验收，请完成服务验收</text>
-        <text class="stage__desc">确认服务结束时一并提交评价（confirm-end，6a→7），订单进入状态 7 完成；评价字段对齐 08 §2.8（overallRating / skillRating / serviceRating / punctualRating）</text>
+        <text class="stage__desc">确认服务结束后一并提交评价，订单进入完成状态</text>
         <view class="eval-rows">
           <view class="eval-row">
             <text class="eval-row__label">总体评价</text>

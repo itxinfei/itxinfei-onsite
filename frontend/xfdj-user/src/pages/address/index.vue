@@ -243,7 +243,7 @@ async function handleDelete(addr: Address) {
         </view>
       </view>
 
-      <text class="xs muted">上门地址需精确到门牌号；超出服务范围时下单会提示不可预约（08 §2.2）。</text>
+      <text class="xs muted">上门地址需精确到门牌号；超出服务范围时下单会提示不可预约。</text>
     </view>
 
     <!-- 新增 / 编辑表单 -->

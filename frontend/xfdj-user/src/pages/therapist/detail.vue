@@ -356,7 +356,7 @@ onLoad((options) => {
     <!-- Tab: 用户评价 -->
     <view class="detail-panel" :class="{ 'is-active': activeTab === 'reviews' }">
       <view class="review-list">
-        <text class="load-more">评价列表 M2 接入（M1 不返回评价聚合，见 08 §2.3 G11）</text>
+        <text class="load-more">评价列表即将上线</text>
       </view>
     </view>
 

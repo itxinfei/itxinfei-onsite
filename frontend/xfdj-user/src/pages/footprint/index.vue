@@ -100,7 +100,7 @@ function go(page: string) {
         </view>
       </view>
 
-      <text class="xs muted">足迹仅本人可见，保留 90 天；关闭记录后不再产生新足迹（08 footprint/list、privacy/data-summary）。</text>
+      <text class="xs muted">足迹仅本人可见，保留 90 天；关闭记录后不再产生新足迹。</text>
     </view>
 
     <app-toast ref="toastRef" />

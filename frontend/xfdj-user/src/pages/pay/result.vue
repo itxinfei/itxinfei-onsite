@@ -131,7 +131,7 @@ function goOrder() {
         </view>
       </view>
 
-      <text class="xs muted">若需退款，款项将原路退回，1–3 个工作日到账；可在订单详情发起退款（08 refund-apply）。</text>
+      <text class="xs muted">若需退款，款项将原路退回，1–3 个工作日到账；可在订单详情发起退款。</text>
     </section>
 
     <!-- 底部操作 -->

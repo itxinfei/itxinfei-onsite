@@ -107,7 +107,7 @@ function go(page: string) {
         <view class="form-row">
           <text class="form-row__label">手机号</text>
           <input class="input num" type="tel" :value="mobile" readonly>
-          <text class="form-row__hint">更换手机号需原手机号验证（08 user/phone-change）</text>
+          <text class="form-row__hint">更换手机号需原手机号验证</text>
         </view>
         <view class="form-row">
           <text class="form-row__label">常驻城市</text>

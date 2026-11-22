@@ -122,7 +122,7 @@ function go(page: string) {
         </view>
       </view>
 
-      <text class="xs muted">左滑或长按可取消收藏（08 user/favorite/toggle）；商户下架后自动从列表移除。</text>
+      <text class="xs muted">左滑或长按可取消收藏；商户下架后自动从列表移除。</text>
     </view>
 
     <app-toast ref="toastRef" />

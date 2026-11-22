@@ -69,12 +69,12 @@ function say(msg: string) {
 
       <text class="sec-title">理赔</text>
       <view class="list-group" aria-label="理赔入口">
-        <view class="list-row" @tap="say('提交理赔材料（08 insurance/{policyNo}/claim），7 个工作日内反馈')">
+        <view class="list-row" @tap="say('提交理赔材料，7 个工作日内反馈')">
           <text class="list-row__label">申请理赔</text>
           <text class="list-row__value">需在服务结束后 7 日内</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="say('保单由商户统一投保，个人不可单独修改（08 insurance/policy/{orderNo}）')">
+        <view class="list-row" @tap="say('保单由商户统一投保，个人不可单独修改')">
           <text class="list-row__label">保单说明</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
@@ -87,7 +87,7 @@ function say(msg: string) {
       <view class="btn btn--quiet" @tap="say('保单 PDF 下载（M2 开放）')">
         <text>下载保单</text>
       </view>
-      <view class="btn btn--primary" @tap="say('提交理赔材料（08 insurance/{policyNo}/claim）')">
+      <view class="btn btn--primary" @tap="say('提交理赔材料')">
         <text>申请理赔</text>
       </view>
     </view>

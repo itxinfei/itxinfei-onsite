@@ -115,7 +115,7 @@ function handleResultItem(item: ITherapistListItem) {
           @compositionstart="handleCompositionStart"
           @compositionend="handleCompositionEnd"
         >
-        <text class="form-row__hint">回车即搜索（08 user/therapist/search）</text>
+        <text class="form-row__hint">回车即搜索</text>
       </view>
 
       <text class="sec-title">最近搜索</text>

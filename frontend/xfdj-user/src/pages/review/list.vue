@@ -219,7 +219,7 @@ function handleReply(item: ReviewItem) {
         </view>
       </template>
 
-      <text class="xs muted">评价发布后不可删除，可在 30 日内追加一次；含真人信息的内容需过反作弊审核（08 §5.14）。</text>
+      <text class="xs muted">评价发布后不可删除，可在 30 日内追加一次；含真人信息的内容需过反作弊审核。</text>
     </view>
 
     <!-- 加载骨架屏（首屏异步占位，54 报告阶段二 #6） -->

@@ -160,8 +160,9 @@ export default defineConfig(({ command, mode }) => {
         },
       ),
       syncManifestPlugin(),
+      // eruda 悬浮球会遮挡底部 tabbar / 页面，默认关闭；需要调试时 ERUDA=1 pnpm dev:h5
       vitePluginEruda({
-        open: UNI_PLATFORM === 'h5' && mode === 'development',
+        open: UNI_PLATFORM === 'h5' && mode === 'development' && process.env.ERUDA === '1',
       }),
       // 自动打开开发者工具插件 (必须修改 .env 文件中的 VITE_WX_APPID)
       // 上传时通过 SKIP_OPEN_DEVTOOLS=true 跳过
