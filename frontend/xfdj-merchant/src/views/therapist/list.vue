@@ -14,6 +14,7 @@ import {
 import type { IMerchantTherapistResp } from '@/api/merchant'
 import AppIcon from '@/components/AppIcon.vue'
 import { enumLabel, formatTime, ONLINE_STATUS_MAP, THERAPIST_LEVEL_MAP, THERAPIST_STATUS_MAP } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<IMerchantTherapistResp[]>([])
@@ -179,22 +180,20 @@ onMounted(loadList)
 <template>
   <div>
     <!-- 页头（39 §4：标题 + 技师统计 + 导出/新增） -->
-    <div class="page-head">
-      <div>
-        <h1>技师管理</h1>
-        <p>共 {{ list.length }} 位技师 · 在线 {{ onlineCount }} 人 · 待审核 {{ pendingCount }} 人</p>
-      </div>
-      <div class="actions">
+    <PageHead title="技师管理">
+      共 {{ list.length }} 位技师 · 在线 {{ onlineCount }} 人 · 待审核 {{ pendingCount }} 人
+      <template #actions>
+
         <button class="btn btn--sm" type="button" disabled title="报表导出在后续版本接入">
-          <AppIcon name="i-download" :size="14" />
-          导出
+        <AppIcon name="i-download" :size="14" />
+        导出
         </button>
         <button class="btn btn--primary btn--sm" type="button" @click="openHire">
-          <AppIcon name="i-28" :size="14" />
-          新增技师
+        <AppIcon name="i-28" :size="14" />
+        新增技师
         </button>
-      </div>
-    </div>
+      </template>
+    </PageHead>
 
     <el-row :gutter="16">
       <!-- 左：筛选 + 列表 -->

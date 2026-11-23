@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue'
 import { getAlertList } from '@/api/admin'
 import type { IAlertItemResp } from '@/api/admin'
 import { formatTime } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<IAlertItemResp[]>([])
@@ -28,17 +29,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>预警中心</h1>
-      <p>技师离线 / 城市差评率 / 商户退款率实时告警</p>
-    </div>
-    <div class="actions">
+  <PageHead title="预警中心">
+    技师离线 / 城市差评率 / 商户退款率实时告警
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never">
       <el-alert

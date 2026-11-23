@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { getFinancePlatformIncome } from '@/api/admin'
 import type { IAdminPlatformIncomeResp } from '@/api/admin'
 import { fenToYuan } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<IAdminPlatformIncomeResp[]>([])
@@ -21,17 +22,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>平台收入</h1>
-      <p>按日聚合 · 平台收入与商户分账报表</p>
-    </div>
-    <div class="actions">
+  <PageHead title="平台收入">
+    按日聚合 · 平台收入与商户分账报表
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never">
       <el-table v-loading="loading" :data="list" stripe>

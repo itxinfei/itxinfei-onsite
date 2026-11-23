@@ -5,6 +5,7 @@ import { ElMessage } from 'element-plus'
 import { getComplaintList, handleComplaint } from '@/api/admin'
 import type { IAdminComplaintResp } from '@/api/admin'
 import { formatTime, COMPLAINT_STATUS_MAP } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<IAdminComplaintResp[]>([])
@@ -73,17 +74,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>投诉处理</h1>
-      <p>投诉受理 · 处理结果回填</p>
-    </div>
-    <div class="actions">
+  <PageHead title="投诉处理">
+    投诉受理 · 处理结果回填
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">

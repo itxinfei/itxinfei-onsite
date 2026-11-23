@@ -24,6 +24,7 @@ import type {
   INearbyTherapistResp,
 } from '@/api/merchant'
 import { enumLabel, fenToYuan, formatTime, ONLINE_STATUS_MAP, ORDER_STATUS_MAP, THERAPIST_LEVEL_MAP, TRACK_EVENT_MAP } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<IDispatchOrderResp[]>([])
@@ -360,18 +361,16 @@ onMounted(() => {
 <template>
   <div>
     <!-- 页头（39 §3.1：标题 + 操作说明 + 导出） -->
-    <div class="page-head">
-      <div>
-        <h1>订单管理</h1>
-        <p>接单派单 · 改派催单 · 退款审批，全链路在此操作</p>
-      </div>
-      <div class="actions">
+    <PageHead title="订单管理">
+      接单派单 · 改派催单 · 退款审批，全链路在此操作
+      <template #actions>
+
         <button class="btn btn--sm" type="button" disabled title="报表导出在后续版本接入">
-          <AppIcon name="i-download" :size="14" />
-          导出
+        <AppIcon name="i-download" :size="14" />
+        导出
         </button>
-      </div>
-    </div>
+      </template>
+    </PageHead>
 
     <!-- ① 筛选栏（39 §3.2 折叠区） -->
     <el-card shadow="never" class="filter-bar">

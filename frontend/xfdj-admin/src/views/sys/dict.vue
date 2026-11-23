@@ -4,6 +4,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getSysDictList, batchUpdateSysDict } from '@/api/admin'
 import type { ISysDictResp, IDictItemReq } from '@/api/admin'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const dictType = ref('order_cancel_reason')
@@ -81,17 +82,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>字典管理</h1>
-      <p>系统字典项维护 · 按类型分组</p>
-    </div>
-    <div class="actions">
+  <PageHead title="字典管理">
+    系统字典项维护 · 按类型分组
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never">
       <template #header>

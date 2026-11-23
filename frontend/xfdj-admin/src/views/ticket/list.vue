@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { getTicketList } from '@/api/admin'
 import type { ITicketListResp } from '@/api/admin'
 import { formatTime, TICKET_STATUS_MAP } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const router = useRouter()
 
@@ -50,17 +51,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>工单列表</h1>
-      <p>客服工单统一队列 · 状态跟踪</p>
-    </div>
-    <div class="actions">
+  <PageHead title="工单列表">
+    客服工单统一队列 · 状态跟踪
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="loadData">

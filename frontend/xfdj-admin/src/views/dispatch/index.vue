@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { forceAssign } from '@/api/admin'
+import PageHead from '@/components/page-head.vue'
 
 defineOptions({ name: 'DispatchPage' })
 
@@ -39,12 +40,9 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>强制派单</h1>
-      <p>绕过商户归属直接指派技师（订单状态 1→2）· 谨慎操作</p>
-    </div>
-  </div>
+  <PageHead title="强制派单">
+    绕过商户归属直接指派技师（订单状态 1→2）· 谨慎操作
+  </PageHead>
   <div>
     <el-card shadow="never">
       <el-alert

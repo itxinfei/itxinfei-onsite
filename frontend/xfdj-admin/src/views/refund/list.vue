@@ -5,6 +5,7 @@ import { ElMessage } from 'element-plus'
 import { getAdminRefundList, auditRefund } from '@/api/admin'
 import type { IAdminRefundResp } from '@/api/admin'
 import { fenToYuan, formatTime, REFUND_STATUS_MAP } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<IAdminRefundResp[]>([])
@@ -81,17 +82,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>退款审核</h1>
-      <p>退款申请审批 · 通过 / 驳回处理</p>
-    </div>
-    <div class="actions">
+  <PageHead title="退款审核">
+    退款申请审批 · 通过 / 驳回处理
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="handleSearch">

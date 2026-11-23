@@ -5,6 +5,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getActivityList, createActivity, updateActivity, onlineActivity, offlineActivity } from '@/api/admin'
 import type { IActivityResp, IActivityReq } from '@/api/admin'
 import { formatTime } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<IActivityResp[]>([])
@@ -138,17 +139,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>营销活动</h1>
-      <p>活动创建与上下架 · 状态管理</p>
-    </div>
-    <div class="actions">
+  <PageHead title="营销活动">
+    活动创建与上下架 · 状态管理
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">

@@ -5,6 +5,7 @@ import { getCouponTemplates, createCouponTemplate, updateCouponTemplate } from '
 import type { ICouponTemplateResp, ICouponTemplateReq } from '@/api/admin'
 import { fenToYuan, yuanToFen, formatTime } from '@/utils/format'
 import CrudPage from '@/components/crud-page.vue'
+import PageHead from '@/components/page-head.vue'
 
 defineOptions({ name: 'CouponList' })
 
@@ -145,17 +146,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>优惠券模板</h1>
-      <p>满减 / 折扣 / 立减 / 免单四类券模板</p>
-    </div>
-    <div class="actions">
+  <PageHead title="优惠券模板">
+    满减 / 折扣 / 立减 / 免单四类券模板
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <CrudPage
       :page="query.page"

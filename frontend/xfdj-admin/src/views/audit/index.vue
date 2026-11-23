@@ -10,6 +10,7 @@ import {
 } from '@/api/admin'
 import type { IAdminMerchantAuditResp, IAdminTherapistAuditResp } from '@/api/admin'
 import { formatTime, enumLabel } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const MERCHANT_TYPE_MAP: Record<number, string> = { 1: '个体', 2: '企业' }
 const THERAPIST_LEVEL_MAP: Record<number, string> = { 1: '新人', 2: '资深', 3: '专家', 4: '金牌' }
@@ -104,17 +105,14 @@ onMounted(loadMerchants)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>商户审核</h1>
-      <p>商户入驻审核队列 · 资质校验与审批</p>
-    </div>
-    <div class="actions">
+  <PageHead title="商户审核">
+    商户入驻审核队列 · 资质校验与审批
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never">
       <el-tabs v-model="activeTab" @tab-change="onTabChange">

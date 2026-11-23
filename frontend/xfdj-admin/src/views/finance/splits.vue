@@ -4,6 +4,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { getFinanceSplits } from '@/api/admin'
 import type { IAdminSplitResp } from '@/api/admin'
 import { fenToYuan, formatTime } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<IAdminSplitResp[]>([])
@@ -31,17 +32,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>分账记录</h1>
-      <p>订单分账明细 · 平台抽佣与商户分账</p>
-    </div>
-    <div class="actions">
+  <PageHead title="分账记录">
+    订单分账明细 · 平台抽佣与商户分账
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">

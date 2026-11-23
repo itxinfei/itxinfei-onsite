@@ -16,6 +16,7 @@ import type {
 } from '@/api/merchant'
 import { fenToYuan } from '@/utils/format'
 import '../../styles/dashboard.css'
+import PageHead from '@/components/page-head.vue'
 
 defineOptions({ name: 'DashboardIndex' })
 
@@ -218,22 +219,20 @@ function go(to: string) {
 
 <template>
   <div v-loading="loading">
-    <div class="page-head">
-      <div>
-        <h1>今日经营</h1>
-        <p>{{ nowText }}</p>
-      </div>
-      <div class="actions">
+    <PageHead title="今日经营">
+      {{ nowText }}
+      <template #actions>
+
         <button class="btn btn--sm" type="button" @click="loadData">
-          <AppIcon name="i-38" :size="14" />
-          刷新
+        <AppIcon name="i-38" :size="14" />
+        刷新
         </button>
         <button class="btn btn--sm" type="button" disabled title="报表导出在后续版本接入">
-          <AppIcon name="i-download" :size="14" />
-          导出今日
+        <AppIcon name="i-download" :size="14" />
+        导出今日
         </button>
-      </div>
-    </div>
+      </template>
+    </PageHead>
 
     <!-- 53 M-P1-11：接口全失败错误态 + 重试 -->
     <div v-if="loadError" class="load-error" role="alert">

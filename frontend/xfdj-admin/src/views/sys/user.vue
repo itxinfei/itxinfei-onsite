@@ -5,6 +5,7 @@ import { ElMessage } from 'element-plus'
 import { getSysUserList, createSysUser, getSysRoleList } from '@/api/admin'
 import type { ISysUserListResp, ISysRoleListResp } from '@/api/admin'
 import { formatTime, USER_STATUS_MAP } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<ISysUserListResp[]>([])
@@ -90,17 +91,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>运营账号</h1>
-      <p>后台账号创建 · 状态与角色分配</p>
-    </div>
-    <div class="actions">
+  <PageHead title="运营账号">
+    后台账号创建 · 状态与角色分配
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">

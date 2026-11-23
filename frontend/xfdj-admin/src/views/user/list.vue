@@ -10,6 +10,7 @@ import {
 } from '@/api/admin'
 import type { IAdminUserListResp, IAdminUserDetailResp } from '@/api/admin'
 import { formatTime, enumLabel, USER_STATUS_MAP } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 // 用户域枚举标签（PII 页面内联，避免污染公共 format.ts）
 const GENDER_MAP: Record<number, string> = { 0: '未知', 1: '男', 2: '女' }
@@ -86,17 +87,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>用户管理</h1>
-      <p>C 端用户账号 · 状态与订单查询</p>
-    </div>
-    <div class="actions">
+  <PageHead title="用户管理">
+    C 端用户账号 · 状态与订单查询
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">

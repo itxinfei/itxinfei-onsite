@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { getFinanceDashboard, getTicketStats } from '@/api/admin'
 import type { IAdminFinanceDashboardResp } from '@/api/admin'
 import { fenToYuan, TICKET_STATUS_MAP } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const router = useRouter()
 
@@ -47,17 +48,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>经营看板</h1>
-      <p>平台经营总览 · GMV / 订单 / 退款 / 工单核心指标</p>
-    </div>
-    <div class="actions">
+  <PageHead title="经营看板">
+    平台经营总览 · GMV / 订单 / 退款 / 工单核心指标
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div v-loading="loading" class="dashboard">
     <!-- 指标带（.kpi-tape 共享组件，样式见 styles/index.css；口径与原型 operator.html 同构） -->
     <section class="kpi-tape" aria-label="平台关键指标">

@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { getAdminOrderList } from '@/api/admin'
 import type { IAdminOrderListResp } from '@/api/admin'
 import { fenToYuan, formatTime, ORDER_STATUS_MAP } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const router = useRouter()
 
@@ -61,17 +62,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>订单监控</h1>
-      <p>全平台订单查询 · 状态流转与履约跟踪</p>
-    </div>
-    <div class="actions">
+  <PageHead title="订单监控">
+    全平台订单查询 · 状态流转与履约跟踪
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <!-- 筛选区 -->
     <el-card shadow="never" class="filter-bar">

@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { getAuditLogList } from '@/api/admin'
 import type { IAuditLogResp } from '@/api/admin'
 import { formatTime, OPERATOR_TYPE_MAP } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<IAuditLogResp[]>([])
@@ -67,17 +68,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>审计日志</h1>
-      <p>后台操作留痕 · 按时间检索</p>
-    </div>
-    <div class="actions">
+  <PageHead title="审计日志">
+    后台操作留痕 · 按时间检索
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="handleSearch">

@@ -5,6 +5,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getReviewList, auditReview } from '@/api/admin'
 import type { IAdminReviewResp } from '@/api/admin'
 import { formatTime } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<IAdminReviewResp[]>([])
@@ -56,17 +57,14 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>评价管理</h1>
-      <p>用户评价审核 · 可见性控制</p>
-    </div>
-    <div class="actions">
+  <PageHead title="评价管理">
+    用户评价审核 · 可见性控制
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never" class="filter-bar">
       <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">

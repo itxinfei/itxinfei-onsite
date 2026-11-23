@@ -5,6 +5,7 @@ import { ElMessage } from 'element-plus'
 import { getSysRoleList, assignRolePermissions, getAdminPermissions } from '@/api/admin'
 import type { ISysRoleListResp, IAdminPermissionResp } from '@/api/admin'
 import { formatTime } from '@/utils/format'
+import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const list = ref<ISysRoleListResp[]>([])
@@ -67,17 +68,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="page-head">
-    <div>
-      <h1>角色权限</h1>
-      <p>7 角色 × 48 功能点权限矩阵 · 前后端双校验</p>
-    </div>
-    <div class="actions">
+  <PageHead title="角色权限">
+    7 角色 × 48 功能点权限矩阵 · 前后端双校验
+    <template #actions>
       <el-button size="small" @click="loadData">
-        刷新
+      刷新
       </el-button>
-    </div>
-  </div>
+    </template>
+  </PageHead>
   <div>
     <el-card shadow="never">
       <el-table v-loading="loading" :data="list" stripe>
