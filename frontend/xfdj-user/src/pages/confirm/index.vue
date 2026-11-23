@@ -188,41 +188,25 @@ function handleComplaint() {
           <view class="eval-row">
             <text class="eval-row__label">总体评价</text>
             <view class="stars" aria-label="总体五星">
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
+              <image v-for="i in 5" :key="i" class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
             </view>
           </view>
           <view class="eval-row">
             <text class="eval-row__label">技能评价</text>
             <view class="stars" aria-label="技能五星">
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
+              <image v-for="i in 5" :key="i" class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
             </view>
           </view>
           <view class="eval-row">
             <text class="eval-row__label">服务评价</text>
             <view class="stars" aria-label="服务五星">
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
+              <image v-for="i in 5" :key="i" class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
             </view>
           </view>
           <view class="eval-row">
             <text class="eval-row__label">准时评价</text>
             <view class="stars" aria-label="准时五星">
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
-              <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
+              <image v-for="i in 5" :key="i" class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
             </view>
           </view>
         </view>

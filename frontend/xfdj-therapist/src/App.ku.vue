@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import FgTabbar from '@/tabbar/index.vue'
 import { isPageTabbar } from './tabbar/store'
 import { currRoute } from './utils'
@@ -8,7 +8,6 @@ import { currRoute } from './utils'
 // H5 是 SPA：App 级 onShow 只在首屏触发一次，路由切换不会刷新，
 // 导致详情/列表等非 tab 页一直挂着 tabbar（初始值 true）。
 // 改为监听 hash 变化实时判断，与原生 tabbar 一致：只在 tab 页显示。
-import { computed, onMounted, onUnmounted } from 'vue'
 
 const h5RoutePath = ref('')
 
@@ -36,6 +35,7 @@ const isCurrentPageTabbar = computed(() => {
 // #endif
 
 // #ifndef H5
+// eslint-disable-next-line ts/no-redeclare -- 与 H5 分支条件编译互斥，仅其一参与编译
 const isCurrentPageTabbar = ref(true)
 onShow(() => {
   const { path } = currRoute()

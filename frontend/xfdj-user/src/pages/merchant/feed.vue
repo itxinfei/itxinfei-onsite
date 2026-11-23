@@ -9,6 +9,7 @@
  */
 import { computed, ref } from 'vue'
 import DemoBadge from '@/components/demo-badge.vue'
+import ChipRow from './_components/chip-row.vue'
 
 defineOptions({ name: 'MerchantFeed' })
 
@@ -98,10 +99,6 @@ function handleBack() {
   uni.navigateBack()
 }
 
-function filter(key: string) {
-  activeKey.value = key
-}
-
 function resetFilter() {
   activeKey.value = 'all'
   say('切回全部分类')
@@ -122,18 +119,7 @@ function resetFilter() {
     </view>
 
     <!-- 动态分类筛选 -->
-    <view class="chips chips--scroll" aria-label="动态分类筛选">
-      <view
-        v-for="c in CHIPS"
-        :key="c.key"
-        class="chip"
-        :class="{ 'is-on': activeKey === c.key }"
-        :aria-pressed="activeKey === c.key ? 'true' : 'false'"
-        @tap="filter(c.key)"
-      >
-        {{ c.label }}
-      </view>
-    </view>
+    <ChipRow v-model="activeKey" :chips="CHIPS" aria-label="动态分类筛选" />
 
     <!-- 动态列表 -->
     <section class="feed-list" aria-label="商户动态列表">

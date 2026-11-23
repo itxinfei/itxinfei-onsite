@@ -9,6 +9,7 @@
  */
 import { computed, ref } from 'vue'
 import DemoBadge from '@/components/demo-badge.vue'
+import ChipRow from './_components/chip-row.vue'
 
 defineOptions({ name: 'MerchantReviews' })
 
@@ -109,10 +110,6 @@ function handleBack() {
   uni.navigateBack()
 }
 
-function filter(key: string) {
-  activeKey.value = key
-}
-
 function resetFilter() {
   activeKey.value = 'all'
   say('切回全部评价')
@@ -152,18 +149,7 @@ function resetFilter() {
     </section>
 
     <!-- 评价筛选 -->
-    <view class="chips chips--scroll" aria-label="评价筛选">
-      <view
-        v-for="c in CHIPS"
-        :key="c.key"
-        class="chip"
-        :class="{ 'is-on': activeKey === c.key }"
-        :aria-pressed="activeKey === c.key ? 'true' : 'false'"
-        @tap="filter(c.key)"
-      >
-        {{ c.label }}
-      </view>
-    </view>
+    <ChipRow v-model="activeKey" :chips="CHIPS" aria-label="评价筛选" />
 
     <!-- 评价列表 -->
     <section class="review-list review-list--page review-list--flush" aria-label="评价列表">

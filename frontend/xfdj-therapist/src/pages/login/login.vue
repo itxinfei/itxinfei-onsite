@@ -250,7 +250,9 @@ function handleJoin() {
           </view>
         </view>
       </view>
-      <view class="join__cta" @tap="handleJoin">立即申请入驻</view>
+      <view class="join__cta" @tap="handleJoin">
+        立即申请入驻
+      </view>
       <text class="join__note">入驻审核全程免费，平台不收取任何入驻费用</text>
     </view>
   </view>

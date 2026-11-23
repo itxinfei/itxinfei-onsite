@@ -391,7 +391,9 @@ onPullDownRefresh(async () => {
       subtext="请检查网络后重试"
     >
       <template #action>
-        <view class="empty-state__btn" @tap="loadData">重新加载</view>
+        <view class="empty-state__btn" @tap="loadData">
+          重新加载
+        </view>
       </template>
     </EmptyState>
 

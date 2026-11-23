@@ -13,6 +13,7 @@ import { getOnboardingStatus } from '@/api/therapist/onboarding'
 import { getProfile, getServices } from '@/api/therapist/profile'
 import { useUserStore } from '@/stores/user'
 import { formatPrice } from '@/utils'
+import TechAvatar from '@/components/tech-avatar.vue'
 
 defineOptions({ name: 'TherapistMe' })
 
@@ -215,15 +216,7 @@ function logout() {
     <!-- ① 资料卡 -->
     <view class="profile-card">
       <view class="profile-top">
-        <image
-          v-if="profile?.avatar"
-          :src="profile.avatar"
-          mode="aspectFill"
-          class="avatar"
-        />
-        <view v-else class="avatar avatar--fallback">
-          {{ nameInitial }}
-        </view>
+        <TechAvatar :src="profile?.avatar" :text="nameInitial" />
         <view class="profile-info">
           <view class="profile-name">
             {{ profile?.name || '技师' }}

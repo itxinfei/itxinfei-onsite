@@ -11,6 +11,7 @@ import { reportLocation } from '@/api/therapist/location'
 import { getProfile } from '@/api/therapist/profile'
 import { getWorkbench, goOffline, goOnline } from '@/api/therapist/workbench'
 import { formatHm, formatMd, formatPrice } from '@/utils'
+import TechAvatar from '@/components/tech-avatar.vue'
 
 defineOptions({ name: 'Workbench' })
 
@@ -206,15 +207,7 @@ function rejectDispatch() {
     <view class="hero">
       <view class="hero-row">
         <view class="identity" @click="goMe">
-          <image
-            v-if="profile?.avatar"
-            :src="profile.avatar"
-            mode="aspectFill"
-            class="avatar"
-          />
-          <view v-else class="avatar avatar--fallback">
-            {{ nameInitial }}
-          </view>
+          <TechAvatar :src="profile?.avatar" :text="nameInitial" />
           <view class="identity-text">
             <view class="name">
               {{ profile?.name || '技师' }}

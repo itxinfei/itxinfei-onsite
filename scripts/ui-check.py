@@ -955,11 +955,29 @@ def collect_dup_blocks(window: int = DUP_WINDOW) -> dict:
         clusters[find(i)].append(i)
 
     for idxs in clusters.values():
-        # 代表 = 覆盖行数最多（sig 最长）者；命中集取并集并排序
+        # 代表 = 覆盖行数最多（sig 最长）者；命中集取并集，再按同文件行距归并为「出现区域」
         rep_i = max(idxs, key=lambda i: len(cand[i][0]))
-        merged_hits = sorted({h for i in idxs for h in cand[i][1]})
+        merged_hits = _merge_hit_lines({h for i in idxs for h in cand[i][1]}, window)
         groups[cand[rep_i][0]] = merged_hits
     return groups
+
+
+def _merge_hit_lines(hits: set, window: int) -> list:
+    """同一文件内相邻窗口的命中会重复上报同一区块，按行距 < window 归并为单个起始行。"""
+    by_file = collections.defaultdict(list)
+    for rel, ln in hits:
+        by_file[rel].append(ln)
+    out = []
+    for rel, lns in by_file.items():
+        lns = sorted(set(lns))
+        start = prev = lns[0]
+        for ln in lns[1:]:
+            if ln - prev >= window:
+                out.append((rel, start))
+                start = ln
+            prev = ln
+        out.append((rel, start))
+    return sorted(out)
 
 
 
