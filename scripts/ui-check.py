@@ -840,6 +840,218 @@ def cmd_assert_engine(init=False):
     return 0
 
 
+# ---------- assert-dup：工程 UI 组件复用闸门（13 §19.1「≥2 页重复必抽公共组件」） ----------
+# 背景（第 192 批）：admin/merchant 曾出现 24 处手写同款页头，根因是 13 §19.1 的复用条款
+# 既未进入 AGENTS 强制门禁、也无任何可执行检查。本命令把该条款变成客观闸门：
+# 跨文件重复出现的连续模板行块 = 未抽公共组件的重复结构，新增即阻断。
+DUP_BASELINE_FILE = REPO / ".ui-dup-baseline"
+DUP_WINDOW = 8            # 连续非空模板行视为一个「结构块」
+DUP_MIN_HITS = 2          # 同一块出现在 ≥2 个位置即判重复
+
+
+def _engine_vue_templates() -> list:
+    """返回 [(rel, [(ln, raw_line), ...])]，仅 <template> 内行（含行号）。"""
+    out = []
+    for root_name in ENGINE_ROOTS:
+        root = REPO / root_name
+        if not root.exists():
+            continue
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [d for d in dirnames if d not in ENGINE_EXCLUDE_DIRS]
+            for fn in sorted(filenames):
+                if not fn.endswith(".vue"):
+                    continue
+                f = pathlib.Path(dirpath) / fn
+                try:
+                    text = f.read_text(encoding="utf-8", errors="replace")
+                except Exception:
+                    continue
+                rel = str(f.relative_to(REPO)).replace("\\", "/")
+                lines = []
+                inside = False
+                for i, line in enumerate(text.splitlines(), 1):
+                    s = line.strip()
+                    if not inside:
+                        if re.match(r"<template\b", s):
+                            inside = True
+                        continue
+                    if re.match(r"</template>", s):
+                        break
+                    lines.append((i, line))
+                if lines:
+                    out.append((rel, lines))
+    return out
+
+
+def _tpl_norm(line: str) -> str:
+    return re.sub(r"\s+", " ", line.strip())
+
+
+def _block_meaningful(sig: str) -> bool:
+    """过滤平凡块：必须含标签或属性绑定，且不是注释/纯文本。"""
+    if "<" not in sig and "class=" not in sig:
+        return False
+    body = "\n".join(l for l in sig.splitlines()
+                     if not l.startswith("<!--") and not l.startswith("//"))
+    return len(body.strip()) >= 24
+
+
+def _cross_project_component_copy(hits: list) -> bool:
+    """豁免：不同工程 components/ 下的同名组件副本（跨工程无法共享源码，属既定结构）。"""
+    files = {pathlib.Path(h[0]).name for h in hits}
+    projects = {h[0].split("/")[1] for h in hits}
+    return (
+        len(files) == 1
+        and len(projects) > 1
+        and all("/components/" in h[0] for h in hits)
+    )
+
+
+def collect_dup_blocks(window: int = DUP_WINDOW) -> dict:
+    """扫描四端 .vue 模板，返回 {sig: [(rel, start_ln), ...]}（仅出现 ≥2 次者）。
+
+    后处理：①豁免跨工程同名公共组件副本；②命中位置集合完全相同的 sig 合并为一组
+    （避免同一段结构被相邻窗口重复上报）。
+    """
+    seen = collections.defaultdict(list)
+    for rel, lines in _engine_vue_templates():
+        norm = [(ln, _tpl_norm(t)) for ln, t in lines if _tpl_norm(t)]
+        for idx in range(0, max(0, len(norm) - window + 1)):
+            block = norm[idx:idx + window]
+            sig = "\n".join(t for _, t in block)
+            if not _block_meaningful(sig):
+                continue
+            seen[sig].append((rel, block[0][0]))
+
+    cand = [
+        (sig, hits) for sig, hits in seen.items()
+        if len(hits) >= DUP_MIN_HITS and not _cross_project_component_copy(hits)
+    ]
+
+    groups = {}
+    parent = list(range(len(cand)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    by_file = collections.defaultdict(list)   # rel -> [(ln, idx)]
+    for i, (_, hits) in enumerate(cand):
+        for rel, ln in hits:
+            for ln2, j in by_file[rel]:
+                if abs(ln - ln2) < window:
+                    union(i, j)
+            by_file[rel].append((ln, i))
+
+    clusters = collections.defaultdict(list)
+    for i in range(len(cand)):
+        clusters[find(i)].append(i)
+
+    for idxs in clusters.values():
+        # 代表 = 覆盖行数最多（sig 最长）者；命中集取并集并排序
+        rep_i = max(idxs, key=lambda i: len(cand[i][0]))
+        merged_hits = sorted({h for i in idxs for h in cand[i][1]})
+        groups[cand[rep_i][0]] = merged_hits
+    return groups
+
+
+
+
+def _fmt_sig(sig: str, limit: int = 6) -> str:
+    lines = [l for l in sig.splitlines() if l][:limit]
+    return " ⏎ ".join(lines)
+
+
+def _same_project(hits: list) -> bool:
+    """命中是否全部来自同一前端工程（跨工程无法共享源码，只提示不阻断）。"""
+    return len({h[0].split("/")[1] for h in hits}) == 1
+
+
+def cmd_assert_dup(init=False, list_all=False) -> int:
+    """工程 UI 组件复用闸门（13 §19.1）。
+
+    默认：对比 .ui-dup-baseline，新增的**同工程内**重复块阻断（存量已登记不阻断）；
+          跨工程重复（如 user/therapist 各自 login 页）仅提示，不阻断。
+    --init：登记存量基线，不阻断。
+    --list：打印全部重复组（含存量），供清理。
+    """
+    groups = collect_dup_blocks()
+    sigs = sorted(groups)
+    local_sigs = [s for s in sigs if _same_project(groups[s])]
+
+    if init:
+        # sig 为多行指纹，必须用 JSON 序列化；纯文本逐行写会把一个块拆成多行导致比对失效
+        DUP_BASELINE_FILE.write_text(
+            json.dumps(sigs, ensure_ascii=False) + "\n", encoding="utf-8")
+        total_hits = sum(len(v) for v in groups.values())
+        print(f"已登记 {len(sigs)} 个重复结构块（共 {total_hits} 处，其中同工程 "
+              f"{len(local_sigs)} 个）到 {DUP_BASELINE_FILE.name}，后续新增将被拦截。")
+        return 0
+
+    if list_all:
+        if not sigs:
+            print("组件复用检查：未发现跨页重复结构块。")
+            return 0
+        print(f"=== 组件复用：{len(sigs)} 个重复结构块（{sum(len(v) for v in groups.values())} 处）===")
+        print("【同工程 · 须抽公共组件】")
+        shown = False
+        for i, sig in enumerate(local_sigs, 1):
+            shown = True
+            print(f"[{i}] 出现 {len(groups[sig])} 次：")
+            for rel, ln in groups[sig][:8]:
+                print(f"    {rel}:{ln}")
+            if len(groups[sig]) > 8:
+                print(f"    ……另 {len(groups[sig]) - 8} 处")
+            print(f"    预览: {_fmt_sig(sig)}")
+        if not shown:
+            print("  （无）")
+        cross = [s for s in sigs if s not in set(local_sigs)]
+        if cross:
+            print("【跨工程 · 仅提示（各工程独立源码，无法共享组件）】")
+            for i, sig in enumerate(cross, 1):
+                projs = sorted({h[0].split('/')[1] for h in groups[sig]})
+                print(f"[{i}] 出现 {len(groups[sig])} 次（{', '.join(projs)}）："
+                      f"{_fmt_sig(sig, limit=4)}")
+        return 0
+
+    if not DUP_BASELINE_FILE.exists():
+        print(f"基线文件 {DUP_BASELINE_FILE.name} 不存在，请先运行：")
+        print("  python scripts/ui-check.py assert-dup --init")
+        return 2
+
+    raw = DUP_BASELINE_FILE.read_text(encoding="utf-8").strip()
+    try:
+        old = set(json.loads(raw)) if raw.startswith("[") else \
+            {s.strip() for s in raw.splitlines() if s.strip()}   # 兼容旧版纯文本基线
+    except json.JSONDecodeError:
+        print(f"基线文件 {DUP_BASELINE_FILE.name} 损坏，请运行 assert-dup --init 重新登记。")
+        return 2
+    new_sigs = [s for s in local_sigs if s not in old]
+    if not new_sigs:
+        print(f"组件复用基线检查通过（无新增同工程重复块，存量 {len(old)} 个已登记）。")
+        return 0
+
+    print(f"=== 组件复用基线检查：新增 {len(new_sigs)} 个同工程重复结构块 ===")
+    for sig in new_sigs[:20]:
+        hits = groups[sig]
+        print(f"  出现 {len(hits)} 次：")
+        for rel, ln in hits[:8]:
+            print(f"    {rel}:{ln}")
+        print(f"    预览: {_fmt_sig(sig)}")
+    print("\n断言未通过：同一 UI 结构在同工程 ≥2 处重复出现，违反 13 §19.1"
+          "（同一 UI 模式在 ≥2 个页面重复出现 → 必须抽公共组件）。")
+    print("处理：抽取到 src/components/ 公共组件后重新提交；如确属合理复用，")
+    print(f"      更新 {DUP_BASELINE_FILE.name} 或运行 assert-dup --init 重登基线。")
+    return 1
+
+
 # ---------- dup：跨页重复组件定义（组件单一事实源硬闸门，第 130 批） ----------
 
 def _page_class_defs() -> dict:
@@ -1288,6 +1500,9 @@ def main() -> None:
     s_dup.add_argument("--staged", action="store_true", help="只查暂存新增行（pre-commit 用）")
     s_ae = sub.add_parser("assert-engine", help="前端工程硬编码全量闸门（rpx/色值，基线冻结+新增阻断）")
     s_ae.add_argument("--init", action="store_true", help="首次登记存量基线到 .ui-engine-baseline")
+    s_ad = sub.add_parser("assert-dup", help="工程 UI 组件复用闸门（跨页重复结构，13 §19.1，基线冻结+新增阻断）")
+    s_ad.add_argument("--init", action="store_true", help="首次登记存量基线到 .ui-dup-baseline")
+    s_ad.add_argument("--list", action="store_true", help="打印全部重复组（含存量），供清理")
     s_bl = sub.add_parser("baseline", help="截图基线（视觉回归）")
     s_bl.add_argument("action", choices=["capture", "compare", "list"])
     s_bl.add_argument("url", nargs="?")
@@ -1303,6 +1518,7 @@ def main() -> None:
         "assert": lambda: cmd_assert(args.targets, args.staged, args.baseline),
         "dup": lambda: cmd_dup(args.staged),
         "assert-engine": lambda: cmd_assert_engine(args.init),
+        "assert-dup": lambda: cmd_assert_dup(args.init, args.list),
         "baseline": lambda: cmd_baseline(args.action, args.url, args.name, args.width, args.height, args.threshold),
     }
     rc = dispatch[args.cmd]()

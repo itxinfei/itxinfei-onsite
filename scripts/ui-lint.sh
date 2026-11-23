@@ -2,9 +2,10 @@
 # UI 静态断言（客观规则，替代人工看图）：
 #   1) 工程代码：只扫暂存新增行（硬编码 px/色值）
 #   2) 工程代码：全量基线闸门（rpx/色值，存量冻结+新增阻断，13 §19.0，第 151 批）
-#   3) 原型样式：基线检查（存量登记不阻断，新增散乱阻断）
-#   4) 原型组件复用：暂存新增行不得复制其他页组件类（单一事实源）
-#   5) 图标单一来源 / 组件模板校验
+#   3) 工程代码：组件复用闸门（同工程重复结构块新增阻断，13 §19.1，第 192 批）
+#   4) 原型样式：基线检查（存量登记不阻断，新增散乱阻断）
+#   5) 原型组件复用：暂存新增行不得复制其他页组件类（单一事实源）
+#   6) 图标单一来源 / 组件模板校验
 # 与 pre-commit 的机密扫描互补；规则与口径见 .impeccable.md「UI 事实源与冻结规则」。
 #
 # 退出码：0 通过；1 命中违规或环境缺失（Python / node 不可用即视为环境不满足，不静默放行）。
@@ -34,17 +35,19 @@ rc=0
 "$PY" "$root/scripts/ui-check.py" assert --staged || rc=1
 # 2) 工程代码：全量基线闸门（rpx/色值，存量冻结+新增阻断，13 §19.0，第 151 批）
 "$PY" "$root/scripts/ui-check.py" assert-engine || rc=1
-# 3) 原型样式：基线检查
+# 3) 工程代码：组件复用闸门（同工程重复结构块，存量冻结+新增阻断；跨工程仅提示）
+"$PY" "$root/scripts/ui-check.py" assert-dup || rc=1
+# 4) 原型样式：基线检查
 "$PY" "$root/scripts/ui-check.py" assert "$root/docs/prototypes" --baseline || rc=1
-# 4) 原型组件复用：暂存新增行不得复制其他页组件类（单一事实源硬闸门，第 130 批）
+# 5) 原型组件复用：暂存新增行不得复制其他页组件类（单一事实源硬闸门，第 130 批）
 "$PY" "$root/scripts/ui-check.py" dup --staged || rc=1
-# 5) 图标单一来源：use 引用 ⊂ 本页 sprite ⊂ 权威库 icons-sprite.inc，禁止手抄重复图形（第 185 批）
+# 6) 图标单一来源：use 引用 ⊂ 本页 sprite ⊂ 权威库 icons-sprite.inc，禁止手抄重复图形（第 185 批）
 "$PY" "$root/scripts/ui-check.py" icon || rc=1
-# 6) 原型组件模板：页面区块必须与 _partials 模板一致，marker 外不得手抄组件结构（第 148 批）
-# 步骤 3-6 为原型侧检查，依赖 docs/prototypes/（按 AGENTS §8 不发布，读者克隆后缺失）——
-# 缺失时跳过且不阻断，工程代码步骤 1-2 仍执行；参见 ui-check.py proto_dir_available()。
+# 7) 原型组件模板：页面区块必须与 _partials 模板一致，marker 外不得手抄组件结构（第 148 批）
+# 步骤 4-7 为原型侧检查，依赖 docs/prototypes/（按 AGENTS §8 不发布，读者克隆后缺失）——
+# 缺失时跳过且不阻断，工程代码步骤 1-3 仍执行；参见 ui-check.py proto_dir_available()。
 if [ ! -d "$root/docs/prototypes" ]; then
-  echo "○ 未找到 docs/prototypes，跳过原型侧检查（步骤 3-6；工程代码步骤 1-2 仍执行）。"
+  echo "○ 未找到 docs/prototypes，跳过原型侧检查（步骤 4-7；工程代码步骤 1-3 仍执行）。"
 elif command -v node >/dev/null 2>&1; then
   node "$root/scripts/build-prototypes.mjs" --check || rc=1
 else
