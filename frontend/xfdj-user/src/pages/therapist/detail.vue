@@ -14,8 +14,12 @@ import {
   toggleFavorite,
 } from '@/api/therapist'
 import type { IScheduleDay, IScheduleSlot, ITherapistDetail, ITherapistService } from '@/api/therapist'
+import DemoBadge from '@/components/demo-badge.vue'
+import { useTokenStore } from '@/stores/token'
 
 defineOptions({ name: 'TherapistDetail' })
+
+const tokenStore = useTokenStore()
 
 definePage({
   style: {
@@ -34,6 +38,7 @@ interface ICert { name: string, icon: string, on: boolean }
  *
  * M1 字段口径（TherapistDetailResp）：无「距离/好评率/评分分布/评价摘要/标签云」字段，
  * 评价列表聚合属 M2（G11），故评价 Tab 显示占位提示，不渲染原型静态假数据（不发明字段，AGENTS §3.1）。
+ * 未登录 / 接口失败时回落原型示例（王师傅）+ 演示角标（56 §5-Q3 甲，与 order/list 同口径）。
  */
 
 // ============ 数据 ============
@@ -42,6 +47,52 @@ const detail = ref<ITherapistDetail | null>(null)
 const services = ref<ITherapistService[]>([])
 const slots = ref<IScheduleDay | null>(null)
 const scheduleLoading = ref(false)
+
+/** 原型示例详情（c-therapist-detail.html：王师傅），字段限 TherapistDetailResp 契约 */
+const DEMO_DETAIL: ITherapistDetail = {
+  id: 'T20260001',
+  name: '王师傅',
+  avatar: '/static/proto/avatars/tech-senior.jpg',
+  gender: 1,
+  birthYear: 1990,
+  intro: '从事推拿行业 8 年，擅长肩颈疏通与全身推拿，手法稳健、力道适中。',
+  tags: ['肩颈专精', '女客推荐', '实名认证'],
+  workYears: 8,
+  level: 4,
+  rating: 4.9,
+  ratingCount: 2341,
+  totalOrders: 2341,
+  monthOrders: 186,
+  onlineStatus: 1,
+  authFace: true,
+  authHealth: true,
+  authSkill: true,
+  isFavorite: false,
+}
+
+const DEMO_SERVICES: ITherapistService[] = [
+  { serviceId: 'S20260001', name: '中式全身推拿', defaultPrice: '16800', customPrice: null, effectivePrice: '16800', durationMin: 90, isVisible: 1 },
+  { serviceId: 'S20260004', name: '肩颈疏通', defaultPrice: '12800', customPrice: null, effectivePrice: '12800', durationMin: 60, isVisible: 1 },
+]
+
+/** 演示排班时段（原型今晚 19:00 / 20:30 可约；日期由调用处注入） */
+const DEMO_SLOTS: IScheduleSlot[] = [
+  { start: '10:00', end: '11:30', available: 0 },
+  { start: '13:00', end: '14:30', available: 1 },
+  { start: '15:00', end: '16:30', available: 1 },
+  { start: '19:00', end: '20:30', available: 1 },
+  { start: '21:00', end: '22:30', available: 0 },
+]
+
+/** true = 当前渲染的是原型示例数据（未登录 / 接口失败） */
+const isDemo = ref(false)
+
+function useDemo(reason: string) {
+  detail.value = DEMO_DETAIL
+  services.value = DEMO_SERVICES
+  isDemo.value = true
+  console.warn('技师详情回落原型示例数据：', reason)
+}
 
 const followed = computed(() => detail.value?.isFavorite ?? false)
 
@@ -118,6 +169,11 @@ function slotState(slot: IScheduleSlot): 'disabled' | 'normal' {
 async function loadDetail() {
   if (!therapistId.value)
     return
+  // 未登录直接展示原型示例（与 order/list 同口径），避免空等接口超时
+  if (!tokenStore.hasLogin) {
+    useDemo('未登录')
+    return
+  }
   try {
     const [d, svcs] = await Promise.all([
       getTherapistDetail(therapistId.value),
@@ -125,15 +181,23 @@ async function loadDetail() {
     ])
     detail.value = d
     services.value = svcs ?? []
+    isDemo.value = false
   }
   catch (e) {
     console.error('加载技师详情失败:', e)
+    useDemo('接口不可用')
+    say('技师详情加载失败，已显示示例数据')
   }
 }
 
 async function loadSchedule() {
   if (!therapistId.value || !activeDate.value || scheduleLoading.value)
     return
+  // 演示态直接返回示例排班（不请求接口）
+  if (isDemo.value) {
+    slots.value = { date: activeDate.value, slots: DEMO_SLOTS }
+    return
+  }
   scheduleLoading.value = true
   try {
     slots.value = await getTherapistSchedule(therapistId.value, activeDate.value)
@@ -166,6 +230,10 @@ function handleShare() {
 async function handleFollow() {
   if (!therapistId.value)
     return
+  if (isDemo.value) {
+    say('当前为演示数据，登录后收藏技师')
+    return
+  }
   try {
     const res = await toggleFavorite(therapistId.value)
     if (detail.value)
@@ -256,6 +324,12 @@ onLoad((options) => {
         <image class="icon" src="/static/proto/icons/i-share.svg" mode="aspectFit" />
       </view>
     </header>
+
+    <!-- 演示数据角标（56 §5-Q3 甲：未登录/接口不可用时展示原型示例数据） -->
+    <view v-if="isDemo" class="demo-bar">
+      <DemoBadge />
+      <text class="demo-bar__tip">未登录或接口不可用，当前展示原型示例技师</text>
+    </view>
 
     <!-- ① 基本信息卡 -->
     <section class="detail-head">

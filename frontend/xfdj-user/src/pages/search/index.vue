@@ -6,12 +6,13 @@
  * 数据：08 §2.3 GET /api/v1/user/therapist/search（2026-11-21 接线）
  *
  * 口径说明：service/list 无 keyword 入参（08 §2.2），故搜索仅覆盖技师；
- * 原型「猜你想搜」3 条静态推荐无接口来源，已移除（不发明数据，AGENTS §3.1）。
+ * 原型「猜你想搜」3 条静态推荐无接口来源，按 56 §5-Q3 甲展示原型示例 + 「演示数据」角标（不发明接口）。
  */
 import { ref } from 'vue'
 import { fenToYuan } from '@/api/service'
 import { formatDistance, levelLabel, searchTherapists } from '@/api/therapist'
 import type { ITherapistListItem } from '@/api/therapist'
+import DemoBadge from '@/components/demo-badge.vue'
 
 defineOptions({ name: 'SearchIndexPage' })
 
@@ -24,6 +25,13 @@ definePage({
 })
 
 const FALLBACK_AVATAR = '/static/proto/avatars/tech-senior.jpg'
+
+/** 原型示例推荐（c-search.html「猜你想搜」）；无接口来源，仅作静态示例展示 */
+const DEMO_SUGGESTIONS = [
+  { label: '肩颈舒缓 60 分钟', value: '¥158', kw: '肩颈舒缓' },
+  { label: '江城到家 · 汉阳店', value: '4.9 · 1.2km', kw: '汉阳店' },
+  { label: '李师傅 · 推拿', value: '4.9 · 距你 1.8km', kw: '李师傅' },
+]
 
 /* ============ 搜索词与中文输入组合态 ============ */
 const keyword = ref('')
@@ -88,6 +96,11 @@ function handleConfirm() {
 function handleChip(word: string) {
   keyword.value = word
   doSearch(word)
+}
+
+/* ============ 猜你想搜（原型示例，点击用关键词搜索） ============ */
+function handleSuggestion(item: { kw: string }) {
+  handleChip(item.kw)
 }
 
 /* ============ 结果跳转 ============ */
@@ -156,6 +169,23 @@ function handleResultItem(item: ITherapistListItem) {
         </view>
       </view>
 
+      <view v-if="!searched" class="sec-head">
+        <text class="sec-title">猜你想搜</text>
+        <DemoBadge />
+      </view>
+      <view v-if="!searched" class="list-group" aria-label="猜你想搜">
+        <view
+          v-for="item in DEMO_SUGGESTIONS"
+          :key="item.label"
+          class="list-row"
+          @tap="handleSuggestion(item)"
+        >
+          <text class="list-row__label">{{ item.label }}</text>
+          <text class="list-row__value num">{{ item.value }}</text>
+          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
+        </view>
+      </view>
+
       <template v-if="searched">
         <text class="sec-title">搜索结果</text>
         <view class="list-group" aria-label="搜索结果">
@@ -207,6 +237,13 @@ function handleResultItem(item: ITherapistListItem) {
 
 .page-body {
   animation: sq-rise var(--dur-long) var(--ease-out) both;
+}
+
+/* 分组标题 + 演示角标 */
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
 }
 
 /* 搜索结果行（08 §2.3 TherapistListItemResp） */

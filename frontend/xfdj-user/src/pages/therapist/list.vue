@@ -3,7 +3,8 @@
  * 心飞到家 · C 端技师列表（搜索结果）
  * 1:1 复刻 docs/prototypes/c-therapist-list.html
  * 结构：返回 + 搜索 + 筛选顶栏 → 排序条 → 筛选 chip 条 → 技师卡列表 + 上拉加载 + 空态
- * 数据：08 §2.3 GET /api/v1/user/therapist/list（真实数据，2026-11-21 接线）
+ * 数据：08 §2.3 GET /api/v1/user/therapist/list（真实数据，2026-11-21 接线）；
+ * 未登录 / 接口失败 / 返回空时回落原型示例数据（56 计划 §5-Q3 甲，与 order/list 同口径）。
  *
  * M1 字段口径（TherapistListItemResp）：仅 id/name/avatar/gender/rating/level/distance/
  * tags[]/services[]（前 3 条摘要）/isFavorite。原型中「从业年限/接单量/好评率/评价摘要/
@@ -15,8 +16,11 @@ import { fenToYuan } from '@/api/service'
 import { formatDistance, getTherapistList, levelLabel } from '@/api/therapist'
 import type { ITherapistListItem, ITherapistListQuery } from '@/api/therapist'
 import DemoBadge from '@/components/demo-badge.vue'
+import { useTokenStore } from '@/stores/token'
 
 defineOptions({ name: 'TherapistList' })
+
+const tokenStore = useTokenStore()
 
 definePage({
   style: {
@@ -54,11 +58,66 @@ const activeSort = ref<string>('default')
 const PAGE_SIZE = 20
 /** 头像缺省占位（后端 avatar 为空时） */
 const FALLBACK_AVATAR = '/static/proto/avatars/tech-senior.jpg'
+
+/** 原型示例数据（c-therapist-list.html：王师傅 / 李师傅 / 张师傅） */
+const DEMO_THERAPISTS: ITherapistListItem[] = [
+  {
+    id: 'T20260001',
+    name: '王师傅',
+    avatar: '/static/proto/avatars/tech-senior.jpg',
+    gender: 1,
+    rating: 4.9,
+    level: 4,
+    distance: 0.8,
+    tags: ['红牌技师', '实名认证', '本月 TOP1', '肩颈专精', '女客推荐'],
+    services: [{ serviceId: 'S20260001', name: '中式全身推拿', duration: 90, price: '16800' }],
+    isFavorite: false,
+  },
+  {
+    id: 'T20260002',
+    name: '李师傅',
+    avatar: '/static/proto/avatars/tech-expert.jpg',
+    gender: 1,
+    rating: 4.8,
+    level: 3,
+    distance: 1.2,
+    tags: ['实名认证', '好评王', '全身推拿', '精油 SPA'],
+    services: [{ serviceId: 'S20260002', name: '全身推拿', duration: 90, price: '19800' }],
+    isFavorite: true,
+  },
+  {
+    id: 'T20260003',
+    name: '张师傅',
+    avatar: '/static/proto/avatars/tech-care.jpg',
+    gender: 1,
+    rating: 4.7,
+    level: 3,
+    distance: 1.8,
+    tags: ['实名认证', '足疗', '头部减压'],
+    services: [{ serviceId: 'S20260003', name: '足疗', duration: 60, price: '12800' }],
+    isFavorite: false,
+  },
+]
+
+/** 原型「已加载 3 / 23 位技师」汇总口径（示例仅列 3 条明细） */
+const DEMO_TOTAL = 23
+
 const list = ref<ITherapistListItem[]>([])
 const total = ref(0)
 const pageNum = ref(1)
 const loading = ref(false)
 const finished = ref(false)
+
+/** true = 当前渲染的是原型示例数据（未登录 / 接口失败 / 接口返回空） */
+const isDemo = ref(false)
+
+function useDemo(reason: string) {
+  list.value = DEMO_THERAPISTS
+  total.value = DEMO_TOTAL
+  finished.value = true
+  isDemo.value = true
+  console.warn('技师列表回落原型示例数据：', reason)
+}
 
 const query = ref<ITherapistListQuery>({
   sort: 'rating',
@@ -69,8 +128,14 @@ const query = ref<ITherapistListQuery>({
 const empty = computed(() => !loading.value && list.value.length === 0)
 
 async function loadList(reset = false) {
-  if (loading.value)
+  // 演示态不再请求（无真实数据可翻页），避免重复回落
+  if (loading.value || isDemo.value)
     return
+  // 未登录直接展示原型示例数据（与 order/list 同口径），避免空等接口超时
+  if (!tokenStore.hasLogin) {
+    useDemo('未登录')
+    return
+  }
   loading.value = true
   if (reset) {
     pageNum.value = 1
@@ -79,17 +144,23 @@ async function loadList(reset = false) {
   try {
     query.value.pageNum = pageNum.value
     query.value.pageSize = PAGE_SIZE
-    const res = await getTherapistList(query.value)
+    const res = await getTherapistList(query.value, { hideErrorToast: true })
     const rows = res?.list ?? []
     list.value = reset ? rows : [...list.value, ...rows]
     total.value = res?.total ?? 0
     finished.value = list.value.length >= total.value
-    if (!reset)
+    isDemo.value = false
+    if (!list.value.length) {
+      useDemo('接口返回空列表')
+    }
+    else if (!reset) {
       pageNum.value += 1
+    }
   }
   catch (e) {
     console.error('加载技师列表失败:', e)
-    finished.value = true
+    useDemo('接口不可用')
+    say('技师列表加载失败，已显示示例技师')
   }
   finally {
     loading.value = false
@@ -172,6 +243,20 @@ function handleSort(key: string) {
   }
   activeSort.value = key
   query.value.sort = key === 'default' ? 'rating' : key as ITherapistListQuery['sort']
+  // 演示态本地重排（真实数据由接口 sort 参数处理）；接单量无契约字段，无法本地排序
+  if (isDemo.value) {
+    if (key === 'orders') {
+      say('演示数据不支持按接单量排序')
+      return
+    }
+    const rows = [...list.value]
+    if (key === 'distance')
+      rows.sort((a, b) => (a.distance ?? 999) - (b.distance ?? 999))
+    else if (key === 'rating')
+      rows.sort((a, b) => b.rating - a.rating)
+    list.value = rows
+    return
+  }
   loadList(true)
 }
 
@@ -186,10 +271,19 @@ function toggleChip(index: number) {
 }
 
 function handleCard(item: ITherapistListItem) {
+  // 详情页无演示回落，演示态仅提示（与 order/list 演示态口径一致）
+  if (isDemo.value) {
+    say('当前为演示数据，登录后查看真实技师')
+    return
+  }
   uni.navigateTo({ url: `/pages/therapist/detail?id=${item.id}` })
 }
 
 function handleBook(item: ITherapistListItem) {
+  if (isDemo.value) {
+    say('当前为演示数据，登录后预约真实技师')
+    return
+  }
   uni.navigateTo({ url: `/pages/order/create?therapistId=${item.id}&therapistName=${encodeURIComponent(item.name)}` })
 }
 
@@ -222,10 +316,10 @@ function handleExpand() {
       </view>
     </header>
 
-    <!-- 演示数据角标（56 计划 §5-Q3 甲：M1 无接口，展示原型示例数据） -->
-    <view class="demo-bar">
+    <!-- 演示数据角标（56 计划 §5-Q3 甲：未登录/接口不可用时展示原型示例数据） -->
+    <view v-if="isDemo" class="demo-bar">
       <DemoBadge />
-      <text class="demo-bar__tip">当前展示原型示例数据，后续版本接入真实接口</text>
+      <text class="demo-bar__tip">未登录或接口不可用，当前展示原型示例技师</text>
     </view>
 
     <!-- C 排序条 -->

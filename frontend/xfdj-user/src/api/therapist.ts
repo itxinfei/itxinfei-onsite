@@ -1,13 +1,14 @@
 import type { IPageResult } from './types/common'
 import type { IScheduleDay, ITherapistDetail, ITherapistListItem, ITherapistListQuery, ITherapistService } from './types/therapist'
+import type { CustomRequestOptions } from '@/utils/http/types'
 import { http } from '@/utils/request'
 
 // 类型再导出：页面从 api 层统一引入（13 §16.2 单一请求入口口径）
 export type { IScheduleDay, IScheduleSlot, ITherapistDetail, ITherapistListItem, ITherapistListQuery, ITherapistService } from './types/therapist'
 
 /** LBS 技师列表（08 §2.3 GET /api/v1/user/therapist/list） */
-export function getTherapistList(query: ITherapistListQuery) {
-  return http.get<IPageResult<ITherapistListItem>>('/api/v1/user/therapist/list', query)
+export function getTherapistList(query: ITherapistListQuery, options?: Partial<CustomRequestOptions>) {
+  return http.get<IPageResult<ITherapistListItem>>('/api/v1/user/therapist/list', query, undefined, options)
 }
 
 /** 技师详情（08 §2.3 GET /api/v1/user/therapist/{id}） */

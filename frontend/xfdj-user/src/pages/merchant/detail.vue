@@ -163,15 +163,15 @@ onPageScroll((e) => {
       <text class="guarantee__title">服务保障</text>
       <view class="guarantee__items">
         <view class="guarantee__item">
-          <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />爽约包退
+          <image class="icon" src="/static/proto/icons/i-43.svg" mode="aspectFit" />爽约包退
         </view>
         <view class="guarantee__div" />
         <view class="guarantee__item">
-          <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />实名认证
+          <image class="icon" src="/static/proto/icons/i-43.svg" mode="aspectFit" />实名认证
         </view>
         <view class="guarantee__div" />
         <view class="guarantee__item">
-          <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />资质证书
+          <image class="icon" src="/static/proto/icons/i-43.svg" mode="aspectFit" />资质证书
         </view>
       </view>
     </section>
@@ -532,7 +532,7 @@ onPageScroll((e) => {
   white-space: nowrap;
 }
 
-/* 原型 .guarantee__item svg（18×18）；<i-43> 无对应素材，取语义最近的 i-48（对勾） */
+/* 原型 .guarantee__item svg（18×18，实心圆底白勾 #i-43） */
 .guarantee__item :deep(uni-image) {
   width: 18px;
   height: 18px;

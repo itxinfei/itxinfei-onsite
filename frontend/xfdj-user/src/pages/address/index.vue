@@ -2,7 +2,8 @@
 /**
  * 心飞到家 · C 端收货地址
  * 1:1 复刻 docs/prototypes/c-address.html（结构 / 文案 / 素材）
- * 数据：08 §2.9 地址簿 CRUD（2026-11-21 接线，真实数据替换原型示例数据）
+  * 数据：08 §2.9 地址簿 CRUD（2026-11-21 接线，真实数据替换原型示例数据）
+ * 未登录 / 接口失败 / 返回空时回落原型示例数据（56 §5-Q3 甲，与 order/list 同口径）
  * 新增 / 编辑为页内表单视图（无独立原型页，复用共享 .form-row / .input）
  */
 import { computed, ref } from 'vue'
@@ -11,11 +12,12 @@ import {
   createAddress,
   deleteAddress,
   getAddressList,
-
   setDefaultAddress,
   updateAddress,
 } from '@/api/address'
 import type { IAddressCreateReq, IUserAddress } from '@/api/address'
+import DemoBadge from '@/components/demo-badge.vue'
+import { useTokenStore } from '@/stores/token'
 
 defineOptions({ name: 'AddressPage' })
 
@@ -27,6 +29,7 @@ definePage({
 })
 
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
+const tokenStore = useTokenStore()
 
 function say(msg: string) {
   toastRef.value?.show(msg)
@@ -38,7 +41,18 @@ interface Address {
   phone: string
   detail: string
   isDefault: boolean
+  /** 原型示例标签（如「公司」）；真实接口无该字段，仅演示数据携带 */
+  tag?: string
 }
+
+/** 原型示例地址 —— 逐条对应 docs/prototypes/c-address.html 的 3 张卡（56 §5-Q3 甲） */
+const DEMO_ADDRESSES: Address[] = [
+  { id: 1, name: '王先生', phone: '138****0000', detail: '武汉市江汉区青年路 88 号 · 3 栋 16-2', isDefault: true },
+  { id: 2, name: '李女士', phone: '139****8888', detail: '武汉市武昌区中南路 12 号 · 万商大厦 A 座 2201', isDefault: false },
+  { id: 3, name: '王先生', phone: '138****0000', detail: '武汉市洪山区光谷大道 77 号 · 国际企业中心 5 号楼 9 层', isDefault: false, tag: '公司' },
+]
+
+const isDemo = ref(false)
 
 /** 地址簿原始数据（08 §2.9 UserAddressResp） */
 const rows = ref<IUserAddress[]>([])
@@ -49,8 +63,10 @@ function maskMobile(mobile: string): string {
   return mobile.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
 }
 
-const source = computed<Address[]>(() =>
-  rows.value.map((a) => {
+const source = computed<Address[]>(() => {
+  if (isDemo.value)
+    return DEMO_ADDRESSES
+  return rows.value.map((a) => {
     const region = [a.province, a.city, a.district, a.street].filter(Boolean).join('')
     return {
       id: Number(a.id),
@@ -59,15 +75,26 @@ const source = computed<Address[]>(() =>
       detail: a.address ? `${region} · ${a.address}` : region,
       isDefault: a.isDefault === 1,
     }
-  }),
-)
+  })
+})
 
 async function loadAddresses() {
+  if (isDemo.value)
+    return
+  // 未登录直接回落（后端不可用时 uni.request 会挂起至代理超时，避免空等）
+  if (!tokenStore.hasLogin) {
+    isDemo.value = true
+    console.warn('[address] 未登录，展示原型示例地址')
+    return
+  }
   try {
     rows.value = (await getAddressList()) ?? []
+    if (!rows.value.length)
+      isDemo.value = true
   }
   catch (e) {
     console.error('加载收货地址失败:', e)
+    isDemo.value = true
   }
 }
 
@@ -98,6 +125,10 @@ function openCreate() {
 }
 
 function openEdit(addr: Address) {
+  if (isDemo.value) {
+    say('当前为演示数据，登录后编辑地址')
+    return
+  }
   const raw = rows.value.find(r => String(r.id) === String(addr.id))
   if (!raw)
     return
@@ -164,6 +195,10 @@ function onDefaultChange(e: { detail: { value: boolean } }) {
 }
 
 async function handleSetDefault(addr: Address) {
+  if (isDemo.value) {
+    say('当前为演示数据，登录后操作')
+    return
+  }
   try {
     await setDefaultAddress(String(addr.id))
     await loadAddresses()
@@ -175,6 +210,10 @@ async function handleSetDefault(addr: Address) {
 }
 
 async function handleDelete(addr: Address) {
+  if (isDemo.value) {
+    say('当前为演示数据，登录后操作')
+    return
+  }
   try {
     await uni.showModal({ title: '删除地址', content: `确认删除「${addr.name}」的地址？` })
   }
@@ -204,6 +243,12 @@ async function handleDelete(addr: Address) {
       </template>
     </app-page-head>
 
+    <!-- 演示数据角标（56 §5-Q3 甲：未登录/接口不可用时展示原型示例数据） -->
+    <view v-if="isDemo" class="demo-bar">
+      <DemoBadge />
+      <text class="demo-bar__tip">未登录或接口不可用，当前展示原型示例地址</text>
+    </view>
+
     <!-- 地址列表 -->
     <view v-if="!editing" class="page-body" aria-label="收货地址列表">
       <text class="sec-title">常用地址</text>
@@ -217,6 +262,7 @@ async function handleDelete(addr: Address) {
           <text class="strong">{{ addr.name }}</text>
           <text class="small muted num">{{ addr.phone }}</text>
           <text v-if="addr.isDefault" class="tag tag--brand">默认</text>
+          <text v-else-if="addr.tag" class="tag">{{ addr.tag }}</text>
         </view>
         <view class="small">
           {{ addr.detail }}
@@ -235,7 +281,7 @@ async function handleDelete(addr: Address) {
         </view>
       </view>
 
-      <view v-if="!usingRemote" class="empty-state">
+      <view v-if="!usingRemote && !isDemo" class="empty-state">
         <image class="icon" src="/static/proto/icons/i-empty-rule.svg" mode="aspectFit" />
         <view class="empty-state__text">
           <text>还没有收货地址</text>

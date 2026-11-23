@@ -13,6 +13,8 @@ import {
 import type { IOrderDetail, IOrderTrack } from '@/api/types/order'
 import { ORDER_STATUS } from '@/api/types/order'
 import { formatPrice } from '@/utils'
+import DemoBadge from '@/components/demo-badge.vue'
+import { useTokenStore } from '@/stores/token'
 
 defineOptions({ name: 'OrderDetail' })
 
@@ -34,6 +36,84 @@ const urging = ref(false)
 const detail = ref<IOrderDetail | null>(null)
 const track = ref<IOrderTrack | null>(null)
 
+const tokenStore = useTokenStore()
+
+/**
+ * 原型示例订单（c-order-detail.html：服务中）；字段限 OrderDetailResp / OrderTrackResp 契约。
+ * 时间基于当前时间动态生成（服务开始 = 现在 - 20min），避免演示态计时出现巨大差值。
+ */
+function buildDemoData(): { detail: IOrderDetail, track: IOrderTrack } {
+  const fmt = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:00`
+  const now = new Date()
+  const start = new Date(now.getTime() - 20 * 60000)
+  const arrive = new Date(start.getTime() - 15 * 60000)
+  const depart = new Date(arrive.getTime() - 15 * 60000)
+  const accept = new Date(depart.getTime() - 5 * 60000)
+  const appoint = new Date(start.getTime() - 30 * 60000)
+  const pt = (d: Date) => fmt(d)
+  return {
+    detail: {
+      orderId: 'O202610260001',
+      orderNo: 'XF202610260001',
+      status: ORDER_STATUS.IN_SERVICE,
+      statusLabel: '服务中',
+      serviceId: 'S20260001',
+      serviceName: '中式全身推拿',
+      duration: 90,
+      amount: '16800',
+      travelFee: '0',
+      discountAmount: '0',
+      payAmount: '16800',
+      appointTime: pt(appoint),
+      therapistId: 'T20260001',
+      merchantId: 'M20260001',
+      addressSnapshot: '湖北省武汉市洪山区（演示地址）',
+      userRemark: null,
+      cancelReason: null,
+      payTime: pt(accept),
+      createdAt: pt(accept),
+    },
+    track: {
+      orderNo: 'XF202610260001',
+      status: ORDER_STATUS.IN_SERVICE,
+      therapist: {
+        id: 'T20260001',
+        name: '王师傅',
+        avatar: '/static/proto/avatars/tech-senior.jpg',
+        mobileMask: '138****0000',
+      },
+      tracks: [
+        { eventType: 0, eventTypeLabel: '已接单', longitude: null, latitude: null, snapshotImage: null, createdAt: pt(accept) },
+        { eventType: 1, eventTypeLabel: '技师出发', longitude: null, latitude: null, snapshotImage: null, createdAt: pt(depart) },
+        { eventType: 2, eventTypeLabel: '已到达', longitude: null, latitude: null, snapshotImage: null, createdAt: pt(arrive) },
+        { eventType: 3, eventTypeLabel: '服务开始', longitude: null, latitude: null, snapshotImage: null, createdAt: pt(start) },
+      ],
+      currentLocation: null,
+    },
+  }
+}
+
+/** true = 当前渲染的是原型示例数据（未登录 / 接口失败） */
+const isDemo = ref(false)
+
+function useDemo(reason: string) {
+  const demo = buildDemoData()
+  detail.value = demo.detail
+  track.value = demo.track
+  loadError.value = false
+  isDemo.value = true
+  console.warn('订单详情回落原型示例数据：', reason)
+}
+
+/** 演示态拦截业务动作（与 order/list 演示态口径一致） */
+function demoGuard(): boolean {
+  if (!isDemo.value)
+    return false
+  say('当前为演示数据，登录后操作')
+  return true
+}
+
 // 轻提示 toast（与全站口径一致：1900ms 自动消失）
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
 
@@ -42,8 +122,13 @@ function say(msg: string) {
 }
 
 async function loadData() {
-  if (!orderNo.value)
+  if (!orderNo.value || isDemo.value)
     return
+  // 未登录直接展示原型示例（与 order/list 同口径），避免空等接口超时
+  if (!tokenStore.hasLogin) {
+    useDemo('未登录')
+    return
+  }
   loading.value = true
   loadError.value = false
   try {
@@ -53,10 +138,12 @@ async function loadData() {
     ])
     detail.value = d
     track.value = t
+    isDemo.value = false
   }
   catch (err) {
     console.error('加载订单详情失败', err)
-    loadError.value = true
+    useDemo('接口不可用')
+    say('订单详情加载失败，已显示示例订单')
   }
   finally {
     loading.value = false
@@ -230,6 +317,8 @@ const timelineNodes = computed(() => {
 interface ActionBtn { key: string, label: string, cls: string, handler: () => void }
 
 function goPay() {
+  if (demoGuard())
+    return
   uni.navigateTo({ url: `/pages/order/pay?orderNo=${orderNo.value}` })
 }
 
@@ -263,7 +352,7 @@ function handleService() {
 }
 
 function goReview() {
-  if (!detail.value)
+  if (!detail.value || demoGuard())
     return
   uni.navigateTo({
     url: `/pages/review/submit?orderId=${detail.value.orderId}&orderNo=${orderNo.value}&serviceName=${encodeURIComponent(detail.value.serviceName)}`,
@@ -271,6 +360,8 @@ function goReview() {
 }
 
 async function handleCancel() {
+  if (demoGuard())
+    return
   uni.showModal({
     title: '取消订单',
     content: '确定取消该订单吗？未支付订单取消无需退款。',
@@ -293,7 +384,7 @@ async function handleCancel() {
 }
 
 async function handleUrge() {
-  if (urging.value)
+  if (urging.value || demoGuard())
     return
   urging.value = true
   try {
@@ -312,6 +403,8 @@ async function handleUrge() {
 }
 
 async function handleConfirm() {
+  if (demoGuard())
+    return
   uni.showModal({
     title: '确认完成',
     content: '确认本次服务已完成？',
@@ -358,6 +451,8 @@ const refundVisible = ref(false)
 const refundReason = ref('')
 
 function openRefund() {
+  if (demoGuard())
+    return
   refundReason.value = ''
   refundVisible.value = true
 }
@@ -406,6 +501,12 @@ onPullDownRefresh(async () => {
         </view>
       </template>
     </app-page-head>
+
+    <!-- 演示数据角标（56 §5-Q3 甲：未登录/接口不可用时展示原型示例数据） -->
+    <view v-if="isDemo" class="demo-bar">
+      <DemoBadge />
+      <text class="demo-bar__tip">未登录或接口不可用，当前展示原型示例订单</text>
+    </view>
 
     <view v-if="loading && !detail" class="loading-wrap">
       <text class="loading-text">加载中...</text>
