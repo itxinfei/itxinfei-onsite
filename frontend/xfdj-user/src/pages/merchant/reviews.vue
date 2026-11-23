@@ -8,6 +8,7 @@
  * 数据：M1 先用原型示例数据（婉娜健康 4 条评价 / 89 条总量），后续版本接 08 接口
  */
 import { computed, ref } from 'vue'
+import DemoBadge from '@/components/demo-badge.vue'
 
 defineOptions({ name: 'MerchantReviews' })
 
@@ -124,6 +125,12 @@ function resetFilter() {
 
     <!-- 吸顶页头 -->
     <app-page-head title="用户评价" sub="婉娜健康 · 全部评价" mode="bar" modifier="page-head--float" back-label="返回商户详情" @back="handleBack" />
+
+    <!-- 演示数据角标（56 计划 §5-Q3 甲：M1 无接口，展示原型示例数据） -->
+    <view class="demo-bar">
+      <DemoBadge />
+      <text class="demo-bar__tip">当前展示原型示例数据，后续版本接入真实接口</text>
+    </view>
 
     <!-- 评分汇总卡 -->
     <section class="score-card" aria-label="评分汇总">

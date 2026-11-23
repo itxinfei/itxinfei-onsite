@@ -14,6 +14,7 @@ import { computed, ref } from 'vue'
 import { fenToYuan } from '@/api/service'
 import { formatDistance, getTherapistList, levelLabel } from '@/api/therapist'
 import type { ITherapistListItem, ITherapistListQuery } from '@/api/therapist'
+import DemoBadge from '@/components/demo-badge.vue'
 
 defineOptions({ name: 'TherapistList' })
 
@@ -220,6 +221,12 @@ function handleExpand() {
         <view class="filter-btn__dot" />
       </view>
     </header>
+
+    <!-- 演示数据角标（56 计划 §5-Q3 甲：M1 无接口，展示原型示例数据） -->
+    <view class="demo-bar">
+      <DemoBadge />
+      <text class="demo-bar__tip">当前展示原型示例数据，后续版本接入真实接口</text>
+    </view>
 
     <!-- C 排序条 -->
     <view class="sort-bar">

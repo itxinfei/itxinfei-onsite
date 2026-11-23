@@ -361,7 +361,7 @@ function handleManage() {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  /* 四宫格统一翠绿体系（§1.4.7）；圆底用既有底色令牌 */
+  /* 四宫格统一翠绿体系（§1.4.7）；2026-11-21 取消渐变：圆底浅绿纯色 */
   background: var(--color-icon-green-bg);
   color: var(--color-accent);
 }

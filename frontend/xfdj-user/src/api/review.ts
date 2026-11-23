@@ -1,3 +1,4 @@
+import type { CustomRequestOptions } from '@/utils/http/types'
 import { http } from '@/utils/request'
 
 /** 提交评价请求（ReviewSubmitReq，08 §2.8） */
@@ -42,8 +43,8 @@ export function submitReview(data: IReviewSubmitReq) {
 }
 
 /** 我的评价列表（08 §2.8 GET /api/v1/user/review/list） */
-export function getMyReviews() {
-  return http.get<IReviewListItem[]>('/api/v1/user/review/list')
+export function getMyReviews(options?: Partial<CustomRequestOptions>) {
+  return http.get<IReviewListItem[]>('/api/v1/user/review/list', undefined, undefined, options)
 }
 
 /** 追评（08 §2.8 POST /api/v1/user/review/{id}/reply） */

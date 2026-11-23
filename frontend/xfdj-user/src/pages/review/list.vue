@@ -4,6 +4,7 @@ import { getMyReviews } from '@/api/review'
 import { computed, onMounted, ref } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { useTokenStore } from '@/stores/token'
+import DemoBadge from '@/components/demo-badge.vue'
 import EmptyState from '@/components/empty-state.vue'
 import SkeletonList from '@/components/skeleton-list.vue'
 
@@ -81,7 +82,7 @@ async function loadData() {
     return
   loading.value = true
   try {
-    reviews.value = await getMyReviews()
+    reviews.value = await getMyReviews({ hideErrorToast: true })
     isDemo.value = false
     if (!reviews.value.length)
       useDemo('接口返回空列表')
@@ -190,6 +191,7 @@ function handleReply() {
     <view v-if="(tokenStore.hasLogin || isDemo) && groups.length" class="page-body" aria-label="我的评价">
       <!-- 汇总卡 -->
       <view class="card row row--sm">
+        <DemoBadge v-if="isDemo" />
         <text class="small muted">已发布</text>
         <text class="strong">{{ totalText }} 条</text>
         <text class="spacer" />

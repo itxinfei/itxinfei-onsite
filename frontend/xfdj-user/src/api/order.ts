@@ -1,4 +1,5 @@
 import type { IMockPayResp, IOrderCalcReq, IOrderCalcResp, IOrderCreateReq, IOrderCreateResp, IOrderDetail, IOrderListItem, IOrderTrack, IPayCallbackMockReq, IPayStatusResp, IRefundApplyReq, IRefundApplyResp, IUrgeResp } from './types/order'
+import type { CustomRequestOptions } from '@/utils/http/types'
 import { http } from '@/utils/request'
 
 /** 费用试算（08 §2.5 POST /api/v1/user/order/calc） */
@@ -17,8 +18,8 @@ export function getOrderDetail(orderNo: string) {
 }
 
 /** 我的订单列表（08 §2.5 GET /api/v1/user/order/list） */
-export function getOrderList(status?: number) {
-  return http.get<IOrderListItem[]>('/api/v1/user/order/list', { status })
+export function getOrderList(status?: number, options?: Partial<CustomRequestOptions>) {
+  return http.get<IOrderListItem[]>('/api/v1/user/order/list', { status }, undefined, options)
 }
 
 /** 取消订单（08 §2.5 POST /api/v1/user/order/{orderNo}/cancel） */

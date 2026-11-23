@@ -6,6 +6,7 @@
  * 数据：M1 先用原型示例数据（5 家商户），后续版本接 08 接口
  */
 import { ref } from 'vue'
+import DemoBadge from '@/components/demo-badge.vue'
 
 defineOptions({ name: 'MerchantList' })
 
@@ -159,6 +160,12 @@ function say(msg: string) {
         </view>
       </view>
     </header>
+
+    <!-- 演示数据角标（56 计划 §5-Q3 甲：M1 无接口，展示原型示例数据） -->
+    <view class="demo-bar">
+      <DemoBadge />
+      <text class="demo-bar__tip">当前展示原型示例数据，后续版本接入真实接口</text>
+    </view>
 
     <!-- B 筛选 chip 条 -->
     <view class="chips chips--scroll" role="tablist" aria-label="商户筛选">
