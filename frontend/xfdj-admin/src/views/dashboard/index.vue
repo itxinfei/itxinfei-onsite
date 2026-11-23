@@ -31,6 +31,14 @@ function goRefund() {
   router.push('/refund/list')
 }
 
+/** 分 → 千分位元（对齐原型 kpi__v 数字口径，如 ¥86,420.00） */
+function yuan(fen: string | number | null | undefined): string {
+  return Number(fenToYuan(fen)).toLocaleString('zh-CN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+}
+
 function goTicket() {
   router.push('/ticket/list')
 }
@@ -51,38 +59,25 @@ onMounted(loadData)
     </div>
   </div>
   <div v-loading="loading" class="dashboard">
-    <!-- KPI 卡片 -->
-    <el-row :gutter="16" class="dashboard__row">
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <el-statistic title="GMV（元）" :value="Number(fenToYuan(dashboard?.gmv))" :precision="2" />
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <el-statistic title="订单总数" :value="dashboard?.orderCount ?? 0" />
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="dashboard__card--warning">
-          <el-statistic
-            title="待审核退款"
-            :value="dashboard?.pendingRefundCount ?? 0"
-            @click="goRefund"
-          />
-          <template #suffix>
-            <el-link v-if="(dashboard?.pendingRefundCount ?? 0) > 0" type="danger" @click="goRefund">
-              去处理
-            </el-link>
-          </template>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <el-statistic title="平台收入（元）" :value="Number(fenToYuan(dashboard?.platformIncome))" :precision="2" />
-        </el-card>
-      </el-col>
-    </el-row>
+    <!-- 指标带（.kpi-tape 共享组件，样式见 styles/index.css；口径与原型 operator.html 同构） -->
+    <section class="kpi-tape" aria-label="平台关键指标">
+      <div class="kpi">
+        <p class="kpi__k">GMV</p>
+        <p class="kpi__v">¥{{ yuan(dashboard?.gmv) }}</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi__k">订单总数</p>
+        <p class="kpi__v">{{ dashboard?.orderCount ?? 0 }}<small> 单</small></p>
+      </div>
+      <div class="kpi kpi--alert dashboard__kpi--refund" @click="goRefund">
+        <p class="kpi__k">待审核退款</p>
+        <p class="kpi__v">{{ dashboard?.pendingRefundCount ?? 0 }}<small> 件</small></p>
+      </div>
+      <div class="kpi">
+        <p class="kpi__k">平台收入</p>
+        <p class="kpi__v">¥{{ yuan(dashboard?.platformIncome) }}</p>
+      </div>
+    </section>
 
     <!-- 工单统计 -->
     <el-card shadow="hover" class="dashboard__section">
@@ -141,12 +136,8 @@ onMounted(loadData)
 </template>
 
 <style scoped>
-.dashboard__row {
-  margin-bottom: 16px;
-}
-
-.dashboard__card--warning :deep(.el-statistic__number) {
-  color: var(--el-color-danger);
+/* 待审核退款指标可点进退款审核（语义色由 .kpi--alert 承担） */
+.dashboard__kpi--refund {
   cursor: pointer;
 }
 
