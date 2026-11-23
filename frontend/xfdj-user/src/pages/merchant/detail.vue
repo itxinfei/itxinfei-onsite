@@ -8,6 +8,7 @@
  */
 import { onMounted, ref } from 'vue'
 import { onPageScroll } from '@dcloudio/uni-app'
+import DealCard from '@/components/deal-card.vue'
 
 defineOptions({ name: 'MerchantDetail' })
 
@@ -194,28 +195,18 @@ onPageScroll((e) => {
 
     <!-- 推荐项目 -->
     <section class="proj-list proj-list--tabbed" aria-label="推荐项目">
-      <article v-for="d in deals" :key="d.name" class="proj-row">
-        <view class="proj-row__cover">
-          <image :src="d.cover" lazy-load mode="aspectFill" />
-        </view>
-        <view class="proj-row__body">
-          <view class="proj-row__top">
-            <text class="proj-row__name">{{ d.name }}</text>
-            <text class="tag tag--brand">{{ d.tag }}</text>
+      <DealCard
+        v-for="d in deals"
+        :key="d.name"
+        :deal="d"
+        lazy
+      >
+        <template #actions>
+          <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')">
+            去预约
           </view>
-          <text class="proj-row__tagline">{{ d.tagline }}</text>
-          <view class="proj-row__foot">
-            <view class="proj-row__price">
-              <text class="b">¥{{ d.price }}</text>
-              <text class="s">¥{{ d.orig }}</text>
-              <text class="dur">{{ d.durText }}</text>
-            </view>
-            <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')">
-              去预约
-            </view>
-          </view>
-        </view>
-      </article>
+        </template>
+      </DealCard>
 
       <nav class="proj-more" aria-label="查看更多项目">
         <view class="proj-more__link link-more" @tap="go('/pages/merchant/projects')">

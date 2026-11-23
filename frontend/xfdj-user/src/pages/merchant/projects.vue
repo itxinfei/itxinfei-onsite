@@ -10,6 +10,7 @@
 import { computed, ref } from 'vue'
 import DemoBadge from '@/components/demo-badge.vue'
 import ChipRow from './_components/chip-row.vue'
+import DealCard from '@/components/deal-card.vue'
 
 defineOptions({ name: 'MerchantProjects' })
 
@@ -99,34 +100,20 @@ function go(url: string) {
 
     <!-- 项目列表 -->
     <section class="proj-list proj-list--flush" aria-label="商户项目列表">
-      <article
+      <DealCard
         v-for="d in list"
         v-show="visible.includes(d)"
         :key="d.name"
-        class="proj-row"
         :data-cat="d.cat"
+        :deal="d"
+        lazy
       >
-        <view class="proj-row__cover">
-          <image :src="d.cover" lazy-load mode="aspectFill" />
-        </view>
-        <view class="proj-row__body">
-          <view class="proj-row__top">
-            <text class="proj-row__name">{{ d.name }}</text>
-            <text class="tag tag--brand">{{ d.tag }}</text>
+        <template #actions>
+          <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')">
+            去预约
           </view>
-          <text class="proj-row__tagline">{{ d.tagline }}</text>
-          <view class="proj-row__foot">
-            <view class="proj-row__price">
-              <text class="b">¥{{ d.price }}</text>
-              <text class="s">¥{{ d.orig }}</text>
-              <text class="dur">{{ d.durText }}</text>
-            </view>
-            <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')">
-              去预约
-            </view>
-          </view>
-        </view>
-      </article>
+        </template>
+      </DealCard>
 
       <!-- 加载更多 -->
       <view v-show="moreVisible" class="more-loading">

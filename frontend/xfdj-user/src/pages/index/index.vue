@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import DealCard from '@/components/deal-card.vue'
 import { computed, ref } from 'vue'
 import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
 import { getBanners, getCategories, getCities, getRecommend, getReviewFeed } from '@/api/home'
@@ -292,34 +293,12 @@ onPullDownRefresh(async () => {
         <text class="h2">推荐项目</text>
       </view>
       <view class="proj-list proj-list--bleed proj-list--flush">
-        <view
+        <DealCard
           v-for="d in deals"
           :key="d.name"
-          class="proj-row"
+          :deal="d"
           @tap="openSheet(d)"
-        >
-          <view class="proj-row__cover">
-            <image :src="d.cover" mode="aspectFill" />
-          </view>
-          <view class="proj-row__body">
-            <view class="proj-row__top">
-              <text class="proj-row__name">{{ d.name }}</text>
-              <text class="tag tag--brand">{{ d.tag }}</text>
-              <text class="proj-row__count">{{ d.count }}</text>
-            </view>
-            <text class="proj-row__tagline">{{ d.tagline }}</text>
-            <view class="proj-row__foot">
-              <view class="proj-row__price">
-                <text class="b">¥{{ d.price }}</text>
-                <text class="s">¥{{ d.orig }}</text>
-                <text class="dur">{{ d.durText }}</text>
-              </view>
-              <view class="btn btn--primary btn--sm" @tap.stop="openSheet(d)">
-                去预约
-              </view>
-            </view>
-          </view>
-        </view>
+        />
       </view>
     </view>
 
