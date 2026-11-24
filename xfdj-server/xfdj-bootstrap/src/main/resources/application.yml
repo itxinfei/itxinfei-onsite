@@ -20,12 +20,12 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 默认连开发 VM（192.168.20.131）IP+端口，容器/本地同口径（2026-11-21 第 171 批裁决）；prod 由环境变量覆盖
-    url: "${DB_URL:jdbc:mysql://192.168.20.131:3306/xfdj?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useLegacyDatetimeCode=false}"
+    url: "${DB_URL:jdbc:mysql://192.168.20.88:3306/xfdj?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useLegacyDatetimeCode=false}"
     username: ${DB_USER:xfdj_app}
     password: ${DB_PASS:}
   data:
     redis:
-      host: ${REDIS_HOST:192.168.20.131}
+      host: ${REDIS_HOST:192.168.20.88}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASS:}
   flyway:
