@@ -129,3 +129,8 @@ scripts/.review-stats.sh
 .tmp-*
 .tmp*/
 *.tmp
+
+# 根目录临时脚本与导出片段
+/_*.py
+/_*.txt
+
