@@ -36,7 +36,7 @@ services:
     networks: [xfdj-dev-net]
 
   rocketmq-namesrv:
-    image: apache/rocketmq:5.5.1
+    image: apache/rocketmq:5.5.0
     container_name: xfdj-dev-namesrv
     command: sh mqnamesrv
     ports:
@@ -45,7 +45,7 @@ services:
     networks: [xfdj-dev-net]
 
   rocketmq-broker:
-    image: apache/rocketmq:5.5.1
+    image: apache/rocketmq:5.5.0
     container_name: xfdj-dev-broker
     command: sh mqbroker -n rocketmq-namesrv:9876 -c /home/rocketmq/conf/broker.conf
     volumes:
