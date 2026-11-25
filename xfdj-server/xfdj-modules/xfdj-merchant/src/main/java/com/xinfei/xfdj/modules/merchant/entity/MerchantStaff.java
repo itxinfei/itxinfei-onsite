@@ -44,7 +44,7 @@ public class MerchantStaff {
     /** 角色：1 店长 / 2 前台 / 3 财务。 */
     private Integer role;
 
-    /** 密码哈希（BCrypt；M1 明文，M2 接密钥中心改造）。 */
+    /** 密码哈希（O-113：BCrypt round=10，与 admin 侧一致；26 §1.2）。 */
     private String passwordHash;
 
     /** 状态：1 正常 / 0 禁用。 */

@@ -99,7 +99,7 @@ WITH RECURSIVE seq(n) AS (
 SELECT 9200000000003000001 + n, 9200000000002000001 + n
 FROM seq;
 
--- ── 5. merchant_staff ×100（每商户一个店长 role=1，示例 BCrypt=admin123）──
+-- ── 5. merchant_staff ×100（每商户一个店长 role=1，密码 admin123 / BCrypt round=10，O-113）──
 INSERT INTO `merchant_staff`
     (`id`, `merchant_id`, `name`, `mobile`, `role`, `password_hash`, `status`)
 WITH RECURSIVE seq(n) AS (
@@ -111,7 +111,7 @@ SELECT
     CONCAT('店长', LPAD(n, 3, '0')),
     CONCAT('136', LPAD(n, 8, '0')),
     1,
-    '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa',
+    '$2a$10$b8we4XOq.7aKpTZISstzquEGSeowBca0NgeMcIDgJJHFS21ds6zVq',
     1
 FROM seq;
 
