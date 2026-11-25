@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.xinfei.xfdj.common.error.BusinessException;
@@ -36,6 +37,8 @@ public class RefundRuleService {
     private final ObjectMapper objectMapper;
     private final Clock clock;
 
+    /** 唯一 Spring 注入构造器（单构造器隐式注入；包级 5 参构造器仅供同包单测注入固定 Clock）。 */
+    @Autowired
     public RefundRuleService(RefundRuleMapper refundRuleMapper,
                              RefundAuditRuleMapper refundAuditRuleMapper,
                              OrderRefundMapper orderRefundMapper,
