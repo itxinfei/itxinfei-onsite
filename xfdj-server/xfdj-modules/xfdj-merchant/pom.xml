@@ -26,6 +26,11 @@
             <groupId>com.xinfei</groupId>
             <artifactId>xfdj-starter</artifactId>
         </dependency>
+        <!-- 经 AuditLogApi 审计留痕（B11 合同 draft/sign，08 §5.30 跨模块契约） -->
+        <dependency>
+            <groupId>com.xinfei</groupId>
+            <artifactId>xfdj-admin</artifactId>
+        </dependency>
         <!-- Lombok：编译期注解处理器，provided 不向下游传递，业务模块需显式声明（13 §15.2） -->
         <dependency>
             <groupId>org.projectlombok</groupId>

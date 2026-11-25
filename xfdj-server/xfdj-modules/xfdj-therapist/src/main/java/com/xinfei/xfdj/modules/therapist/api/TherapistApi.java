@@ -9,6 +9,7 @@ package com.xinfei.xfdj.modules.therapist.api;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.xinfei.xfdj.modules.therapist.api.dto.LocationPointDTO;
 import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
 
 /**
@@ -109,4 +110,12 @@ public interface TherapistApi {
      * @param onlineStatus  目标在线态：0 离线 / 1 在线空闲
      */
     void updateOnlineStatus(Long therapistId, Integer onlineStatus);
+
+    /**
+     * 技师最新坐标（G21 偏离巡检用，08 §5.29；数据源 Redis GEO）。
+     *
+     * @param therapistId 技师 ID
+     * @return 最新坐标；从未上报返回 null
+     */
+    LocationPointDTO getLatestLocation(Long therapistId);
 }

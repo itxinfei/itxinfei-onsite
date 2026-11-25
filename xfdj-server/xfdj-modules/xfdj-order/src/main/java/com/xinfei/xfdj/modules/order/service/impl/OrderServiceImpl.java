@@ -49,6 +49,8 @@ import com.xinfei.xfdj.modules.order.mapper.OrderItemMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderRefundMapper;
 import com.xinfei.xfdj.modules.order.service.OrderService;
+import com.xinfei.xfdj.modules.order.service.RefundRuleService;
+import com.xinfei.xfdj.modules.order.service.RefundRuleService.RefundQuote;
 import com.xinfei.xfdj.modules.order.statemachine.OrderStateMachine;
 import com.xinfei.xfdj.modules.user.api.UserApi;
 import com.xinfei.xfdj.modules.user.api.dto.UserDTO;
@@ -90,6 +92,7 @@ public class OrderServiceImpl implements OrderService {
     private final UserApi userApi;
     private final RedissonClient redissonClient;
     private final ObjectMapper objectMapper;
+    private final RefundRuleService refundRuleService;
 
     public OrderServiceImpl(OrderMapper orderMapper,
                             OrderItemMapper orderItemMapper,
@@ -98,7 +101,8 @@ public class OrderServiceImpl implements OrderService {
                             CatalogApi catalogApi,
                             UserApi userApi,
                             RedissonClient redissonClient,
-                            ObjectMapper objectMapper) {
+                            ObjectMapper objectMapper,
+                            RefundRuleService refundRuleService) {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.orderRefundMapper = orderRefundMapper;
@@ -107,6 +111,7 @@ public class OrderServiceImpl implements OrderService {
         this.userApi = userApi;
         this.redissonClient = redissonClient;
         this.objectMapper = objectMapper;
+        this.refundRuleService = refundRuleService;
     }
 
     @Override
@@ -264,8 +269,8 @@ public class OrderServiceImpl implements OrderService {
 
         long refundAmount;
         switch (current) {
-            case PAY_PENDING -> refundAmount = 0L; // 未支付，无需退款
-            case ASSIGN_PENDING, ASSIGNED -> refundAmount = calcRefundByTime(order);
+            case PAY_PENDING -> refundAmount = 0L;
+            case ASSIGN_PENDING, ASSIGNED -> refundAmount = refundRuleService.quoteCancellation(order).refundAmount();
             default -> throw new BusinessException(OrderErrorCode.IN_SERVICE_CANNOT_CANCEL);
         }
 
@@ -315,29 +320,34 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(rollbackFor = Exception.class)
     public RefundApplyResp refundApply(Long userId, String orderNo, RefundApplyReq req) {
         Order order = requireOwnedOrder(userId, orderNo);
+        OrderStatus current = OrderStatus.of(order.getStatus());
+        if (current != OrderStatus.CONFIRM_PENDING && current != OrderStatus.COMPLETED
+                && current != OrderStatus.SPLIT_PENDING) {
+            throw new BusinessException(OrderErrorCode.ORDER_STATUS_INVALID,
+                    "订单当前状态不支持退款申请");
+        }
 
-        // 1. 状态机 fire REFUND_APPLY（6/7/8 → 9 售后中，25 §2.1；非法状态自动抛 20007）
+        RefundQuote quote = refundRuleService.quoteAfterSales(order);
+
         stateMachine.fire(orderNo, OrderEvent.REFUND_APPLY, OperatorType.USER, userId, req.reason());
 
-        // 2. 退款金额试算：M1 简化全额 payAmount——08 行 253 要求按 refund_rule 档位 + 01 §4.1
-        //    四档阈值，但 14.sql 无 refund_rule 行种子且售后争议场景距预约时间窗口不适用；
-        //    M2 运营配置档位后补查询，此处注释留痕。
-        long refundAmount = order.getPayAmount();
-
-        // 3. 落退款申请单（status=0 申请，07 order_refund）
         OrderRefund refund = new OrderRefund();
         refund.setOrderId(order.getId());
         refund.setOrderNo(orderNo);
         refund.setRefundNo(generateRefundNo());
-        refund.setRefundAmount(refundAmount);
+        refund.setRefundAmount(quote.refundAmount());
+        refund.setRefundRuleId(quote.refundRuleId());
+        refund.setAuditRuleId(quote.auditRuleId());
+        refund.setAuditLevel(quote.auditLevel());
+        refund.setRuleSnapshot(quote.ruleSnapshot());
         refund.setReason(req.reason());
-        refund.setRefundType(1);
+        refund.setRefundType(quote.refundAmount() == order.getPayAmount() ? 1 : 2);
         refund.setStatus(0);
         orderRefundMapper.insert(refund);
 
-        // 4. TP_REFUND_APPLY 消息 M2 补（23 §2.2）；审核链路 9→10→11 随 M2 真实退款通道（45 C9）
+        // TP_REFUND_APPLY 消息 M2 补（23 §2.2）；审核链路 9→10→11 随 M2 真实退款通道（45 C9）
         return new RefundApplyResp(refund.getRefundNo(),
-                String.valueOf(refundAmount), refund.getStatus());
+                String.valueOf(quote.refundAmount()), refund.getStatus());
     }
 
     // ==================== 内部方法 ====================
@@ -374,19 +384,6 @@ public class OrderServiceImpl implements OrderService {
             }
         }
         return TRAVEL_FEE_FALLBACK;
-    }
-
-    /**
-     * 退款窗口试算（25 §4.3 分档退款比例，按预约时间距当前时长）。
-     * ≥24h→100% / 24~12h→80% / 12~2h→50% / <2h→不可取消（抛 20018）。
-     */
-    private long calcRefundByTime(Order order) {
-        long hoursToAppoint = Duration.between(LocalDateTime.now(), order.getAppointTime()).toHours();
-        if (hoursToAppoint < 2) {
-            throw new BusinessException(OrderErrorCode.CANCEL_TIMEOUT);
-        }
-        long ratio = hoursToAppoint >= 24 ? 100L : hoursToAppoint >= 12 ? 80L : 50L;
-        return order.getPayAmount() * ratio / 100L;
     }
 
     /** 生成订单号：XF + yyMMdd + 6 位日序列（Redis INCR，TTL 48h）。 */

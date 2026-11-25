@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：http://192.168.20.131:3000/admin/xfdj.git
+ * 仓库：https://gitee.com/itxinfei/xfdj
  * 描述：uni-app 异步组件类型声明空桩（tsconfig types 引用，脚手架本该存在）
  */
 

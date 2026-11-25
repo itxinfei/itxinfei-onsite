@@ -21,8 +21,8 @@ public class SmsCodeReader {
         String mobile = args.length > 0 ? args[0] : "13800138000";
         Config config = new Config();
         config.useSingleServer()
-                .setAddress("redis://192.168.20.131:6379")
-                .setPassword("xfdj_redis_dev_2026");
+                .setAddress("redis://192.168.20.88:6379")
+                .setPassword("123456");
         RedissonClient client = Redisson.create(config);
         try {
             RBucket<String> bucket = client.getBucket("xfdj:sms:code:" + mobile);

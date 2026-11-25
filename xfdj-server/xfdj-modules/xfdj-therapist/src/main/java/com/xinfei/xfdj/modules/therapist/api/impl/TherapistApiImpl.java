@@ -13,6 +13,7 @@ import java.util.Map;
 
 import org.redisson.api.RGeo;
 import org.redisson.api.RedissonClient;
+import org.redisson.api.geo.GeoPosition;
 import org.redisson.api.geo.GeoOrder;
 import org.redisson.api.geo.GeoSearchArgs;
 import org.redisson.api.geo.GeoUnit;
@@ -24,6 +25,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.modules.therapist.api.NearbyTherapistDTO;
 import com.xinfei.xfdj.modules.therapist.api.TherapistApi;
+import com.xinfei.xfdj.modules.therapist.api.dto.LocationPointDTO;
 import com.xinfei.xfdj.modules.therapist.api.dto.TherapistDTO;
 import com.xinfei.xfdj.modules.therapist.entity.Therapist;
 import com.xinfei.xfdj.modules.therapist.error.TherapistErrorCode;
@@ -130,6 +132,18 @@ public class TherapistApiImpl implements TherapistApi {
         // GEOADD：member=therapistId(String)，坐标池供 searchNearby 召回（M1 Mock，无 MySQL 双写）
         RGeo<String> geo = redissonClient.getGeo(GEO_KEY);
         geo.add(longitude.doubleValue(), latitude.doubleValue(), String.valueOf(therapistId));
+    }
+
+    @Override
+    public LocationPointDTO getLatestLocation(Long therapistId) {
+        // GEOPos：取该技师最新上报坐标（G21 偏离巡检，08 §5.29；Redisson 4.8 用 pos(V...)）
+        RGeo<String> geo = redissonClient.getGeo(GEO_KEY);
+        String member = String.valueOf(therapistId);
+        GeoPosition pos = geo.pos(member).get(member);
+        if (pos == null) {
+            return null;
+        }
+        return new LocationPointDTO(BigDecimal.valueOf(pos.getLongitude()), BigDecimal.valueOf(pos.getLatitude()));
     }
 
     @Override

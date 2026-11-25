@@ -6,6 +6,12 @@
  */
 package com.xinfei.xfdj.modules.order.service.impl;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -18,9 +24,14 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.web.PageResult;
+import com.xinfei.xfdj.modules.order.dto.AdminDispatchStatsResp;
 import com.xinfei.xfdj.modules.order.dto.AdminFullTrackResp;
+import com.xinfei.xfdj.modules.order.dto.AdminOrderCancelReq;
 import com.xinfei.xfdj.modules.order.dto.AdminOrderListResp;
+import com.xinfei.xfdj.modules.order.dto.AdminOrderPoolResp;
 import com.xinfei.xfdj.modules.order.dto.AdminRefundResp;
+import com.xinfei.xfdj.modules.order.dto.GpsTrailPoint;
+import com.xinfei.xfdj.modules.order.dto.GpsTrailResp;
 import com.xinfei.xfdj.modules.order.dto.OrderDetailResp;
 import com.xinfei.xfdj.modules.order.dto.RefundAuditReq;
 import com.xinfei.xfdj.modules.order.dto.TrackPointResp;
@@ -139,6 +150,60 @@ public class AdminOrderMonitorServiceImpl implements AdminOrderMonitorService {
     }
 
     @Override
+    public GpsTrailResp gpsTrail(String orderNo, LocalDateTime from, LocalDateTime to) {
+        Order order = requireOrder(orderNo);
+        LambdaQueryWrapper<OrderTrack> wrapper = new LambdaQueryWrapper<OrderTrack>()
+                .eq(OrderTrack::getOrderId, order.getId())
+                .isNotNull(OrderTrack::getLongitude)
+                .isNotNull(OrderTrack::getLatitude);
+        if (from != null) {
+            wrapper.ge(OrderTrack::getCreatedAt, from);
+        }
+        if (to != null) {
+            wrapper.le(OrderTrack::getCreatedAt, to);
+        }
+        wrapper.orderByAsc(OrderTrack::getCreatedAt);
+        List<OrderTrack> tracks = orderTrackMapper.selectList(wrapper);
+
+        List<GpsTrailPoint> points = new ArrayList<>();
+        double totalMeters = 0;
+        OrderTrack prev = null;
+        for (OrderTrack t : tracks) {
+            double distFromPrevM = 0;
+            double speedKmh = 0;
+            if (prev != null) {
+                distFromPrevM = haversineMeters(prev.getLongitude().doubleValue(), prev.getLatitude().doubleValue(),
+                        t.getLongitude().doubleValue(), t.getLatitude().doubleValue());
+                totalMeters += distFromPrevM;
+                long seconds = Duration.between(prev.getCreatedAt(), t.getCreatedAt()).toSeconds();
+                if (seconds > 0 && distFromPrevM > 0) {
+                    speedKmh = (distFromPrevM / 1000.0) / (seconds / 3600.0);
+                }
+            }
+            points.add(new GpsTrailPoint(String.valueOf(t.getId()), t.getEventType(),
+                    t.getLongitude(), t.getLatitude(),
+                    BigDecimal.valueOf(speedKmh).setScale(2, RoundingMode.HALF_UP),
+                    BigDecimal.valueOf(distFromPrevM / 1000.0).setScale(3, RoundingMode.HALF_UP),
+                    t.getCreatedAt()));
+            prev = t;
+        }
+        return new GpsTrailResp(orderNo, points,
+                BigDecimal.valueOf(totalMeters / 1000.0).setScale(3, RoundingMode.HALF_UP),
+                points.size());
+    }
+
+    /** Haversine 大圆距离（米，地球半径 6371km）。 */
+    private static double haversineMeters(double lng1, double lat1, double lng2, double lat2) {
+        final double earthRadiusM = 6_371_000.0;
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLng = Math.toRadians(lng2 - lng1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return 2 * earthRadiusM * Math.asin(Math.min(1.0, Math.sqrt(a)));
+    }
+
+    @Override
     public PageResult<AdminRefundResp> refundList(Integer status, int page, int pageSize) {
         LambdaQueryWrapper<OrderRefund> wrapper = new LambdaQueryWrapper<OrderRefund>()
                 .eq(status != null, OrderRefund::getStatus, status)
@@ -226,5 +291,67 @@ public class AdminOrderMonitorServiceImpl implements AdminOrderMonitorService {
         } catch (Exception e) {
             return json;
         }
+    }
+
+    // ==================== 派单调度（08 §5.5：pool / 强制取消 / stats） ====================
+
+    @Override
+    public List<AdminOrderPoolResp> pool() {
+        List<Order> orders = orderMapper.selectList(new LambdaQueryWrapper<Order>()
+                .eq(Order::getStatus, OrderStatus.ASSIGN_PENDING.getValue())
+                .orderByAsc(Order::getCreatedAt));
+        return orders.stream().map(o -> {
+            OrderItem item = orderItemMapper.selectOne(
+                    new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderId, o.getId()).last("LIMIT 1"));
+            return new AdminOrderPoolResp(
+                    o.getOrderNo(),
+                    item != null ? item.getServiceName() : null,
+                    maskAddressSnapshot(o.getAddressSnapshot()),
+                    o.getAppointTime(),
+                    o.getCreatedAt(),
+                    String.valueOf(o.getPayAmount()));
+        }).toList();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String forceCancel(String orderNo, AdminOrderCancelReq req, long adminId) {
+        Order order = orderMapper.findByNo(orderNo);
+        if (order == null) {
+            throw new BusinessException(OrderErrorCode.ORDER_NOT_FOUND);
+        }
+        OrderStatus current = OrderStatus.of(order.getStatus());
+        // 0/1/2→12（25 §2.1；状态机校验前置，非法状态 20007）
+        orderStateMachine.fire(orderNo, OrderEvent.ADMIN_CANCEL, OperatorType.ADMIN, adminId,
+                "运营强制取消：" + req.reason());
+        // 回写取消信息（fire 已迁移 status）
+        Order update = new Order();
+        update.setId(order.getId());
+        update.setCancelReason("运营强制取消：" + req.reason());
+        update.setCancelUser(OperatorType.ADMIN.getValue());
+        orderMapper.updateById(update);
+        // 退款口径：未支付（0）无退款；已支付（1/2）全额退款（M1 Mock 通道，与 USER_CANCEL 同口径仅返回金额）
+        return String.valueOf(current == OrderStatus.PAY_PENDING ? 0L : order.getPayAmount());
+    }
+
+    @Override
+    public AdminDispatchStatsResp dispatchStats() {
+        int pendingDispatchCount = orderMapper.selectCount(new LambdaQueryWrapper<Order>()
+                .eq(Order::getStatus, OrderStatus.ASSIGN_PENDING.getValue())).intValue();
+        LocalDateTime todayStart = LocalDate.now().atStartOfDay();
+        int todayNewOrderCount = orderMapper.selectCount(new LambdaQueryWrapper<Order>()
+                .ge(Order::getCreatedAt, todayStart)).intValue();
+        int todayDispatchedCount = orderMapper.selectCount(new LambdaQueryWrapper<Order>()
+                .ge(Order::getStatus, OrderStatus.ASSIGNED.getValue())
+                .ge(Order::getCreatedAt, todayStart)).intValue();
+        // 待派单平均等待时长（分钟，池内均值，空池为 0）
+        List<Order> pendingOrders = orderMapper.selectList(new LambdaQueryWrapper<Order>()
+                .select(Order::getCreatedAt)
+                .eq(Order::getStatus, OrderStatus.ASSIGN_PENDING.getValue()));
+        long avgWaitMinutes = pendingOrders.isEmpty() ? 0L : (long) pendingOrders.stream()
+                .mapToLong(o -> Duration.between(o.getCreatedAt(), LocalDateTime.now()).toMinutes())
+                .average().orElse(0);
+        return new AdminDispatchStatsResp(pendingDispatchCount, todayNewOrderCount,
+                todayDispatchedCount, avgWaitMinutes);
     }
 }

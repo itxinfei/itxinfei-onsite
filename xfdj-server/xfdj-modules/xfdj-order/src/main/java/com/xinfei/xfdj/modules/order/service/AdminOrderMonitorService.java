@@ -6,10 +6,13 @@
  */
 package com.xinfei.xfdj.modules.order.service;
 
+import java.time.LocalDateTime;
+
 import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.modules.order.dto.AdminFullTrackResp;
 import com.xinfei.xfdj.modules.order.dto.AdminOrderListResp;
 import com.xinfei.xfdj.modules.order.dto.AdminRefundResp;
+import com.xinfei.xfdj.modules.order.dto.GpsTrailResp;
 import com.xinfei.xfdj.modules.order.dto.OrderDetailResp;
 import com.xinfei.xfdj.modules.order.dto.RefundAuditReq;
 
@@ -54,6 +57,16 @@ public interface AdminOrderMonitorService {
     AdminFullTrackResp fullTrack(String orderNo);
 
     /**
+     * GPS 轨迹回放（08 §5.29 G21：订单维度 GPS 坐标序列 + 速度 + 时间戳 + 里程，支持时间范围筛选）。
+     *
+     * @param orderNo 订单编号
+     * @param from    起始时间（可空）
+     * @param to      结束时间（可空）
+     * @return 轨迹点序列 + 总里程
+     */
+    GpsTrailResp gpsTrail(String orderNo, LocalDateTime from, LocalDateTime to);
+
+    /**
      * 退款工单分页列表。
      *
      * @param status   退款单状态（可空=全部，07 §2 order_refund）
@@ -74,4 +87,32 @@ public interface AdminOrderMonitorService {
      * @throws com.xinfei.xfdj.modules.order.error.OrderErrorCode#ORDER_STATUS_INVALID       非法状态转换（20007）
      */
     void auditRefund(Long refundId, RefundAuditReq req, long adminId);
+
+    /**
+     * 全量待派单池（08 §5.5：status=1 全量，下单时间升序）。
+     *
+     * @return 待派单列表项（地址快照 mobile 已脱敏）
+     */
+    java.util.List<com.xinfei.xfdj.modules.order.dto.AdminOrderPoolResp> pool();
+
+    /**
+     * 强制取消（08 §5.5：0/1/2→12，25 §2.1；状态机校验前置，非法状态 20007）。
+     *
+     * <p>退款口径：未支付（0）无退款；已支付（1/2）全额退款（M1 Mock 通道，仅记录金额）。
+     *
+     * @param orderNo 订单编号
+     * @param req     取消原因
+     * @param adminId 当前运营账号 ID
+     * @return 退款金额（分，String 出参，10 §1）
+     * @throws com.xinfei.xfdj.modules.order.error.OrderErrorCode#ORDER_NOT_FOUND    订单不存在
+     * @throws com.xinfei.xfdj.modules.order.error.OrderErrorCode#ORDER_STATUS_INVALID 非法状态转换（20007）
+     */
+    String forceCancel(String orderNo, com.xinfei.xfdj.modules.order.dto.AdminOrderCancelReq req, long adminId);
+
+    /**
+     * 派单效率统计（08 §5.5）。
+     *
+     * @return 待派单数 / 今日新增 / 今日已派单 / 待派单平均等待时长（分钟）
+     */
+    com.xinfei.xfdj.modules.order.dto.AdminDispatchStatsResp dispatchStats();
 }

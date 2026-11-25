@@ -23,6 +23,7 @@
         <module>xfdj-catalog</module>
         <module>xfdj-order</module>
         <module>xfdj-ticket</module>
+        <module>xfdj-safety</module>
         <module>xfdj-admin</module>
     </modules>
 

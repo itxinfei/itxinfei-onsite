@@ -42,14 +42,14 @@ public class MerchantStaffController {
 
     private final MerchantStaffService staffService;
 
-    /** 子账号列表。 */
-    @GetMapping
+    /** 子账号列表（08 §4.7：/staff/list，O-79 类路径对齐）。 */
+    @GetMapping("/list")
     public R<List<StaffResp>> list() {
         return R.ok(staffService.list(StpMerchantUtil.getMerchantId()));
     }
 
-    /** 新增子账号。 */
-    @PostMapping
+    /** 新增子账号（08 §4.7：/staff/create，O-79 类路径对齐）。 */
+    @PostMapping("/create")
     public R<StaffResp> create(@Valid @RequestBody StaffSaveReq req) {
         return R.ok(staffService.create(StpMerchantUtil.getMerchantId(), req));
     }

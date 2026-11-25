@@ -20,7 +20,7 @@ export default defineConfig({
     // 可用 VITE_API_PROXY_TARGET 覆盖（默认开发 VM）
     proxy: {
       '/api': {
-        target: process.env.VITE_API_PROXY_TARGET || 'http://192.168.20.131:8080',
+        target: process.env.VITE_API_PROXY_TARGET || 'http://192.168.20.88:8080',
         changeOrigin: true,
       },
     },

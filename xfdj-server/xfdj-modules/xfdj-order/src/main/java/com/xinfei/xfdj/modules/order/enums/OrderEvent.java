@@ -94,7 +94,7 @@ public enum OrderEvent {
     /** 用户完成验收确认（6→7，confirm_status 1→2）。 */
     CONFIRM_END("confirm_end"),
 
-    /** 验收超时 24h 默认通过（6→7，confirm_status→3）。 */
+    /** 验收配置超时默认通过（6→7，confirm_status 0/1→3；25 §2.1）。 */
     CONFIRM_TIMEOUT("confirm_timeout"),
 
     /** 用户确认服务完成自环（6→6，不迁移状态，25 §2.1 行 126）。 */

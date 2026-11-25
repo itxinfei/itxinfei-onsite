@@ -59,6 +59,18 @@ public class OrderRefund {
     /** 审核人（运营账号）。 */
     private String auditUser;
 
+    /** 申请时适用的时间退款规则 ID；售后全退等不适用时间规则时为 NULL。 */
+    private Long refundRuleId;
+
+    /** 申请时适用的金额审批规则 ID。 */
+    private Long auditRuleId;
+
+    /** 申请时审批等级快照：0 自动 / 1 L1 / 2 L2 / 3 运营主管。 */
+    private Integer auditLevel;
+
+    /** 申请时规则快照 JSON；规则热更新不影响存量退款单。 */
+    private String ruleSnapshot;
+
     /** 第三方退款流水号。 */
     private String thirdRefundNo;
 

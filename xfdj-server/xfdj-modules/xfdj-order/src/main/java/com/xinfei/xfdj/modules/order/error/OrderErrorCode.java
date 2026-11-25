@@ -55,7 +55,16 @@ public enum OrderErrorCode implements ErrorCode {
     REVIEW_DUPLICATE(20020, "已经评价过该订单", HttpStatus.BAD_REQUEST),
 
     /** 订单不存在（20033，24）。 */
-    ORDER_NOT_FOUND(20033, "订单不存在", HttpStatus.NOT_FOUND);
+    ORDER_NOT_FOUND(20033, "订单不存在", HttpStatus.NOT_FOUND),
+
+    /** 虚拟号绑定异常（24 90013，500，AXB 模式降级；privacy-call 专用）。 */
+    PRIVACY_BIND_FAILED(90013, "虚拟号绑定异常", HttpStatus.INTERNAL_SERVER_ERROR),
+
+    /** 分账通道调用失败（可重试）（24 90019，502；M1 Mock 通道不触发，M2 通道指数退避 ≤3 次，29 §5）。 */
+    SPLIT_CHANNEL_FAILED(90019, "分账通道调用失败（可重试）：{channel_error}", HttpStatus.BAD_GATEWAY),
+
+    /** 分账转入人工处理（24 90020，500；is_split_done=4 MANUAL，禁止自动重试与自动降级，29 §4.3）。 */
+    SPLIT_MANUAL_QUEUE(90020, "分账转入人工处理（MANUAL）", HttpStatus.INTERNAL_SERVER_ERROR);
 
     private final int code;
     private final String message;

@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>两段巡检：
  * <ul>
- *   <li>验收超时：status=6 且服务结束超 24h → fire CONFIRM_TIMEOUT 6→7 默认通过</li>
+ *   <li>验收超时：status=6 且 fulfill_time 超过 order.seconds_to_auto_complete 配置窗口 → fire CONFIRM_TIMEOUT 6→7 默认通过</li>
  *   <li>评价超时：status=7 且完成超 48h 且无评价 → fire AUTO_REVIEW_TIMEOUT 7→7 + 默认五星好评</li>
  * </ul>
  *

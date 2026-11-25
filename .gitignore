@@ -124,3 +124,8 @@ scripts/.review-stats.sh
 # 本地 dev server 日志（各端调试通道产物，不入库）
 .devlog.txt
 .devlog.err.txt
+
+# --- 本地临时产物（巡检截图 / 页面走查脚本 / 中间 JSON，只在本机用）---
+.tmp-*
+.tmp*/
+*.tmp
