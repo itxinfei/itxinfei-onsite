@@ -10,8 +10,11 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import org.redisson.api.RAtomicLong;
 import org.redisson.api.RBucket;
@@ -41,6 +44,7 @@ import com.xinfei.xfdj.modules.order.dto.UrgeResp;
 import com.xinfei.xfdj.modules.order.entity.Order;
 import com.xinfei.xfdj.modules.order.entity.OrderItem;
 import com.xinfei.xfdj.modules.order.entity.OrderRefund;
+import com.xinfei.xfdj.modules.order.entity.Review;
 import com.xinfei.xfdj.modules.order.enums.OrderEvent;
 import com.xinfei.xfdj.modules.order.enums.OrderStatus;
 import com.xinfei.xfdj.modules.order.enums.OperatorType;
@@ -48,6 +52,7 @@ import com.xinfei.xfdj.modules.order.error.OrderErrorCode;
 import com.xinfei.xfdj.modules.order.mapper.OrderItemMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderRefundMapper;
+import com.xinfei.xfdj.modules.order.mapper.ReviewMapper;
 import com.xinfei.xfdj.modules.order.service.OrderService;
 import com.xinfei.xfdj.modules.order.service.RefundRuleService;
 import com.xinfei.xfdj.modules.order.service.RefundRuleService.RefundQuote;
@@ -93,6 +98,7 @@ public class OrderServiceImpl implements OrderService {
     private final RedissonClient redissonClient;
     private final ObjectMapper objectMapper;
     private final RefundRuleService refundRuleService;
+    private final ReviewMapper reviewMapper;
 
     public OrderServiceImpl(OrderMapper orderMapper,
                             OrderItemMapper orderItemMapper,
@@ -102,7 +108,8 @@ public class OrderServiceImpl implements OrderService {
                             UserApi userApi,
                             RedissonClient redissonClient,
                             ObjectMapper objectMapper,
-                            RefundRuleService refundRuleService) {
+                            RefundRuleService refundRuleService,
+                            ReviewMapper reviewMapper) {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.orderRefundMapper = orderRefundMapper;
@@ -112,6 +119,7 @@ public class OrderServiceImpl implements OrderService {
         this.redissonClient = redissonClient;
         this.objectMapper = objectMapper;
         this.refundRuleService = refundRuleService;
+        this.reviewMapper = reviewMapper;
     }
 
     @Override
@@ -247,6 +255,15 @@ public class OrderServiceImpl implements OrderService {
             wrapper.eq(Order::getStatus, status);
         }
         List<Order> orders = orderMapper.selectList(wrapper);
+        // O-114（08 v1.30）：批量判定已评价订单，避免逐单查询（无 N+1）
+        Set<Long> reviewedOrderIds = Collections.emptySet();
+        if (!orders.isEmpty()) {
+            List<Long> orderIds = orders.stream().map(Order::getId).toList();
+            reviewedOrderIds = reviewMapper.selectList(
+                            new LambdaQueryWrapper<Review>().in(Review::getOrderId, orderIds))
+                    .stream().map(Review::getOrderId).collect(Collectors.toSet());
+        }
+        final Set<Long> reviewedIds = reviewedOrderIds;
         return orders.stream().map(o -> {
             OrderItem item = orderItemMapper.selectOne(
                     new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderId, o.getId()).last("LIMIT 1"));
@@ -257,7 +274,8 @@ public class OrderServiceImpl implements OrderService {
                     item != null ? item.getServiceName() : null,
                     String.valueOf(o.getPayAmount()),
                     o.getAppointTime(),
-                    o.getCreatedAt());
+                    o.getCreatedAt(),
+                    reviewedIds.contains(o.getId()));
         }).toList();
     }
 

@@ -16,6 +16,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Duration;
@@ -35,10 +36,12 @@ import com.xinfei.xfdj.modules.order.dto.OrderCalcResp;
 import com.xinfei.xfdj.modules.order.dto.OrderCreateReq;
 import com.xinfei.xfdj.modules.order.dto.OrderCreateResp;
 import com.xinfei.xfdj.modules.order.dto.OrderDetailResp;
+import com.xinfei.xfdj.modules.order.dto.OrderListResp;
 import com.xinfei.xfdj.modules.order.dto.UrgeResp;
 import com.xinfei.xfdj.modules.order.entity.Order;
 import com.xinfei.xfdj.modules.order.entity.OrderItem;
 import com.xinfei.xfdj.modules.order.entity.OrderRefund;
+import com.xinfei.xfdj.modules.order.entity.Review;
 import com.xinfei.xfdj.modules.order.enums.OrderEvent;
 import com.xinfei.xfdj.modules.order.enums.OperatorType;
 import com.xinfei.xfdj.modules.order.enums.OrderStatus;
@@ -46,6 +49,7 @@ import com.xinfei.xfdj.modules.order.error.OrderErrorCode;
 import com.xinfei.xfdj.modules.order.mapper.OrderItemMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderRefundMapper;
+import com.xinfei.xfdj.modules.order.mapper.ReviewMapper;
 import com.xinfei.xfdj.modules.order.service.RefundRuleService;
 import com.xinfei.xfdj.modules.order.service.RefundRuleService.RefundQuote;
 import com.xinfei.xfdj.modules.order.statemachine.OrderStateMachine;
@@ -82,6 +86,7 @@ class OrderServiceImplTest {
     private OrderRefundMapper orderRefundMapper;
     private OrderStateMachine stateMachine;
     private RefundRuleService refundRuleService;
+    private ReviewMapper reviewMapper;
     private RedissonClient redissonClient;
     private CatalogApi catalogApi;
     private UserApi userApi;
@@ -94,6 +99,7 @@ class OrderServiceImplTest {
         orderRefundMapper = mock(OrderRefundMapper.class);
         stateMachine = mock(OrderStateMachine.class);
         refundRuleService = mock(RefundRuleService.class);
+        reviewMapper = mock(ReviewMapper.class);
         redissonClient = mock(RedissonClient.class);
         catalogApi = mock(CatalogApi.class);
         userApi = mock(UserApi.class);
@@ -109,7 +115,8 @@ class OrderServiceImplTest {
                 userApi,
                 redissonClient,
                 new ObjectMapper(),
-                refundRuleService);
+                refundRuleService,
+                reviewMapper);
     }
 
     /** MP Lambda 缓存初始化：纯单测不启动 Spring，LambdaWrapper 取列名需实体 TableInfo。 */
@@ -118,6 +125,7 @@ class OrderServiceImplTest {
         MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
         TableInfoHelper.initTableInfo(assistant, Order.class);
         TableInfoHelper.initTableInfo(assistant, OrderItem.class);
+        TableInfoHelper.initTableInfo(assistant, Review.class);
     }
 
     private Order ownedBy(Long userId) {
@@ -331,6 +339,41 @@ class OrderServiceImplTest {
 
         assertThat(service.calc(USER_A, new OrderCalcReq(50L, null, null, 1L, null, null, null))
                 .travelFee()).isEqualTo("0");
+    }
+
+    // ==================== list 我的订单（O-114 reviewed） ====================
+
+    @Test
+    void listMarksReviewedFromReviewRows() {
+        Order o1 = ownedBy(USER_A);
+        o1.setId(1L);
+        Order o2 = ownedBy(USER_A);
+        o2.setId(2L);
+        when(orderMapper.selectList(any())).thenReturn(List.of(o1, o2));
+        when(orderItemMapper.selectOne(any()))
+                .thenAnswer(inv -> {
+                    OrderItem item = new OrderItem();
+                    item.setServiceName("泰式SPA套餐001");
+                    return item;
+                });
+        Review review = new Review();
+        review.setOrderId(1L);
+        when(reviewMapper.selectList(any())).thenReturn(List.of(review));
+
+        List<OrderListResp> rows = service.list(USER_A, null);
+
+        assertThat(rows).hasSize(2);
+        assertThat(rows.get(0).reviewed()).isTrue();
+        assertThat(rows.get(1).reviewed()).isFalse();
+    }
+
+    @Test
+    void listSkipsReviewQueryWhenNoOrders() {
+        when(orderMapper.selectList(any())).thenReturn(List.of());
+
+        assertThat(service.list(USER_A, null)).isEmpty();
+
+        verifyNoInteractions(reviewMapper);
     }
 
     // ==================== create 下单 ====================

@@ -71,9 +71,12 @@ export interface IOrderListItem {
   status: number
   statusLabel: string
   serviceName: string
+  /** 实付金额（分，String） */
   payAmount: string
   appointTime: string
   createdAt: string
+  /** 是否已提交评价（08 v1.30 / O-114）：已完成单据此渲染「已评价/去评价」 */
+  reviewed?: boolean
 }
 
 /** Mock 支付响应（MockPayResp） */

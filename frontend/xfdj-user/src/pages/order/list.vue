@@ -37,6 +37,8 @@ interface IDemoOrder {
   technicianName: string
   duration: number
   cover: string
+  /** O-114：是否已评价（真实接口 08 v1.30 返回；演示数据缺省即未评价） */
+  reviewed?: boolean
 }
 
 const DEMO_ORDERS: IDemoOrder[] = [
@@ -209,6 +211,8 @@ function footActions(o: OrderItem): FootAction[] {
   const refund: FootAction = { text: '申请退款', variant: 'quiet', run: () => goDetail(o.orderNo) }
   const confirm: FootAction = { text: '确认验收', variant: 'primary', run: () => handleConfirm(o) }
   const review: FootAction = { text: '去评价', variant: 'primary', run: () => goReview(o.orderNo) }
+  // O-114：已评价订单不再引导重复提交（原口径对已完成单一律显示「去评价」，点击后提交被后端拒）
+  const reviewed: FootAction = { text: '已评价', variant: 'quiet', run: () => say('该订单已完成评价') }
   const service: FootAction = { text: '联系客服', variant: 'primary', run: () => say('在线客服暂未开放，后续版本接入') }
   const extend: FootAction = { text: '加钟', variant: 'quiet', run: () => say('加钟由技师发起，请在订单详情等待技师发起后确认') }
   const cancel: FootAction = { text: '取消', variant: 'quiet', run: () => handleCancel(o) }
@@ -222,7 +226,7 @@ function footActions(o: OrderItem): FootAction[] {
   if (s === ORDER_STATUS.PENDING_CONFIRM)
     return [confirm, refund]
   if (s === ORDER_STATUS.COMPLETED)
-    return [review, refund]
+    return [o.reviewed ? reviewed : review, refund]
   if (s >= ORDER_STATUS.AFTER_SALE && s <= ORDER_STATUS.REFUNDED)
     return [detail, service]
   return []
