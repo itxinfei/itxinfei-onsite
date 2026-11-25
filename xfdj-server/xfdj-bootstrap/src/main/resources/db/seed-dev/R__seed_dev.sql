@@ -117,7 +117,7 @@ FROM seq;
 
 -- ── 6. service ×100（类目轮换 V1_1 category 1-5；平台发布 merchant_id=NULL）──
 INSERT INTO `service`
-    (`id`, `category_id`, `city_id`, `merchant_id`, `name`, `duration_min`,
+    (`id`, `category_id`, `city_id`, `merchant_id`, `merchant_mode`, `name`, `duration_min`,
      `price`, `original_price`, `travel_fee_type`, `tags`, `status`)
 WITH RECURSIVE seq(n) AS (
     SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 100
@@ -127,6 +127,7 @@ SELECT
     (n MOD 5) + 1,
     0,
     NULL,
+    1,
     CONCAT(ELT((n MOD 5) + 1, '中式推拿', '泰式SPA', '足疗按摩', '运动康复', '产后调理'),
            '套餐', LPAD(n, 3, '0')),
     ELT((n MOD 4) + 1, 30, 45, 60, 90),

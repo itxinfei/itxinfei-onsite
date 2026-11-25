@@ -467,6 +467,31 @@ class OrderServiceImplTest {
     }
 
     @Test
+    void createPlatformSelfServiceAssignsMerchantZero() {
+        // O-111 乙案：平台自营（merchant_mode=1）订单归属 0，商户端不可见
+        ServiceItemDTO s = service(10_800L, 0, null);
+        s.setMerchantMode(1);
+        stubCreatePrerequisites(s);
+
+        service.create(USER_A, createReq(LocalDateTime.now().plusHours(2)));
+
+        ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
+        verify(orderMapper).insert(orderCaptor.capture());
+        assertThat(orderCaptor.getValue().getMerchantId()).isZero();
+    }
+
+    @Test
+    void createFailsWhenModeSelfButMerchantMissing() {
+        ServiceItemDTO s = service(10_800L, 0, null);
+        s.setMerchantMode(2);
+        s.setMerchantId(null);
+        stubCreatePrerequisites(s);
+
+        assertThatThrownBy(() -> service.create(USER_A, createReq(LocalDateTime.now().plusHours(2))))
+                .isInstanceOf(com.xinfei.xfdj.common.error.ParamException.class);
+    }
+
+    @Test
     void createUsesRequestedDurationMinutes() {
         stubCreatePrerequisites(service(10_800L, 0, null));
         OrderCreateReq req = new OrderCreateReq(50L, null, LocalDateTime.now().plusHours(2),

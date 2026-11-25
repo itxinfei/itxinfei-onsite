@@ -77,6 +77,9 @@ import com.xinfei.xfdj.modules.user.api.dto.UserAddressDTO;
 @Service
 public class OrderServiceImpl implements OrderService {
 
+    /** 服务归属模式（07 service.merchant_mode）：1 平台自营 / 2 商户自营。 */
+    private static final int MERCHANT_MODE_PLATFORM = 1;
+
     /** 出行费 type=1 按距离的 M1 兜底值（分，M2 接腾讯地图后废除）。 */
     private static final long TRAVEL_FEE_FALLBACK = 1500L;
 
@@ -181,7 +184,18 @@ public class OrderServiceImpl implements OrderService {
         order.setAddressId(req.addressId());
         order.setAddressSnapshot(buildAddressSnapshot(address));
         order.setTherapistId(req.therapistId());
-        order.setMerchantId(service.getMerchantId() != null ? service.getMerchantId() : 0L);
+        // O-111 乙案：归属模式显式判定——平台自营(mode=1)归 0（平台运营承接、商户端不可见）；
+        // 商户自营(mode=2)归 merchant_id；mode 缺省按「有 merchant_id 即商户自营」兼容存量数据
+        Integer merchantMode = service.getMerchantMode();
+        if (merchantMode != null && merchantMode == MERCHANT_MODE_PLATFORM) {
+            order.setMerchantId(0L);
+        } else {
+            if (service.getMerchantId() == null) {
+                // 10002 参数错误兜底（同模块既有口径，未自造错误码）
+                throw new ParamException("服务未归属商户，无法确定接单商户: " + service.getId());
+            }
+            order.setMerchantId(service.getMerchantId());
+        }
         order.setServiceId(req.serviceId());
         order.setAppointTime(req.appointTime());
         order.setAmount(amount);

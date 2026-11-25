@@ -31,8 +31,11 @@ public class ServiceItemDTO {
     /** 服务城市（0=全国）。 */
     private Integer cityId;
 
-    /** 发布商户（平台发布为 null）。 */
+    /** 发布商户（平台发布为 null；归属模式见 {@link #merchantMode}）。 */
     private Long merchantId;
+
+    /** 归属模式：1 PLATFORM 平台自营（无归属商户）/ 2 MERCHANT 商户自营。 */
+    private Integer merchantMode;
 
     /** 项目名。 */
     private String name;
