@@ -25,7 +25,8 @@ onUnmounted(() => {
   window.removeEventListener('hashchange', syncRoutePathFromHash)
 })
 
-const isCurrentPageTabbar = computed(() => {
+// 变量名带 H5 后缀：vue-tsc 不做条件编译预处理，与非 H5 分支的 ref 同名会被判重复声明
+const isCurrentPageTabbarH5 = computed(() => {
   const path = h5RoutePath.value
   if (!path || path === '/') {
     return true
@@ -35,7 +36,6 @@ const isCurrentPageTabbar = computed(() => {
 // #endif
 
 // #ifndef H5
-// eslint-disable-next-line ts/no-redeclare -- 与 H5 分支条件编译互斥，仅其一参与编译
 const isCurrentPageTabbar = ref(true)
 onShow(() => {
   const { path } = currRoute()
@@ -71,7 +71,12 @@ defineExpose({
     <!-- H5：uni-page 带 transform，会使内部 position:fixed 相对页面而非视口（滚动时 tabbar 跟走）。
          Teleport 到 body 后 fixed 相对视口，滚动保持固定。 -->
     <Teleport to="body">
+      <!-- #ifdef H5 -->
+      <FgTabbar v-if="isCurrentPageTabbarH5" />
+      <!-- #endif -->
+      <!-- #ifndef H5 -->
       <FgTabbar v-if="isCurrentPageTabbar" />
+      <!-- #endif -->
     </Teleport>
   </view>
 </template>
