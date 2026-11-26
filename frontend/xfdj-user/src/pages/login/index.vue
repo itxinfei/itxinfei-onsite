@@ -1,12 +1,15 @@
 <script lang="ts" setup>
 import { computed, onUnmounted, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import LoginAgreement from './_components/login-agreement.vue'
+import LoginHero from './_components/login-hero.vue'
 import { useTokenStore } from '@/stores/token'
 
 defineOptions({ name: 'Login' })
 
 definePage({
   style: {
+    // 自绘页头（hero），隐藏原生导航栏
     navigationBarTitleText: '登录',
     navigationStyle: 'custom',
   },
@@ -15,7 +18,8 @@ definePage({
 /* ============================================================
  * 心飞到家 · C 端登录
  * 1:1 复刻 docs/prototypes/c-login.html（结构 / 文案 / 素材）
- * 样式来源：docs/prototypes/app.css（.login-* / .agreement / .field__*）
+ * 样式来源：docs/prototypes/app.css（.app--login / .form / .login-field / .login-btn / .field__*）
+ * 拆分：hero 与协议行各自成组件（13 §19.2 页面 ≤400 行）。
  * ============================================================ */
 
 const tokenStore = useTokenStore()
@@ -149,24 +153,10 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
 <template>
   <view class="app app--login">
     <text class="visually-hidden">登录</text>
-    <header class="login-hero">
-      <view class="login-hero__close" aria-label="关闭" @tap="handleClose" hover-class="press-hover" :hover-stay-time="80">
-        <image class="icon" src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" />
-      </view>
-      <view class="login-hero__wrap">
-        <view class="login-hero__text">
-          <view class="login-hero__hello">
-            Hello!
-          </view>
-          <view class="login-hero__sub">
-            欢迎来到心飞到家
-          </view>
-        </view>
-        <image class="login-hero__art" src="/static/proto/icons/i-50.svg" mode="aspectFit" />
-      </view>
-    </header>
 
-    <view class="form">
+    <LoginHero class="rise" @close="handleClose" />
+
+    <view class="form rise rise--d1">
       <view class="login-field">
         <input
           v-model="mobile"
@@ -177,7 +167,14 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
           placeholder="请输入手机号"
           aria-label="手机号"
         >
-        <view v-if="mobile" class="field__clear" aria-label="清空" @tap="handleClearMobile" hover-class="press-hover" :hover-stay-time="80">
+        <view
+          v-if="mobile"
+          class="field__clear"
+          aria-label="清空"
+          hover-class="press-hover"
+          :hover-stay-time="80"
+          @tap="handleClearMobile"
+        >
           <image class="icon" src="/static/proto/icons/i-close-w.svg" mode="aspectFit" />
         </view>
       </view>
@@ -192,7 +189,7 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
           placeholder="请输入验证码"
           aria-label="验证码"
         >
-        <view class="field__resend" @tap="handleResend" hover-class="press-hover" :hover-stay-time="80">
+        <view class="field__resend" hover-class="press-hover" :hover-stay-time="80" @tap="handleResend">
           {{ countdown > 0 ? `重新发送(${countdown}s)` : sending ? '发送中...' : '重新发送' }}
         </view>
       </view>
@@ -200,32 +197,21 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
       <view
         class="login-btn"
         :class="{ 'login-btn--disabled': !canLogin }"
-        @tap="handleLogin"
         hover-class="press-hover"
         :hover-stay-time="80"
+        @tap="handleLogin"
       >
         {{ logging ? '登录中...' : '登录' }}
       </view>
 
-      <view class="agreement">
-        <view class="agreement__check" :class="{ 'is-on': agreed }" @tap="agreed = !agreed" hover-class="press-hover" :hover-stay-time="80">
-          <image class="icon" src="/static/proto/icons/i-60-w.svg" mode="aspectFit" />
-        </view>
-        <text class="agreement__text">
-          我已阅读并同意
-          <text class="link" @tap.stop="handleAgreement('user')">《用户协议》</text>
-          <text class="link" @tap.stop="handleAgreement('privacy')">《隐私政策》</text>
-          <text class="link" @tap.stop="handleAgreement('convention')">《上门按摩服务行业平台公约》</text>
-          ，未注册的手机号将自动创建心飞到家账号
-        </text>
-      </view>
+      <LoginAgreement v-model="agreed" @link="handleAgreement" />
     </view>
   </view>
 </template>
 
 <style lang="scss" scoped>
-/* 口径：docs/prototypes/app.css（.app--login / .login-hero* / .form / .login-field / .login-btn / .agreement / .field__*） */
-/* 移动壳 .app 已收敛到全局 style/app-shell.scss */
+/* 口径：docs/prototypes/app.css（.app--login / .form / .login-field / .login-btn / .field__*）
+ * 移动壳 .app 已收敛到全局 style/app-shell.scss */
 
 .app--login {
   background: var(--color-login-bg);
@@ -235,70 +221,6 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
  * 宽屏下 .app 只有 390 宽，左右露出的 body 底色需与原型一致 */
 :global(body) {
   background: var(--color-login-bg);
-}
-
-.login-hero {
-  position: relative;
-  /* 状态栏避让：登录页 custom 导航，hero 从屏幕顶开始 */
-  padding: calc(env(safe-area-inset-top) + var(--space-xl)) var(--space-md) var(--space-2xl);
-  background: var(--color-login-grad);
-
-  .login-hero__close {
-    position: absolute;
-    top: calc(env(safe-area-inset-top) + var(--space-lg));
-    right: var(--space-md);
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    color: var(--color-ink);
-
-    .icon {
-      width: var(--icon-md);
-      height: var(--icon-md);
-    }
-
-    /* 热区：36×36 → 44×44（口径同原型 app.css `.hero__close::after` inset -4px；
-     * 本元素为 absolute，伪元素锚定自身，视觉零变化） */
-    &::after {
-      content: '';
-      position: absolute;
-      inset: -4px;
-      border-radius: inherit;
-    }
-  }
-
-  .login-hero__wrap {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-  }
-
-  .login-hero__text {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .login-hero__hello {
-    font-size: var(--text-display-xl);
-    font-weight: 900;
-    letter-spacing: -0.02em;
-    color: var(--color-ink);
-  }
-
-  .login-hero__sub {
-    margin-top: var(--space-sm);
-    font-size: var(--text-lg);
-    font-weight: 700;
-    color: var(--color-accent-ink);
-  }
-
-  .login-hero__art {
-    flex: none;
-    width: 150px;
-    height: 150px;
-  }
 }
 
 .form {
@@ -313,43 +235,43 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
 
 .login-field {
   display: flex;
-  align-items: center;
   gap: var(--space-sm);
+  align-items: center;
   min-height: 58px;
   padding: 0 var(--space-md);
   background: var(--color-page-bg);
   border-radius: var(--radius-pill);
 
-  & + .login-field {
+  & + & {
     margin-top: var(--space-md);
   }
+}
 
-  .login-field__input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    font-size: var(--text-lg);
-    font-weight: 600;
-    color: var(--color-ink);
-  }
+.login-field__input {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
 
-  .login-field__input::placeholder {
-    color: var(--color-muted);
+  &::placeholder {
     font-weight: 400;
+    color: var(--color-muted);
   }
 }
 
 .field__clear {
-  flex: none;
   display: grid;
+  flex: none;
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 50%;
-  background: var(--color-control-bg);
   color: var(--color-ink-inverse);
+  background: var(--color-control-bg);
+  border-radius: 50%;
 
   .icon {
     width: 14px;
@@ -359,12 +281,12 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
 
 .field__resend {
   flex: none;
-  border: 0;
-  background: transparent;
-  font: inherit;
+  font-family: inherit;
   font-size: var(--text-sm);
   color: var(--color-muted);
   white-space: nowrap;
+  background: transparent;
+  border: 0;
 }
 
 .login-btn {
@@ -374,100 +296,21 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
   width: 100%;
   min-height: 52px;
   margin-top: var(--space-xl);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  font: inherit;
+  font-family: inherit;
   font-size: var(--text-lg);
   font-weight: 700;
   text-align: center;
-  box-shadow: var(--shadow-btn);
   /* 绿底文字用深墨字（对比度 7.64），白字压翠绿仅 2.21 不达标，口径同 .btn--primary */
   color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-btn);
 
   &--disabled {
-    background: var(--color-login-btn);
     color: var(--color-muted);
+    background: var(--color-login-btn);
     box-shadow: none;
   }
 }
-
-.agreement {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  margin-top: var(--space-md);
-  font-size: var(--text-sm);
-  line-height: var(--leading-body);
-  color: var(--color-muted);
-
-  .agreement__check {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 18px;
-    height: 18px;
-    margin-top: 3px;
-    border-radius: 50%;
-    background: var(--color-kk-top);
-    color: var(--color-ink-inverse);
-
-    .icon {
-      width: 12px;
-      height: 12px;
-    }
-
-    &.is-on {
-      background: var(--color-accent);
-    }
-  }
-
-  .agreement__text {
-    flex: 1;
-  }
-
-  .link {
-    color: var(--color-accent-deep);
-    text-decoration: none;
-  }
-}
-
-/* ── 动效层（design-taste-frontend 微交互口径）──
- * 入场：登录主体加载即一次轻升（仅一次，登录页 hero 入场）。
- * 点按反馈：协议勾选、链接、登录按钮按下微缩，过渡走令牌。 */
-@keyframes lg-rise {
-  from {
-    opacity: 0;
-    transform: translateY(var(--space-md));
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.app--login > .login-hero,
-.app--login > .login-field,
-.app--login > .login-btn,
-.app--login > .agreement {
-  animation: lg-rise var(--dur-long) var(--ease-out) both;
-}
-
-.app--login > .login-hero {
-  animation-delay: 0ms;
-}
-.app--login > .login-field:nth-of-type(1) {
-  animation-delay: 60ms;
-}
-.app--login > .login-field:nth-of-type(2) {
-  animation-delay: 120ms;
-}
-.app--login > .login-btn {
-  animation-delay: 180ms;
-}
-.app--login > .agreement {
-  animation-delay: 240ms;
-}
-
 </style>
