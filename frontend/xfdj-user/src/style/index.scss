@@ -89,8 +89,11 @@ body {
  *   2. white-space: pre-line（@dcloudio/uni-components/style/text.css）→ 父级的
  *      nowrap / 省略号全部失效，背书胶囊等单行文案被折行。
  * 统一改为继承：字号与空白策略一律由容器（令牌 / 页面样式）决定，与静态原型口径一致。
+ * 两条选择器都要写：运行时给 <text> 加的是组件内部 class（并非 `.uni-text`），
+ * 而 pre-line 来自元素选择器 `uni-text { white-space: pre-line }`，只压类名压不住。
  * 影响面：全站 text 不再保留 \n 换行（原型页面均用 flex 布局，无此需求）。 */
-.uni-text {
+.uni-text,
+uni-text {
   font-size: inherit;
   line-height: inherit;
   white-space: inherit;
