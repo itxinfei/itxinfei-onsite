@@ -231,18 +231,6 @@
   gap: var(--space-2xs);
 }
 
-/* ── 区块卡片（原型 app.css .section--panel / .section__title） ──
- * 口径唯一来源 docs/prototypes/app.css:380、442-443。
- * 注：原型模板常写 `class="section section--panel"`，但 .section 的 margin/padding
- * 被本类的简写完全覆盖，故只需 .section--panel。 */
-.section--panel {
-  margin: var(--space-sm) var(--page-gutter) 0;
-  padding: var(--space-md);
-  background: var(--color-paper);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
 
 .section__title {
   display: flex;
@@ -1215,6 +1203,21 @@ textarea.input {
 .section {
   margin-top: var(--geo-section-gap);
   padding-inline: var(--page-gutter);
+}
+
+/* ── 区块卡片（原型 app.css .section--panel / .section__title） ──
+ * 口径唯一来源 docs/prototypes/app.css:379-380、442-443。
+ * ⚠️ 顺序硬约束：必须定义在 .section 之后。两者同为 0-1-0 优先级，而原型模板普遍写
+ * `class="section section--panel"`，若本类在前，.section 的 padding-inline(12) 会覆盖
+ * 本类 padding 简写里的 16，卡片左右内边距变成 12（refund / scene / order 的 15 处都中招）。
+ * 原型 app.css 是 379 在前、380 在后，这里必须保持同样次序。 */
+.section--panel {
+  margin: var(--space-sm) var(--page-gutter) 0;
+  padding: var(--space-md);
+  background: var(--color-paper);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 /* ---- 协议 / 文档页 ---- */
