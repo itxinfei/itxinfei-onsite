@@ -1,6 +1,9 @@
 // 设计令牌（移植自 docs/prototypes/tokens.css，四端唯一来源；09 §1.4 权威）
 @import './tokens.scss';
 
+// 共享组件层：卡片 / 按钮 / 空态 / 页头骨架（页面不再各写一遍）
+@import './app-shell.scss';
+
 // 测试用的 iconfont，可生效
 // @import './iconfont.css';
 

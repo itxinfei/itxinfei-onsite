@@ -249,5 +249,6 @@ page {
   --control-h-lg: 46px; /* 主操作高度（submit-bar / action-bar） */
   --icon-sm: 16px; /* 正文内嵌图标 */
   --icon-md: 20px; /* 次级图标（列表项、输入框前） */
-  --icon-lg: 24px; /* 主导图标（TabBar、空态） */
+  --icon-lg: 24px; /* 主导图标（TabBar） */
+  --icon-empty: 48px; /* 空态主图（对齐用户端 empty-state compact 口径） */
 }

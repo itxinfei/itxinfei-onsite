@@ -158,15 +158,13 @@ onReachBottom(() => {
 </script>
 
 <template>
-  <view class="page">
-    <!-- ① 顶栏（自绘：标题 + 筛选入口；口径 = 原型 t-earnings.html:180 .tt-header） -->
-    <view class="tt-header">
-      <text class="tt-header__title">收入明细</text>
-      <view class="spacer" />
+  <view class="page page--inset">
+    <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-earnings.html:180 .tt-header：标题 + 筛选） -->
+    <TechPageHead title="收入明细" bleed>
       <view class="tt-header__filter" :class="{ 'is-on': appliedRange !== '全部' }" @click="openFilter">
         <text>筛选</text>
       </view>
-    </view>
+    </TechPageHead>
 
     <!-- ② 收入概览卡 -->
     <view class="card summary-card">
@@ -230,11 +228,13 @@ onReachBottom(() => {
       <text class="filter-applied__clear" @click="appliedRange = '全部'">清除</text>
     </view>
 
-    <view v-if="!grouped.length && !loading" class="empty">
-      <view class="empty-icon i-carbon-wallet" />
-      <text class="empty-text">暂无收入流水</text>
-      <text class="empty-sub">完成订单后自动入账</text>
-    </view>
+    <TechEmpty
+      v-if="!grouped.length && !loading"
+      icon="i-carbon-wallet"
+      text="暂无收入流水"
+      sub="完成订单后自动入账"
+      tight
+    />
 
     <view v-if="loading" class="load-tip">
       加载中…
@@ -301,38 +301,9 @@ onReachBottom(() => {
 </template>
 
 <style lang="scss" scoped>
-.page {
-  min-height: 100vh;
-  background: var(--color-page-bg);
-  /* 自绘顶栏：留出状态栏高度 */
-  padding: calc(var(--status-bar-height, 0px) + var(--space-sm)) var(--page-gutter)
-    calc(var(--tabbar-h) + var(--space-3xl));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
+/* 页面骨架 .page--inset 由 app-shell 提供 */
 
-/* ① 顶栏（口径 = app.css .tt-header：accent 渐变 + 反白；原型 t-earnings.html:180） */
-.tt-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  /* 通栏：抵消 .page 的顶部（状态栏高度 + sm）与左右 gutter，渐变背景铺到屏幕边缘 */
-  margin: calc(-1 * (var(--status-bar-height, 0px) + var(--space-sm))) calc(-1 * var(--page-gutter)) 0;
-  padding: calc(var(--status-bar-height, 0px) + var(--space-md)) var(--page-gutter) var(--space-md);
-  background: var(--color-accent-gradient);
-  color: var(--color-ink-inverse);
-}
-.tt-header__title {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: inherit;
-}
-.spacer {
-  flex: 1;
-  min-width: 0;
-}
+/* 页头 .tt-header* / 卡片 .card / 空态 .empty* 由 app-shell 提供 */
 /* 原型 button.tt-header__filter.tt-action：反白 15% 半透明底（同 .tt-back 口径） */
 .tt-header__filter {
   display: inline-flex;
@@ -495,15 +466,7 @@ onReachBottom(() => {
   background: var(--color-accent);
 }
 
-.card {
-  background: var(--color-paper);
-  border: var(--rule-hair) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: var(--space-sm);
-}
-
-/* ① 概览 */
+/* .card 外观由 app-shell 提供；概览卡只覆盖背景与排列（本页特有） */
 .summary-card {
   display: flex;
   align-items: center;
@@ -649,25 +612,7 @@ onReachBottom(() => {
 }
 
 /* 空态 / 加载 */
-.empty {
-  padding: var(--space-2xl) 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xs);
-}
-.empty-icon {
-  font-size: 40px;
-  color: var(--color-rule-strong);
-}
-.empty-text {
-  font-size: var(--text-sm);
-  color: var(--color-ink-2);
-}
-.empty-sub {
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-}
+/* .empty / .empty-icon / .empty-text / .empty-sub 由 app-shell 提供 */
 .load-tip {
   padding: var(--space-sm) 0;
   text-align: center;

@@ -1,3 +1,9 @@
+<!--
+  已知问题（2026-11-26 探查）：`src/pages.json` 由 @uni-helper/vite-plugin-uni-pages 生成，手改 style
+  （如 navigationStyle: custom）与 route 块都会被构建覆盖回默认，导致本页 H5 顶部多出一条「排班」原生
+  标题栏，而首页/订单/收入/我的 是通过 `#ifdef H5` 条件块保住 custom 的。修法需先定 pages.json 生成源
+  归属（route 块未生效），属独立工单，不在共享层收敛批次内。
+-->
 <script lang="ts" setup>
 /**
  * 排班日历 —— 38 §4（周日历网格 + 4 时段块 + 底统计）
@@ -205,11 +211,9 @@ function clearWeek() {
 </script>
 
 <template>
-  <view class="page">
-    <!-- ① 顶栏（口径 = 原型 t-schedule.html:180 .tt-header：标题） -->
-    <view class="tt-header">
-      <text class="tt-header__title">排班日历</text>
-    </view>
+  <view class="page page--inset">
+    <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-schedule.html:180 .tt-header） -->
+    <TechPageHead title="排班日历" bleed />
 
     <!-- 周切换 -->
     <view class="week-bar">
@@ -290,10 +294,10 @@ function clearWeek() {
 
     <!-- 操作栏 -->
     <view class="action-bar">
-      <view class="btn btn--ghost" @click="clearWeek">
+      <view class="btn btn--ghost btn--lg btn--auto" @click="clearWeek">
         清空本周
       </view>
-      <view class="btn btn--primary" :class="{ 'btn--disabled': saving }" @click="save">
+      <view class="btn btn--primary btn--lg" :class="{ 'btn--disabled': saving }" @click="save">
         {{ saving ? '保存中…' : '保存排班' }}
       </view>
     </view>
@@ -301,34 +305,7 @@ function clearWeek() {
 </template>
 
 <style lang="scss" scoped>
-.page {
-  min-height: 100vh;
-  background: var(--color-page-bg);
-  /* 自绘顶栏：留出状态栏高度 */
-  padding: calc(var(--status-bar-height, 0px) + var(--space-sm)) var(--page-gutter)
-    calc(var(--tabbar-h) + var(--space-3xl));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-/* ① 顶栏（口径 = app.css .tt-header：accent 渐变 + 反白；原型 t-schedule.html:180） */
-.tt-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  /* 通栏：抵消 .page 的顶部（状态栏高度 + sm）与左右 gutter，渐变背景铺到屏幕边缘 */
-  margin: calc(-1 * (var(--status-bar-height, 0px) + var(--space-sm))) calc(-1 * var(--page-gutter)) 0;
-  padding: calc(var(--status-bar-height, 0px) + var(--space-md)) var(--page-gutter) var(--space-md);
-  background: var(--color-accent-gradient);
-  color: var(--color-ink-inverse);
-}
-.tt-header__title {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: inherit;
-}
+/* 页面骨架 .page--inset / 页头 .tt-header* / 卡片 .card / 按钮 .btn* 均由 style/app-shell.scss 提供（AGENTS §9.1） */
 
 /* 周切换 */
 .week-bar {
@@ -358,13 +335,7 @@ function clearWeek() {
 }
 
 /* 通用卡 */
-.card {
-  background: var(--color-paper);
-  border: var(--rule-hair) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: var(--space-sm);
-}
+/* .card 外观由 app-shell 提供 */
 
 /* 日历 */
 .cal-row {
@@ -497,27 +468,6 @@ function clearWeek() {
   border-top: var(--rule-hair) solid var(--color-rule);
   z-index: var(--z-sticky);
 }
-.btn {
-  flex: 1;
-  height: var(--control-h-lg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-control);
-  font-weight: 600;
-}
-.btn--ghost {
-  flex: none;
-  padding: 0 var(--space-lg);
-  border: var(--rule-hair) solid var(--color-rule-strong);
-  color: var(--color-ink-2);
-}
-.btn--primary {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-.btn--disabled {
-  opacity: 0.6;
-}
+/* .btn / .btn--ghost / .btn--primary / .btn--disabled 外观由 app-shell 提供；
+   本页差异只用修饰类表达：底部操作栏用 btn--lg，次要按钮用 btn--auto（不争宽） */
 </style>

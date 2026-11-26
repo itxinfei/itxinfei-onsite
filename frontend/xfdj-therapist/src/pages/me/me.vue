@@ -203,15 +203,13 @@ function logout() {
 </script>
 
 <template>
-  <view class="page">
-    <!-- ① 顶栏（口径 = 原型 t-mine.html:162 .tt-header：标题 + 评级） -->
-    <view class="tt-header">
-      <text class="tt-header__title">我的</text>
-      <view class="spacer" />
+  <view class="page page--inset">
+    <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-mine.html:162 .tt-header：标题 + 评级） -->
+    <TechPageHead title="我的" bleed>
       <view class="tt-header__rate">
         <wd-icon name="star-fill" size="14" /><text>{{ ratingText }}</text>
       </view>
-    </view>
+    </TechPageHead>
 
     <!-- ① 资料卡 -->
     <view class="profile-card">
@@ -356,37 +354,9 @@ function logout() {
 </template>
 
 <style lang="scss" scoped>
-.page {
-  min-height: 100vh;
-  background: var(--color-page-bg);
-  padding: var(--space-sm) var(--page-gutter) calc(var(--tabbar-h) + var(--space-3xl));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
+/* 页面骨架 .page--inset / 页头 .tt-header* / 卡片 .card* / 卡内空行 .empty-line 由 style/app-shell.scss 提供（AGENTS §9.1） */
 
-/* ① 顶栏（口径 = app.css .tt-header：accent 渐变 + 反白；原型 t-mine.html:162） */
-.tt-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  /* 通栏：抵消 .page 的顶部 sm 与左右 gutter */
-  margin: calc(-1 * var(--space-sm)) calc(-1 * var(--page-gutter)) 0;
-  padding: calc(var(--status-bar-height, 0px) + var(--space-md)) var(--page-gutter) var(--space-md);
-  background: var(--color-accent-gradient);
-  color: var(--color-ink-inverse);
-}
-.tt-header__title {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: inherit;
-}
-.spacer {
-  flex: 1;
-  min-width: 0;
-}
-/* 原型 .tt-header__rate（t-mine.html:18） */
+/* 原型 .tt-header__rate（t-mine.html:18）：页头右侧评级，颜色继承页头反白 */
 .tt-header__rate {
   display: inline-flex;
   align-items: center;
@@ -485,33 +455,7 @@ function logout() {
 }
 
 /* 通用卡 */
-.card {
-  background: var(--color-paper);
-  border: var(--rule-hair) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: var(--space-sm);
-}
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-tight);
-}
-.card-title {
-  font-size: var(--text-md);
-  font-weight: 600;
-  color: var(--color-ink);
-}
-.card-extra {
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-}
-.empty-line {
-  padding: var(--space-snug) 0;
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-}
+/* .card / .card-head / .card-title / .card-extra / .empty-line 外观由 app-shell 提供 */
 
 /* ④ 消息通知中心 */
 .notify-row {

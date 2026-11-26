@@ -1,0 +1,160 @@
+/* 技师端共享组件层 —— 卡片 / 按钮 / 空态 / 页头骨架的唯一来源
+ *
+ * 口径：docs/38 技师端布局（36-40 > 09 §6，AGENTS §1 裁决链）+ 原型 docs/prototypes/app.css。
+ * 硬约束（AGENTS §9.1 / DESIGN.md §1）：页面 <style> 禁止为这里定义的类重写外观属性（display /
+ * 尺寸 / 内边距 / 边框 / 背景 / 颜色 / 字体 / 阴影 / gap）。差异一律用修饰类表达（§9.2 / §9.6）。
+ * 依赖：tokens.scss（-tokens 先于本文件导入）。
+ * 页面骨架与「底部让位」随页面形态变化，故只提供 .page 基座 + 两个修饰类。
+ */
+
+/* ── 页面骨架 ───────────────────────────────────────────── */
+.page {
+  min-height: 100vh;
+  background: var(--color-page-bg);
+}
+
+/* 自绘顶栏页（首页/我的/收入/排班）：顶部让出状态栏，横向走全站唯一 12px gutter */
+.page--inset {
+  padding: calc(var(--status-bar-height, 0px) + var(--space-sm)) var(--page-gutter)
+    calc(var(--tabbar-h) + var(--space-3xl));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* 通栏列表页（订单中心等）：左右不留 gutter，底部为 tabbar 让位 */
+.page--scroll {
+  padding-bottom: calc(var(--tabbar-h) + var(--space-lg));
+}
+
+/* ── 页头（accent 渐变 + 反白，38 §2.4 视觉稿口径） ───────── */
+.tt-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: calc(var(--status-bar-height, 0px) + var(--space-md)) var(--page-gutter) var(--space-md);
+  background: var(--color-accent-gradient);
+  color: var(--color-ink-inverse);
+}
+
+/* 父级已留状态栏/gutter 时，页头要反向抵消才能铺到屏幕边缘 */
+.tt-header--bleed {
+  margin: calc(-1 * (var(--status-bar-height, 0px) + var(--space-sm))) calc(-1 * var(--page-gutter)) 0;
+}
+
+.tt-header__title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+
+/* flex 子项收缩保险（§9.3 父子契约） */
+.spacer {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── 卡片 ───────────────────────────────────────────────── */
+.card {
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-sm);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-tight);
+}
+
+.card-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.card-extra {
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+}
+
+/* 卡内无数据的一行说明，替代整块空态 */
+.empty-line {
+  padding: var(--space-snug) 0;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  line-height: var(--leading-body);
+}
+
+/* ── 按钮（尺寸只有 sm / lg 两档，禁第三档） ─────────────── */
+.btn {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-h-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  /* 按压反馈统一在 index.scss 基础层：scale(.97) + --dur-micro + --ease-out */
+}
+
+.btn--lg {
+  height: var(--control-h-lg);
+  font-size: var(--text-control);
+}
+
+/* 次要按钮不争宽，宽度随文字（action-bar 与卡内 CTA 的差异靠它表达，不靠页面样式） */
+.btn--auto {
+  flex: none;
+  padding: 0 var(--space-lg);
+}
+
+.btn--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.btn--ghost {
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  color: var(--color-ink-2);
+}
+
+.btn--disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ── 空态 ───────────────────────────────────────────────── */
+.empty {
+  padding: var(--space-3xl) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.empty--tight {
+  padding: var(--space-2xl) 0;
+}
+
+.empty-icon {
+  font-size: var(--icon-empty);
+  line-height: 1;
+  color: var(--color-rule-strong);
+}
+
+.empty-text {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+
+.empty-sub {
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+}

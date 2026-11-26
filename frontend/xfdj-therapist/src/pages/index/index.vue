@@ -8,9 +8,11 @@ import { computed, ref } from 'vue'
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { getDispatchList } from '@/api/therapist/order'
 import { reportLocation } from '@/api/therapist/location'
+import { sosAlert } from '@/api/safety'
 import { getProfile } from '@/api/therapist/profile'
 import { getWorkbench, goOffline, goOnline } from '@/api/therapist/workbench'
 import { formatHm, formatMd, formatPrice } from '@/utils'
+import { errorMessage, getGps } from '@/utils/safety'
 import TechAvatar from '@/components/tech-avatar.vue'
 
 defineOptions({ name: 'Workbench' })
@@ -174,9 +176,38 @@ function goIncome() {
   uni.switchTab({ url: '/pages/income/income' })
 }
 
-/** M1：一键呼救无技师侧 08 契约（45 §8 O-96④），保持置灰提示 */
+/** 浮动 SOS（08 §5.28 therapist/safety/sos-alert）：二次确认 → GPS 上报 + P0 工单 + 短信通知默认联系人 */
+const sosing = ref(false)
+
 function onSos() {
-  uni.showToast({ icon: 'none', title: '一键呼救暂未开放' })
+  if (sosing.value)
+    return
+  uni.showModal({
+    title: '一键呼救',
+    content: '确认发送报警？将上报实时位置并通知平台运营与默认紧急联系人（服务中订单才会创建 P0 工单）。',
+    confirmText: '立即报警',
+    success: async (res) => {
+      if (!res.confirm)
+        return
+      sosing.value = true
+      try {
+        const resp = await sosAlert(await getGps())
+        uni.showModal({
+          title: '报警已发送',
+          content: `${resp.message}（工单号 ${resp.ticketNo}）`,
+          showCancel: false,
+          confirmText: '知道了',
+        })
+      }
+      catch (e) {
+        console.error('提交一键报警失败:', e)
+        uni.showToast({ icon: 'none', title: errorMessage(e, '报警提交失败，请稍后重试') })
+      }
+      finally {
+        sosing.value = false
+      }
+    },
+  })
 }
 
 function callCustomer() {
@@ -202,7 +233,7 @@ function rejectDispatch() {
 </script>
 
 <template>
-  <view class="page">
+  <view class="page page--scroll">
     <!-- ① 状态顶栏 -->
     <view class="hero">
       <view class="hero-row">
@@ -351,11 +382,7 @@ function rejectDispatch() {
 </template>
 
 <style lang="scss" scoped>
-.page {
-  min-height: 100vh;
-  background: var(--color-page-bg);
-  padding-bottom: calc(var(--tabbar-h) + var(--space-lg));
-}
+/* 页面骨架 .page--scroll 由 app-shell 提供 */
 
 /* ① 深墨绿状态顶栏（38 §2.4 视觉稿口径） */
 .hero {
@@ -444,34 +471,7 @@ function rejectDispatch() {
 }
 
 /* 通用卡 */
-.card {
-  background: var(--color-paper);
-  border: var(--rule-hair) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: var(--space-sm);
-}
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-tight);
-}
-.card-title {
-  font-size: var(--text-md);
-  font-weight: 600;
-  color: var(--color-ink);
-}
-.card-extra {
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-}
-.empty-line {
-  padding: var(--space-snug) 0;
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-  line-height: var(--leading-body);
-}
+/* .card / .card-head / .card-title / .card-extra / .empty-line 外观由 app-shell 提供 */
 
 /* ② 下一单 */
 .next-card {
@@ -502,24 +502,7 @@ function rejectDispatch() {
   display: flex;
   gap: var(--space-snug);
 }
-.btn {
-  flex: 1;
-  height: var(--control-h-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.btn--ghost {
-  border: var(--rule-hair) solid var(--color-rule-strong);
-  color: var(--color-ink-2);
-}
-.btn--primary {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
+/* .btn / .btn--ghost / .btn--primary 外观由 app-shell 提供 */
 
 /* ③ 收入卡 */
 .income-card {
