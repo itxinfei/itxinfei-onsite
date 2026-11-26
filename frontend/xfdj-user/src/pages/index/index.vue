@@ -1409,21 +1409,29 @@ onPullDownRefresh(async () => {
   }
 }
 
-.app > section,
-.app > .hero__aux {
+/* 「只有真正存在的区块选择器」——原写法 .app > section / .app > .hero__aux 匹配不到任何节点
+ * （页面顶层只有 header.hero、view.cat-grid / .gift / .section.deal-section，没有 section 标签，
+ * hero__aux 也不在 .app 的直接子级），入场动效多年未生效。改为按实际类名挂载。 */
+.hero,
+.cat-grid,
+.gift,
+.deal-section {
   animation: idx-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > section:nth-of-type(1) {
+.hero {
   animation-delay: 0ms;
 }
-.app > section:nth-of-type(2) {
+
+.cat-grid {
   animation-delay: 50ms;
 }
-.app > section:nth-of-type(3) {
+
+.gift {
   animation-delay: 100ms;
 }
-.app > section:nth-of-type(4) {
+
+.deal-section {
   animation-delay: 150ms;
 }
 
@@ -1457,6 +1465,14 @@ onPullDownRefresh(async () => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* 入场动效一律取消（系统开了「减弱动态效果」不该有位移） */
+  .hero,
+  .cat-grid,
+  .gift,
+  .deal-section {
+    animation: none;
+  }
+
   .cat-card:active,
   .cat-card:hover {
     transform: none;
