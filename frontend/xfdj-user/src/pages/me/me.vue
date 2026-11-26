@@ -879,26 +879,8 @@ function handleFn(page: string) {
   }
 }
 
-.btn {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out),
-    outline-color var(--dur-micro) var(--ease-out);
-
-  &:hover {
-    transform: translateY(-1px);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
-
-  &--primary,
+/* 交互口径（hover/active/focus/过渡）已上收 controls.scss，本页只保留私有修饰 */
+.btn {&--primary,
   &--coupon,
   &--topup {
     &:hover {
@@ -908,6 +890,5 @@ function handleFn(page: string) {
     &:active {
       box-shadow: var(--shadow-btn-press);
     }
-  }
-}
+  }}
 </style>

@@ -474,38 +474,11 @@ onPullDownRefresh(async () => {
   margin-left: auto;
 }
 
-.icon-btn {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-
-  .icon {
-    width: 21px;
-    height: 21px;
-  }
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 var(--space-2xs);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--color-ink-inverse);
-  background: var(--color-alert-strong);
-  border-radius: var(--radius-pill);
-}
-
-.icon-btn .badge {
-  position: absolute;
-  top: var(--space-2xs);
-  right: var(--space-2xs);
+/* 顶部图标钮文件名只定图标尺寸：壳（38×38 + 44×44 热区）与角标位全局
+   controls.scss 已承载，页面不再复制一份。21px 收进 --icon-md 一档（图标只有 16/20/24）。 */
+.top__actions .icon-btn .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 .top__order {
@@ -662,6 +635,9 @@ onPullDownRefresh(async () => {
   }
 
   .spokes-text {
+    /* 竖排末字后的 letter-spacing 会把字宽撑出容器 1px（实测 scrollWidth 15 > clientWidth 14），
+     * 末端补等量 padding 抵消，避免右边缘被 hero 的 overflow:hidden 削掉字脚。 */
+    padding-right: 0.04em;
     font-size: var(--text-2xs);
     line-height: 1.3;
     color: color-mix(in oklab, var(--color-paper) 72%, transparent);
@@ -728,7 +704,8 @@ onPullDownRefresh(async () => {
   backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
   box-shadow: 0 6px 14px var(--color-hero-shadow);
 
-  /* 上 + 左 + 右 1px 边框：圆角色条沿 10px 圆角连续，底部由绿头弧线裁断 */
+    /* 上 + 左 + 右 1px 边框：圆角色条沿 10px 圆角连续，底部由绿头弧线裁断。
+       #000 在这里只是 mask 的 alpha 占位（不产生可见颜色），不是色值，审计时不计裸色。 */
   &::before {
     content: '';
     position: absolute;
@@ -943,7 +920,8 @@ onPullDownRefresh(async () => {
   padding: var(--space-2xs);
   background: var(--color-coupon-inner);
   border-radius: var(--radius-xs);
-  box-shadow: 0 0 0 1px #fff;
+  /* 券内白描边：与票面底色一致，走令牌不写裸 #fff */
+  box-shadow: 0 0 0 1px var(--color-paper);
 
   &::before,
   &::after {
@@ -1145,79 +1123,11 @@ onPullDownRefresh(async () => {
   }
 }
 
-/* ── 共享按钮 / 标签（app.css 原语） ── */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  min-height: 36px;
-  padding: 0 var(--space-md);
-  font-size: var(--text-md);
-  font-weight: 500;
-  line-height: 1;
-  color: var(--color-ink);
-  background: var(--color-paper);
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-sm);
-}
+/* 共享按钮 / 标签 / 轻链接（.btn / .btn--primary / .btn--sm / .proj-row__foot .btn /
+   .tag / .tag--brand / .link-more）已由 controls.scss 与 app-shell.scss 承载，
+   页面不再复制一份。原页面版 .btn--primary 用的 --shadow-btn 已回填到 controls.scss。 */
 
-.btn--primary {
-  font-weight: 600;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  box-shadow: var(--shadow-btn);
-}
-
-.btn--sm {
-  min-height: 30px;
-  padding: 0 var(--space-sm);
-  font-size: var(--text-sm);
-}
-
-.proj-row__foot .btn {
-  flex: none;
-  width: 72px;
-  min-height: 34px;
-  padding: 0;
-  margin-left: auto;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  background: var(--color-cta-grad);
-  border: 0;
-  border-radius: var(--radius-sm);
-}
-
-.tag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  padding: var(--space-3xs) var(--space-xs);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  line-height: 1.5;
-  white-space: nowrap;
-  background: var(--color-paper-2);
-  border-radius: var(--radius-xs);
-}
-
-.tag--brand {
-  color: var(--color-tag-brand);
-  background: var(--color-accent-soft);
-}
-
-/* ── 链接 ── */
-.link-more {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-accent-deep);
-  white-space: nowrap;
-
-  &--warm {
-    color: var(--color-alert-strong);
-  }
-}
+/* .tag / .tag--brand / .link-more / .link-more--warm 同样由全局承载，页面不再覆盖。 */
 
 /* ============ 预约弹层（复刻原型 sheet） ============ */
 .sheet-scrim {
@@ -1517,37 +1427,22 @@ onPullDownRefresh(async () => {
   animation-delay: 150ms;
 }
 
-.icon-btn,
-.search-entry,
-.link-more {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out),
-    outline-color var(--dur-micro) var(--ease-out);
+/* 金刚区 / 搜索入口 / 轻链接 / 按钮的 hover·active·focus 已上收
+   src/style/controls.scss「交互反馈统一口径」，页面不再重定义共享组件。 */
 
-  &:hover {
-    background-color: var(--color-paper-2);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
-}
-
+/* 分类卡（首页私有组件）：悬停抬升只在有指针悬停能力的设备，触摸端不做，
+   否则 tap 完会留在浮起态。 */
 .cat-card {
   transition:
     transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lift);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lift);
+    }
   }
 
   &:focus-visible {
@@ -1561,31 +1456,12 @@ onPullDownRefresh(async () => {
   }
 }
 
-.btn {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out),
-    outline-color var(--dur-micro) var(--ease-out);
-
-  &:hover {
-    transform: translateY(-1px);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
-
-  &--primary:hover {
-    box-shadow: var(--shadow-btn);
-  }
-
-  &--primary:active {
-    box-shadow: var(--shadow-btn-press);
+@media (prefers-reduced-motion: reduce) {
+  .cat-card:active,
+  .cat-card:hover {
+    transform: none;
   }
 }
+
+/* .btn 的 hover / active / focus 同理已在 controls.scss 统一，页面不再覆盖。 */
 </style>

@@ -662,16 +662,7 @@ onPageScroll((e) => {
 
 .proj-tab,
 .link-more,
-.btn {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out);
-
-  &:active {
-    transform: scale(0.96);
-  }
-}
+/* .btn 基类与交互口径由 controls.scss 唯一承载，本页不再重复定义 */
 
 .btn--primary:active {
   box-shadow: var(--shadow-btn-press);

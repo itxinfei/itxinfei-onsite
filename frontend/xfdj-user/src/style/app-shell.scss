@@ -1675,8 +1675,12 @@ textarea.input {
   cursor: pointer;
 }
 
-.link-more:hover {
-  text-decoration: underline;
+/* 悬停下划线只在真有指针悬停能力的设备生效：触摸端 tap 后会留下下划线粘滞态。
+   按压 / 焦点反馈见 controls.scss 末尾「交互反馈统一口径」。 */
+@media (hover: hover) {
+  .link-more:hover {
+    text-decoration: underline;
+  }
 }
 
 .link-more--warm {

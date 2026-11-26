@@ -471,17 +471,8 @@ function handleSubmit() {
   }
 }
 
-.btn {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
-
-  &:active {
-    transform: scale(0.96);
-  }
-
-  &--primary:active {
+/* 交互口径（hover/active/focus/过渡）已上收 controls.scss，本页只保留私有修饰 */
+.btn {&--primary:active {
     box-shadow: var(--shadow-btn-press);
-  }
-}
+  }}
 </style>
