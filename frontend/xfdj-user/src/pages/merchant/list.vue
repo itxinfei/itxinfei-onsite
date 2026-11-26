@@ -7,6 +7,8 @@
  */
 import { ref } from 'vue'
 import DemoBadge from '@/components/demo-badge.vue'
+import MerchantCard from './_components/merchant-card.vue'
+import type { IMerchant } from './_components/merchant-types'
 
 defineOptions({ name: 'MerchantList' })
 
@@ -21,27 +23,6 @@ interface IChip {
   label: string
   tip: string
   on: boolean
-}
-
-interface ITag {
-  label: string
-  cls: string
-}
-
-interface IMerchant {
-  id: string
-  name: string
-  avatar: string
-  badge: string
-  tags: ITag[]
-  eta: string
-  score?: string
-  shop: string
-  orders: string
-  serve: string
-  fee: string
-  fav: string
-  msg: string
 }
 
 /** 筛选 chip 条（原型 6 项；均只出轻提示，无筛选行为） */
@@ -186,61 +167,14 @@ function say(msg: string) {
     </view>
 
     <!-- C 商户卡列表 -->
-    <section class="stack" aria-label="商户列表">
-      <article
+    <section class="stack rise" aria-label="商户列表">
+      <MerchantCard
         v-for="item in list"
         :key="item.id"
-        class="merchant"
-        @tap="say('商户详情在后续版本开放')"
-        hover-class="press-hover"
-        :hover-stay-time="80"
-      >
-        <view class="merchant__avatar">
-          <text class="merchant__badge">{{ item.badge }}</text>
-          <image :src="item.avatar" lazy-load mode="aspectFill" />
-        </view>
-
-        <view class="merchant__body">
-          <view class="merchant__row1">
-            <text class="merchant__name">{{ item.name }}</text>
-            <text
-              v-for="t in item.tags"
-              :key="t.label"
-              class="mtag"
-              :class="t.cls"
-            >
-              {{ t.label }}
-            </text>
-            <text class="merchant__eta">{{ item.eta }}</text>
-          </view>
-
-          <view class="merchant__row2">
-            <text v-if="item.score" class="merchant__score num">{{ item.score }}</text>
-            <text v-if="item.score" class="merchant__sep" />
-            <text class="merchant__shop">{{ item.shop }}</text>
-            <text class="merchant__orders">{{ item.orders }}</text>
-          </view>
-
-          <view class="merchant__row3">
-            <view class="merchant__tags">
-              <text class="merchant__serve">{{ item.serve }}</text>
-              <text class="merchant__fee">{{ item.fee }}</text>
-            </view>
-            <view class="merchant__social">
-              <view class="merchant__meta">
-                <image class="icon" src="/static/proto/icons/i-heart-muted.svg" mode="aspectFit" />{{ item.fav }}
-              </view>
-              <view class="merchant__meta">
-                <image class="icon" src="/static/proto/icons/i-im.svg" mode="aspectFit" />{{ item.msg }}
-              </view>
-            </view>
-          </view>
-        </view>
-
-        <view class="merchant__action card-cta" @tap.stop="say('该城市暂未开通服务')">
-          去下单
-        </view>
-      </article>
+        :item="item"
+        @open="say('商户详情在后续版本开放')"
+        @order="say('该城市暂未开通服务')"
+      />
     </section>
 
     <!-- 轻提示 -->
@@ -250,183 +184,11 @@ function say(msg: string) {
 
 <style scoped lang="scss">
 /* 口径：docs/prototypes/c-merchants.html <style>（商户卡私有组件）+ app.css 共享层 */
-
-/* ============ 商户卡 ============ */
-.merchant {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--geo-merchant-card-pad);
-  background: var(--color-paper);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-.merchant__avatar {
-  position: relative;
-  flex: none;
-  width: 64px;
-  height: 64px;
-}
-
-/* 原型 .merchant__avatar img；uni-app H5 下 <image> 渲染为 uni-image */
-.merchant__avatar :deep(uni-image) {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-}
-
-.merchant__badge {
-  position: absolute;
-  left: -4px;
-  top: -4px;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: var(--radius-2xs);
-  background: var(--color-gold);
-  color: var(--color-gold-ink);
-  font-size: var(--text-2xs);
-  font-weight: 700;
-}
-
-.merchant__body {
-  min-width: 0;
-  flex: 1;
-}
-
-.merchant__row1 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2xs);
-}
-
-.merchant__name {
-  flex: none;
-  white-space: nowrap;
-  font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
-.mtag {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3xs);
-  padding: 1px var(--space-2xs);
-  border-radius: var(--radius-xs);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-.mtag--fast {
-  background: var(--color-soft-pink);
-  color: var(--color-alert-strong);
-}
-
-.mtag--new {
-  background: var(--color-accent-soft-2);
-  color: var(--color-accent-ink);
-}
-
-.merchant__eta {
-  margin-left: auto;
-  flex: none;
-  white-space: nowrap;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-accent-deep);
-}
-
-.merchant__row2 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  margin-top: var(--space-2xs);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}
-
-.merchant__score {
-  color: var(--color-alert-strong);
-  font-weight: 700;
-}
-
-.merchant__sep {
-  width: 1px;
-  height: 12px;
-  background: var(--color-rule-strong);
-}
-
-.merchant__shop {
-  color: var(--color-muted);
-}
-
-.merchant__orders {
-  color: var(--color-muted);
-}
-
-.merchant__row3 {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-top: var(--space-sm);
-}
-
-.merchant__tags {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-}
-
-.merchant__social {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-}
-
-.merchant__serve {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  padding: 3px var(--space-sm);
-  border-radius: var(--radius-pill);
-  background: var(--color-kk-top);
-  color: var(--color-on-accent);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
-.merchant__meta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  color: var(--color-muted);
-  font-size: var(--text-xs);
-}
-
-.merchant__meta :deep(uni-image) {
-  width: 15px;
-  height: 15px;
-}
-
-.merchant__fee {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px var(--space-sm);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft-2);
-  color: var(--color-accent-ink);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
+/* 商户卡样式已随 MerchantCard 组件搬走，本页只留搜索条的 uni-app 适配：
+ * 卡片内部（头像 64 / 优标 20 / 标签 / 服务胶囊 / 收藏消息数）见组件私有样式。
+ * 原页内 `.stack` 的 ml-rise 入场与 `.merchant/.merchant__action:active` 已删：
+ * uni-app 的 view 不支持 `:active`，按压一律走 `hover-class="press-hover"`；
+ * 入场动画改共享 `.rise`（本地 keyframes 会被 scoped 哈希，兄弟组件取不到）。 */
 
 /* 原型 .search-bar__input::placeholder；uni-input 的占位节点是内部 .uni-input-placeholder */
 .search-bar__input :deep(.uni-input-placeholder) {
@@ -446,44 +208,5 @@ function say(msg: string) {
 .search-bar__input {
   height: calc(var(--text-md) * var(--leading-body) + var(--space-3xs));
   padding: 0 var(--space-3xs);
-}
-
-/* ── 动效层（design-taste-frontend 微交互口径）──
- * 入场：商户列表加载即一次轻升（仅一次）。
- * 点按反馈：筛选 chip、商户卡、去下单 CTA 按下微缩，过渡走令牌。 */
-@keyframes ml-rise {
-  from {
-    opacity: 0;
-    transform: translateY(var(--space-xs));
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.stack {
-  animation: ml-rise var(--dur-long) var(--ease-out) both;
-}
-
-
-.merchant {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
-
-  &:active {
-    transform: scale(0.985);
-    box-shadow: var(--shadow-lift);
-  }
-}
-
-.merchant__action {
-  transition: transform var(--dur-micro) var(--ease-out);
-
-  &:active {
-    transform: scale(0.94);
-  }
 }
 </style>
