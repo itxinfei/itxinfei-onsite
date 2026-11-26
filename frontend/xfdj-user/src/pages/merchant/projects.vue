@@ -109,7 +109,7 @@ function go(url: string) {
         lazy
       >
         <template #actions>
-          <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')">
+          <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')" hover-class="press-hover" hover-stay-time="80">
             去预约
           </view>
         </template>
@@ -129,7 +129,7 @@ function go(url: string) {
         <text>该分类暂无项目</text>
         <text>看看其他分类？</text>
       </view>
-      <view class="btn btn--primary" @tap="resetFilter">
+      <view class="btn btn--primary" @tap="resetFilter" hover-class="press-hover" hover-stay-time="80">
         看全部项目
       </view>
     </view>

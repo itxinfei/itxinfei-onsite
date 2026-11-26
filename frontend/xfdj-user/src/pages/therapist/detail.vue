@@ -2,7 +2,7 @@
 // 技师详情：1:1 复刻 docs/prototypes/c-therapist-detail.html
 // 结构 / 样式 / 文案 / 素材全部来自原型；交互按真实链路接通（预约 → order/create）。
 import { onLoad } from '@dcloudio/uni-app'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { fenToYuan } from '@/api/service'
 import {
   getTherapistDetail,
@@ -15,7 +15,10 @@ import {
 } from '@/api/therapist'
 import type { IScheduleDay, IScheduleSlot, ITherapistDetail, ITherapistService } from '@/api/therapist'
 import DemoBadge from '@/components/demo-badge.vue'
+import SchedulePicker from '@/components/schedule-picker.vue'
 import { useTokenStore } from '@/stores/token'
+import { buildScheduleDays } from '@/utils/schedule'
+import type { ScheduleDayOption } from '@/utils/schedule'
 
 defineOptions({ name: 'TherapistDetail' })
 
@@ -29,7 +32,8 @@ definePage({
 })
 
 interface IBadge { label: string, type: 'brand' | 'ok' }
-interface IDateChip { day: string, date: string }
+/** 排班日期条（近 7 天，本地生成；date=yyyy-MM-dd 供排班接口使用） */
+const dates = ref<ScheduleDayOption[]>([])
 interface ICert { name: string, icon: string, on: boolean }
 
 /**
@@ -144,27 +148,9 @@ const tabs: { key: TabKey, label: string }[] = [
 ]
 const activeTab = ref<TabKey>('services')
 
-/** 近 7 天日期（本地生成，date=yyyy-MM-dd 供排班接口使用） */
-function buildDates(): IDateChip[] {
-  const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-  const today = new Date()
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(today)
-    d.setDate(today.getDate() + i)
-    const day = i === 0 ? '今天' : i === 1 ? '明天' : weekNames[d.getDay()]
-    const mm = String(d.getMonth() + 1).padStart(2, '0')
-    const dd = String(d.getDate()).padStart(2, '0')
-    return { day, date: `${d.getFullYear()}-${mm}-${dd}` }
-  })
-}
-
-const dates = ref<IDateChip[]>([])
 const activeDate = ref('')
 
-/** 时段状态：available=1 可约（normal）/ 0 占用（disabled）；「余位≤2」M1 无字段 */
-function slotState(slot: IScheduleSlot): 'disabled' | 'normal' {
-  return slot.available === 1 ? 'normal' : 'disabled'
-}
+watch(activeDate, () => loadSchedule())
 
 async function loadDetail() {
   if (!therapistId.value)
@@ -253,19 +239,13 @@ function handleCert(cert: ICert) {
   say(cert.on ? `${cert.name}已认证` : `${cert.name}未认证`)
 }
 
-function handleDateTap(d: IDateChip) {
-  if (activeDate.value === d.date)
-    return
-  activeDate.value = d.date
-  loadSchedule()
-}
-
-function handleSlotTap(slot: IScheduleSlot) {
+function handleSlotTap(payload: { date: string, slot: IScheduleSlot }) {
+  const { date, slot } = payload
   if (slot.available !== 1)
     return
   const params = new URLSearchParams({
     therapistId: therapistId.value,
-    appointDate: activeDate.value,
+    appointDate: date,
     appointTime: slot.start,
   })
   const svc = services.value[0]
@@ -300,14 +280,13 @@ function handleIm() {
 
 onLoad((options) => {
   therapistId.value = options?.id || ''
-  dates.value = buildDates()
+  dates.value = buildScheduleDays()
   activeDate.value = dates.value[0]?.date || ''
   if (!therapistId.value) {
     say('缺少技师 ID')
     return
   }
   loadDetail()
-  loadSchedule()
 })
 </script>
 
@@ -317,10 +296,10 @@ onLoad((options) => {
 
     <!-- A 顶栏：返回 + 分享 -->
     <header class="page-head page-head--bar page-head--split">
-      <view class="head-back" @tap="handleBack">
+      <view class="head-back" @tap="handleBack" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
-      <view class="head-share head-icon" @tap="handleShare">
+      <view class="head-share head-icon" @tap="handleShare" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-share.svg" mode="aspectFit" />
       </view>
     </header>
@@ -362,7 +341,7 @@ onLoad((options) => {
           <text v-for="b in badges" :key="b.label" class="tag" :class="`tag--${b.type}`">{{ b.label }}</text>
         </view>
       </view>
-      <view class="detail-head__follow card-cta card-cta--soft" :class="{ 'is-on': followed }" @tap="handleFollow">
+      <view class="detail-head__follow card-cta card-cta--soft" :class="{ 'is-on': followed }" @tap="handleFollow" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" :src="followed ? '/static/proto/icons/i-plus-ink2.svg' : '/static/proto/icons/i-plus-accent.svg'" mode="aspectFit" />
         {{ followed ? '已收藏' : '收藏' }}
       </view>
@@ -380,7 +359,7 @@ onLoad((options) => {
     <section class="cert-card">
       <text class="cert-card__title">资质认证</text>
       <view class="cert-grid">
-        <view v-for="c in certs" :key="c.name" class="cert-item" @tap="handleCert(c)">
+        <view v-for="c in certs" :key="c.name" class="cert-item" @tap="handleCert(c)" hover-class="press-hover" hover-stay-time="80">
           <view class="cert-item__icon">
             <image class="icon" :src="c.icon" mode="aspectFit" />
           </view>
@@ -398,6 +377,8 @@ onLoad((options) => {
         class="detail-tab"
         :class="{ 'is-on': activeTab === t.key }"
         @tap="handleTab(t.key)"
+        hover-class="press-hover"
+        hover-stay-time="80"
       >
         {{ t.label }}
       </view>
@@ -406,7 +387,7 @@ onLoad((options) => {
     <!-- Tab: 服务项目 -->
     <view class="detail-panel" :class="{ 'is-active': activeTab === 'services' }">
       <view class="service-list">
-        <view v-for="svc in services" :key="svc.serviceId" class="service-card" @tap="handleServiceTap(svc)">
+        <view v-for="svc in services" :key="svc.serviceId" class="service-card" @tap="handleServiceTap(svc)" hover-class="press-hover" hover-stay-time="80">
           <view class="service-card__cover">
             <text class="service-card__cover-text">{{ svc.name.slice(0, 1) }}</text>
           </view>
@@ -436,47 +417,27 @@ onLoad((options) => {
 
     <!-- Tab: TA 的排班 -->
     <view class="detail-panel" :class="{ 'is-active': activeTab === 'schedule' }">
-      <view class="schedule-card">
-        <view class="schedule-dates">
-          <view
-            v-for="d in dates"
-            :key="d.date"
-            class="date-chip"
-            :class="{ 'is-on': activeDate === d.date }"
-            @tap="handleDateTap(d)"
-          >
-            <text class="date-chip__day">{{ d.day }}</text>
-            <text class="date-chip__date">{{ d.date.slice(5) }}</text>
-          </view>
-        </view>
-        <view v-if="slots?.slots?.length" class="schedule-times">
-          <view
-            v-for="s in slots.slots"
-            :key="s.start"
-            class="time-slot"
-            :class="`time-slot--${slotState(s)}`"
-            @tap="handleSlotTap(s)"
-          >
-            {{ s.start }}
-          </view>
-        </view>
-        <text v-else-if="scheduleLoading" class="load-more">排班加载中…</text>
-        <text v-else class="load-more">当日暂无排班</text>
-        <text class="schedule-note">亮色为可约时段，灰色为已占用 · 点击可约时段直接进入预约下单页</text>
-      </view>
+      <schedule-picker
+        v-model:active-date="activeDate"
+        :days="dates"
+        :slots="slots?.slots ?? []"
+        :loading="scheduleLoading"
+        note="亮色为可约时段，灰色为已占用 · 点击可约时段直接进入预约下单页"
+        @pick="handleSlotTap"
+      />
     </view>
 
     <!-- 流内预约栏 -->
     <nav class="bottom-cta">
-      <view class="cta-btn" @tap="handlePhone">
+      <view class="cta-btn" @tap="handlePhone" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-phone.svg" mode="aspectFit" />
         电话
       </view>
-      <view class="cta-btn cta-btn--disabled" @tap="handleIm">
+      <view class="cta-btn cta-btn--disabled" @tap="handleIm" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-im.svg" mode="aspectFit" />
         IM
       </view>
-      <view class="cta-book" @tap="handleBook">
+      <view class="cta-book" @tap="handleBook" hover-class="press-hover" hover-stay-time="80">
         立即预约 <text class="b">{{ minPrice }}</text> 起
       </view>
     </nav>
@@ -892,100 +853,6 @@ onLoad((options) => {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-}
-
-/* TA 的排班 */
-.schedule-card {
-  padding: var(--space-md);
-  background: var(--color-paper);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-.schedule-dates {
-  display: flex;
-  gap: var(--space-xs);
-  padding-bottom: var(--space-sm);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.date-chip {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  min-width: 52px;
-  padding: var(--space-xs) 0;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-}
-
-.date-chip.is-on {
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent-deep);
-}
-
-.date-chip__day {
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-}
-
-.date-chip__date {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
-.date-chip.is-on .date-chip__day,
-.date-chip.is-on .date-chip__date {
-  color: var(--color-accent-ink);
-}
-
-.schedule-times {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-xs);
-  margin-top: var(--space-xs);
-}
-
-.time-slot {
-  display: grid;
-  place-items: center;
-  height: 44px;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-ink);
-  background: var(--color-paper);
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-xs);
-}
-
-.time-slot.is-on {
-  color: var(--color-accent-ink);
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent);
-}
-
-.time-slot--disabled {
-  color: var(--color-muted);
-  text-decoration: line-through;
-  background: var(--color-paper-2);
-}
-
-.time-slot--few {
-  color: var(--color-warn-text);
-  border-color: var(--color-warn);
-}
-
-.schedule-note {
-  display: block;
-  margin-top: var(--space-sm);
-  font-size: var(--text-xs);
-  color: var(--color-muted);
 }
 
 /* 加载更多 */

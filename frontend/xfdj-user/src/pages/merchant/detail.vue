@@ -100,11 +100,11 @@ onPageScroll((e) => {
 
     <!-- 上滑吸顶导航（原型 .detail-nav） -->
     <view class="detail-nav" :class="{ 'is-on': navOn }">
-      <view class="head-back" @tap="handleBack">
+      <view class="head-back" @tap="handleBack" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
       <text class="detail-nav__name">婉娜</text>
-      <view class="detail-nav__fav" @tap="say('收藏在后续版本接入')">
+      <view class="detail-nav__fav" @tap="say('收藏在后续版本接入')" hover-class="press-hover" hover-stay-time="80">
         收藏
       </view>
     </view>
@@ -112,11 +112,11 @@ onPageScroll((e) => {
     <!-- 门店封面大图 -->
     <header class="shop-cover">
       <image class="hero__img" src="/static/proto/hero/detail-hero.jpg" mode="aspectFill" />
-      <view class="head-back head-back--hero" @tap="handleBack">
+      <view class="head-back head-back--hero" @tap="handleBack" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
       <text class="hero__date">2026.10.01上传</text>
-      <view class="hero__feed" @tap="go('/pages/merchant/feed')">
+      <view class="hero__feed" @tap="go('/pages/merchant/feed')" hover-class="press-hover" hover-stay-time="80">
         商户动态 ›
       </view>
     </header>
@@ -131,7 +131,7 @@ onPageScroll((e) => {
           <text class="profile__name">婉娜</text>
           <text class="profile__sub">商家：<text class="b">婉娜健康</text> 地址：<text class="b">武汉市</text></text>
         </view>
-        <view class="profile__fav" @tap="say('收藏在后续版本接入')">
+        <view class="profile__fav" @tap="say('收藏在后续版本接入')" hover-class="press-hover" hover-stay-time="80">
           收藏
         </view>
       </view>
@@ -179,16 +179,16 @@ onPageScroll((e) => {
 
     <!-- 项目 Tab -->
     <nav class="proj-tabs" role="tablist" aria-label="商户内容">
-      <view class="proj-tab is-on" @tap="say('当前选中：推荐项目')">
+      <view class="proj-tab is-on" @tap="say('当前选中：推荐项目')" hover-class="press-hover" hover-stay-time="80">
         推荐项目
       </view>
-      <view class="proj-tab" @tap="go('/pages/merchant/projects')">
+      <view class="proj-tab" @tap="go('/pages/merchant/projects')" hover-class="press-hover" hover-stay-time="80">
         全部项目
       </view>
-      <view class="proj-tab" @tap="go('/pages/merchant/reviews')">
+      <view class="proj-tab" @tap="go('/pages/merchant/reviews')" hover-class="press-hover" hover-stay-time="80">
         用户评价
       </view>
-      <view class="proj-tab" @tap="go('/pages/merchant/feed')">
+      <view class="proj-tab" @tap="go('/pages/merchant/feed')" hover-class="press-hover" hover-stay-time="80">
         商户动态
       </view>
     </nav>
@@ -202,14 +202,14 @@ onPageScroll((e) => {
         lazy
       >
         <template #actions>
-          <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')">
+          <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')" hover-class="press-hover" hover-stay-time="80">
             去预约
           </view>
         </template>
       </DealCard>
 
       <nav class="proj-more" aria-label="查看更多项目">
-        <view class="proj-more__link link-more" @tap="go('/pages/merchant/projects')">
+        <view class="proj-more__link link-more" @tap="go('/pages/merchant/projects')" hover-class="press-hover" hover-stay-time="80">
           查看全部项目 ›
         </view>
       </nav>

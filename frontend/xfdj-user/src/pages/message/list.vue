@@ -228,11 +228,11 @@ function handleManage() {
     <!-- 浅绿页头：标题 + 清除未读 + 消息管理 -->
     <app-page-head title="消息通知" modifier="page-head--tall" :back="false">
       <template #right>
-        <view class="head-clear head-action" @click="handleClear">
+        <view class="head-clear head-action" @click="handleClear" hover-class="press-hover" hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/msg-clear-ink2.svg" mode="aspectFit" />
           <text class="head-action__text">清除未读</text>
         </view>
-        <view class="head-manage" @click="handleManage">
+        <view class="head-manage" @click="handleManage" hover-class="press-hover" hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/msg-manage-ink.svg" mode="aspectFit" />
           <text class="head-manage__text">消息管理</text>
         </view>
@@ -248,6 +248,8 @@ function handleManage() {
           class="cat"
           :class="[`cat--${c.key}`, { 'cat--on': activeCat === c.key }]"
           @click="handleCat(c.key)"
+          hover-class="press-hover"
+          hover-stay-time="80"
         >
           <view class="cat__disc">
             <image class="cat__icon" :src="c.icon" mode="aspectFit" />
@@ -268,6 +270,8 @@ function handleManage() {
             class="msg-card"
             :class="{ 'is-read': !m.unread }"
             @click="handleCard(m)"
+            hover-class="press-hover"
+            hover-stay-time="80"
           >
             <view class="msg-card__icon" :class="`msg-card__icon--${TYPE_COLOR[m.type]}`">
               <image class="msg-card__icon-img" :src="TYPE_ICON[m.type]" mode="aspectFit" />

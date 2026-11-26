@@ -171,6 +171,8 @@ function handleSubmit() {
           class="chip"
           :aria-pressed="reasonIndex === index"
           @tap="handleReason(item)"
+          hover-class="press-hover"
+          hover-stay-time="80"
         >
           {{ item.label }}
         </view>
@@ -183,7 +185,7 @@ function handleSubmit() {
         举证上传<text class="sec-hint">选填 · 最多 9 张</text>
       </view>
       <view class="upload-grid">
-        <view class="upload-tile upload-tile--add" aria-label="上传举证图片（JPG/PNG，单张 ≤10MB）" @tap="handleUpload">
+        <view class="upload-tile upload-tile--add" aria-label="上传举证图片（JPG/PNG，单张 ≤10MB）" @tap="handleUpload" hover-class="press-hover" hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-plus-accent.svg" mode="aspectFit" />
         </view>
       </view>
@@ -191,10 +193,10 @@ function handleSubmit() {
 
     <!-- 提交区 -->
     <view class="submit-bar">
-      <view class="btn btn--quiet" @tap="handleCancel">
+      <view class="btn btn--quiet" @tap="handleCancel" hover-class="press-hover" hover-stay-time="80">
         再想想
       </view>
-      <view class="btn btn--primary" @tap="handleSubmit">
+      <view class="btn btn--primary" @tap="handleSubmit" hover-class="press-hover" hover-stay-time="80">
         提交申请
       </view>
     </view>

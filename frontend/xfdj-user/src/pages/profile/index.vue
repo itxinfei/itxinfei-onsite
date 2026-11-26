@@ -74,7 +74,7 @@ function go(page: string) {
     <text class="visually-hidden">个人信息</text>
     <app-page-head title="个人信息">
       <template #right>
-        <view class="head-action" @tap="say('资料已保存')">
+        <view class="head-action" @tap="say('资料已保存')" hover-class="press-hover" hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
           <text>保存</text>
         </view>
@@ -88,7 +88,7 @@ function go(page: string) {
           <text class="strong">{{ nickname }}</text>
           <text class="xs muted">头像上传即将开放</text>
         </view>
-        <view class="btn btn--sm btn--quiet" @tap="say('更换头像（即将开放）')">
+        <view class="btn btn--sm btn--quiet" @tap="say('更换头像（即将开放）')" hover-class="press-hover" hover-stay-time="80">
           <text>更换头像</text>
         </view>
       </view>
@@ -118,12 +118,12 @@ function go(page: string) {
 
       <text class="sec-title">账号与认证</text>
       <view class="list-group" aria-label="账号与认证">
-        <view class="list-row" data-page="c-realname.html" @tap="go('c-realname.html')">
+        <view class="list-row" data-page="c-realname.html" @tap="go('c-realname.html')" hover-class="press-hover" hover-stay-time="80">
           <text class="list-row__label">实名认证</text>
           <text class="list-row__value">{{ realnameText }}</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="say('继续填写非关键字段，需隐私审批')">
+        <view class="list-row" @tap="say('继续填写非关键字段，需隐私审批')" hover-class="press-hover" hover-stay-time="80">
           <text class="list-row__label">关键资料修改</text>
           <text class="list-row__value">需审批</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
@@ -134,7 +134,7 @@ function go(page: string) {
     </view>
 
     <view class="submit-bar">
-      <view class="btn btn--primary" @tap="say('保存成功')">
+      <view class="btn btn--primary" @tap="say('保存成功')" hover-class="press-hover" hover-stay-time="80">
         <text>保存修改</text>
       </view>
     </view>

@@ -74,7 +74,7 @@ const slots = [
     <view class="bg-book" aria-hidden="true">
       <header class="page-head page-head--bare">
         <view class="head-row">
-          <text class="head-back" @tap="handleBack">
+          <text class="head-back" @tap="handleBack" hover-class="press-hover" hover-stay-time="80">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="m14 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
@@ -116,7 +116,7 @@ const slots = [
     <!-- 弹窗触发入口（对齐原型：本页为触发页，点击后弹出夜间服务提示） -->
     <view class="night-trigger">
       <text class="night-trigger__hint">本页为弹窗触发页 · 预约时段落入 22:00-09:00 时弹出夜间服务提示</text>
-      <view class="btn btn--primary night-trigger__btn" @tap="openModal">
+      <view class="btn btn--primary night-trigger__btn" @tap="openModal" hover-class="press-hover" hover-stay-time="80">
         <text>查看夜间服务提示</text>
       </view>
     </view>
@@ -140,7 +140,7 @@ const slots = [
         </svg>
       </text>
       <text id="nightRuleTitle" class="modal__title">夜间服务提示</text>
-      <view class="modal__close head-icon head-icon--chip" aria-label="关闭弹窗" @tap="handleClose">
+      <view class="modal__close head-icon head-icon--chip" aria-label="关闭弹窗" @tap="handleClose" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" />
       </view>
     </view>
@@ -164,7 +164,7 @@ const slots = [
 
       <view class="modal__div" aria-hidden="true" />
 
-      <view class="modal__note" @tap="say('夜间服务期间一键报警全程可用，平台夜间安全值班已就位')">
+      <view class="modal__note" @tap="say('夜间服务期间一键报警全程可用，平台夜间安全值班已就位')" hover-class="press-hover" hover-stay-time="80">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 3 4 6v6c0 4.2 3.1 7.3 8 9 4.9-1.7 8-4.8 8-9V6l-8-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
           <path d="m9.2 11.8 2 2 3.6-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
@@ -174,10 +174,10 @@ const slots = [
     </view>
 
     <view class="modal__foot">
-      <view class="btn" @tap="handleDaytime">
+      <view class="btn" @tap="handleDaytime" hover-class="press-hover" hover-stay-time="80">
         <text>改约白天</text>
       </view>
-      <view class="btn btn--primary" @tap="handleContinue">
+      <view class="btn btn--primary" @tap="handleContinue" hover-class="press-hover" hover-stay-time="80">
         <text>继续预约</text>
       </view>
     </view>

@@ -7,8 +7,11 @@ import { computed, ref, watch } from 'vue'
 import { getAddressList } from '@/api/address'
 import { calcOrder, createOrder } from '@/api/order'
 import { getTherapistDetail, getTherapistSchedule, getTherapistServices } from '@/api/therapist'
+import SchedulePicker from '@/components/schedule-picker.vue'
 import { useTokenStore } from '@/stores/token'
 import { formatPrice } from '@/utils'
+import { buildScheduleDays } from '@/utils/schedule'
+import type { ScheduleDayOption } from '@/utils/schedule'
 
 defineOptions({ name: 'OrderCreate' })
 
@@ -29,6 +32,8 @@ const selectedServiceId = ref('')
 const userRemark = ref('')
 
 const schedule = ref<IScheduleDay | null>(null)
+/** 排班日期条（近 7 天，本地生成；date=yyyy-MM-dd 供 08 §2.3 排班接口使用） */
+const days = ref<ScheduleDayOption[]>([])
 const activeDate = ref('')
 const selectedSlot = ref<IScheduleSlot | null>(null)
 
@@ -210,6 +215,12 @@ async function loadCalc() {
   }
 }
 
+// 切换日期：清空旧时段并按新日期重新拉取排班（直达进入本页时也可选时段，O-112）
+watch(activeDate, (date) => {
+  selectedSlot.value = null
+  loadSchedule(date)
+})
+
 // 监听具体选择而非 canQuote 布尔：齐备后再切换服务/时段/地址也必须重新试算，
 // 否则显示金额停留在旧选择、提交却用新 ID（watch 布尔只会在 false→true 跳变时触发一次）
 watch(
@@ -219,6 +230,11 @@ watch(
       loadCalc()
   },
 )
+
+function handlePick(payload: { date: string, slot: IScheduleSlot }) {
+  activeDate.value = payload.date
+  selectedSlot.value = payload.slot
+}
 
 // ============ 交互 ============
 function handleBack() {
@@ -297,11 +313,10 @@ onLoad((options) => {
   if (options.serviceId)
     selectedServiceId.value = options.serviceId
   activeDate.value = options.appointDate || formatDate(new Date())
+  days.value = buildScheduleDays()
 
   loadDetail()
   loadServices()
-  // 带 appointDate 进入时只按该日期拉一次，避免今日+指定日双发竞态
-  loadSchedule(activeDate.value)
   loadAddresses()
 
   if (options.appointTime) {
@@ -375,7 +390,7 @@ onLoad((options) => {
     <!-- 联系信息 -->
     <section class="section section--panel">
       <text class="section__title">联系信息</text>
-      <view class="contact-row" @tap="handleModify('点击修改联系电话')">
+      <view class="contact-row" @tap="handleModify('点击修改联系电话')" hover-class="press-hover" hover-stay-time="80">
         <view class="contact-row__icon">
           <image class="icon" src="/static/proto/icons/i-phone-accent.svg" mode="aspectFit" />
         </view>
@@ -383,7 +398,7 @@ onLoad((options) => {
         <text class="contact-row__value">{{ contactInfo.phone }}</text>
         <text class="contact-row__change">修改<image class="icon" src="/static/proto/icons/i-chevron-right-accent.svg" mode="aspectFit" /></text>
       </view>
-      <view class="contact-row" @tap="handleModify('点击修改服务地址')">
+      <view class="contact-row" @tap="handleModify('点击修改服务地址')" hover-class="press-hover" hover-stay-time="80">
         <view class="contact-row__icon">
           <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
         </view>
@@ -391,7 +406,7 @@ onLoad((options) => {
         <text class="contact-row__value">{{ contactInfo.address }}</text>
         <text class="contact-row__change">修改<image class="icon" src="/static/proto/icons/i-chevron-right-accent.svg" mode="aspectFit" /></text>
       </view>
-      <view class="contact-row" @tap="handleModify('点击修改联系人姓名')">
+      <view class="contact-row" @tap="handleModify('点击修改联系人姓名')" hover-class="press-hover" hover-stay-time="80">
         <view class="contact-row__icon">
           <image class="icon" src="/static/proto/icons/i-16-accent.svg" mode="aspectFit" />
         </view>
@@ -407,8 +422,16 @@ onLoad((options) => {
       <view class="time-display">
         <text class="time-display__date">{{ timeInfo.date }}</text>
         <text class="time-display__time">{{ timeInfo.time }}</text>
-        <text class="time-display__change" @tap="handleModify('点击重新选择预约时间')">修改<image class="icon" src="/static/proto/icons/i-chevron-right-accent.svg" mode="aspectFit" /></text>
       </view>
+      <schedule-picker
+        v-model:active-date="activeDate"
+        :days="days"
+        :slots="schedule?.slots ?? []"
+        :loading="scheduleLoading"
+        :selected-start="selectedSlot?.start ?? ''"
+        note="亮色为可约时段，灰色为已占用 · 点击选择预约时间"
+        @pick="handlePick"
+      />
     </section>
 
     <!-- 备注 -->
@@ -426,7 +449,7 @@ onLoad((options) => {
 
     <!-- 使用优惠券 -->
     <section class="section section--panel">
-      <view class="coupon-row" @tap="handleModify('M1 无券体系，优惠券入口为占位，营销功能 M3 开放')">
+      <view class="coupon-row" @tap="handleModify('M1 无券体系，优惠券入口为占位，营销功能 M3 开放')" hover-class="press-hover" hover-stay-time="80">
         <view class="coupon-row__icon">
           <image class="icon" src="/static/proto/icons/i-coupon-alert.svg" mode="aspectFit" />
         </view>
@@ -465,7 +488,7 @@ onLoad((options) => {
         </view>
         <text>爽约包退 · 个人信息加密 · 出行轨迹追踪</text>
       </view>
-      <view class="promise-row check-line" :class="{ 'is-on': agreed }" @tap="handleToggleAgree">
+      <view class="promise-row check-line" :class="{ 'is-on': agreed }" @tap="handleToggleAgree" hover-class="press-hover" hover-stay-time="80">
         <view class="check-line__box">
           <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
         </view>
@@ -480,7 +503,7 @@ onLoad((options) => {
           <text class="pay-sum__label">实付金额</text>
           <text class="pay-sum__val">{{ payAmount }}</text>
         </view>
-        <view class="pay-btn" :class="{ 'is-disabled': !canSubmit }" @tap="handleSubmit">
+        <view class="pay-btn" :class="{ 'is-disabled': !canSubmit }" @tap="handleSubmit" hover-class="press-hover" hover-stay-time="80">
           立即支付
         </view>
       </view>

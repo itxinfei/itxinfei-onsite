@@ -136,10 +136,10 @@ function goOrder() {
 
     <!-- 底部操作 -->
     <view class="submit-bar">
-      <view class="btn btn--quiet" @tap="goHome">
+      <view class="btn btn--quiet" @tap="goHome" hover-class="press-hover" hover-stay-time="80">
         返回首页
       </view>
-      <view class="btn btn--primary" @tap="goOrder">
+      <view class="btn btn--primary" @tap="goOrder" hover-class="press-hover" hover-stay-time="80">
         查看订单
       </view>
     </view>

@@ -154,10 +154,10 @@ function handleComplaint() {
         </view>
         <text class="safe-card__desc">如遇紧急情况将转客服/安全工单处理，并短信通知紧急联系人</text>
         <view class="safe-actions">
-          <view class="btn" @tap="handleSafeOrder">
+          <view class="btn" @tap="handleSafeOrder" hover-class="press-hover" hover-stay-time="80">
             安全工单
           </view>
-          <view class="btn" @tap="handleShare">
+          <view class="btn" @tap="handleShare" hover-class="press-hover" hover-stay-time="80">
             行程分享
           </view>
         </view>
@@ -262,10 +262,10 @@ function handleComplaint() {
 
     <!-- 流内确认栏：双签按钮 -->
     <view class="action-bar">
-      <view class="btn btn--primary" @tap="handleBarMain">
+      <view class="btn btn--primary" @tap="handleBarMain" hover-class="press-hover" hover-stay-time="80">
         {{ barMainText }}
       </view>
-      <view class="btn btn--ghost" @tap="handleComplaint">
+      <view class="btn btn--ghost" @tap="handleComplaint" hover-class="press-hover" hover-stay-time="80">
         我不满意，我要投诉
       </view>
     </view>

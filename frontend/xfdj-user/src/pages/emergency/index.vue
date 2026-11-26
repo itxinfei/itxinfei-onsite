@@ -2,13 +2,18 @@
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import {
+  createEmergencyContact,
   deleteEmergencyContact,
+  getCurrentTrip,
   getEmergencyContacts,
-
   RELATIONSHIP_MAP,
   setDefaultEmergencyContact,
+  shareTrip,
+  updateEmergencyContact,
 } from '@/api/safety'
-import type { IEmergencyContact } from '@/api/safety'
+import type { EmergencyContactFormPayload, IEmergencyContact } from '@/api/safety'
+import { errorMessage, getGps } from '@/utils/safety'
+import ContactForm from './_components/contact-form.vue'
 
 defineOptions({ name: 'EmergencyPage' })
 
@@ -70,6 +75,22 @@ function toContact(c: IEmergencyContact, i: number): Contact {
 const source = computed(() => (usingRemote.value ? remote.value : fallback.value))
 const isFull = computed(() => source.value.length >= 3)
 
+/** 关系标签反查码值（编辑回填用，与 RELATIONSHIP_MAP 同源） */
+const REL_LABEL_TO_VALUE: Record<string, number> = Object.fromEntries(
+  Object.entries(RELATIONSHIP_MAP).map(([value, label]) => [label, Number(value)]),
+)
+
+/* 新增 / 编辑表单（页内视图切换，私有子组件 contact-form.vue；无独立原型页） */
+const formRef = ref<{ submit: () => void } | null>(null)
+const editing = ref(false)
+const editingId = ref('')
+const formName = ref('')
+const formRel = ref(-1)
+const submitting = ref(false)
+
+/** 进行中行程（08 §5.28 current-trip）：状态域 status∈[2,5] 内才允许一键报警/行程分享 */
+const hasTrip = ref(false)
+
 async function loadContacts() {
   try {
     const list = await getEmergencyContacts()
@@ -80,6 +101,14 @@ async function loadContacts() {
   }
   catch (e) {
     console.error('加载紧急联系人失败:', e)
+  }
+  try {
+    hasTrip.value = !!(await getCurrentTrip())
+  }
+  catch (e) {
+    // 未登录/无进行中订单均按不可用处理，后端仍会二次校验状态域
+    hasTrip.value = false
+    console.error('加载当前行程失败:', e)
   }
 }
 
@@ -131,27 +160,97 @@ async function handleDelete(c: Contact) {
   }
 }
 
-function handleAdd() {
-  if (source.value.length >= 3) {
+/** 打开新增表单（未登录演示态不给假成功，口径同 address 页） */
+function openCreate() {
+  if (!usingRemote.value) {
+    say('当前为演示数据，登录后操作')
+    return
+  }
+  if (isFull.value) {
     say('最多 3 位，请先删除')
     return
   }
-  say('联系人表单暂未开放')
+  editingId.value = ''
+  formName.value = ''
+  formRel.value = -1
+  editing.value = true
+}
+
+/** 打开编辑表单（列表仅脱敏手机号，手机号留空 = 不改） */
+function openEdit(c: Contact) {
+  if (!usingRemote.value) {
+    say('当前为演示数据，登录后操作')
+    return
+  }
+  editingId.value = c.id
+  formName.value = c.name
+  formRel.value = REL_LABEL_TO_VALUE[c.rel] ?? -1
+  editing.value = true
+}
+
+function closeForm() {
+  submitting.value = false
+  editing.value = false
+}
+
+function handleInvalid(msg: string) {
+  say(msg)
+}
+
+async function handleSubmit(payload: EmergencyContactFormPayload) {
+  if (submitting.value)
+    return
+  submitting.value = true
+  try {
+    if (payload.mode === 'create') {
+      await createEmergencyContact(payload.data)
+      say('联系人已新增')
+    }
+    else {
+      await updateEmergencyContact(payload.id, payload.data)
+      say('联系人已更新')
+    }
+    editing.value = false
+    await loadContacts()
+  }
+  catch (e) {
+    console.error('保存联系人失败:', e)
+    say(errorMessage(e, '保存失败，请稍后重试'))
+  }
+  finally {
+    submitting.value = false
+  }
+}
+
+/** 行程分享（08 §5.28 share-trip）：推送当前行程给默认联系人，间隔 300s */
+async function handleShareTrip() {
+  if (!hasTrip.value) {
+    say('当前无进行中的订单，无可分享的行程')
+    return
+  }
+  try {
+    const resp = await shareTrip(await getGps())
+    say(resp.message)
+  }
+  catch (e) {
+    console.error('行程分享失败:', e)
+    say(errorMessage(e, '行程分享失败，请稍后重试'))
+  }
 }
 </script>
 
 <template>
   <view class="app">
     <text class="visually-hidden">紧急联系人</text>
-    <app-page-head title="紧急联系人" />
+    <app-page-head :title="editing ? (editingId ? '编辑联系人' : '新增联系人') : '紧急联系人'" />
 
-    <view class="limit-note">
+    <view v-if="!editing" class="limit-note">
       <image class="icon" src="/static/proto/icons/i-complaint-ink2.svg" mode="aspectFit" />
       最多可添加 3 位紧急联系人，其中须有 1 位默认联系人
     </view>
 
     <!-- 联系人列表 -->
-    <view class="contact-list">
+    <view v-if="!editing" class="contact-list">
       <view
         v-for="c in source"
         :key="c.id"
@@ -179,13 +278,13 @@ function handleAdd() {
           {{ c.phone }}
         </view>
         <view class="contact-card__actions">
-          <view class="btn btn--sm" @tap="say('联系人表单暂未开放')">
+          <view class="btn btn--sm" @tap="openEdit(c)" hover-class="press-hover" hover-stay-time="80">
             <text>编辑</text>
           </view>
-          <view class="btn btn--sm" :class="{ 'btn--quiet': c.isDefault }" @tap="setDefault(c.id)">
+          <view class="btn btn--sm" :class="{ 'btn--quiet': c.isDefault }" @tap="setDefault(c.id)" hover-class="press-hover" hover-stay-time="80">
             <text>{{ c.isDefault ? '已是默认' : '设为默认' }}</text>
           </view>
-          <view class="btn btn--sm btn--danger" @tap="handleDelete(c)">
+          <view class="btn btn--sm btn--danger" @tap="handleDelete(c)" hover-class="press-hover" hover-stay-time="80">
             <text>删除</text>
           </view>
         </view>
@@ -193,35 +292,57 @@ function handleAdd() {
     </view>
 
     <!-- 新增联系人 -->
-    <view class="add-btn" :class="{ 'is-disabled': isFull }" @tap="handleAdd">
+    <view v-if="!editing" class="add-btn" :class="{ 'is-disabled': isFull }" @tap="openCreate" hover-class="press-hover" hover-stay-time="80">
       <image class="icon" src="/static/proto/icons/i-plus-accent.svg" mode="aspectFit" />
       添加联系人
     </view>
 
     <!-- 空态 -->
-    <view v-if="source.length === 0" class="empty-state">
+    <view v-if="!editing && source.length === 0" class="empty-state">
       <image src="/static/proto/icons/i-16.svg" mode="aspectFit" />
       <view>添加紧急联系人，关键时刻自动通知</view>
-      <view class="btn btn--primary" @tap="say('新增第 4 位联系人将被后端拒绝：最多 3 位')">
+      <view class="btn btn--primary" @tap="openCreate" hover-class="press-hover" hover-stay-time="80">
         <text>添加联系人</text>
       </view>
     </view>
 
     <!-- 说明 -->
-    <view class="info-note">
+    <view v-if="!editing" class="info-note">
       <image class="icon" src="/static/proto/icons/i-complaint-ink2.svg" mode="aspectFit" />
       <text>默认联系人用于一键报警短信与行程分享；手机号加密存储，仅展示姓名与尾号</text>
     </view>
 
-    <!-- 安全操作 -->
-    <view class="safe-stack">
-      <view class="sos-btn" @tap="say('长按 3s 触发一键报警：采集证据、短信通知所有紧急联系人，平台将立即介入')">
+    <!-- 安全操作（一键报警走共享组件：长按 3s + 后端冷却双防，08 §5.28） -->
+    <view v-if="!editing" class="safe-stack">
+      <SosButton class="sos-btn" :disabled="!hasTrip" :toast="say">
         <image class="icon" src="/static/proto/icons/i-guarantee-insurance-muted.svg" mode="aspectFit" />
         一键报警
-      </view>
-      <view class="share-btn" @tap="say('生成行程分享链接，短信发送给默认紧急联系人（姓名+ETA+实时位置，5 分钟一次）')">
+      </SosButton>
+      <view class="share-btn" :class="{ 'is-disabled': !hasTrip }" @tap="handleShareTrip" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-share.svg" mode="aspectFit" />
         行程分享
+      </view>
+    </view>
+
+    <!-- 新增 / 编辑表单（私有子组件：校验内聚，提交回父页调接口） -->
+    <ContactForm
+      v-if="editing"
+      ref="formRef"
+      :visible="editing"
+      :editing-id="editingId"
+      :initial-name="formName"
+      :initial-relationship="formRel"
+      @close="closeForm"
+      @submit="handleSubmit"
+      @invalid="handleInvalid"
+    />
+
+    <view v-if="editing" class="submit-bar">
+      <view class="btn btn--quiet" @tap="closeForm" hover-class="press-hover" hover-stay-time="80">
+        <text>取消</text>
+      </view>
+      <view class="btn btn--primary" @tap="formRef?.submit()" hover-class="press-hover" hover-stay-time="80">
+        <text>{{ submitting ? '保存中…' : '保存' }}</text>
       </view>
     </view>
 
@@ -474,6 +595,11 @@ function handleAdd() {
     width: 18px;
     height: 18px;
   }
+}
+
+/* 无进行中行程（状态域外）置灰，口径同 SosButton */
+.share-btn.is-disabled {
+  opacity: 0.5;
 }
 
 /* 空态（原型内联 svg → uni image，尺寸沿用 app.css .empty-state svg） */

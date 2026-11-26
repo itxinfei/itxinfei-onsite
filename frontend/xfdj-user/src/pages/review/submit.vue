@@ -185,6 +185,8 @@ async function handleSubmit() {
             :aria-checked="star === overallRating"
             :aria-label="`${star} 星`"
             @tap="setScore('overall', star)"
+            hover-class="press-hover"
+            hover-stay-time="80"
           >
             <image
               class="icon"
@@ -215,6 +217,8 @@ async function handleSubmit() {
               :aria-checked="star === row.value"
               :aria-label="`${row.label} ${star} 星`"
               @tap="setScore(row.key, star)"
+              hover-class="press-hover"
+              hover-stay-time="80"
             >
               <image
                 class="icon"
@@ -241,6 +245,8 @@ async function handleSubmit() {
           :class="{ 'is-on': selectedTags.includes(tag) }"
           :aria-pressed="selectedTags.includes(tag)"
           @tap="toggleTag(tag)"
+          hover-class="press-hover"
+          hover-stay-time="80"
         >
           {{ tag }}
         </view>
@@ -255,11 +261,11 @@ async function handleSubmit() {
       <view class="upload-grid upload-grid--loose">
         <view v-for="(img, i) in images" :key="img" class="upload-tile">
           <image class="upload-tile__img" :src="img" mode="aspectFill" />
-          <view class="upload-tile__del" :aria-label="`删除第 ${i + 1} 张图片`" @tap="removeImage(i)">
+          <view class="upload-tile__del" :aria-label="`删除第 ${i + 1} 张图片`" @tap="removeImage(i)" hover-class="press-hover" hover-stay-time="80">
             <image class="icon" src="/static/proto/icons/i-close-w.svg" mode="aspectFit" />
           </view>
         </view>
-        <view class="upload-tile upload-tile--add" aria-label="上传图片（JPG/PNG，单张 ≤10MB）" @tap="addImage">
+        <view class="upload-tile upload-tile--add" aria-label="上传图片（JPG/PNG，单张 ≤10MB）" @tap="addImage" hover-class="press-hover" hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-plus-accent.svg" mode="aspectFit" />
         </view>
       </view>
@@ -290,13 +296,15 @@ async function handleSubmit() {
           :aria-pressed="anonymous"
           aria-label="匿名评价开关"
           @tap="toggleAnonymous"
+          hover-class="press-hover"
+          hover-stay-time="80"
         />
       </view>
     </view>
 
     <!-- 提交区 -->
     <view class="submit-bar">
-      <view class="btn btn--primary" @tap="handleSubmit">
+      <view class="btn btn--primary" @tap="handleSubmit" hover-class="press-hover" hover-stay-time="80">
         提交评价
       </view>
     </view>

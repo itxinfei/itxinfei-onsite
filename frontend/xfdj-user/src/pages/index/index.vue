@@ -164,7 +164,7 @@ onPullDownRefresh(async () => {
     <!-- 通栏绿头：品牌 + 背书 + 剪影 + 功能金刚 -->
     <header class="hero">
       <view class="top__bar hero__aux">
-        <view class="city" @tap="handleCity">
+        <view class="city" @tap="handleCity" hover-class="press-hover" hover-stay-time="80">
           <text>{{ cityName }}</text>
           <image class="icon" src="/static/proto/icons/i-06.svg" mode="aspectFit" />
         </view>
@@ -173,18 +173,18 @@ onPullDownRefresh(async () => {
           <text class="wordmark">心飞到家</text>
         </view>
         <view class="top__actions">
-          <view class="icon-btn" aria-label="消息通知" @tap="handleNotify">
+          <view class="icon-btn" aria-label="消息通知" @tap="handleNotify" hover-class="press-hover" hover-stay-time="80">
             <image class="icon" src="/static/proto/icons/bell.svg" mode="aspectFit" />
             <text class="badge">3</text>
           </view>
-          <view class="top__order is-live" @tap="handleOrder">
+          <view class="top__order is-live" @tap="handleOrder" hover-class="press-hover" hover-stay-time="80">
             <image class="icon" src="/static/proto/icons/order-phone.svg" mode="aspectFit" />
             <text>进行中</text>
           </view>
         </view>
       </view>
 
-      <view class="search-entry hero__aux" @tap="handleSearch">
+      <view class="search-entry hero__aux" @tap="handleSearch" hover-class="press-hover" hover-stay-time="80">
         <image class="search-entry__icon" src="/static/proto/icons/search.svg" mode="aspectFit" />
         <text class="search-entry__text">搜索技师、肩颈推拿或商圈</text>
         <view class="search-entry__near">
@@ -229,6 +229,8 @@ onPullDownRefresh(async () => {
           :key="item.name"
           class="hkk hkk--soon"
           @tap="handleKk"
+          hover-class="press-hover"
+          hover-stay-time="80"
         >
           <image class="hkk__icon" :src="item.icon" mode="aspectFit" />
           <text class="hkk__name">{{ item.name }}</text>
@@ -238,7 +240,7 @@ onPullDownRefresh(async () => {
 
     <!-- 分类双栏：保健调理入口 + 心飞公益 -->
     <view class="cat-grid">
-      <view class="cat-card cat-card--green" @tap="handleCatMore">
+      <view class="cat-card cat-card--green" @tap="handleCatMore" hover-class="press-hover" hover-stay-time="80">
         <view class="cat-card__head">
           <text class="h2">保健调理</text>
           <text class="cat-card__more">全部 ›</text>
@@ -250,7 +252,7 @@ onPullDownRefresh(async () => {
           </view>
         </view>
       </view>
-      <view class="cat-card cat-card--pink" @tap="handlePublic">
+      <view class="cat-card cat-card--pink" @tap="handlePublic" hover-class="press-hover" hover-stay-time="80">
         <view class="cat-card__head">
           <text class="h2">心飞公益</text>
         </view>
@@ -271,7 +273,7 @@ onPullDownRefresh(async () => {
           <text>新人专享 </text>
           <text class="b">· 大礼包</text>
         </view>
-        <text class="gift__more link-more link-more--warm" @tap="handleCoupon">更多优惠券 ›</text>
+        <text class="gift__more link-more link-more--warm" @tap="handleCoupon" hover-class="press-hover" hover-stay-time="80">更多优惠券 ›</text>
       </view>
       <view class="gift__coupons">
         <view v-for="amount in coupons" :key="amount" class="coupon">
@@ -280,7 +282,7 @@ onPullDownRefresh(async () => {
             <text>{{ amount }}</text>
           </view>
           <text class="coupon__name">现金券</text>
-          <view class="coupon__use" @tap="handleCoupon">
+          <view class="coupon__use" @tap="handleCoupon" hover-class="press-hover" hover-stay-time="80">
             去使用
           </view>
         </view>
@@ -298,6 +300,8 @@ onPullDownRefresh(async () => {
           :key="d.name"
           :deal="d"
           @tap="openSheet(d)"
+          hover-class="press-hover"
+          hover-stay-time="80"
         />
       </view>
     </view>
@@ -314,7 +318,7 @@ onPullDownRefresh(async () => {
           <text class="p">张小芳 · {{ current.name }}</text>
           <text class="span">4.9 分 · 8 年经验 · 800 m · 可上门</text>
         </view>
-        <view class="sheet__close" aria-label="关闭" @tap="closeSheet">
+        <view class="sheet__close" aria-label="关闭" @tap="closeSheet" hover-class="press-hover" hover-stay-time="80">
           <image src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" />
         </view>
       </view>
@@ -330,6 +334,8 @@ onPullDownRefresh(async () => {
               class="sheet__opt"
               :class="{ 'is-on': selectedDur === d }"
               @tap="selectedDur = d"
+              hover-class="press-hover"
+              hover-stay-time="80"
             >
               <text>{{ d }} 分钟</text>
             </view>
@@ -347,6 +353,8 @@ onPullDownRefresh(async () => {
               class="sheet__slot"
               :class="{ 'is-on': selectedTime === t, 'is-disabled': disabledSlots.has(t) }"
               @tap="pickTime(t)"
+              hover-class="press-hover"
+              hover-stay-time="80"
             >
               <text>{{ t }}</text>
             </view>
@@ -369,7 +377,7 @@ onPullDownRefresh(async () => {
           <text class="span">合计</text>
           <text class="b">¥{{ sum() }}</text>
         </view>
-        <view class="btn btn--primary" @tap="confirmBook">
+        <view class="btn btn--primary" @tap="confirmBook" hover-class="press-hover" hover-stay-time="80">
           确认预约
         </view>
       </view>
@@ -385,7 +393,7 @@ onPullDownRefresh(async () => {
           <text class="b">{{ current.name }} {{ selectedDur }} 分钟</text>
           <text> 合计 ¥{{ sum() }}，下单预付</text>
         </view>
-        <view class="btn btn--primary" @tap="closeSheet">
+        <view class="btn btn--primary" @tap="closeSheet" hover-class="press-hover" hover-stay-time="80">
           完成
         </view>
       </view>

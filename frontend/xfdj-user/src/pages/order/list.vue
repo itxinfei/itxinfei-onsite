@@ -11,6 +11,7 @@ import { cancelOrder, confirmStart, getOrderList } from '@/api/order'
 import type { IOrderListItem } from '@/api/types/order'
 import { ORDER_STATUS } from '@/api/types/order'
 import { formatPrice } from '@/utils'
+import { callTherapist } from '@/utils/contact'
 import { useTokenStore } from '@/stores/token'
 import DemoBadge from '@/components/demo-badge.vue'
 import EmptyState from '@/components/empty-state.vue'
@@ -37,6 +38,8 @@ interface IDemoOrder {
   technicianName: string
   duration: number
   cover: string
+  /** O-114：是否已评价（真实接口 08 v1.30 返回；演示数据缺省即未评价） */
+  reviewed?: boolean
 }
 
 const DEMO_ORDERS: IDemoOrder[] = [
@@ -204,11 +207,17 @@ interface FootAction { text: string, variant: 'primary' | 'quiet', run: (o: Orde
 function footActions(o: OrderItem): FootAction[] {
   const s = o.status
   const detail: FootAction = { text: '查看进度', variant: 'quiet', run: () => goDetail(o.orderNo) }
-  const contact: FootAction = { text: '联系技师', variant: 'primary', run: () => say('虚拟号拨号暂未开通，后续版本接入') }
+  const contact: FootAction = { text: '联系技师', variant: 'primary', run: async (o) => {
+    if (guardDemo())
+      return
+    await callTherapist(o.orderNo)
+  } }
   const pay: FootAction = { text: '立即支付', variant: 'primary', run: () => goPay(o.orderNo) }
   const refund: FootAction = { text: '申请退款', variant: 'quiet', run: () => goDetail(o.orderNo) }
   const confirm: FootAction = { text: '确认验收', variant: 'primary', run: () => handleConfirm(o) }
   const review: FootAction = { text: '去评价', variant: 'primary', run: () => goReview(o.orderNo) }
+  // O-114：已评价订单不再引导重复提交（原口径对已完成单一律显示「去评价」，点击后提交被后端拒）
+  const reviewed: FootAction = { text: '已评价', variant: 'quiet', run: () => say('该订单已完成评价') }
   const service: FootAction = { text: '联系客服', variant: 'primary', run: () => say('在线客服暂未开放，后续版本接入') }
   const extend: FootAction = { text: '加钟', variant: 'quiet', run: () => say('加钟由技师发起，请在订单详情等待技师发起后确认') }
   const cancel: FootAction = { text: '取消', variant: 'quiet', run: () => handleCancel(o) }
@@ -222,7 +231,7 @@ function footActions(o: OrderItem): FootAction[] {
   if (s === ORDER_STATUS.PENDING_CONFIRM)
     return [confirm, refund]
   if (s === ORDER_STATUS.COMPLETED)
-    return [review, refund]
+    return [o.reviewed ? reviewed : review, refund]
   if (s >= ORDER_STATUS.AFTER_SALE && s <= ORDER_STATUS.REFUNDED)
     return [detail, service]
   return []
@@ -307,7 +316,7 @@ onPullDownRefresh(async () => {
     <text class="visually-hidden">我的订单</text>
     <app-page-head title="我的订单">
       <template #right>
-        <view class="head-action" @tap="say('在线客服暂未开放，后续版本接入')">
+        <view class="head-action" @tap="say('在线客服暂未开放，后续版本接入')" hover-class="press-hover" hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-57.svg" mode="aspectFit" />客服
         </view>
       </template>
@@ -321,6 +330,8 @@ onPullDownRefresh(async () => {
         class="filter-tab"
         :class="{ 'is-on': activeTab === tab.key }"
         @tap="switchTab(tab.key)"
+        hover-class="press-hover"
+        hover-stay-time="80"
       >
         {{ tab.label }}<text v-if="showCount(tab.key)" class="filter-tab__count">{{ tabCount(tab.key) }}</text>
       </view>
@@ -339,6 +350,8 @@ onPullDownRefresh(async () => {
         :key="order.orderNo"
         class="order-card"
         @tap="goDetail(order.orderNo)"
+        hover-class="press-hover"
+        hover-stay-time="80"
       >
         <view class="order-card__top">
           <view class="order-card__cover">
@@ -391,7 +404,7 @@ onPullDownRefresh(async () => {
       subtext="请检查网络后重试"
     >
       <template #action>
-        <view class="empty-state__btn" @tap="loadData">
+        <view class="empty-state__btn" @tap="loadData" hover-class="press-hover" hover-stay-time="80">
           重新加载
         </view>
       </template>

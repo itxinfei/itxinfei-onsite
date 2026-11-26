@@ -91,7 +91,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
 
     <!-- 顶栏（浮于封面上） -->
     <header class="page-head page-head--overlay">
-      <view class="head-back" aria-label="返回" @tap="handleBack">
+      <view class="head-back" aria-label="返回" @tap="handleBack" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
     </header>
@@ -147,7 +147,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
 
     <!-- 三入口行：选技师 / 选时间 / 选地址 -->
     <view class="entry-list">
-      <view class="entry-row" @tap="handleEntry('therapist')">
+      <view class="entry-row" @tap="handleEntry('therapist')" hover-class="press-hover" hover-stay-time="80">
         <view class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/i-16.svg" mode="aspectFit" />
         </view>
@@ -160,7 +160,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
           <image class="icon" src="/static/proto/icons/i-chevron-right-rule.svg" mode="aspectFit" />
         </view>
       </view>
-      <view class="entry-row" @tap="handleEntry('time')">
+      <view class="entry-row" @tap="handleEntry('time')" hover-class="press-hover" hover-stay-time="80">
         <view class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/msg-cat-order-accent.svg" mode="aspectFit" />
         </view>
@@ -173,7 +173,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
           <image class="icon" src="/static/proto/icons/i-chevron-right-rule.svg" mode="aspectFit" />
         </view>
       </view>
-      <view class="entry-row" @tap="handleEntry('address')">
+      <view class="entry-row" @tap="handleEntry('address')" hover-class="press-hover" hover-stay-time="80">
         <view class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
         </view>
@@ -195,7 +195,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
           <text class="cost-row__label">项目费</text><text>¥218</text>
         </view>
         <view class="cost-row">
-          <text class="cost-row__label" @tap="handleTravelFee">出行费</text><text>¥8</text>
+          <text class="cost-row__label" @tap="handleTravelFee" hover-class="press-hover" hover-stay-time="80">出行费</text><text>¥8</text>
         </view>
         <view class="cost-row">
           <text class="cost-row__label">优惠券</text><text class="cost-row__val--discount">-¥0</text>
@@ -205,7 +205,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
           <text class="cost-row__total-val">¥226</text>
           <text class="cost-row__total-hint">试算，最终以订单为准</text>
         </view>
-        <view class="cost-btn" @tap="handleSubmit">
+        <view class="cost-btn" @tap="handleSubmit" hover-class="press-hover" hover-stay-time="80">
           提交订单
         </view>
       </view>
