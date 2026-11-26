@@ -182,3 +182,41 @@ button:not(:disabled):active,
     transform: none;
   }
 }
+
+/* ============ 键盘焦点与三档降级（2026-11-26 第 195 批）============
+ * 已在上面覆盖 button / el-button 的按压与 reduced-motion；
+ * 补：原生链接与可点块的键盘焦点环、降低透明度、提高对比度。 */
+
+/* 一、键盘焦点环：Element 组件自带 focus 环，此处只补原生 a 与自定义可点块，
+   避免与组件库的 focus 样式打架（不新增 :deep 穿透、不写 !important） */
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* 二、降级一 · 降低透明度：遮罩与浮层改实色，避免内容透出干扰阅读。
+   走 Element 自己的主题变量，属于「改组件库变量」而非硬压样式。 */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --el-overlay-color-lighter: oklch(22% 0.012 60 / 0.9);
+    --el-mask-color: var(--color-ink-deep);
+  }
+}
+
+/* 三、降级二 · 提高对比度：边框与次级文字各提升一档，弱文本达到 4.5:1 */
+@media (prefers-contrast: more) {
+  :root {
+    --el-border-color: var(--color-rule-strong);
+    --el-border-color-light: var(--color-rule-strong);
+    --el-border-color-lighter: var(--color-rule-strong);
+    --el-text-color-secondary: var(--color-ink-2);
+    --el-text-color-placeholder: var(--color-ink-2);
+  }
+
+  .page-head p,
+  .kpi__d,
+  .kpi__k {
+    color: var(--color-ink-2);
+  }
+}

@@ -337,6 +337,122 @@ body { background: var(--color-paper-2); }
 .grid-main--dash { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); }
 @media (max-width: 1180px) { .grid-main { grid-template-columns: minmax(0, 1fr); } }
 
+/* ============ 交互反馈与无障碍降级（2026-11-26 第 195 批）============
+ * 实测缺口：15 个页面 71 处 @click，只有 .btn / .btn--primary 写了 :active；
+ * .chip / .icon-btn / .nav a / 状态 tab / 分页 / 轻链接点下去全无反应。
+ * PC 指针设备 :active 可靠，故不引 hover-class，只补原语按压 + 键盘焦点 + 三档降级
+ * （Apple §1 pointer-down 即时反馈 / §14 无障碍三档）。 */
+
+/* 一、可点原语统一按压：只动 transform 0.98 + 底色，不牵动布局 */
+.chip:not(.chip--static),
+.icon-btn,
+.nav a,
+.status-tabs button,
+.pagination .pages a,
+.topbar__user,
+.link-more,
+.panel-head a {
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.chip:not(.chip--static):active,
+.icon-btn:active,
+.nav a:active,
+.status-tabs button:active,
+.pagination .pages a:active,
+.topbar__user:active,
+.link-more:active,
+.panel-head a:active {
+  transform: scale(0.98);
+}
+
+.icon-btn:active,
+.topbar__user:active {
+  background: var(--color-paper-2);
+}
+
+.nav a:active,
+.status-tabs button:active,
+.pagination .pages a:active {
+  background: var(--color-paper-3);
+}
+
+/* 二、键盘焦点环：自定义可点原语补 focus-visible（Element 组件自带 focus 环，不重复） */
+.chip:focus-visible,
+.icon-btn:focus-visible,
+.nav a:focus-visible,
+.status-tabs button:focus-visible,
+.pagination .pages a:focus-visible,
+.link-more:focus-visible,
+.topbar__user:focus-visible,
+.brand:focus-visible,
+.sidebar__foot a:focus-visible,
+.panel-head a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* 三、降级一 · 关闭动态效果：按压不位移、过渡压到 1ms，反馈仍在（只靠底色） */
+@media (prefers-reduced-motion: reduce) {
+  .chip:not(.chip--static):active,
+  .icon-btn:active,
+  .nav a:active,
+  .status-tabs button:active,
+  .pagination .pages a:active,
+  .topbar__user:active,
+  .link-more:active,
+  .panel-head a:active {
+    transform: none;
+  }
+
+  .btn,
+  .chip,
+  .icon-btn,
+  .nav a,
+  .status-tabs button,
+  .toast {
+    transition-duration: 1ms;
+  }
+}
+
+/* 四、降级二 · 降低透明度：半透明层置实色（吸顶栏见上方 §topbar 已处理） */
+@media (prefers-reduced-transparency: reduce) {
+  .toast {
+    background: var(--color-ink-deep);
+  }
+
+  .btn--on-alert {
+    border-color: var(--color-ink-inverse);
+  }
+}
+
+/* 五、降级三 · 提高对比度：描边加深一档、弱文本提到 ink-2，保证 4.5:1 */
+@media (prefers-contrast: more) {
+  .btn,
+  .input,
+  .chip,
+  .tag,
+  .filters__search,
+  .table th,
+  .table td {
+    border-color: var(--color-ink-2);
+  }
+
+  .table th,
+  .kpi__d,
+  .kpi__k,
+  .page-head p,
+  .filters__search,
+  .pagination,
+  .tag {
+    color: var(--color-ink-2);
+  }
+
+  .btn--primary {
+    border-color: var(--color-ink-deep);
+  }
+}
+
 /* 接口全失败错误态（53 M-P1-11）：dashboard / finance / order detail 共用 */
 .load-error {
   display: flex;
