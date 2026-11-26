@@ -43,6 +43,22 @@
   font-size: var(--text-sm);
 }
 
+/* ── 实心强调按钮（详情页操作区 / 退款弹窗共用；与 .btn--primary 的差别是字重 700）── */
+.btn--block-primary {
+  font-weight: 700;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* 白字压 --color-orange-deep 仅 2.6:1 不达标，改深珊瑚 --color-alert-strong（白字 4.88），口径同 .btn--sos */
+.btn--block-warn {
+  font-weight: 700;
+  color: var(--color-ink-inverse);
+  background: var(--color-alert-strong);
+  border-color: transparent;
+}
+
 /* ── 筛选 chip ── */
 .chip {
   position: relative;

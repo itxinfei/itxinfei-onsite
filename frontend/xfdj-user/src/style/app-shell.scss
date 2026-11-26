@@ -369,6 +369,7 @@
 }
 
 .step-track__title {
+  display: block;
   font-size: var(--text-md);
   font-weight: 600;
   color: var(--color-ink-deep);
@@ -381,6 +382,7 @@
 }
 
 .step-track__time {
+  display: block;
   margin-top: var(--space-3xs);
   font-family: var(--font-num);
   font-size: var(--text-xs);
@@ -1734,5 +1736,26 @@ textarea.input {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* 区块入场错峰（详情/列表类页面通用）
+ * 用法：区块根节点挂 `rise`，再按顺序挂 `rise--d1…d6`。
+ * 延迟档位与 keyframes 同一处维护：区块拆成子组件后各自写会被哈希化，
+ * 兄弟组件引用不到，所以只在这层定义一份。 */
+.rise {
+  animation: idx-rise var(--dur-long) var(--ease-out) both;
+}
+
+.rise--d1 { animation-delay: 60ms; }
+.rise--d2 { animation-delay: 120ms; }
+.rise--d3 { animation-delay: 180ms; }
+.rise--d4 { animation-delay: 240ms; }
+.rise--d5 { animation-delay: 300ms; }
+.rise--d6 { animation-delay: 360ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .rise--d1, .rise--d2, .rise--d3, .rise--d4, .rise--d5, .rise--d6 {
+    animation: none;
   }
 }
