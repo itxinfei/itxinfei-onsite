@@ -211,10 +211,10 @@ function clearWeek() {
 
     <!-- 周切换 -->
     <view class="week-bar">
-      <view class="week-tab" :class="{ 'week-tab--active': weekOffset === 0 }" @click="switchWeek(0)">
+      <view class="week-tab" :class="{ 'week-tab--active': weekOffset === 0 }" @click="switchWeek(0)" hover-class="press-hover" hover-stay-time="80">
         本周
       </view>
-      <view class="week-tab" :class="{ 'week-tab--active': weekOffset === 1 }" @click="switchWeek(1)">
+      <view class="week-tab" :class="{ 'week-tab--active': weekOffset === 1 }" @click="switchWeek(1)" hover-class="press-hover" hover-stay-time="80">
         下周
       </view>
       <view class="week-range">
@@ -244,7 +244,8 @@ function clearWeek() {
           :key="`${date}-${block.key}`"
           class="cal-cell"
           @click="toggle(date, bi)"
-        >
+          hover-class="press-hover"
+          hover-stay-time="80"        >
           <view
             class="cell-dot"
             :class="{
@@ -288,10 +289,10 @@ function clearWeek() {
 
     <!-- 操作栏 -->
     <view class="action-bar">
-      <view class="btn btn--ghost btn--lg btn--auto" @click="clearWeek">
+      <view class="btn btn--ghost btn--lg btn--auto" @click="clearWeek" hover-class="press-hover" hover-stay-time="80">
         清空本周
       </view>
-      <view class="btn btn--primary btn--lg" :class="{ 'btn--disabled': saving }" @click="save">
+      <view class="btn btn--primary btn--lg" :class="{ 'btn--disabled': saving }" @click="save" hover-class="press-hover" hover-stay-time="80">
         {{ saving ? '保存中…' : '保存排班' }}
       </view>
     </view>

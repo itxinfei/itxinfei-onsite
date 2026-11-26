@@ -231,10 +231,10 @@ function logout() {
         </view>
       </view>
       <view class="profile-actions">
-        <view class="mini-btn" @click="notOpen('编辑资料')">
+        <view class="mini-btn" @click="notOpen('编辑资料')" hover-class="press-hover" hover-stay-time="80">
           编辑资料
         </view>
-        <view class="mini-btn" @click="notOpen('我的主页')">
+        <view class="mini-btn" @click="notOpen('我的主页')" hover-class="press-hover" hover-stay-time="80">
           我的主页
         </view>
       </view>
@@ -313,7 +313,8 @@ function logout() {
           :aria-checked="item.on"
           :aria-label="`${item.label}开关`"
           @click="toggleNotify(item)"
-        >
+          hover-class="press-hover"
+          hover-stay-time="80"        >
           <view class="switch__knob" />
         </view>
       </view>
@@ -324,26 +325,26 @@ function logout() {
       <view class="card-head">
         <text class="card-title">安全中心</text>
       </view>
-      <view class="link-row" @click="notOpen('虚拟号码保护')">
+      <view class="link-row" @click="notOpen('虚拟号码保护')" hover-class="press-hover" hover-stay-time="80">
         <text class="link-label">虚拟号码保护</text>
         <text class="link-value">即将开放</text>
       </view>
-      <view class="link-row" @click="notOpen('一键呼救')">
+      <view class="link-row" @click="notOpen('一键呼救')" hover-class="press-hover" hover-stay-time="80">
         <text class="link-label">一键呼救</text>
         <text class="link-value">即将开放</text>
       </view>
-      <view class="link-row" @click="clearCache">
+      <view class="link-row" @click="clearCache" hover-class="press-hover" hover-stay-time="80">
         <text class="link-label">清除缓存</text>
         <text class="link-value link-value--action">清理 ›</text>
       </view>
-      <view class="link-row" @click="goAbout">
+      <view class="link-row" @click="goAbout" hover-class="press-hover" hover-stay-time="80">
         <text class="link-label">关于我们</text>
         <text class="link-value link-value--action">›</text>
       </view>
     </view>
 
     <!-- ⑥ 退出登录 -->
-    <view class="logout" @click="logout">
+    <view class="logout" @click="logout" hover-class="press-hover" hover-stay-time="80">
       退出当前账号
     </view>
 

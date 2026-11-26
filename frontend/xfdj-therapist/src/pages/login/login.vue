@@ -138,7 +138,7 @@ function handleJoin() {
 <template>
   <view class="login">
     <view class="login__hero">
-      <view class="login__close" aria-label="关闭" @tap="handleClose">
+      <view class="login__close" aria-label="关闭" @tap="handleClose" hover-class="press-hover" hover-stay-time="80">
         ×
       </view>
       <view class="login__wrap">
@@ -165,7 +165,7 @@ function handleJoin() {
           placeholder="请输入手机号"
           aria-label="手机号"
         >
-        <view v-if="mobile" class="field__clear" aria-label="清空" @tap="handleClearMobile">
+        <view v-if="mobile" class="field__clear" aria-label="清空" @tap="handleClearMobile" hover-class="press-hover" hover-stay-time="80">
           ×
         </view>
       </view>
@@ -180,7 +180,7 @@ function handleJoin() {
           placeholder="请输入验证码"
           aria-label="验证码"
         >
-        <view class="field__resend" @tap="handleResend">
+        <view class="field__resend" @tap="handleResend" hover-class="press-hover" hover-stay-time="80">
           {{ countdown > 0 ? `重新发送(${countdown}s)` : sending ? '发送中...' : '重新发送' }}
         </view>
       </view>
@@ -189,17 +189,18 @@ function handleJoin() {
         class="login-btn login-btn--primary"
         :class="{ 'login-btn--disabled': !canLogin }"
         @tap="handleLogin"
-      >
+        hover-class="press-hover"
+        hover-stay-time="80"      >
         {{ logging ? '登录中...' : '登录' }}
       </view>
 
-      <view class="login-btn login-btn--wechat" @tap="handleWxLogin">
+      <view class="login-btn login-btn--wechat" @tap="handleWxLogin" hover-class="press-hover" hover-stay-time="80">
         微信一键登录
       </view>
 
       <!-- 新技师入驻入口（原型 t-login.html onboard-entry） -->
       <view class="onboard-entry">
-        新技师？<text class="onboard-entry__link" @tap="handleJoin">入驻成为心飞技师</text>
+        新技师？<text class="onboard-entry__link" @tap="handleJoin" hover-class="press-hover" hover-stay-time="80">入驻成为心飞技师</text>
       </view>
 
       <view
@@ -208,7 +209,8 @@ function handleJoin() {
         role="checkbox"
         :aria-checked="agreed"
         @tap="agreed = !agreed"
-      >
+        hover-class="press-hover"
+        hover-stay-time="80"      >
         <view class="agreement__box">
           <wd-icon v-if="agreed" name="check" size="12" />
         </view>
@@ -250,7 +252,7 @@ function handleJoin() {
           </view>
         </view>
       </view>
-      <view class="join__cta" @tap="handleJoin">
+      <view class="join__cta" @tap="handleJoin" hover-class="press-hover" hover-stay-time="80">
         立即申请入驻
       </view>
       <text class="join__note">入驻审核全程免费，平台不收取任何入驻费用</text>

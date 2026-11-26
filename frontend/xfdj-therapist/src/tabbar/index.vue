@@ -105,6 +105,8 @@ function getColorByIndex(index: number) {
           class="flex flex-1 flex-col items-center justify-center"
           :style="{ color: getColorByIndex(index) }"
           @click="handleClick(index)"
+          hover-class="tabbar-hover"
+          hover-stay-time="60"
         >
           <view v-if="item.isBulge" class="relative">
             <!-- 中间一个鼓包tabbarItem的处理 -->
@@ -128,8 +130,14 @@ function getColorByIndex(index: number) {
   left: 0;
   right: 0;
   z-index: 1000;
-  border-top: 1px solid var(--color-rule);
+  border-top: var(--rule-hair) solid var(--color-rule);
   box-sizing: border-box;
+}
+
+/* TabBar 按压反馈：小程序 / App 端 view 不支持 :active，统一走 hover-class。
+ * 只降透明度不缩放——固定定位下的 scale 会牵动鼓包与安全区的视觉位置。 */
+.tabbar-hover {
+  opacity: 0.6;
 }
 
 /* 桌面浏览器（>移动端宽度）下与页面内容同宽居中。
