@@ -418,8 +418,18 @@
   padding: var(--space-sm) var(--page-gutter);
   overflow-x: auto;
   background: color-mix(in oklab, var(--color-page-bg) 92%, transparent);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
   scrollbar-width: none;
+}
+
+/* 关闭/降低透明度时，吸顶筛选条变实心（Apple §14） */
+@media (prefers-reduced-transparency: reduce) {
+  .filter-tabs {
+    background: var(--color-page-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .filter-tab {

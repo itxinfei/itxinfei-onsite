@@ -133,9 +133,19 @@ onMounted(() => {
   background: color-mix(in oklab, var(--color-paper) 96%, transparent);
   border-top: 1px solid var(--color-rule);
   box-shadow: var(--shadow-pin);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
   transform: translateX(-50%);
   box-sizing: border-box;
+}
+
+/* 关闭/降低透明度时 tabbar 变实心，避免底部文字与内容互相干扰（Apple §14） */
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar {
+    background: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* 桌面浏览器（>移动端宽度）下与页面内容同宽居中，避免 tab 被拉满整个窗口。

@@ -145,7 +145,7 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--color-ink-inverse);
   font-size: var(--text-control);
   font-weight: 600;
   white-space: nowrap;
@@ -158,18 +158,18 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
 
 .layout__menu :deep(.el-menu-item),
 .layout__menu :deep(.el-sub-menu__title) {
-  color: rgba(255, 255, 255, 0.75);
+  color: color-mix(in oklab, var(--color-ink-inverse) 75%, transparent);
 }
 
 .layout__menu :deep(.el-menu-item:hover),
 .layout__menu :deep(.el-sub-menu__title:hover) {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: color-mix(in oklab, var(--color-ink-inverse) 8%, transparent);
+  color: var(--color-ink-inverse);
 }
 
 .layout__menu :deep(.el-menu-item.is-active) {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-ink-inverse);
 }
 
 .layout__menu :deep(.el-sub-menu .el-menu) {
@@ -180,7 +180,7 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fff;
+  background: var(--color-paper);
   border-bottom: 1px solid var(--el-border-color-light);
   height: 48px;
   padding: 0 var(--space-md);
