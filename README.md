@@ -231,7 +231,7 @@ java -jar xfdj-bootstrap/target/xfdj-bootstrap-1.0.0-SNAPSHOT.jar
 
 最后一条的 jar 名带版本号，以 `xfdj-bootstrap/target/` 下实际生成的为准；在 IDE 里直接跑 `XfdjApplication` 一样。
 
-启动时 Flyway 自动迁移：全量基线 → 基础种子；`dev` profile 额外加载 `db/seed-dev` 的造数脚本，生产不激活这个 profile，自然不会加载。连接参数走环境变量覆盖（`DB_URL` / `DB_USER` / `DB_PASS` / `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASS`），默认都指 `127.0.0.1`。
+启动时 Flyway 自动迁移：全量基线 → 基础种子；`dev` profile 额外加载 `db/seed-dev` 的造数脚本，生产不激活这个 profile，自然不会加载。连接参数走环境变量覆盖（`DB_URL` / `DB_USER` / `DB_PASS` / `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASS`），默认值指向项目共用的开发中间件栈 `192.168.20.88`（MySQL 3306、Redis 6379）；本机另起一套时用环境变量覆盖即可。
 
 验证两个地址就够：
 
@@ -248,7 +248,7 @@ pnpm install
 pnpm dev:h5        # http://localhost:9000
 ```
 
-联调前把 `env/.env` 的 `VITE_SERVER_BASEURL` 指到后端（例如 `http://127.0.0.1:8080`），需要跨端口就把 `VITE_APP_PROXY_ENABLE` 置 `true`。当前该值还是脚手架默认地址，`src/api/` 也仍是模板示例，对接时按后端真实路径 `/api/v1/user/...` 改写。
+联调前把 `env/.env.example` 复制成 `env/.env`（真实 `.env` 已被 `.gitignore` 排除，不会入库），`VITE_SERVER_BASEURL` 指向后端（默认 `http://192.168.20.88:8080`），跨端口就保留 `VITE_APP_PROXY_ENABLE=true`，H5 请求会加 `/fg-api` 前缀由 devServer 代理转发并剥掉前缀。`src/api/` 已按接口契约实现业务请求（地址、订单、技师、评价、安全等 10 个域），后端路径统一 `/api/v1/...`。
 
 - 小程序用 `pnpm dev:mp`，记得在微信开发者工具里换成自己的 AppID，`manifest` 里的占位 AppID 用不了。
 - 首次启动若报 `src/manifest.json` / `src/pages.json` 缺失，先跑 `pnpm init-baseFiles`——这两个文件由脚本从 `manifest.config.ts` / `pages.config.ts` 生成。
@@ -375,7 +375,7 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 - M1 全链路按 Mock 跑：支付、短信、实名核身、IM 都是 Mock 或置灰（IM 在 M1 是 STUB）。流程能走通，钱一分不动。
 - M1 没有独立技师 App，履约节点由商户后台代操作；M2 才拆出独立 App 与真实分账。
 - 平台不自建钱包、储值余额与提现体系，资金链路随 M2 接入微信收付通。
-- 四端前端当前是脚手架加少量框架改造，`src/api` 里的模板示例会在对接时整体替换。
+- 四端前端在 unibest / Vite 脚手架上做业务改造：`src/api` 已按接口契约实现业务域（用户端 10 个、技师端 9 个），商户端与运营端为最小集；各端 `src/api/foo.ts` 仍是脚手架示例，可忽略。
 - 仓库只含开发环境编排，生产拓扑、域名、证书与密钥都不在里面。
 - 移动端依赖审计有若干 high 项，来自 uni-app / vite 工具链的传递依赖。没打算靠 `audit fix` 一把梭，跟升级批次一起处理。
 

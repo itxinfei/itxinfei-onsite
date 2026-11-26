@@ -19,10 +19,16 @@ import org.redisson.config.Config;
 public class SmsCodeReader {
     public static void main(String[] args) {
         String mobile = args.length > 0 ? args[0] : "13800138000";
+        // 地址与口令走环境变量，不硬编码（13 安全负面清单：凭据不入代码）
+        // REDIS_PASSWORD 是 deploy/.env.example 里的变量名，两个都认，省得另外 export
+        String redisHost = System.getenv().getOrDefault("REDIS_HOST", "192.168.20.88");
+        String redisPass = System.getenv().getOrDefault("REDIS_PASS",
+                System.getenv().getOrDefault("REDIS_PASSWORD", ""));
         Config config = new Config();
-        config.useSingleServer()
-                .setAddress("redis://192.168.20.88:6379")
-                .setPassword("123456");
+        config.useSingleServer().setAddress("redis://" + redisHost + ":6379");
+        if (!redisPass.isBlank()) {
+            config.useSingleServer().setPassword(redisPass);
+        }
         RedissonClient client = Redisson.create(config);
         try {
             RBucket<String> bucket = client.getBucket("xfdj:sms:code:" + mobile);
