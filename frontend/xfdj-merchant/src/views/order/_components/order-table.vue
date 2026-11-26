@@ -32,7 +32,7 @@ const emit = defineEmits<{
 <template>
   <el-card shadow="never">
     <el-table v-loading="props.loading" :data="props.list" stripe>
-      <el-table-column prop="orderNo" label="订单号" min-width="200" show-overflow-tooltip />
+      <el-table-column prop="orderNo" label="订单号" min-width="190" show-overflow-tooltip />
       <el-table-column prop="serviceName" label="服务项目" min-width="120">
         <template #default="{ row }">
           {{ row.serviceName || '-' }}
@@ -45,7 +45,7 @@ const emit = defineEmits<{
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="address" label="服务地址" min-width="200" show-overflow-tooltip />
+      <el-table-column prop="address" label="服务地址" min-width="180" show-overflow-tooltip />
       <el-table-column prop="payAmount" label="实付金额" width="110" align="right">
         <template #default="{ row }">
           ¥{{ fenToYuan(row.payAmount) }}
@@ -56,12 +56,9 @@ const emit = defineEmits<{
           {{ formatTime(row.appointTime) }}
         </template>
       </el-table-column>
-      <el-table-column prop="createdAt" label="下单时间" width="170">
-        <template #default="{ row }">
-          {{ formatTime(row.createdAt) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" width="220" fixed="right">
+      <!-- 原型 m-orders 只有预约时间，没有下单时间；这一列让 8 列合计 1310 > 卡内 1120，
+           出现横向滚动且 fixed 操作列把「下单时间」压在下面，故按原型删列 -->
+      <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="emit('detail', row)">
             详情

@@ -6,6 +6,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { createStaff, deleteStaff, getStaffList, updateStaff } from '@/api/merchant'
 import type { IStaffResp } from '@/api/merchant'
+import PageHead from '@/components/page-head.vue'
 import { enumLabel, formatTime, STAFF_ROLE_MAP } from '@/utils/format'
 
 const loading = ref(false)
@@ -145,18 +146,19 @@ onMounted(loadList)
 
 <template>
   <div>
-    <!-- 工具栏 -->
-    <el-card shadow="never" class="filter-bar">
-      <div class="filter-bar__inner">
-        <span class="filter-bar__title">子账号管理</span>
-        <el-button type="primary" @click="openCreate">
+    <!-- 页头统一走 PageHead（39 §3.1）；原先这里是「子账号管理 + 新增」的工具栏卡片，
+         与页头标题重复，且 el-card 撞上共享 .filter-bar 的 display:flex 会塌成内容宽 -->
+    <PageHead title="子账号">
+      管理后台子账号、角色与登录状态
+      <template #actions>
+        <button class="btn btn--primary btn--sm" type="button" @click="openCreate">
           新增子账号
-        </el-button>
-      </div>
-    </el-card>
+        </button>
+      </template>
+    </PageHead>
 
     <!-- 列表 -->
-    <el-card shadow="never">
+    <el-card shadow="never" class="list-card">
       <el-table v-loading="loading" :data="list" stripe>
         <el-table-column prop="name" label="姓名" min-width="100" />
         <el-table-column prop="mobile" label="手机号" min-width="130" />
@@ -249,18 +251,7 @@ onMounted(loadList)
 </template>
 
 <style scoped>
-.filter-bar {
-  margin-bottom: var(--space-md);
-}
-
-.filter-bar__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.filter-bar__title {
-  font-size: var(--text-md);
-  font-weight: 600;
+.list-card {
+  margin-top: var(--space-md);
 }
 </style>

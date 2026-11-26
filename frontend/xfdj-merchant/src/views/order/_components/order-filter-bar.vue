@@ -41,7 +41,8 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <el-card shadow="never" class="filter-bar">
+  <!-- 用共享 .filter-bar 外壳（pc.css）；套 el-card 时 display:flex 会让 body 收缩成内容宽并居中 -->
+  <div class="filter-bar">
     <el-form :inline="true" class="filter-form">
       <el-form-item label="订单号">
         <el-input v-model="props.form.orderNo" placeholder="订单号" clearable style="width: 180px" />
@@ -91,7 +92,7 @@ const emit = defineEmits<{
         </el-button>
       </el-form-item>
     </el-form>
-  </el-card>
+  </div>
 </template>
 
 <style scoped>
@@ -99,7 +100,10 @@ const emit = defineEmits<{
   margin-bottom: var(--space-sm);
 }
 
+/* el-form 是 .filter-bar 的 flex 子项，必须自己吃掉剩余宽度，否则整行会缩成一团 */
 .filter-bar .filter-form {
+  flex: 1;
+  min-width: 0;
   row-gap: var(--space-2xs);
 }
 </style>

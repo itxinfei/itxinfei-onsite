@@ -11,6 +11,7 @@ import {
   updateMerchantService,
 } from '@/api/merchant'
 import type { IMerchantServiceResp } from '@/api/merchant'
+import PageHead from '@/components/page-head.vue'
 import { enumLabel, fenToYuan, formatTime, SERVICE_STATUS_MAP, TRAVEL_FEE_TYPE_MAP, yuanToFen } from '@/utils/format'
 
 const loading = ref(false)
@@ -178,18 +179,19 @@ onMounted(loadList)
 
 <template>
   <div>
-    <!-- 工具栏 -->
-    <el-card shadow="never" class="filter-bar">
-      <div class="filter-bar__inner">
-        <span class="filter-bar__title">服务项目</span>
-        <el-button type="primary" @click="openCreate">
+    <!-- 页头统一走 PageHead（39 §3.1）；原先这里是「服务项目 + 新增服务」的工具栏卡片，
+         与页头标题重复，且 el-card 撞上共享 .filter-bar 的 display:flex 会塌成内容宽 -->
+    <PageHead title="服务项目">
+      管理门店在售服务、价格与出行费规则
+      <template #actions>
+        <button class="btn btn--primary btn--sm" type="button" @click="openCreate">
           新增服务
-        </el-button>
-      </div>
-    </el-card>
+        </button>
+      </template>
+    </PageHead>
 
     <!-- 列表 -->
-    <el-card shadow="never">
+    <el-card shadow="never" class="list-card">
       <el-table v-loading="loading" :data="list" stripe>
         <el-table-column label="封面" width="80">
           <template #default="{ row }">
@@ -203,19 +205,21 @@ onMounted(loadList)
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="name" label="服务名称" min-width="140" />
+        <el-table-column prop="name" label="服务名称" min-width="130" />
         <el-table-column label="价格" width="100" align="right">
           <template #default="{ row }">
             ¥{{ fenToYuan(row.price) }}
           </template>
         </el-table-column>
         <el-table-column prop="durationMin" label="时长(分)" width="90" align="right" />
-        <el-table-column label="出行费" width="110">
+        <el-table-column label="出行费" width="96">
           <template #default="{ row }">
             {{ enumLabel(TRAVEL_FEE_TYPE_MAP, row.travelFeeType) }}
           </template>
         </el-table-column>
-        <el-table-column label="标签" min-width="160">
+        <!-- 9 列合计原为 1130 > 卡内 1118，出现「更新时间」被 fixed 操作列压住；
+             收紧到 1076 后不再重叠 -->
+        <el-table-column label="标签" min-width="140">
           <template #default="{ row }">
             <el-tag v-for="tag in (row.tags || [])" :key="tag" size="small" class="tag-item">
               {{ tag }}
@@ -230,7 +234,8 @@ onMounted(loadList)
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="更新时间" width="170">
+        <!-- 19 位时间串在 160 时会被折成两行，172 单行放得下；九列合计 1088 < 卡内 1118 -->
+        <el-table-column label="更新时间" width="172">
           <template #default="{ row }">
             {{ formatTime(row.updatedAt) }}
           </template>
@@ -321,19 +326,8 @@ onMounted(loadList)
 </template>
 
 <style scoped>
-.filter-bar {
-  margin-bottom: var(--space-md);
-}
-
-.filter-bar__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.filter-bar__title {
-  font-size: var(--text-md);
-  font-weight: 600;
+.list-card {
+  margin-top: var(--space-md);
 }
 
 .cover-img {
