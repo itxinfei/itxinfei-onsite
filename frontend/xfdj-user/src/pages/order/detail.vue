@@ -14,6 +14,7 @@ import {
 import type { IOrderDetail, IOrderTrack } from '@/api/types/order'
 import { ORDER_STATUS } from '@/api/types/order'
 import { formatPrice } from '@/utils'
+import { callTherapist } from '@/utils/contact'
 import DemoBadge from '@/components/demo-badge.vue'
 import { useTokenStore } from '@/stores/token'
 
@@ -332,7 +333,9 @@ function handleBack() {
 }
 
 function handleContact() {
-  say('虚拟号拨号联系技师')
+  if (demoGuard())
+    return
+  void callTherapist(orderNo.value)
 }
 
 function handleIm() {

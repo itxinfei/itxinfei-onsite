@@ -170,3 +170,14 @@ export interface IRefundApplyResp {
   refundAmount: string // 分，String 出参
   status: number // 退款单状态（0=申请）
 }
+
+/**
+ * 虚拟号拨打响应（PrivacyCallResp，08 §2.5）。
+ * M1 Mock 通道：axbNo 由订单 ID 确定性生成（同单同号），expireAt 为 24h 后。
+ */
+export interface IPrivacyCallResp {
+  /** 临时中转号（X 号码；M1 Mock 生成，M2 运营商 AXB） */
+  axbNo: string
+  /** 失效时间（订单完成 + N 小时自动解绑；M1 Mock 24h） */
+  expireAt: string
+}

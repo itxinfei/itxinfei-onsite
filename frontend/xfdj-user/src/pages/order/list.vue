@@ -11,6 +11,7 @@ import { cancelOrder, confirmStart, getOrderList } from '@/api/order'
 import type { IOrderListItem } from '@/api/types/order'
 import { ORDER_STATUS } from '@/api/types/order'
 import { formatPrice } from '@/utils'
+import { callTherapist } from '@/utils/contact'
 import { useTokenStore } from '@/stores/token'
 import DemoBadge from '@/components/demo-badge.vue'
 import EmptyState from '@/components/empty-state.vue'
@@ -206,7 +207,11 @@ interface FootAction { text: string, variant: 'primary' | 'quiet', run: (o: Orde
 function footActions(o: OrderItem): FootAction[] {
   const s = o.status
   const detail: FootAction = { text: '查看进度', variant: 'quiet', run: () => goDetail(o.orderNo) }
-  const contact: FootAction = { text: '联系技师', variant: 'primary', run: () => say('虚拟号拨号暂未开通，后续版本接入') }
+  const contact: FootAction = { text: '联系技师', variant: 'primary', run: async (o) => {
+    if (guardDemo())
+      return
+    await callTherapist(o.orderNo)
+  } }
   const pay: FootAction = { text: '立即支付', variant: 'primary', run: () => goPay(o.orderNo) }
   const refund: FootAction = { text: '申请退款', variant: 'quiet', run: () => goDetail(o.orderNo) }
   const confirm: FootAction = { text: '确认验收', variant: 'primary', run: () => handleConfirm(o) }
