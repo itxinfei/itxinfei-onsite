@@ -302,9 +302,16 @@ onLoad((options) => {
     return
   }
 
-  // 未登录 → 跳登录页，登录后回跳
+  // 未登录 → 跳登录页，登录后回跳（回跳必须带走全部入参：技师/服务/预约日期/时段，
+  // 只留 therapistId 会让用户从技师详情点选的时段在登录后凭空丢失）
   if (!tokenStore.hasLogin) {
-    const redirect = encodeURIComponent(`/pages/order/create?therapistId=${options.therapistId}`)
+    const params = new URLSearchParams()
+    for (const key of ['therapistId', 'serviceId', 'appointDate', 'appointTime'] as const) {
+      const val = options[key]
+      if (val)
+        params.set(key, String(val))
+    }
+    const redirect = encodeURIComponent(`/pages/order/create?${params.toString()}`)
     uni.redirectTo({ url: `/pages/login/index?redirect=${redirect}` })
     return
   }
