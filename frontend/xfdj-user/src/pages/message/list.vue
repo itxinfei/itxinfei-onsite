@@ -2,10 +2,13 @@
 // 消息中心：1:1 复刻 docs/prototypes/c-message.html
 // 结构：浅绿页头（消息通知 + 清除未读 + 消息管理）+ 4 分类宫格 + 空态/分组列表 + toast
 // 数据：优先 08 §2.9 通知接口（有数据用真实值），无数据回退原型示例（保持 1:1 观感）
+// 拆分：分类宫格与消息行各自成组件（13 §19.2 页面 ≤400 行）
 import { computed, reactive, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getNotificationList, readAllNotifications } from '@/api/notification'
 import type { INotificationItem } from '@/api/notification'
+import MsgCard from './_components/msg-card.vue'
+import MsgCatGrid from './_components/msg-cat-grid.vue'
 
 defineOptions({ name: 'MessageList' })
 
@@ -16,9 +19,11 @@ definePage({
   },
 })
 
+type MsgType = 'order' | 'activity' | 'system' | 'ticket' | 'refund'
+
 interface Msg {
   id: string
-  type: 'order' | 'activity' | 'system' | 'ticket' | 'refund'
+  type: MsgType
   title: string
   summary: string
   time: string
@@ -26,39 +31,14 @@ interface Msg {
   unread: boolean
 }
 
-/** 四个分类入口（真机 message.png：订单服务/活动通知/系统通知/在线客服） */
-const CATS = [
-  { key: 'order', label: '订单服务', icon: '/static/proto/icons/msg-cat-order-accent.svg' },
-  { key: 'activity', label: '活动通知', icon: '/static/proto/icons/msg-cat-activity-accent.svg' },
-  { key: 'system', label: '系统通知', icon: '/static/proto/icons/msg-cat-system-accent.svg' },
-  { key: 'service', label: '在线客服', icon: '/static/proto/icons/msg-cat-service-accent.svg' },
-] as const
-
-type CatKey = (typeof CATS)[number]['key']
+type CatKey = 'order' | 'activity' | 'system' | 'service'
 
 /** 订单服务含交易/售后三类（order/ticket/refund），保留 09 §6.2.7 五类数据口径 */
-const CAT_TYPES: Record<CatKey, Msg['type'][]> = {
+const CAT_TYPES: Record<CatKey, MsgType[]> = {
   order: ['order', 'ticket', 'refund'],
   activity: ['activity'],
   system: ['system'],
   service: [],
-}
-
-const TYPE_ICON: Record<Msg['type'], string> = {
-  order: '/static/proto/icons/msg-type-order.svg',
-  activity: '/static/proto/icons/msg-type-activity.svg',
-  system: '/static/proto/icons/msg-type-system.svg',
-  ticket: '/static/proto/icons/msg-type-ticket.svg',
-  refund: '/static/proto/icons/msg-type-refund.svg',
-}
-
-/** 图标底色语义类（原型 .msg-card__icon--*） */
-const TYPE_COLOR: Record<Msg['type'], string> = {
-  order: 'green',
-  activity: 'orange',
-  system: 'teal',
-  ticket: 'blue',
-  refund: 'alert',
 }
 
 const GROUP_ORDER = ['今天', '昨天', '更早'] as const
@@ -66,7 +46,7 @@ const GROUP_ORDER = ['今天', '昨天', '更早'] as const
 /* ---- 08 通知 → 页面五类映射与时间分组 ---- */
 
 /** 08 type（1售后 2系统 3活动 4工单 5退款）→ 页面消息类型 */
-const NOTIFY_TYPE_MAP: Record<number, Msg['type']> = {
+const NOTIFY_TYPE_MAP: Record<number, MsgType> = {
   1: 'order',
   2: 'system',
   3: 'activity',
@@ -161,8 +141,8 @@ const isEmpty = computed(() => {
 const emptyText = computed(() => {
   if (!activeCat.value)
     return '暂无消息'
-  const cat = CATS.find(c => c.key === activeCat.value)
-  return `暂无${cat?.label ?? ''}消息`
+  const catLabel = { order: '订单服务', activity: '活动通知', system: '系统通知', service: '在线客服' }[activeCat.value]
+  return `暂无${catLabel ?? ''}消息`
 })
 
 const groups = computed(() => {
@@ -228,11 +208,11 @@ function handleManage() {
     <!-- 浅绿页头：标题 + 清除未读 + 消息管理 -->
     <app-page-head title="消息通知" modifier="page-head--tall" :back="false">
       <template #right>
-        <view class="head-clear head-action" @click="handleClear" hover-class="press-hover" :hover-stay-time="80">
+        <view class="head-clear head-action" hover-class="press-hover" :hover-stay-time="80" @click="handleClear">
           <image class="icon" src="/static/proto/icons/msg-clear-ink2.svg" mode="aspectFit" />
           <text class="head-action__text">清除未读</text>
         </view>
-        <view class="head-manage" @click="handleManage" hover-class="press-hover" :hover-stay-time="80">
+        <view class="head-manage" hover-class="press-hover" :hover-stay-time="80" @click="handleManage">
           <image class="icon" src="/static/proto/icons/msg-manage-ink.svg" mode="aspectFit" />
           <text class="head-manage__text">消息管理</text>
         </view>
@@ -240,49 +220,23 @@ function handleManage() {
     </app-page-head>
 
     <!-- 分类入口宫格 -->
-    <view class="msg-cat-panel">
-      <view class="quick-grid">
-        <view
-          v-for="c in CATS"
-          :key="c.key"
-          class="cat"
-          :class="[`cat--${c.key}`, { 'cat--on': activeCat === c.key }]"
-          @click="handleCat(c.key)"
-          hover-class="press-hover"
-          :hover-stay-time="80"
-        >
-          <view class="cat__disc">
-            <image class="cat__icon" :src="c.icon" mode="aspectFit" />
-          </view>
-          <text class="cat__label">{{ c.label }}</text>
-        </view>
-      </view>
-    </view>
+    <MsgCatGrid class="rise" :active="activeCat" @pick="handleCat" />
 
     <!-- 主体：默认空态；点分类后展示分组消息列表 -->
-    <view class="msg-area" :class="{ 'is-empty': isEmpty }">
+    <view class="msg-area rise rise--d1" :class="{ 'is-empty': isEmpty }">
       <view v-if="!isEmpty" class="msg-list">
         <template v-for="g in groups" :key="g.label">
           <text class="msg-group__label">{{ g.label }}</text>
-          <view
+          <MsgCard
             v-for="m in g.items"
             :key="m.id"
-            class="msg-card"
-            :class="{ 'is-read': !m.unread }"
-            @click="handleCard(m)"
-            hover-class="press-hover"
-            :hover-stay-time="80"
-          >
-            <view class="msg-card__icon" :class="`msg-card__icon--${TYPE_COLOR[m.type]}`">
-              <image class="msg-card__icon-img" :src="TYPE_ICON[m.type]" mode="aspectFit" />
-            </view>
-            <view class="msg-card__body">
-              <text class="msg-card__title">{{ m.title }}</text>
-              <text class="msg-card__summary">{{ m.summary }}</text>
-              <text class="msg-card__time">{{ m.time }}</text>
-            </view>
-            <view v-if="m.unread" class="msg-card__dot" />
-          </view>
+            :type="m.type"
+            :title="m.title"
+            :summary="m.summary"
+            :time="m.time"
+            :unread="m.unread"
+            @read="handleCard(m)"
+          />
         </template>
         <text class="msg-end">没有更多了</text>
       </view>
@@ -299,23 +253,23 @@ function handleManage() {
 </template>
 
 <style scoped lang="scss">
-/* 口径：docs/prototypes/c-message.html <style>（.msg-cat-panel / .cat / .msg-area / .msg-* / .empty-state 例外见全局） */
+/* 口径：docs/prototypes/c-message.html <style>
+ * 分类宫格与消息行样式已随组件搬走，本页只留页头「消息管理」胶囊、列表容器与空态文案 */
 
 /* 页头「消息管理」：图标+文字胶囊，区别于单图标的共享 .head-icon（34×34 grid 撑不下双节点）。
  * 外观对齐共享 .head-action 白卡 pill；::after 透明外扩把命中区补到 ≥44 高。 */
 .head-manage {
   position: relative;
   display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  /* head-row 空间紧张时 flex item 默认会被压缩，文字竖排；禁止收缩并保持单行 */
   flex: none;
-  white-space: nowrap;
+  gap: var(--space-2xs);
+  align-items: center;
   min-height: var(--control-h-sm);
   padding: 0 var(--space-sm);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-ink-2);
+  white-space: nowrap;
   background: var(--color-paper);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-card);
@@ -337,49 +291,7 @@ function handleManage() {
   border-radius: inherit;
 }
 
-/* 分类入口宫格面板（白底圆角卡 + 1 行 4 列） */
-.msg-cat-panel {
-  padding: var(--space-md) var(--space-sm);
-  margin: 0 var(--page-gutter);
-  background: var(--color-paper);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-/* 分类项 */
-.cat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: 0;
-  font-size: var(--text-md);
-  font-weight: 500;
-  color: var(--color-ink);
-}
-
-.cat__disc {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  /* 四宫格统一翠绿体系（§1.4.7）；2026-11-21 取消渐变：圆底浅绿纯色 */
-  background: var(--color-icon-green-bg);
-  color: var(--color-accent);
-}
-
-.cat--on .cat__disc {
-  box-shadow: 0 0 0 2px var(--color-accent);
-}
-
-.cat__icon {
-  width: 26px;
-  height: 26px;
-}
-
-/* 主体 */
+/* 主体容器 */
 .msg-area {
   display: flex;
   flex: 1;
@@ -393,6 +305,7 @@ function handleManage() {
   padding-bottom: var(--space-3xl);
 }
 
+/* 列表卡（分组标题 + 消息行，行样式在 msg-card 组件内） */
 .msg-list {
   padding: var(--space-sm) var(--space-md) 0;
   overflow: hidden;
@@ -410,131 +323,16 @@ function handleManage() {
   color: var(--color-muted);
 }
 
-.msg-card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-sm);
-  width: 100%;
-  padding: var(--space-md) var(--space-sm) var(--space-md) var(--space-xs);
-  border-bottom: 1px solid var(--color-rule);
-}
-
-.msg-card:last-child {
-  border-bottom: 0;
-}
-
-.msg-card__icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-}
-
-.msg-card__icon-img {
-  width: 21px;
-  height: 21px;
-}
-
-.msg-card__icon--green,
-.msg-card__icon--orange,
-.msg-card__icon--teal,
-.msg-card__icon--blue {
-  background: var(--color-icon-green-bg);
-}
-
-.msg-card__icon--alert {
-  background: var(--color-alert-soft);
-}
-
-.msg-card__body {
-  flex: 1;
-  min-width: 0;
-}
-
-.msg-card__title {
-  display: block;
-  font-size: var(--text-md);
-  font-weight: 700;
-  color: var(--color-ink-deep);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.msg-card.is-read .msg-card__title {
-  font-weight: 600;
-  color: var(--color-ink-2);
-}
-
-.msg-card__summary {
-  display: -webkit-box;
-  margin-top: var(--space-3xs);
-  overflow: hidden;
-  font-size: var(--text-sm);
-  line-height: 1.45;
-  color: var(--color-muted);
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.msg-card__time {
-  display: block;
-  margin-top: var(--space-2xs);
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-}
-
-.msg-card__dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-top: var(--space-xs);
-  border-radius: 50%;
-  background: var(--color-alert);
-}
-
 .msg-end {
   display: block;
   padding: var(--space-md) 0;
-  text-align: center;
   font-size: var(--text-xs);
   color: var(--color-muted);
+  text-align: center;
 }
 
 /* 空态文案（图标 72×72 走全局 .empty-state .icon） */
 .empty-state__text {
   font-size: var(--text-md);
-}
-
-/* ── 动效层（design-taste-frontend 微交互口径）──
- * 入场：消息列表加载即一次轻升（仅一次）。
- * 点按反馈：消息行按下微缩 + 底色过渡，过渡走令牌。 */
-@keyframes msg-rise {
-  from {
-    opacity: 0;
-    transform: translateY(var(--space-xs));
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.app > .stack {
-  animation: msg-rise var(--dur-long) var(--ease-out) both;
-}
-
-.list-row {
-  transition:
-    background-color var(--dur-micro) var(--ease-out),
-    transform var(--dur-micro) var(--ease-out);
-
-  &:active {
-    background-color: var(--color-paper-2);
-    transform: scale(0.99);
-  }
 }
 </style>
