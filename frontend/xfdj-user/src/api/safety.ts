@@ -58,3 +58,54 @@ export function deleteEmergencyContact(id: string) {
 export function setDefaultEmergencyContact(id: string) {
   return http.post<void>(`/api/v1/user/safety/emergency-contacts/${id}/set-default`)
 }
+
+/**
+ * sos-alert 族（08 §5.28 C 端同构）
+ * 状态域 status∈[2,5]（05 ⑰ 唯一口径）；坐标可选，缺省由后端回退最近轨迹点。
+ */
+
+/** GPS 坐标（WGS84/GCJ02 由端侧定位决定，BigDecimal 出/入参） */
+export interface ISafetyGps {
+  longitude?: number
+  latitude?: number
+}
+
+/** 一键报警响应（SosAlertResp） */
+export interface ISosAlertResp {
+  eventId: string
+  ticketNo: string
+  message: string
+}
+
+/** 行程分享响应（ShareTripResp） */
+export interface IShareTripResp {
+  shared: boolean
+  message: string
+  intervalSeconds: number
+}
+
+/** 当前进行中行程（CurrentTripResp，无进行中订单 data=null） */
+export interface ICurrentTrip {
+  orderNo: string
+  status: number
+  statusLabel: string
+  appointTime: string
+  serviceName: string
+  therapistName: string
+  addressSnapshot: string
+}
+
+/** 一键报警（08 §5.28 POST；长按 3s + 后端冷却 120s 双防） */
+export function sosAlert(data?: ISafetyGps) {
+  return http.post<ISosAlertResp>('/api/v1/user/safety/sos-alert', data ?? {})
+}
+
+/** 行程分享（08 §5.28 POST；间隔 300s，推默认联系人） */
+export function shareTrip(data?: ISafetyGps) {
+  return http.post<IShareTripResp>('/api/v1/user/safety/share-trip', data ?? {})
+}
+
+/** 获取当前进行中行程（08 §5.28 GET，行程分享面板用） */
+export function getCurrentTrip() {
+  return http.get<ICurrentTrip | null>('/api/v1/user/safety/current-trip')
+}

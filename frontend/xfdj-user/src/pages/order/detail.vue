@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { onHide, onLoad, onPullDownRefresh, onShow, onUnload } from '@dcloudio/uni-app'
 import EmptyState from '@/components/empty-state.vue'
+import SosButton from '@/components/SosButton.vue'
 import {
   cancelOrder,
   confirmEnd,
@@ -171,6 +172,10 @@ const STATE_TEXT: Record<number, { title: string, sub: string }> = {
 }
 
 const stateHead = computed(() => STATE_TEXT[status.value] ?? { title: '订单详情', sub: '' })
+
+/** 一键报警状态域（08 §5.28 / 05 ⑰：仅 status∈[2,5]；状态 6+ 走客服工单分流） */
+const SOS_AVAILABLE_STATUS: number[] = [ORDER_STATUS.DISPATCHED, ORDER_STATUS.DEPARTED, ORDER_STATUS.ARRIVED, ORDER_STATUS.IN_SERVICE]
+const sosDisabled = computed(() => !SOS_AVAILABLE_STATUS.includes(status.value))
 const showTimer = computed(() => status.value === ORDER_STATUS.IN_SERVICE)
 // 态 5 用运行图标，其余用完成勾（对齐原型 setState 的 ICON_RUN / ICON_CHECK 切换）
 const stateIcon = computed(() =>
@@ -341,10 +346,6 @@ function handleExtend() {
 
 function handleTicket() {
   say('提交安全工单并通知紧急联系人')
-}
-
-function handleSos() {
-  say('一键报警：长按 3s 触发，平台将介入并同步紧急联系人')
 }
 
 function handleService() {
@@ -665,9 +666,9 @@ onPullDownRefresh(async () => {
           </view>
         </view>
         <view class="safety-actions">
-          <view class="btn btn--sos" @tap="handleSos">
+          <SosButton class="btn btn--sos" :disabled="sosDisabled">
             一键报警
-          </view>
+          </SosButton>
           <view class="btn btn--quiet" @tap="handleTicket">
             客服工单
           </view>

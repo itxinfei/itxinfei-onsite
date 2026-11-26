@@ -3,12 +3,14 @@ import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import {
   deleteEmergencyContact,
+  getCurrentTrip,
   getEmergencyContacts,
-
   RELATIONSHIP_MAP,
   setDefaultEmergencyContact,
+  shareTrip,
 } from '@/api/safety'
 import type { IEmergencyContact } from '@/api/safety'
+import { errorMessage, getGps } from '@/utils/safety'
 
 defineOptions({ name: 'EmergencyPage' })
 
@@ -70,6 +72,9 @@ function toContact(c: IEmergencyContact, i: number): Contact {
 const source = computed(() => (usingRemote.value ? remote.value : fallback.value))
 const isFull = computed(() => source.value.length >= 3)
 
+/** 进行中行程（08 §5.28 current-trip）：状态域 status∈[2,5] 内才允许一键报警/行程分享 */
+const hasTrip = ref(false)
+
 async function loadContacts() {
   try {
     const list = await getEmergencyContacts()
@@ -80,6 +85,14 @@ async function loadContacts() {
   }
   catch (e) {
     console.error('加载紧急联系人失败:', e)
+  }
+  try {
+    hasTrip.value = !!(await getCurrentTrip())
+  }
+  catch (e) {
+    // 未登录/无进行中订单均按不可用处理，后端仍会二次校验状态域
+    hasTrip.value = false
+    console.error('加载当前行程失败:', e)
   }
 }
 
@@ -137,6 +150,22 @@ function handleAdd() {
     return
   }
   say('联系人表单暂未开放')
+}
+
+/** 行程分享（08 §5.28 share-trip）：推送当前行程给默认联系人，间隔 300s */
+async function handleShareTrip() {
+  if (!hasTrip.value) {
+    say('当前无进行中的订单，无可分享的行程')
+    return
+  }
+  try {
+    const resp = await shareTrip(await getGps())
+    say(resp.message)
+  }
+  catch (e) {
+    console.error('行程分享失败:', e)
+    say(errorMessage(e, '行程分享失败，请稍后重试'))
+  }
 }
 </script>
 
@@ -213,13 +242,13 @@ function handleAdd() {
       <text>默认联系人用于一键报警短信与行程分享；手机号加密存储，仅展示姓名与尾号</text>
     </view>
 
-    <!-- 安全操作 -->
+    <!-- 安全操作（一键报警走共享组件：长按 3s + 后端冷却双防，08 §5.28） -->
     <view class="safe-stack">
-      <view class="sos-btn" @tap="say('长按 3s 触发一键报警：采集证据、短信通知所有紧急联系人，平台将立即介入')">
+      <SosButton class="sos-btn" :disabled="!hasTrip" :toast="say">
         <image class="icon" src="/static/proto/icons/i-guarantee-insurance-muted.svg" mode="aspectFit" />
         一键报警
-      </view>
-      <view class="share-btn" @tap="say('生成行程分享链接，短信发送给默认紧急联系人（姓名+ETA+实时位置，5 分钟一次）')">
+      </SosButton>
+      <view class="share-btn" :class="{ 'is-disabled': !hasTrip }" @tap="handleShareTrip">
         <image class="icon" src="/static/proto/icons/i-share.svg" mode="aspectFit" />
         行程分享
       </view>
@@ -474,6 +503,11 @@ function handleAdd() {
     width: 18px;
     height: 18px;
   }
+}
+
+/* 无进行中行程（状态域外）置灰，口径同 SosButton */
+.share-btn.is-disabled {
+  opacity: 0.5;
 }
 
 /* 空态（原型内联 svg → uni image，尺寸沿用 app.css .empty-state svg） */
