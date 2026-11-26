@@ -19,11 +19,11 @@ import org.redisson.config.Config;
 public class SmsCodeReader {
     public static void main(String[] args) {
         String mobile = args.length > 0 ? args[0] : "13800138000";
-        // 地址与口令走环境变量，不硬编码（13 安全负面清单：凭据不入代码）
-        // REDIS_PASSWORD 是 deploy/.env.example 里的变量名，两个都认，省得另外 export
+        // VM Redis 开了 requirepass，默认口令与 deploy/.env.example 一致（dev 弱口令，可入库，见 AGENTS §8.1「明确不管」）
+        // 换机器时用 REDIS_HOST / REDIS_PASS（或 REDIS_PASSWORD）覆盖，不用改代码
         String redisHost = System.getenv().getOrDefault("REDIS_HOST", "192.168.20.88");
         String redisPass = System.getenv().getOrDefault("REDIS_PASS",
-                System.getenv().getOrDefault("REDIS_PASSWORD", ""));
+                System.getenv().getOrDefault("REDIS_PASSWORD", "123456"));
         Config config = new Config();
         config.useSingleServer().setAddress("redis://" + redisHost + ":6379");
         if (!redisPass.isBlank()) {
