@@ -154,10 +154,10 @@ function handleComplaint() {
         </view>
         <text class="safe-card__desc">如遇紧急情况将转客服/安全工单处理，并短信通知紧急联系人</text>
         <view class="safe-actions">
-          <view class="btn" @tap="handleSafeOrder" hover-class="press-hover" hover-stay-time="80">
+          <view class="btn" hover-class="press-hover" hover-stay-time="80" @tap="handleSafeOrder">
             安全工单
           </view>
-          <view class="btn" @tap="handleShare" hover-class="press-hover" hover-stay-time="80">
+          <view class="btn" hover-class="press-hover" hover-stay-time="80" @tap="handleShare">
             行程分享
           </view>
         </view>
@@ -262,10 +262,10 @@ function handleComplaint() {
 
     <!-- 流内确认栏：双签按钮 -->
     <view class="action-bar">
-      <view class="btn btn--primary" @tap="handleBarMain" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--primary" hover-class="press-hover" hover-stay-time="80" @tap="handleBarMain">
         {{ barMainText }}
       </view>
-      <view class="btn btn--ghost" @tap="handleComplaint" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--ghost" hover-class="press-hover" hover-stay-time="80" @tap="handleComplaint">
         我不满意，我要投诉
       </view>
     </view>
@@ -664,15 +664,8 @@ function handleComplaint() {
   animation-delay: 60ms;
 }
 
+/* 交互口径（hover/active/focus/过渡）已上收 controls.scss，本页只保留私有修饰 */
 .btn {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
-
-  &:active {
-    transform: scale(0.96);
-  }
-
   &--primary:active {
     box-shadow: var(--shadow-btn-press);
   }

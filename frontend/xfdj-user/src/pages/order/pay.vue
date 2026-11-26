@@ -242,16 +242,7 @@ onLoad((options) => {
 
 .list-row,
 .radio,
-.btn {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
-
-  &:active {
-    transform: scale(0.97);
-  }
-}
+/* .btn 基类与交互口径由 controls.scss 唯一承载，本页不再重复定义 */
 
 .list-row:active {
   background-color: var(--color-paper-2);

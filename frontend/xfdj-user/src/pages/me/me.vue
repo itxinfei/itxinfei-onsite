@@ -101,7 +101,7 @@ function handleFn(page: string) {
     <!-- 浅绿顶区：资料头 -->
     <header class="page-head page-head--fixed">
       <view class="head-top">
-        <view class="head-avatar" aria-label="用户头像" @tap="handleAvatarTap" hover-class="press-hover" hover-stay-time="80">
+        <view class="head-avatar" aria-label="用户头像" hover-class="press-hover" hover-stay-time="80" @tap="handleAvatarTap">
           <image class="head-avatar__img" :src="userInfo?.avatar || '/static/images/default-avatar.png'" mode="aspectFill" />
         </view>
         <view class="head-id">
@@ -113,11 +113,11 @@ function handleFn(page: string) {
           </view>
         </view>
         <view class="head-actions">
-          <view class="head-icon-action" @tap="handleService" hover-class="press-hover" hover-stay-time="80">
+          <view class="head-icon-action" hover-class="press-hover" hover-stay-time="80" @tap="handleService">
             <image class="icon" src="/static/proto/icons/i-service-ink2.svg" mode="aspectFit" />
             <text>客服</text>
           </view>
-          <view class="head-icon-action" @tap="handleSettings" hover-class="press-hover" hover-stay-time="80">
+          <view class="head-icon-action" hover-class="press-hover" hover-stay-time="80" @tap="handleSettings">
             <image class="icon" src="/static/proto/icons/i-settings-ink2.svg" mode="aspectFit" />
             <text>设置</text>
           </view>
@@ -132,7 +132,7 @@ function handleFn(page: string) {
           优惠券
           <b class="num">4</b>
           张
-          <view class="asset-more" @tap="handleAssetMore" hover-class="press-hover" hover-stay-time="80">
+          <view class="asset-more" hover-class="press-hover" hover-stay-time="80" @tap="handleAssetMore">
             更多 ›
           </view>
         </view>
@@ -141,7 +141,7 @@ function handleFn(page: string) {
             <small>¥</small>40
           </view>
           <text class="coupon-text">40元优惠券待使用</text>
-          <view class="btn btn--coupon btn--sm coupon-strip__cta" @tap="handleCouponUse" hover-class="press-hover" hover-stay-time="80">
+          <view class="btn btn--coupon btn--sm coupon-strip__cta" hover-class="press-hover" hover-stay-time="80" @tap="handleCouponUse">
             去使用
           </view>
         </view>
@@ -149,14 +149,14 @@ function handleFn(page: string) {
       <view class="asset-card asset-card--card">
         <view class="asset-line">
           心飞卡余额
-          <view class="asset-more" aria-label="隐藏余额" @tap="toggleBalance" hover-class="press-hover" hover-stay-time="80">
+          <view class="asset-more" aria-label="隐藏余额" hover-class="press-hover" hover-stay-time="80" @tap="toggleBalance">
             <image class="icon" src="/static/proto/icons/i-eye-muted.svg" mode="aspectFit" />
           </view>
         </view>
         <view class="asset-balance num">
           ****
         </view>
-        <view class="btn btn--topup btn--sm asset-cta" @tap="handleTopup" hover-class="press-hover" hover-stay-time="80">
+        <view class="btn btn--topup btn--sm asset-cta" hover-class="press-hover" hover-stay-time="80" @tap="handleTopup">
           去充值
         </view>
       </view>
@@ -166,24 +166,24 @@ function handleFn(page: string) {
     <section class="order-entry" aria-label="我的订单">
       <view class="order-head">
         <text class="order-head__title">我的订单</text>
-        <view class="asset-more" @tap="goOrderList()" hover-class="press-hover" hover-stay-time="80">
+        <view class="asset-more" hover-class="press-hover" hover-stay-time="80" @tap="goOrderList()">
           更多 ›
         </view>
       </view>
       <view class="order-states">
-        <view class="order-state" @tap="goOrderList('pay')" hover-class="press-hover" hover-stay-time="80">
+        <view class="order-state" hover-class="press-hover" hover-stay-time="80" @tap="goOrderList('pay')">
           <image class="icon" src="/static/proto/icons/i-order-pay-ink.svg" mode="aspectFit" />
           待付款
         </view>
-        <view class="order-state" @tap="goOrderList('doing')" hover-class="press-hover" hover-stay-time="80">
+        <view class="order-state" hover-class="press-hover" hover-stay-time="80" @tap="goOrderList('doing')">
           <image class="icon" src="/static/proto/icons/i-order-doing-ink.svg" mode="aspectFit" />
           进行中
         </view>
-        <view class="order-state" @tap="goOrderList()" hover-class="press-hover" hover-stay-time="80">
+        <view class="order-state" hover-class="press-hover" hover-stay-time="80" @tap="goOrderList()">
           <image class="icon" src="/static/proto/icons/i-order-review-ink.svg" mode="aspectFit" />
           待评价
         </view>
-        <view class="order-state" @tap="goOrderList('refund')" hover-class="press-hover" hover-stay-time="80">
+        <view class="order-state" hover-class="press-hover" hover-stay-time="80" @tap="goOrderList('refund')">
           <image class="icon" src="/static/proto/icons/i-order-cancel-ink.svg" mode="aspectFit" />
           已取消
         </view>
@@ -196,7 +196,7 @@ function handleFn(page: string) {
           <text class="order-empty__title">暂无服务中订单哦~</text>
           <text class="order-empty__sub">快去首页下单吧</text>
         </view>
-        <view class="btn btn--primary btn--sm order-empty__cta" @tap="goHome" hover-class="press-hover" hover-stay-time="80">
+        <view class="btn btn--primary btn--sm order-empty__cta" hover-class="press-hover" hover-stay-time="80" @tap="goHome">
           去下单 ›
         </view>
       </view>
@@ -204,15 +204,15 @@ function handleFn(page: string) {
 
     <!-- 功能三栏 -->
     <section class="fn-row" aria-label="个人功能">
-      <view class="fn" @tap="handleFn('favorites')" hover-class="press-hover" hover-stay-time="80">
+      <view class="fn" hover-class="press-hover" hover-stay-time="80" @tap="handleFn('favorites')">
         <image class="icon" src="/static/proto/icons/i-heart-ink2.svg" mode="aspectFit" />
         收藏
       </view>
-      <view class="fn" @tap="handleFn('footprint')" hover-class="press-hover" hover-stay-time="80">
+      <view class="fn" hover-class="press-hover" hover-stay-time="80" @tap="handleFn('footprint')">
         <image class="icon" src="/static/proto/icons/i-footprint-ink2.svg" mode="aspectFit" />
         足迹
       </view>
-      <view class="fn" @tap="handleFn('complaint')" hover-class="press-hover" hover-stay-time="80">
+      <view class="fn" hover-class="press-hover" hover-stay-time="80" @tap="handleFn('complaint')">
         <image class="icon" src="/static/proto/icons/i-complaint-ink2.svg" mode="aspectFit" />
         投诉
       </view>
@@ -221,7 +221,7 @@ function handleFn(page: string) {
     <!-- 城市快讯 -->
     <section class="news-card" aria-label="城市快讯">
       <text class="news-title">城市<text class="em">快讯</text></text>
-      <view class="news-link" @tap="toast('城市开通快讯详情在后续版本开放')" hover-class="press-hover" hover-stay-time="80">
+      <view class="news-link" hover-class="press-hover" hover-stay-time="80" @tap="toast('城市开通快讯详情在后续版本开放')">
         毕节于2025-05-16日开通服务 ›
       </view>
     </section>
@@ -879,25 +879,8 @@ function handleFn(page: string) {
   }
 }
 
+/* 交互口径（hover/active/focus/过渡）已上收 controls.scss，本页只保留私有修饰 */
 .btn {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out),
-    outline-color var(--dur-micro) var(--ease-out);
-
-  &:hover {
-    transform: translateY(-1px);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
-
   &--primary,
   &--coupon,
   &--topup {

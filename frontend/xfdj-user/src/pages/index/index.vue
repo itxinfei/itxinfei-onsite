@@ -164,7 +164,7 @@ onPullDownRefresh(async () => {
     <!-- 通栏绿头：品牌 + 背书 + 剪影 + 功能金刚 -->
     <header class="hero">
       <view class="top__bar hero__aux">
-        <view class="city" @tap="handleCity" hover-class="press-hover" hover-stay-time="80">
+        <view class="city" hover-class="press-hover" hover-stay-time="80" @tap="handleCity">
           <text>{{ cityName }}</text>
           <image class="icon" src="/static/proto/icons/i-06.svg" mode="aspectFit" />
         </view>
@@ -173,18 +173,18 @@ onPullDownRefresh(async () => {
           <text class="wordmark">心飞到家</text>
         </view>
         <view class="top__actions">
-          <view class="icon-btn" aria-label="消息通知" @tap="handleNotify" hover-class="press-hover" hover-stay-time="80">
+          <view class="icon-btn" aria-label="消息通知" hover-class="press-hover" hover-stay-time="80" @tap="handleNotify">
             <image class="icon" src="/static/proto/icons/bell.svg" mode="aspectFit" />
             <text class="badge">3</text>
           </view>
-          <view class="top__order is-live" @tap="handleOrder" hover-class="press-hover" hover-stay-time="80">
+          <view class="top__order is-live" hover-class="press-hover" hover-stay-time="80" @tap="handleOrder">
             <image class="icon" src="/static/proto/icons/order-phone.svg" mode="aspectFit" />
             <text>进行中</text>
           </view>
         </view>
       </view>
 
-      <view class="search-entry hero__aux" @tap="handleSearch" hover-class="press-hover" hover-stay-time="80">
+      <view class="search-entry hero__aux" hover-class="press-hover" hover-stay-time="80" @tap="handleSearch">
         <image class="search-entry__icon" src="/static/proto/icons/search.svg" mode="aspectFit" />
         <text class="search-entry__text">搜索技师、肩颈推拿或商圈</text>
         <view class="search-entry__near">
@@ -228,9 +228,9 @@ onPullDownRefresh(async () => {
           v-for="item in kkItems"
           :key="item.name"
           class="hkk hkk--soon"
-          @tap="handleKk"
           hover-class="press-hover"
           hover-stay-time="80"
+          @tap="handleKk"
         >
           <image class="hkk__icon" :src="item.icon" mode="aspectFit" />
           <text class="hkk__name">{{ item.name }}</text>
@@ -240,7 +240,7 @@ onPullDownRefresh(async () => {
 
     <!-- 分类双栏：保健调理入口 + 心飞公益 -->
     <view class="cat-grid">
-      <view class="cat-card cat-card--green" @tap="handleCatMore" hover-class="press-hover" hover-stay-time="80">
+      <view class="cat-card cat-card--green" hover-class="press-hover" hover-stay-time="80" @tap="handleCatMore">
         <view class="cat-card__head">
           <text class="h2">保健调理</text>
           <text class="cat-card__more">全部 ›</text>
@@ -252,7 +252,7 @@ onPullDownRefresh(async () => {
           </view>
         </view>
       </view>
-      <view class="cat-card cat-card--pink" @tap="handlePublic" hover-class="press-hover" hover-stay-time="80">
+      <view class="cat-card cat-card--pink" hover-class="press-hover" hover-stay-time="80" @tap="handlePublic">
         <view class="cat-card__head">
           <text class="h2">心飞公益</text>
         </view>
@@ -273,7 +273,7 @@ onPullDownRefresh(async () => {
           <text>新人专享 </text>
           <text class="b">· 大礼包</text>
         </view>
-        <text class="gift__more link-more link-more--warm" @tap="handleCoupon" hover-class="press-hover" hover-stay-time="80">更多优惠券 ›</text>
+        <text class="gift__more link-more link-more--warm" hover-class="press-hover" hover-stay-time="80" @tap="handleCoupon">更多优惠券 ›</text>
       </view>
       <view class="gift__coupons">
         <view v-for="amount in coupons" :key="amount" class="coupon">
@@ -282,7 +282,7 @@ onPullDownRefresh(async () => {
             <text>{{ amount }}</text>
           </view>
           <text class="coupon__name">现金券</text>
-          <view class="coupon__use" @tap="handleCoupon" hover-class="press-hover" hover-stay-time="80">
+          <view class="coupon__use" hover-class="press-hover" hover-stay-time="80" @tap="handleCoupon">
             去使用
           </view>
         </view>
@@ -299,9 +299,9 @@ onPullDownRefresh(async () => {
           v-for="d in deals"
           :key="d.name"
           :deal="d"
-          @tap="openSheet(d)"
           hover-class="press-hover"
           hover-stay-time="80"
+          @tap="openSheet(d)"
         />
       </view>
     </view>
@@ -318,7 +318,7 @@ onPullDownRefresh(async () => {
           <text class="p">张小芳 · {{ current.name }}</text>
           <text class="span">4.9 分 · 8 年经验 · 800 m · 可上门</text>
         </view>
-        <view class="sheet__close" aria-label="关闭" @tap="closeSheet" hover-class="press-hover" hover-stay-time="80">
+        <view class="sheet__close" aria-label="关闭" hover-class="press-hover" hover-stay-time="80" @tap="closeSheet">
           <image src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" />
         </view>
       </view>
@@ -333,9 +333,9 @@ onPullDownRefresh(async () => {
               :key="d"
               class="sheet__opt"
               :class="{ 'is-on': selectedDur === d }"
-              @tap="selectedDur = d"
               hover-class="press-hover"
               hover-stay-time="80"
+              @tap="selectedDur = d"
             >
               <text>{{ d }} 分钟</text>
             </view>
@@ -352,9 +352,9 @@ onPullDownRefresh(async () => {
               :key="t"
               class="sheet__slot"
               :class="{ 'is-on': selectedTime === t, 'is-disabled': disabledSlots.has(t) }"
-              @tap="pickTime(t)"
               hover-class="press-hover"
               hover-stay-time="80"
+              @tap="pickTime(t)"
             >
               <text>{{ t }}</text>
             </view>
@@ -377,7 +377,7 @@ onPullDownRefresh(async () => {
           <text class="span">合计</text>
           <text class="b">¥{{ sum() }}</text>
         </view>
-        <view class="btn btn--primary" @tap="confirmBook" hover-class="press-hover" hover-stay-time="80">
+        <view class="btn btn--primary" hover-class="press-hover" hover-stay-time="80" @tap="confirmBook">
           确认预约
         </view>
       </view>
@@ -393,7 +393,7 @@ onPullDownRefresh(async () => {
           <text class="b">{{ current.name }} {{ selectedDur }} 分钟</text>
           <text> 合计 ¥{{ sum() }}，下单预付</text>
         </view>
-        <view class="btn btn--primary" @tap="closeSheet" hover-class="press-hover" hover-stay-time="80">
+        <view class="btn btn--primary" hover-class="press-hover" hover-stay-time="80" @tap="closeSheet">
           完成
         </view>
       </view>
@@ -474,38 +474,11 @@ onPullDownRefresh(async () => {
   margin-left: auto;
 }
 
-.icon-btn {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-
-  .icon {
-    width: 21px;
-    height: 21px;
-  }
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 var(--space-2xs);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--color-ink-inverse);
-  background: var(--color-alert-strong);
-  border-radius: var(--radius-pill);
-}
-
-.icon-btn .badge {
-  position: absolute;
-  top: var(--space-2xs);
-  right: var(--space-2xs);
+/* 顶部图标钮文件名只定图标尺寸：壳（38×38 + 44×44 热区）与角标位全局
+   controls.scss 已承载，页面不再复制一份。21px 收进 --icon-md 一档（图标只有 16/20/24）。 */
+.top__actions .icon-btn .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 .top__order {
@@ -662,6 +635,9 @@ onPullDownRefresh(async () => {
   }
 
   .spokes-text {
+    /* 竖排末字后的 letter-spacing 会把字宽撑出容器 1px（实测 scrollWidth 15 > clientWidth 14），
+     * 末端补等量 padding 抵消，避免右边缘被 hero 的 overflow:hidden 削掉字脚。 */
+    padding-right: 0.04em;
     font-size: var(--text-2xs);
     line-height: 1.3;
     color: color-mix(in oklab, var(--color-paper) 72%, transparent);
@@ -728,7 +704,8 @@ onPullDownRefresh(async () => {
   backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
   box-shadow: 0 6px 14px var(--color-hero-shadow);
 
-  /* 上 + 左 + 右 1px 边框：圆角色条沿 10px 圆角连续，底部由绿头弧线裁断 */
+  /* 上 + 左 + 右 1px 边框：圆角色条沿 10px 圆角连续，底部由绿头弧线裁断。
+       #000 在这里只是 mask 的 alpha 占位（不产生可见颜色），不是色值，审计时不计裸色。 */
   &::before {
     content: '';
     position: absolute;
@@ -943,7 +920,8 @@ onPullDownRefresh(async () => {
   padding: var(--space-2xs);
   background: var(--color-coupon-inner);
   border-radius: var(--radius-xs);
-  box-shadow: 0 0 0 1px #fff;
+  /* 券内白描边：与票面底色一致，走令牌不写裸 #fff */
+  box-shadow: 0 0 0 1px var(--color-paper);
 
   &::before,
   &::after {
@@ -1145,79 +1123,11 @@ onPullDownRefresh(async () => {
   }
 }
 
-/* ── 共享按钮 / 标签（app.css 原语） ── */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  min-height: 36px;
-  padding: 0 var(--space-md);
-  font-size: var(--text-md);
-  font-weight: 500;
-  line-height: 1;
-  color: var(--color-ink);
-  background: var(--color-paper);
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-sm);
-}
+/* 共享按钮 / 标签 / 轻链接（.btn / .btn--primary / .btn--sm / .proj-row__foot .btn /
+   .tag / .tag--brand / .link-more）已由 controls.scss 与 app-shell.scss 承载，
+   页面不再复制一份。原页面版 .btn--primary 用的 --shadow-btn 已回填到 controls.scss。 */
 
-.btn--primary {
-  font-weight: 600;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  box-shadow: var(--shadow-btn);
-}
-
-.btn--sm {
-  min-height: 30px;
-  padding: 0 var(--space-sm);
-  font-size: var(--text-sm);
-}
-
-.proj-row__foot .btn {
-  flex: none;
-  width: 72px;
-  min-height: 34px;
-  padding: 0;
-  margin-left: auto;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  background: var(--color-cta-grad);
-  border: 0;
-  border-radius: var(--radius-sm);
-}
-
-.tag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  padding: var(--space-3xs) var(--space-xs);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  line-height: 1.5;
-  white-space: nowrap;
-  background: var(--color-paper-2);
-  border-radius: var(--radius-xs);
-}
-
-.tag--brand {
-  color: var(--color-tag-brand);
-  background: var(--color-accent-soft);
-}
-
-/* ── 链接 ── */
-.link-more {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-accent-deep);
-  white-space: nowrap;
-
-  &--warm {
-    color: var(--color-alert-strong);
-  }
-}
+/* .tag / .tag--brand / .link-more / .link-more--warm 同样由全局承载，页面不再覆盖。 */
 
 /* ============ 预约弹层（复刻原型 sheet） ============ */
 .sheet-scrim {
@@ -1499,55 +1409,48 @@ onPullDownRefresh(async () => {
   }
 }
 
-.app > section,
-.app > .hero__aux {
+/* 「只有真正存在的区块选择器」——原写法 .app > section / .app > .hero__aux 匹配不到任何节点
+ * （页面顶层只有 header.hero、view.cat-grid / .gift / .section.deal-section，没有 section 标签，
+ * hero__aux 也不在 .app 的直接子级），入场动效多年未生效。改为按实际类名挂载。 */
+.hero,
+.cat-grid,
+.gift,
+.deal-section {
   animation: idx-rise var(--dur-long) var(--ease-out) both;
 }
 
-.app > section:nth-of-type(1) {
+.hero {
   animation-delay: 0ms;
 }
-.app > section:nth-of-type(2) {
+
+.cat-grid {
   animation-delay: 50ms;
 }
-.app > section:nth-of-type(3) {
+
+.gift {
   animation-delay: 100ms;
 }
-.app > section:nth-of-type(4) {
+
+.deal-section {
   animation-delay: 150ms;
 }
 
-.icon-btn,
-.search-entry,
-.link-more {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out),
-    outline-color var(--dur-micro) var(--ease-out);
+/* 金刚区 / 搜索入口 / 轻链接 / 按钮的 hover·active·focus 已上收
+   src/style/controls.scss「交互反馈统一口径」，页面不再重定义共享组件。 */
 
-  &:hover {
-    background-color: var(--color-paper-2);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
-}
-
+/* 分类卡（首页私有组件）：悬停抬升只在有指针悬停能力的设备，触摸端不做，
+   否则 tap 完会留在浮起态。 */
 .cat-card {
   transition:
     transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     outline-color var(--dur-micro) var(--ease-out);
 
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lift);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lift);
+    }
   }
 
   &:focus-visible {
@@ -1561,31 +1464,20 @@ onPullDownRefresh(async () => {
   }
 }
 
-.btn {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out),
-    outline-color var(--dur-micro) var(--ease-out);
-
-  &:hover {
-    transform: translateY(-1px);
+@media (prefers-reduced-motion: reduce) {
+  /* 入场动效一律取消（系统开了「减弱动态效果」不该有位移） */
+  .hero,
+  .cat-grid,
+  .gift,
+  .deal-section {
+    animation: none;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
-
-  &--primary:hover {
-    box-shadow: var(--shadow-btn);
-  }
-
-  &--primary:active {
-    box-shadow: var(--shadow-btn-press);
+  .cat-card:active,
+  .cat-card:hover {
+    transform: none;
   }
 }
+
+/* .btn 的 hover / active / focus 同理已在 controls.scss 统一，页面不再覆盖。 */
 </style>

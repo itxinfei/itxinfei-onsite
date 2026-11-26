@@ -62,10 +62,23 @@ function handleClick(index: number) {
     })
   }
 }
-// #ifndef MP-WEIXIN || MP-ALIPAY || H5
-// 因为有了 custom:true， 微信里面不需要多余的hide操作；H5 无原生 tabBar（自绘组件），调用只会报错
+// #ifndef MP-WEIXIN || MP-ALIPAY
+// 微信有 custom:true 时天然不渲染原生 tabBar，组件内 onLoad 也不生效，无需 hide
 onLoad(() => {
   // 解决原生 tabBar 未隐藏导致有2个 tabBar 的问题
+  needHideNativeTabbar
+  && uni.hideTabBar({
+    fail(err) {
+      console.error('hideTabBar fail: ', err)
+    },
+  })
+})
+// #endif
+
+// #ifdef H5
+// H5 侧 custom:true 仍会渲染原生 uni-tabbar（只有文字、无图标），与自绘 tabbar 上下叠在一起，
+// 原生条白底会盖掉自绘图标的下一半。组件内 onLoad 无效，必须在 mounted 后显式隐藏。
+onMounted(() => {
   needHideNativeTabbar
   && uni.hideTabBar({
     fail(err) {
@@ -183,8 +196,9 @@ onMounted(() => {
 }
 
 .tab__icon {
-  width: 23px;
-  height: 23px;
+  /* 图标边长只有 16 / 20 / 24 三档（原 23px 为遗留硬值，收进 --icon-lg 档） */
+  width: var(--icon-lg);
+  height: var(--icon-lg);
 }
 
 .tab__text {

@@ -799,25 +799,7 @@ const imMessages = [
 }
 
 .icon-btn,
-.btn {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out),
-    outline-color var(--dur-micro) var(--ease-out);
-
-  &:hover {
-    transform: translateY(-1px);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  &:active {
-    transform: scale(0.94);
-  }
-}
+/* .btn 基类与交互口径由 controls.scss 唯一承载，本页不再重复定义 */
 
 .btn--primary:hover {
   box-shadow: var(--shadow-btn);
