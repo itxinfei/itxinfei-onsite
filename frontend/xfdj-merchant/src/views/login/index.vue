@@ -1,4 +1,13 @@
 <script setup lang="ts">
+/**
+ * 商户登录页（原型 m-login.html）：居中宽版卡片 · 品牌头 · 账号密码 · 记住账号/忘记密码 · 底部申请入驻。
+ *
+ * 页面只留登录流程与「记住账号」的本地记忆；入驻申请弹窗（字段多、校验多）拆进
+ * _components/register-dialog.vue，提交后的接口与提示留在页面。
+ *
+ * 表单内部节点的样式用 .login-page 命名空间类的全局写法（原 scoped :deep 对
+ * el-form-item 的 label 并不总能落到，且项目口径禁新增穿透），不再新增 :deep()。
+ */
 defineOptions({ name: 'LoginPage' })
 
 import { onMounted, reactive, ref } from 'vue'
@@ -10,6 +19,7 @@ import { merchantLogin, merchantRegister } from '@/api/merchant'
 import type { IMerchantRegisterReq, IMerchantRegisterResp } from '@/api/merchant'
 import { useAuthStore } from '@/store/auth'
 import { setToken } from '@/utils/request'
+import MerchantRegisterDialog from './_components/register-dialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -81,69 +91,14 @@ function handleForgot() {
 /* ---------- 入驻申请（08 §4.1 POST /register） ---------- */
 const registerVisible = ref(false)
 const registerLoading = ref(false)
-const registerFormRef = ref<FormInstance>()
-const registerForm = reactive({
-  merchantType: 1 as number,
-  name: '',
-  contactPhone: '',
-  idCard: '',
-  businessLicense: '',
-  cityId: undefined as number | undefined,
-  address: '',
-  longitude: undefined as number | undefined,
-  latitude: undefined as number | undefined,
-  intro: '',
-})
-
-const registerRules: FormRules = {
-  merchantType: [{ required: true, message: '请选择商户类型', trigger: 'change' }],
-  name: [{ required: true, message: '请输入商户名称', trigger: 'blur' }],
-  contactPhone: [
-    { required: true, message: '请输入联系电话', trigger: 'blur' },
-    { pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确', trigger: 'blur' },
-  ],
-  idCard: [
-    { required: true, message: '请输入身份证号', trigger: 'blur' },
-    { pattern: /^[1-9]\d{16}[\dXx]$/, message: '身份证号格式不正确', trigger: 'blur' },
-  ],
-  cityId: [{ required: true, message: '请输入城市 ID', trigger: 'blur' }],
-  address: [{ required: true, message: '请输入经营地址', trigger: 'blur' }],
-  longitude: [{ required: true, message: '请输入经度', trigger: 'blur' }],
-  latitude: [{ required: true, message: '请输入纬度', trigger: 'blur' }],
-}
 
 function openRegister() {
-  Object.assign(registerForm, {
-    merchantType: 1,
-    name: '',
-    contactPhone: '',
-    idCard: '',
-    businessLicense: '',
-    cityId: undefined,
-    address: '',
-    longitude: undefined,
-    latitude: undefined,
-    intro: '',
-  })
   registerVisible.value = true
 }
 
-async function submitRegister() {
-  await registerFormRef.value?.validate()
+async function submitRegister(payload: IMerchantRegisterReq) {
   registerLoading.value = true
   try {
-    const payload: IMerchantRegisterReq = {
-      merchantType: registerForm.merchantType,
-      name: registerForm.name,
-      contactPhone: registerForm.contactPhone,
-      idCard: registerForm.idCard,
-      ...(registerForm.businessLicense ? { businessLicense: registerForm.businessLicense } : {}),
-      cityId: registerForm.cityId!,
-      address: registerForm.address,
-      longitude: registerForm.longitude!,
-      latitude: registerForm.latitude!,
-      ...(registerForm.intro ? { intro: registerForm.intro } : {}),
-    }
     const resp: IMerchantRegisterResp = await merchantRegister(payload)
     ElMessage.success(`入驻申请已提交（申请单 ${resp.merchantId}），请等待运营审核`)
     registerVisible.value = false
@@ -181,7 +136,9 @@ async function submitRegister() {
       >
         <el-form-item label="账号" prop="mobile">
           <el-input v-model="form.mobile" placeholder="手机号或商户账号" autocomplete="username" clearable>
-            <template #prefix><AppIcon name="i-phone" :size="16" aria-hidden="true" /></template>
+            <template #prefix>
+              <AppIcon name="i-phone" :size="16" aria-hidden="true" />
+            </template>
           </el-input>
         </el-form-item>
         <el-form-item label="密码" prop="password">
@@ -192,7 +149,9 @@ async function submitRegister() {
             show-password
             autocomplete="current-password"
           >
-            <template #prefix><AppIcon name="i-lock" :size="16" aria-hidden="true" /></template>
+            <template #prefix>
+              <AppIcon name="i-lock" :size="16" aria-hidden="true" />
+            </template>
           </el-input>
         </el-form-item>
         <div class="login-actions">
@@ -217,73 +176,15 @@ async function submitRegister() {
       </p>
     </div>
 
-    <!-- 入驻申请弹窗（08 §4.1） -->
-    <el-dialog v-model="registerVisible" title="商户入驻申请" width="560px">
-      <el-alert
-        type="info"
-        :closable="false"
-        show-icon
-        title="提交后进入待审核状态，运营通过后即可用申请手机号登录。"
-        style="margin-bottom: var(--space-md)"
-      />
-      <el-form
-        ref="registerFormRef"
-        :model="registerForm"
-        :rules="registerRules"
-        label-width="90px"
-      >
-        <el-form-item label="商户类型" prop="merchantType">
-          <el-radio-group v-model="registerForm.merchantType">
-            <el-radio-button :value="1">
-              个体
-            </el-radio-button>
-            <el-radio-button :value="2">
-              企业
-            </el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="商户名称" prop="name">
-          <el-input v-model="registerForm.name" placeholder="商户/门店名称" />
-        </el-form-item>
-        <el-form-item label="联系电话" prop="contactPhone">
-          <el-input v-model="registerForm.contactPhone" placeholder="11 位手机号" maxlength="11" />
-        </el-form-item>
-        <el-form-item label="身份证号" prop="idCard">
-          <el-input v-model="registerForm.idCard" placeholder="18 位身份证号" maxlength="18" />
-        </el-form-item>
-        <el-form-item label="营业执照">
-          <el-input v-model="registerForm.businessLicense" placeholder="企业商户填写（可选）" />
-        </el-form-item>
-        <el-form-item label="城市 ID" prop="cityId">
-          <el-input-number v-model="registerForm.cityId" :min="1" controls-position="right" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="经营地址" prop="address">
-          <el-input v-model="registerForm.address" type="textarea" :rows="2" placeholder="详细经营地址" />
-        </el-form-item>
-        <el-form-item label="经度" prop="longitude">
-          <el-input-number v-model="registerForm.longitude" :precision="6" :step="0.0001" controls-position="right" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="纬度" prop="latitude">
-          <el-input-number v-model="registerForm.latitude" :precision="6" :step="0.0001" controls-position="right" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="简介">
-          <el-input v-model="registerForm.intro" type="textarea" :rows="2" placeholder="商户简介（可选）" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="registerVisible = false">
-          取消
-        </el-button>
-        <el-button type="primary" :loading="registerLoading" @click="submitRegister">
-          提交申请
-        </el-button>
-      </template>
-    </el-dialog>
+    <MerchantRegisterDialog
+      v-model:model-value="registerVisible"
+      :submitting="registerLoading"
+      @submit="submitRegister"
+    />
   </div>
 </template>
 
 <style scoped>
-/* 对齐原型 m-login.html：居中宽版卡片 · 品牌头两行 · 标题+描述 · 记住账号/忘记密码 · 底部申请入驻 */
 .login-page {
   min-height: 100vh;
   display: grid;
@@ -350,18 +251,6 @@ async function submitRegister() {
   margin-top: var(--space-lg);
 }
 
-.login-form :deep(.el-form-item) {
-  margin-bottom: var(--space-md);
-}
-
-.login-form :deep(.el-form-item__label) {
-  margin-bottom: var(--space-2xs);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: var(--leading-tight);
-  color: var(--color-ink-2);
-}
-
 .login-actions {
   display: flex;
   align-items: center;
@@ -424,5 +313,21 @@ async function submitRegister() {
 
 .login-foot__link:hover {
   text-decoration: underline;
+}
+</style>
+
+<style>
+/* el-form-item 的 label/间距由 element-plus 内部节点渲染，scoped :deep 不稳；
+ * 这里用 .login-page 命名空间类的全局写法接管（与项目既有做法一致，不新增穿透）。 */
+.login-page .login-form .el-form-item {
+  margin-bottom: var(--space-md);
+}
+
+.login-page .login-form .el-form-item__label {
+  margin-bottom: var(--space-2xs);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  color: var(--color-ink-2);
 }
 </style>

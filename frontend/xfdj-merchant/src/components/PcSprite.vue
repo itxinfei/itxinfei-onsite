@@ -1,5 +1,8 @@
 <template>
-<svg xmlns="http://www.w3.org/2000/svg" class="sprite-defs" aria-hidden="true">
+<!-- 图标雪碧图：必须脱离文档流并零尺寸（原型 m-* 用同一写法）。
+ * 少了这行 style 时 <svg> 按默认 300×150 参与排版，会把整页内容整体往下推 150px，
+ * 登录页会看到顶部一条空白带、卡片被挤到视口下半区。 -->
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
   <symbol id="i-06" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-12" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/></symbol>
   <symbol id="i-25" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
