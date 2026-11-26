@@ -106,7 +106,7 @@ function getColorByIndex(index: number) {
           :style="{ color: getColorByIndex(index) }"
           @click="handleClick(index)"
           hover-class="tabbar-hover"
-          hover-stay-time="60"
+          :hover-stay-time="60"
         >
           <view v-if="item.isBulge" class="relative">
             <!-- 中间一个鼓包tabbarItem的处理 -->

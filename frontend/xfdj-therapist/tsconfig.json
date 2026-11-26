@@ -6,6 +6,8 @@
       "dom"
     ],
     "baseUrl": ".",
+    "target": "ESNext",
+    "downlevelIteration": true,
     "module": "esnext",
     "moduleResolution": "bundler",
     "paths": {
