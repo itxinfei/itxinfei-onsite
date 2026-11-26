@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { allowGuest } from '@/utils/guest'
 import type { IReviewListItem } from '@/api/review'
 import { getMyReviews } from '@/api/review'
 import { computed, onMounted, ref } from 'vue'
@@ -74,7 +75,7 @@ function say(msg: string) {
 }
 
 async function loadData() {
-  if (!tokenStore.hasLogin) {
+  if (!tokenStore.hasLogin && !allowGuest()) {
     useDemo('未登录')
     return
   }

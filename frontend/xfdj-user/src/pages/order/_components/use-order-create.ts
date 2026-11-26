@@ -1,3 +1,4 @@
+import { allowGuest } from '@/utils/guest'
 /**
  * 预约下单页（确认订单）的数据与动作层。
  * 把「取数 / 试算 / 时段构建 / 提交」从页面模板里拆开，页面只留编排与渲染。
@@ -337,7 +338,7 @@ export function useOrderCreate() {
 
     // 未登录 → 回跳必须带走全部入参：技师/服务/预约日期/时段。
     // 只留 therapistId 会让用户从技师详情点选的时段在登录后凭空丢失。
-    if (!tokenStore.hasLogin) {
+    if (!tokenStore.hasLogin && !allowGuest()) {
       const params = new URLSearchParams()
       for (const key of ['therapistId', 'serviceId', 'appointDate', 'appointTime'] as const) {
         const val = options[key]

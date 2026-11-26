@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { allowGuest } from '@/utils/guest'
 /**
  * 心飞到家 · C 端技师列表（搜索结果）
  * 1:1 复刻 docs/prototypes/c-therapist-list.html
@@ -124,7 +125,7 @@ async function loadList(reset = false) {
   if (loading.value || isDemo.value)
     return
   // 未登录直接展示原型示例数据（与 order/list 同口径），避免空等接口超时
-  if (!tokenStore.hasLogin) {
+  if (!tokenStore.hasLogin && !allowGuest()) {
     useDemo('未登录')
     return
   }

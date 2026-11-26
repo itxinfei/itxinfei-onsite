@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { allowGuest } from '@/utils/guest'
 /**
  * 我的订单列表 —— 复刻 docs/prototypes/c-order-list.html
  * 结构：page-head（返回 + 客服置灰）→ filter-tabs（全部/待付款/进行中/待确认/退款）
@@ -118,7 +119,7 @@ function useDemo(reason: string) {
 }
 
 async function loadData() {
-  if (!tokenStore.hasLogin) {
+  if (!tokenStore.hasLogin && !allowGuest()) {
     useDemo('未登录')
     return
   }

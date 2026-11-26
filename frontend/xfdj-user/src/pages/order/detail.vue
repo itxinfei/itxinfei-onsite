@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { allowGuest } from '@/utils/guest'
 import { computed, ref } from 'vue'
 import { onHide, onLoad, onPullDownRefresh, onShow, onUnload } from '@dcloudio/uni-app'
 import EmptyState from '@/components/empty-state.vue'
@@ -71,7 +72,7 @@ async function loadData() {
   if (!orderNo.value || isDemo.value)
     return
   // 未登录直接展示原型示例（与 order/list 同口径），避免空等接口超时
-  if (!tokenStore.hasLogin) {
+  if (!tokenStore.hasLogin && !allowGuest()) {
     useDemo('未登录')
     return
   }

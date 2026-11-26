@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { allowGuest } from '@/utils/guest'
 import type { IMockPayResp } from '@/api/types/order'
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
@@ -143,7 +144,7 @@ onLoad((options) => {
   feeTotal.value = yuan2(payAmount.value)
 
   // 未登录 → 跳登录页，登录后回跳
-  if (!tokenStore.hasLogin) {
+  if (!tokenStore.hasLogin && !allowGuest()) {
     const redirect = encodeURIComponent(`/pages/order/pay?orderNo=${options.orderNo}&payAmount=${options.payAmount || ''}`)
     uni.redirectTo({ url: `/pages/login/index?redirect=${redirect}` })
     return

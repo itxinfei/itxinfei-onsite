@@ -1,5 +1,6 @@
 import { getLastPage } from '@/utils'
 import { debounce } from '@/utils/debounce'
+import { allowGuest } from '@/utils/guest'
 
 interface ToLoginPageOptions {
   /**
@@ -23,6 +24,11 @@ const LOGIN_PAGE = '/pages/login/index'
  * 如果要立即跳转，不做延时，可以使用 `toLoginPage.flush()` 方法
  */
 export const toLoginPage = debounce((options: ToLoginPageOptions = {}) => {
+  // 开发期游客直达：不跳登录页；接口层仍照常按未登录处理，页面自行落到空态/演示数据
+  if (allowGuest()) {
+    return
+  }
+
   const { mode = 'navigateTo', queryString = '' } = options
 
   const url = `${LOGIN_PAGE}${queryString}`

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { allowGuest } from '@/utils/guest'
 // 技师详情：1:1 复刻 docs/prototypes/c-therapist-detail.html
 // 页面只做数据装配 + 预约跳转；资料头/评价概览/资质/Tab/服务面板/预约栏在 ./_components/
 import { onLoad } from '@dcloudio/uni-app'
@@ -122,7 +123,7 @@ async function loadDetail() {
   if (!therapistId.value)
     return
   // 未登录直接展示原型示例（与 order/list 同口径），避免空等接口超时
-  if (!tokenStore.hasLogin) {
+  if (!tokenStore.hasLogin && !allowGuest()) {
     useDemo('未登录')
     return
   }

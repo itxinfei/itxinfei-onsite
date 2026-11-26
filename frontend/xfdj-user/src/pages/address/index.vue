@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { allowGuest } from '@/utils/guest'
 /**
  * 心飞到家 · C 端收货地址
  * 1:1 复刻 docs/prototypes/c-address.html（结构 / 文案 / 素材）
@@ -82,7 +83,7 @@ async function loadAddresses() {
   if (isDemo.value)
     return
   // 未登录直接回落（后端不可用时 uni.request 会挂起至代理超时，避免空等）
-  if (!tokenStore.hasLogin) {
+  if (!tokenStore.hasLogin && !allowGuest()) {
     isDemo.value = true
     console.warn('[address] 未登录，展示原型示例地址')
     return
