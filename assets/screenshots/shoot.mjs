@@ -3,6 +3,7 @@
  * 心飞到家 · README 界面预览截图
  * 直接以 file:// 协议加载原型 HTML → Playwright 截取核心页面首屏 → 存 assets/screenshots/。
  * 原型源文件在 docs/prototypes（内部资料，不随开源版发布），此处仅导出公开预览图。
+ * 输出宽度 = README 展示宽度的 2 倍（手机 220→440、PC 420→840），避免仓库塞入超大图。
  *
  * 用法：node assets/screenshots/shoot.mjs
  */
@@ -49,6 +50,8 @@ const SHOTS = [
 ];
 
 const VIEWS = { mobile: [390, 844], desktop: [1440, 900] };
+// 缩放系数按输出宽度反推：mobile 440 / 390、desktop 840 / 1440
+const SCALE = { mobile: 440 / 390, desktop: 840 / 1440 };
 
 async function main() {
   mkdirSync(OUT, { recursive: true });
@@ -62,7 +65,7 @@ async function main() {
   try {
     for (const s of SHOTS) {
       const [w, h] = VIEWS[s.view];
-      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: SCALE[s.view] });
       const pg = await ctx.newPage();
       try {
         await pg.goto(`file:///${ROOT}/${s.page}.html`.replace(/\\/g, '/'), { waitUntil: 'load', timeout: 15000 });

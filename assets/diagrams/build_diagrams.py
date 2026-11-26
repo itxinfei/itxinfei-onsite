@@ -3,7 +3,7 @@
 """生成 README 用的两张矢量图：系统架构图、订单主链路图。
 
 用法：python build_diagrams.py
-输出：同目录下 architecture.svg / order-flow.svg 及其 2 倍分辨率 PNG。
+输出：同目录下 architecture.svg / order-flow.svg 及其发布用 PNG（宽度 1600/1200，README 展示宽度的 2 倍）。
 SVG 只依赖中文字体（渲染 PNG 时由本机 Chrome 栅格化，不依赖阅读端字体）。
 """
 
@@ -299,7 +299,7 @@ def render_png(svg_name, w, h, scale=2):
             "--headless",
             "--disable-gpu",
             "--hide-scrollbars",
-            "--force-device-scale-factor=%d" % scale,
+            "--force-device-scale-factor=%s" % round(scale, 3),
             "--window-size=%d,%d" % (w, h),
             "--screenshot=%s" % png_path,
             "file:///%s" % os.path.join(OUT, html_path).replace("\\", "/"),
@@ -314,12 +314,12 @@ def render_png(svg_name, w, h, scale=2):
 
 
 def main():
-    targets = [("architecture.svg", architecture(), 1200, 800),
-               ("order-flow.svg", order_flow(), 1200, 600)]
-    for name, body, w, h in targets:
+    targets = [("architecture.svg", architecture(), 1200, 800, 4 / 3),
+               ("order-flow.svg", order_flow(), 1200, 600, 1)]
+    for name, body, w, h, scale in targets:
         with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
             f.write(body)
-        png = render_png(name, w, h)
+        png = render_png(name, w, h, scale)
         print("ok", name, os.path.getsize(os.path.join(OUT, name)))
         print("ok", os.path.basename(png), os.path.getsize(png))
 
