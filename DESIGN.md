@@ -9,7 +9,7 @@
 | 端 | 令牌文件 | 共享层 |
 |---|---|---|
 | 用户端 | `frontend/xfdj-user/src/style/tokens.scss` | `app-shell.scss`、`controls.scss`、`index.scss` |
-| 技师端 | `frontend/xfdj-therapist/src/style/tokens.scss` | `index.scss`（基础交互层） |
+| 技师端 | `frontend/xfdj-therapist/src/style/tokens.scss` | `app-shell.scss`（卡片/按钮/空态/页头骨架）、`index.scss`（基础交互层） |
 | 商户端 | `frontend/xfdj-merchant/src/styles/tokens.css` | `pc.css`、`dashboard.css` |
 | 运营端 | `frontend/xfdj-admin/src/styles/tokens.css` | `index.css`（基础交互层） |
 
@@ -30,6 +30,7 @@
 ## 4. 组件复用
 
 - 新建页面前先查 `src/components/`；页面私有子组件放 `pages/xxx/_components/`。
+- 现有共享组件：用户端 `app-page-head` / `app-toast` / `deal-card` / `empty-state` / `schedule-picker` / `skeleton-list` / `SosButton` / `demo-badge`；技师端 `tech-page-head` / `tech-empty` / `tech-avatar`；商户端 `page-head` / `AppIcon` / `PcSprite`；运营端 `page-head` / `crud-page`。新页面按语义就近复用，不要为同一结构再写一份。
 - 同工程同一结构出现 ≥2 次必须抽公共组件，闸门 `python scripts/ui-check.py assert-dup`（存量基线 `.ui-dup-baseline`，只降不升）。
 - 单页 ≤400 行，超限拆子组件或 composable。
 
@@ -42,6 +43,13 @@
 ```bash
 pnpm -C frontend/xfdj-user dev:h5        # 用户端 H5，5181
 pnpm -C frontend/xfdj-admin dev           # 运营端 PC
+pnpm -C frontend/xfdj-therapist build:h5  # 技师端 H5 构建（改 scss 后用它验语法）
 python scripts/ui-check.py assert-dup     # 组件复用闸门
 node scripts/audit-prototype-layout.mjs docs/prototypes   # 原型侧审计（docs 缺失时跳过）
 ```
+
+## 7. 已踩过的坑（改之前先看）
+
+- **`pages.json` 是生成物**：`@uni-helper/vite-plugin-uni-pages` 每次构建都会重写 `pages` 数组与 `globalStyle`，手改的 `style`（含 `navigationStyle: custom`）与 `<route>` 块都会被覆盖回默认。目前只有包在 `// #ifdef H5` 条件块里的条目能保住自定义（技师端的订单、收入、我的即靠此；用户端未逐一核实）。技师端排班页因此仍显示 H5 原生标题栏，与其它 tab 页不一致——修法待定生成源归属，见 `pages/schedule/schedule.vue` 顶部注释。
+- **组件自动导入**：`UniComponents({ deep: true })` 扫 `src/components`，文件名 kebab-case 即组件名 PascalCase（`tech-page-head.vue` → `<TechPageHead>`），无需 import。
+- **`@import` 弃用警告**：两端 scss 仍用 `@import`（Dart Sass 3.0 将移除），迁移到 `@use` 会改所有页面的变量可见性，未纳入当前批次。

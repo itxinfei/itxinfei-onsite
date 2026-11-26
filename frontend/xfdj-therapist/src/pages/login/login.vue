@@ -186,14 +186,14 @@ function handleJoin() {
       </view>
 
       <view
-        class="btn btn--primary"
-        :class="{ 'is-disabled': !canLogin }"
+        class="login-btn login-btn--primary"
+        :class="{ 'login-btn--disabled': !canLogin }"
         @tap="handleLogin"
       >
         {{ logging ? '登录中...' : '登录' }}
       </view>
 
-      <view class="btn btn--wechat" @tap="handleWxLogin">
+      <view class="login-btn login-btn--wechat" @tap="handleWxLogin">
         微信一键登录
       </view>
 
@@ -360,32 +360,37 @@ function handleJoin() {
   white-space: nowrap;
 }
 
-.btn {
+/* 登录页专用按钮：通栏 + 主行动高度，与共享 .btn（卡内 CTA）形态不同，故用独立类名，
+   避免污染 app-shell；按压反馈与全站一致（index.scss 基础层的 scale(.97) 只作用于 .btn，
+   这里显式补 transition，动效时长/曲线仍走令牌）。 */
+.login-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 48px;
-  margin-top: var(--space-xl, 24px);
-  border-radius: var(--radius-pill, 999px);
+  min-height: var(--control-h-lg);
+  margin-top: var(--space-xl);
+  border-radius: var(--radius-pill);
   font: inherit;
-  font-size: var(--text-lg, 16px);
+  font-size: var(--text-lg);
   font-weight: 700;
+  transition: transform var(--dur-micro) var(--ease-out);
 }
 
-.btn--primary {
+.login-btn--primary {
   background: var(--color-accent);
-  color: var(--color-ink-inverse, #fff);
+  color: var(--color-ink-inverse);
 }
 
-.btn--primary.is-disabled {
+.login-btn--disabled {
   background: var(--color-login-btn);
   color: var(--color-muted);
+  pointer-events: none;
 }
 
-.btn--wechat {
-  background: var(--color-paper, #fff);
-  border: 1px solid var(--color-rule-strong);
+.login-btn--wechat {
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule-strong);
   color: var(--color-ink);
 }
 

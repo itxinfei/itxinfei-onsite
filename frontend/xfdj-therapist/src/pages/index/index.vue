@@ -233,7 +233,7 @@ function rejectDispatch() {
 </script>
 
 <template>
-  <view class="page">
+  <view class="page page--scroll">
     <!-- ① 状态顶栏 -->
     <view class="hero">
       <view class="hero-row">
@@ -382,11 +382,7 @@ function rejectDispatch() {
 </template>
 
 <style lang="scss" scoped>
-.page {
-  min-height: 100vh;
-  background: var(--color-page-bg);
-  padding-bottom: calc(var(--tabbar-h) + var(--space-lg));
-}
+/* 页面骨架 .page--scroll 由 app-shell 提供 */
 
 /* ① 深墨绿状态顶栏（38 §2.4 视觉稿口径） */
 .hero {
@@ -475,34 +471,7 @@ function rejectDispatch() {
 }
 
 /* 通用卡 */
-.card {
-  background: var(--color-paper);
-  border: var(--rule-hair) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: var(--space-sm);
-}
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-tight);
-}
-.card-title {
-  font-size: var(--text-md);
-  font-weight: 600;
-  color: var(--color-ink);
-}
-.card-extra {
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-}
-.empty-line {
-  padding: var(--space-snug) 0;
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-  line-height: var(--leading-body);
-}
+/* .card / .card-head / .card-title / .card-extra / .empty-line 外观由 app-shell 提供 */
 
 /* ② 下一单 */
 .next-card {
@@ -533,24 +502,7 @@ function rejectDispatch() {
   display: flex;
   gap: var(--space-snug);
 }
-.btn {
-  flex: 1;
-  height: var(--control-h-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.btn--ghost {
-  border: var(--rule-hair) solid var(--color-rule-strong);
-  color: var(--color-ink-2);
-}
-.btn--primary {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
+/* .btn / .btn--ghost / .btn--primary 外观由 app-shell 提供 */
 
 /* ③ 收入卡 */
 .income-card {

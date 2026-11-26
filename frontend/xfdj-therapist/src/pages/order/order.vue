@@ -250,15 +250,13 @@ function onSearch() {
 </script>
 
 <template>
-  <view class="page">
-    <!-- ① 顶栏（口径 = 原型 t-orders.html:140 .tt-header：标题 + 搜索入口） -->
-    <view class="tt-header">
-      <text class="tt-header__title">订单中心</text>
-      <view class="spacer" />
+  <view class="page page--scroll">
+    <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-orders.html:140 .tt-header：标题 + 搜索） -->
+    <TechPageHead title="订单中心">
       <view class="tt-search" aria-label="搜索用户" @click="onSearch">
         <wd-icon name="search" size="20" />
       </view>
-    </view>
+    </TechPageHead>
 
     <!-- 4 Tab -->
     <view class="tabs">
@@ -354,41 +352,13 @@ function onSearch() {
         </view>
       </view>
 
-      <view v-if="!currentList.length" class="empty">
-        <view class="empty-icon i-carbon-list-boxes" />
-        <text class="empty-text">暂无{{ tabs.find(t => t.key === activeTab)?.label }}订单</text>
-        <text class="empty-sub">下拉可刷新</text>
-      </view>
+      <TechEmpty v-if="!currentList.length" icon="i-carbon-list-boxes" :text="`暂无${tabs.find(t => t.key === activeTab)?.label}订单`" sub="下拉可刷新" />
     </view>
   </view>
 </template>
 
 <style lang="scss" scoped>
-.page {
-  min-height: 100vh;
-  background: var(--color-page-bg);
-  padding-bottom: calc(var(--tabbar-h) + var(--space-lg));
-}
-
-/* ① 顶栏（口径 = app.css .tt-header：accent 渐变 + 反白；原型 t-orders.html:140） */
-.tt-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: calc(var(--status-bar-height, 0px) + var(--space-md)) var(--page-gutter) var(--space-md);
-  background: var(--color-accent-gradient);
-  color: var(--color-ink-inverse);
-}
-.tt-header__title {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: inherit;
-}
-.spacer {
-  flex: 1;
-  min-width: 0;
-}
+/* 页面骨架 .page--scroll / 页头 .tt-header* 由 app-shell 提供 */
 /* 原型 .tt-search：36x36 圆底反白 15%（t-orders.html:18） */
 .tt-search {
   display: grid;
@@ -451,19 +421,7 @@ function onSearch() {
   gap: var(--space-sm);
 }
 
-.card {
-  background: var(--color-paper);
-  border: var(--rule-hair) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: var(--space-sm);
-}
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-tight);
-}
+/* .card / .card-head 外观由 app-shell 提供 */
 .tag {
   padding: var(--space-3xs) var(--space-xs);
   border-radius: var(--radius-xs);
@@ -538,42 +496,5 @@ function onSearch() {
   display: flex;
   gap: var(--space-snug);
 }
-.btn {
-  flex: 1;
-  height: var(--control-h-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.btn--ghost {
-  border: var(--rule-hair) solid var(--color-rule-strong);
-  color: var(--color-ink-2);
-}
-.btn--primary {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.empty {
-  padding: var(--space-3xl) 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xs);
-}
-.empty-icon {
-  font-size: 40px;
-  color: var(--color-rule-strong);
-}
-.empty-text {
-  font-size: var(--text-sm);
-  color: var(--color-ink-2);
-}
-.empty-sub {
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-}
+/* .btn / .btn--ghost / .btn--primary / .empty* 外观由 app-shell 提供 */
 </style>
