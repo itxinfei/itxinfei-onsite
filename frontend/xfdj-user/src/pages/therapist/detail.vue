@@ -296,10 +296,10 @@ onLoad((options) => {
 
     <!-- A 顶栏：返回 + 分享 -->
     <header class="page-head page-head--bar page-head--split">
-      <view class="head-back" @tap="handleBack">
+      <view class="head-back" @tap="handleBack" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
-      <view class="head-share head-icon" @tap="handleShare">
+      <view class="head-share head-icon" @tap="handleShare" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-share.svg" mode="aspectFit" />
       </view>
     </header>
@@ -341,7 +341,7 @@ onLoad((options) => {
           <text v-for="b in badges" :key="b.label" class="tag" :class="`tag--${b.type}`">{{ b.label }}</text>
         </view>
       </view>
-      <view class="detail-head__follow card-cta card-cta--soft" :class="{ 'is-on': followed }" @tap="handleFollow">
+      <view class="detail-head__follow card-cta card-cta--soft" :class="{ 'is-on': followed }" @tap="handleFollow" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" :src="followed ? '/static/proto/icons/i-plus-ink2.svg' : '/static/proto/icons/i-plus-accent.svg'" mode="aspectFit" />
         {{ followed ? '已收藏' : '收藏' }}
       </view>
@@ -359,7 +359,7 @@ onLoad((options) => {
     <section class="cert-card">
       <text class="cert-card__title">资质认证</text>
       <view class="cert-grid">
-        <view v-for="c in certs" :key="c.name" class="cert-item" @tap="handleCert(c)">
+        <view v-for="c in certs" :key="c.name" class="cert-item" @tap="handleCert(c)" hover-class="press-hover" hover-stay-time="80">
           <view class="cert-item__icon">
             <image class="icon" :src="c.icon" mode="aspectFit" />
           </view>
@@ -377,6 +377,8 @@ onLoad((options) => {
         class="detail-tab"
         :class="{ 'is-on': activeTab === t.key }"
         @tap="handleTab(t.key)"
+        hover-class="press-hover"
+        hover-stay-time="80"
       >
         {{ t.label }}
       </view>
@@ -385,7 +387,7 @@ onLoad((options) => {
     <!-- Tab: 服务项目 -->
     <view class="detail-panel" :class="{ 'is-active': activeTab === 'services' }">
       <view class="service-list">
-        <view v-for="svc in services" :key="svc.serviceId" class="service-card" @tap="handleServiceTap(svc)">
+        <view v-for="svc in services" :key="svc.serviceId" class="service-card" @tap="handleServiceTap(svc)" hover-class="press-hover" hover-stay-time="80">
           <view class="service-card__cover">
             <text class="service-card__cover-text">{{ svc.name.slice(0, 1) }}</text>
           </view>
@@ -427,15 +429,15 @@ onLoad((options) => {
 
     <!-- 流内预约栏 -->
     <nav class="bottom-cta">
-      <view class="cta-btn" @tap="handlePhone">
+      <view class="cta-btn" @tap="handlePhone" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-phone.svg" mode="aspectFit" />
         电话
       </view>
-      <view class="cta-btn cta-btn--disabled" @tap="handleIm">
+      <view class="cta-btn cta-btn--disabled" @tap="handleIm" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-im.svg" mode="aspectFit" />
         IM
       </view>
-      <view class="cta-book" @tap="handleBook">
+      <view class="cta-book" @tap="handleBook" hover-class="press-hover" hover-stay-time="80">
         立即预约 <text class="b">{{ minPrice }}</text> 起
       </view>
     </nav>

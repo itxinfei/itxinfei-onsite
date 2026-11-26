@@ -390,7 +390,7 @@ onLoad((options) => {
     <!-- 联系信息 -->
     <section class="section section--panel">
       <text class="section__title">联系信息</text>
-      <view class="contact-row" @tap="handleModify('点击修改联系电话')">
+      <view class="contact-row" @tap="handleModify('点击修改联系电话')" hover-class="press-hover" hover-stay-time="80">
         <view class="contact-row__icon">
           <image class="icon" src="/static/proto/icons/i-phone-accent.svg" mode="aspectFit" />
         </view>
@@ -398,7 +398,7 @@ onLoad((options) => {
         <text class="contact-row__value">{{ contactInfo.phone }}</text>
         <text class="contact-row__change">修改<image class="icon" src="/static/proto/icons/i-chevron-right-accent.svg" mode="aspectFit" /></text>
       </view>
-      <view class="contact-row" @tap="handleModify('点击修改服务地址')">
+      <view class="contact-row" @tap="handleModify('点击修改服务地址')" hover-class="press-hover" hover-stay-time="80">
         <view class="contact-row__icon">
           <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
         </view>
@@ -406,7 +406,7 @@ onLoad((options) => {
         <text class="contact-row__value">{{ contactInfo.address }}</text>
         <text class="contact-row__change">修改<image class="icon" src="/static/proto/icons/i-chevron-right-accent.svg" mode="aspectFit" /></text>
       </view>
-      <view class="contact-row" @tap="handleModify('点击修改联系人姓名')">
+      <view class="contact-row" @tap="handleModify('点击修改联系人姓名')" hover-class="press-hover" hover-stay-time="80">
         <view class="contact-row__icon">
           <image class="icon" src="/static/proto/icons/i-16-accent.svg" mode="aspectFit" />
         </view>
@@ -449,7 +449,7 @@ onLoad((options) => {
 
     <!-- 使用优惠券 -->
     <section class="section section--panel">
-      <view class="coupon-row" @tap="handleModify('M1 无券体系，优惠券入口为占位，营销功能 M3 开放')">
+      <view class="coupon-row" @tap="handleModify('M1 无券体系，优惠券入口为占位，营销功能 M3 开放')" hover-class="press-hover" hover-stay-time="80">
         <view class="coupon-row__icon">
           <image class="icon" src="/static/proto/icons/i-coupon-alert.svg" mode="aspectFit" />
         </view>
@@ -488,7 +488,7 @@ onLoad((options) => {
         </view>
         <text>爽约包退 · 个人信息加密 · 出行轨迹追踪</text>
       </view>
-      <view class="promise-row check-line" :class="{ 'is-on': agreed }" @tap="handleToggleAgree">
+      <view class="promise-row check-line" :class="{ 'is-on': agreed }" @tap="handleToggleAgree" hover-class="press-hover" hover-stay-time="80">
         <view class="check-line__box">
           <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
         </view>
@@ -503,7 +503,7 @@ onLoad((options) => {
           <text class="pay-sum__label">实付金额</text>
           <text class="pay-sum__val">{{ payAmount }}</text>
         </view>
-        <view class="pay-btn" :class="{ 'is-disabled': !canSubmit }" @tap="handleSubmit">
+        <view class="pay-btn" :class="{ 'is-disabled': !canSubmit }" @tap="handleSubmit" hover-class="press-hover" hover-stay-time="80">
           立即支付
         </view>
       </view>

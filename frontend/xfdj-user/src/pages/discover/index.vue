@@ -123,6 +123,8 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
           role="tab"
           :aria-selected="activeCat === c.key"
           @tap="pickCat(c.key, c.tip)"
+          hover-class="press-hover"
+          hover-stay-time="80"
         >
           <text>{{ c.label }}</text>
         </view>
@@ -130,7 +132,7 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
     </view>
 
     <view class="masonry" aria-label="发现图文流">
-      <view v-for="(f, i) in feeds" :key="i" class="card card--feed" @tap="say(f.tip)">
+      <view v-for="(f, i) in feeds" :key="i" class="card card--feed" @tap="say(f.tip)" hover-class="press-hover" hover-stay-time="80">
         <view class="card__cover">
           <view v-if="f.kind === 'video'" class="card__badge">
             <image class="icon" src="/static/proto/icons/i-06.svg" mode="aspectFit" />

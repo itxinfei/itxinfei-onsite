@@ -499,7 +499,7 @@ onPullDownRefresh(async () => {
     <!-- 顶栏：返回 + 标题 + 客服（原型 @page-head） -->
     <app-page-head title="订单详情" @back="handleBack">
       <template #right>
-        <view class="head-action" @tap="handleService">
+        <view class="head-action" @tap="handleService" hover-class="press-hover" hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-57.svg" mode="aspectFit" />
           客服
         </view>
@@ -545,10 +545,10 @@ onPullDownRefresh(async () => {
             <text class="fulfill-who__sub">{{ fulfillSub }}</text>
           </view>
           <view class="fulfill-actions">
-            <view class="icon-btn" aria-label="虚拟号拨号联系技师" @tap="handleContact">
+            <view class="icon-btn" aria-label="虚拟号拨号联系技师" @tap="handleContact" hover-class="press-hover" hover-stay-time="80">
               <image class="icon" src="/static/proto/icons/i-phone.svg" mode="aspectFit" />
             </view>
-            <view class="icon-btn" aria-label="IM 联系暂未开放，后续版本接入" @tap="handleIm">
+            <view class="icon-btn" aria-label="IM 联系暂未开放，后续版本接入" @tap="handleIm" hover-class="press-hover" hover-stay-time="80">
               <image class="icon" src="/static/proto/icons/i-im.svg" mode="aspectFit" />
             </view>
           </view>
@@ -593,10 +593,10 @@ onPullDownRefresh(async () => {
           </view>
         </view>
         <view class="map-foot">
-          <view class="btn btn--quiet" @tap="say('刷新技师实时位置')">
+          <view class="btn btn--quiet" @tap="say('刷新技师实时位置')" hover-class="press-hover" hover-stay-time="80">
             刷新位置
           </view>
-          <view class="btn btn--quiet" @tap="say('查看完整路线规划')">
+          <view class="btn btn--quiet" @tap="say('查看完整路线规划')" hover-class="press-hover" hover-stay-time="80">
             查看路线
           </view>
         </view>
@@ -630,7 +630,7 @@ onPullDownRefresh(async () => {
           <text>{{ detail.serviceName }} {{ detail.duration }} 分钟</text><text class="b">{{ formatPrice(detail.amount, true) }}</text>
         </view>
         <view class="fee-line">
-          <text @tap="say('出行费规则按项目配置，以项目详情为准')">出行费（0.8km × 10 元/km）</text><text class="b">{{ formatPrice(detail.travelFee, true) }}</text>
+          <text @tap="say('出行费规则按项目配置，以项目详情为准')" hover-class="press-hover" hover-stay-time="80">出行费（0.8km × 10 元/km）</text><text class="b">{{ formatPrice(detail.travelFee, true) }}</text>
         </view>
         <view class="fee-line">
           <text>优惠</text><text class="b">−{{ formatPrice(detail.discountAmount, true) }}</text>
@@ -651,6 +651,8 @@ onPullDownRefresh(async () => {
             :key="btn.key"
             :class="btn.cls"
             @tap="btn.handler"
+            hover-class="press-hover"
+            hover-stay-time="80"
           >
             {{ btn.label }}
           </view>
@@ -672,7 +674,7 @@ onPullDownRefresh(async () => {
           <SosButton class="btn btn--sos" :disabled="sosDisabled">
             一键报警
           </SosButton>
-          <view class="btn btn--quiet" @tap="handleTicket">
+          <view class="btn btn--quiet" @tap="handleTicket" hover-class="press-hover" hover-stay-time="80">
             客服工单
           </view>
         </view>
@@ -687,7 +689,7 @@ onPullDownRefresh(async () => {
       subtext="请检查网络后重试"
     >
       <template #action>
-        <view class="empty-state__btn" @tap="loadData">
+        <view class="empty-state__btn" @tap="loadData" hover-class="press-hover" hover-stay-time="80">
           重新加载
         </view>
       </template>
@@ -708,10 +710,10 @@ onPullDownRefresh(async () => {
           :maxlength="500"
         />
         <view class="modal-actions">
-          <view class="btn btn--quiet" @tap="refundVisible = false">
+          <view class="btn btn--quiet" @tap="refundVisible = false" hover-class="press-hover" hover-stay-time="80">
             取消
           </view>
-          <view class="btn btn--block-primary" @tap="submitRefund">
+          <view class="btn btn--block-primary" @tap="submitRefund" hover-class="press-hover" hover-stay-time="80">
             提交申请
           </view>
         </view>

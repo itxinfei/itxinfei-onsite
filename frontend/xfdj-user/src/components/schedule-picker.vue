@@ -53,6 +53,8 @@ function handleSlotTap(slot: IScheduleSlot) {
         class="date-chip"
         :class="{ 'is-on': activeDate === d.date }"
         @tap="handleDateTap(d)"
+        hover-class="press-hover"
+        hover-stay-time="80"
       >
         <text class="date-chip__day">{{ d.day }}</text>
         <text class="date-chip__date">{{ d.date.slice(5) }}</text>
@@ -65,6 +67,8 @@ function handleSlotTap(slot: IScheduleSlot) {
         class="time-slot"
         :class="[s.available === 1 ? 'time-slot--normal' : 'time-slot--disabled', { 'is-on': selectedStart === s.start }]"
         @tap="handleSlotTap(s)"
+        hover-class="press-hover"
+        hover-stay-time="80"
       >
         {{ s.start }}
       </view>

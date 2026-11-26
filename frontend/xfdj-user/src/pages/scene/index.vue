@@ -91,6 +91,8 @@ function handleConfirm() {
           :class="{ 'scene-chip--wide': scene.wide }"
           :aria-pressed="current === scene.key"
           @tap="selectScene(scene.key)"
+          hover-class="press-hover"
+          hover-stay-time="80"
         >
           <view class="scene-chip__icon">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -228,7 +230,7 @@ function handleConfirm() {
 
     <!-- 确认区 -->
     <view class="submit-bar">
-      <view class="btn btn--primary" @tap="handleConfirm">
+      <view class="btn btn--primary" @tap="handleConfirm" hover-class="press-hover" hover-stay-time="80">
         <text>确认</text>
       </view>
     </view>

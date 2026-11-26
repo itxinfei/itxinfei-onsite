@@ -83,6 +83,8 @@ defineExpose({ submit: handleSubmit })
         tabindex="0"
         aria-label="选择更正类型"
         @tap="pickType"
+        hover-class="press-hover"
+        hover-stay-time="80"
       >
         <text>{{ requestType < 0 ? '请选择更正类型' : PROFILE_EDIT_TYPE_MAP[requestType] }}</text>
         <image class="icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" aria-hidden="true" />

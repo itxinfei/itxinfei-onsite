@@ -196,7 +196,7 @@ function resetFilter() {
         <text>该评分区间暂无评价</text>
         <text>换个筛选看看？</text>
       </view>
-      <view class="btn btn--primary" @tap="resetFilter">
+      <view class="btn btn--primary" @tap="resetFilter" hover-class="press-hover" hover-stay-time="80">
         看全部评价
       </view>
     </view>

@@ -10,12 +10,22 @@
 // 测试用的 iconfont，可生效
 // @import './iconfont.css';
 
-.test {
-  // 可以通过 @apply 多个样式封装整体样式
-  @apply mt-4 ml-4;
+/* ============ 按压反馈（三端统一，Apple §1「respond on pointer-down」）============
+ * 小程序与 App 端的 view 不支持 CSS :active，靠它做按压在真机上是「按下去没反应」。
+ * 可点元素统一写 hover-class="press-hover"：H5 的 hover-class 同样生效，
+ * 因此三端共用一套规则，无需按平台分叉。只动 transform / opacity，不触发布局重排。
+ */
+.press-hover {
+  transform: scale(0.97);
+  opacity: 0.92;
+}
 
-  padding-top: 4px;
-  color: red;
+/* 减弱动效：不位移，只降透明度（保留「按下有反应」但不产生眩晕，Apple §14） */
+@media (prefers-reduced-motion: reduce) {
+  .press-hover {
+    transform: none;
+    opacity: 0.86;
+  }
 }
 
 /* uni-app H5 运行时会按屏宽改写 html 的 font-size（公式：width / 23.4375），

@@ -61,7 +61,7 @@ function handlePhoneLogin() {
     </view>
 
     <view class="wechat-actions">
-      <view class="btn btn--wechat btn--block" @tap="handleWechat">
+      <view class="btn btn--wechat btn--block" @tap="handleWechat" hover-class="press-hover" hover-stay-time="80">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M8.5 4C5.4 4 3 6.2 3 9.2c0 1.7.9 3.2 2.4 4.2L5 16l2.6-1.3c.8.2 1.6.3 2.5.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M21 14.8c0-2.4-2.2-4.3-5-4.3s-5 1.9-5 4.3 2.2 4.3 5 4.3c.7 0 1.4-.1 2-.3l2 1-.5-1.8c1.2-.8 2-2 2-3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
@@ -72,7 +72,7 @@ function handlePhoneLogin() {
         </svg>
         <text>微信一键登录</text>
       </view>
-      <view class="btn btn--ghost btn--block" @tap="handlePhoneLogin">
+      <view class="btn btn--ghost btn--block" @tap="handlePhoneLogin" hover-class="press-hover" hover-stay-time="80">
         <text>手机号登录</text>
       </view>
     </view>
@@ -83,6 +83,8 @@ function handlePhoneLogin() {
       role="checkbox"
       :aria-checked="agreed"
       @tap="toggleAgree"
+      hover-class="press-hover"
+      hover-stay-time="80"
     >
       <view class="check-line__box" aria-hidden="true">
         <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />

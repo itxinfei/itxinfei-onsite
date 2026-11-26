@@ -150,7 +150,7 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
   <view class="app app--login">
     <text class="visually-hidden">登录</text>
     <header class="login-hero">
-      <view class="login-hero__close" aria-label="关闭" @tap="handleClose">
+      <view class="login-hero__close" aria-label="关闭" @tap="handleClose" hover-class="press-hover" hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" />
       </view>
       <view class="login-hero__wrap">
@@ -177,7 +177,7 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
           placeholder="请输入手机号"
           aria-label="手机号"
         >
-        <view v-if="mobile" class="field__clear" aria-label="清空" @tap="handleClearMobile">
+        <view v-if="mobile" class="field__clear" aria-label="清空" @tap="handleClearMobile" hover-class="press-hover" hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-close-w.svg" mode="aspectFit" />
         </view>
       </view>
@@ -192,7 +192,7 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
           placeholder="请输入验证码"
           aria-label="验证码"
         >
-        <view class="field__resend" @tap="handleResend">
+        <view class="field__resend" @tap="handleResend" hover-class="press-hover" hover-stay-time="80">
           {{ countdown > 0 ? `重新发送(${countdown}s)` : sending ? '发送中...' : '重新发送' }}
         </view>
       </view>
@@ -201,12 +201,14 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
         class="login-btn"
         :class="{ 'login-btn--disabled': !canLogin }"
         @tap="handleLogin"
+        hover-class="press-hover"
+        hover-stay-time="80"
       >
         {{ logging ? '登录中...' : '登录' }}
       </view>
 
       <view class="agreement">
-        <view class="agreement__check" :class="{ 'is-on': agreed }" @tap="agreed = !agreed">
+        <view class="agreement__check" :class="{ 'is-on': agreed }" @tap="agreed = !agreed" hover-class="press-hover" hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-60-w.svg" mode="aspectFit" />
         </view>
         <text class="agreement__text">

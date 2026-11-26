@@ -162,7 +162,7 @@ function resetFilter() {
         <text>该分类暂无动态</text>
         <text>看看其他分类？</text>
       </view>
-      <view class="btn btn--primary" @tap="resetFilter">
+      <view class="btn btn--primary" @tap="resetFilter" hover-class="press-hover" hover-stay-time="80">
         看全部动态
       </view>
     </view>

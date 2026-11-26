@@ -70,7 +70,7 @@ function go(page: string) {
     <text class="visually-hidden">我的收藏</text>
     <app-page-head title="我的收藏">
       <template #right>
-        <view class="head-action" @tap="go('c-merchants.html')">
+        <view class="head-action" @tap="go('c-merchants.html')" hover-class="press-hover" hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-heart-ink2.svg" mode="aspectFit" />
           <text>逛逛</text>
         </view>
@@ -92,6 +92,8 @@ function go(page: string) {
           class="list-row"
           :data-page="row.page"
           @tap="go(row.page)"
+          hover-class="press-hover"
+          hover-stay-time="80"
         >
           <text class="list-row__label">{{ row.label }}</text>
           <text class="list-row__value">{{ row.value }}</text>
@@ -107,6 +109,8 @@ function go(page: string) {
           class="list-row"
           :data-page="row.page"
           @tap="go(row.page)"
+          hover-class="press-hover"
+          hover-stay-time="80"
         >
           <text class="list-row__label">{{ row.label }}</text>
           <text class="list-row__value">{{ row.value }}</text>
@@ -122,6 +126,8 @@ function go(page: string) {
           class="list-row"
           :data-page="row.page"
           @tap="go(row.page)"
+          hover-class="press-hover"
+          hover-stay-time="80"
         >
           <text class="list-row__label">{{ row.label }}</text>
           <text class="list-row__value" :class="row.valueClass">{{ row.value }}</text>

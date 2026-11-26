@@ -29,7 +29,7 @@ interface Deal {
 </script>
 
 <template>
-  <view class="proj-row" @tap="emit('tap', deal)">
+  <view class="proj-row" @tap="emit('tap', deal)" hover-class="press-hover" hover-stay-time="80">
     <view class="proj-row__cover">
       <image :src="deal.cover" :lazy-load="lazy" mode="aspectFill" />
     </view>
