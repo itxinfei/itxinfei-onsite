@@ -236,7 +236,7 @@ async function handleDelete(addr: Address) {
     <text class="visually-hidden">收货地址</text>
     <app-page-head :title="editing ? (editingId ? '编辑地址' : '新增地址') : '收货地址'">
       <template #right>
-        <view v-if="!editing" class="head-action" @tap="openCreate" hover-class="press-hover" hover-stay-time="80">
+        <view v-if="!editing" class="head-action" @tap="openCreate" hover-class="press-hover" :hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-plus-ink2.svg" mode="aspectFit" />
           <text>新增</text>
         </view>
@@ -269,13 +269,13 @@ async function handleDelete(addr: Address) {
         </view>
         <view class="rule" />
         <view class="row row--sm">
-          <view class="btn btn--sm btn--quiet" @tap="handleSetDefault(addr)" hover-class="press-hover" hover-stay-time="80">
+          <view class="btn btn--sm btn--quiet" @tap="handleSetDefault(addr)" hover-class="press-hover" :hover-stay-time="80">
             <text>设为默认</text>
           </view>
-          <view class="btn btn--sm btn--quiet" @tap="openEdit(addr)" hover-class="press-hover" hover-stay-time="80">
+          <view class="btn btn--sm btn--quiet" @tap="openEdit(addr)" hover-class="press-hover" :hover-stay-time="80">
             <text>编辑</text>
           </view>
-          <view class="btn btn--sm btn--danger" @tap="handleDelete(addr)" hover-class="press-hover" hover-stay-time="80">
+          <view class="btn btn--sm btn--danger" @tap="handleDelete(addr)" hover-class="press-hover" :hover-stay-time="80">
             <text>删除</text>
           </view>
         </view>
@@ -321,15 +321,15 @@ async function handleDelete(addr: Address) {
 
     <view class="submit-bar">
       <template v-if="!editing">
-        <view class="btn btn--primary" @tap="openCreate" hover-class="press-hover" hover-stay-time="80">
+        <view class="btn btn--primary" @tap="openCreate" hover-class="press-hover" :hover-stay-time="80">
           <text>新增收货地址</text>
         </view>
       </template>
       <template v-else>
-        <view class="btn btn--quiet" @tap="closeForm" hover-class="press-hover" hover-stay-time="80">
+        <view class="btn btn--quiet" @tap="closeForm" hover-class="press-hover" :hover-stay-time="80">
           <text>取消</text>
         </view>
-        <view class="btn btn--primary" @tap="submitForm" hover-class="press-hover" hover-stay-time="80">
+        <view class="btn btn--primary" @tap="submitForm" hover-class="press-hover" :hover-stay-time="80">
           <text>{{ submitting ? '保存中…' : '保存' }}</text>
         </view>
       </template>

@@ -141,7 +141,7 @@ defineExpose({ submit: handleSubmit })
         aria-label="选择关系"
         @tap="pickRelationship"
         hover-class="press-hover"
-        hover-stay-time="80"
+        :hover-stay-time="80"
       >
         <text>{{ relationship < 0 ? '请选择关系' : RELATIONSHIP_MAP[relationship] }}</text>
         <image class="icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" aria-hidden="true" />

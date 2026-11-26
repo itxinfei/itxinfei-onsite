@@ -109,7 +109,7 @@ onMounted(() => {
       :class="item.isBulge ? 'tab__cta' : ['tab', { 'tab--active': tabbarStore.curIdx === index }]"
       @click="handleClick(index)"
       hover-class="press-hover"
-      hover-stay-time="80"
+      :hover-stay-time="80"
     >
       <!-- 鼓包项：原型 .tab__cta .cta-disc（56px 翠绿圆盘 + 深墨字「预约」） -->
       <view v-if="item.isBulge" class="cta-disc">

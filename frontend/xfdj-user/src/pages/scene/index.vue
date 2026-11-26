@@ -90,9 +90,9 @@ function handleConfirm() {
           class="scene-chip"
           :class="{ 'scene-chip--wide': scene.wide }"
           :aria-pressed="current === scene.key"
-          @tap="selectScene(scene.key)"
           hover-class="press-hover"
-          hover-stay-time="80"
+          :hover-stay-time="80"
+          @tap="selectScene(scene.key)"
         >
           <view class="scene-chip__icon">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -230,7 +230,7 @@ function handleConfirm() {
 
     <!-- 确认区 -->
     <view class="submit-bar">
-      <view class="btn btn--primary" @tap="handleConfirm" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="handleConfirm">
         <text>确认</text>
       </view>
     </view>
@@ -456,7 +456,9 @@ function handleConfirm() {
 }
 
 /* 交互口径（hover/active/focus/过渡）已上收 controls.scss，本页只保留私有修饰 */
-.btn {&--primary:active {
+.btn {
+  &--primary:active {
     box-shadow: var(--shadow-btn-press);
-  }}
+  }
+}
 </style>

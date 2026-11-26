@@ -57,7 +57,7 @@ function confirm() {
           <text class="p">张小芳 · {{ deal.name }}</text>
           <text class="span">4.9 分 · 8 年经验 · 800 m · 可上门</text>
         </view>
-        <view class="sheet__close" aria-label="关闭" hover-class="press-hover" hover-stay-time="80" @tap="emit('close')">
+        <view class="sheet__close" aria-label="关闭" hover-class="press-hover" :hover-stay-time="80" @tap="emit('close')">
           <image src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" />
         </view>
       </view>
@@ -73,7 +73,7 @@ function confirm() {
               class="sheet__opt"
               :class="{ 'is-on': selectedDur === d }"
               hover-class="press-hover"
-              hover-stay-time="80"
+              :hover-stay-time="80"
               @tap="selectedDur = d"
             >
               <text>{{ d }} 分钟</text>
@@ -92,7 +92,7 @@ function confirm() {
               class="sheet__slot"
               :class="{ 'is-on': selectedTime === t, 'is-disabled': disabledSlots.has(t) }"
               hover-class="press-hover"
-              hover-stay-time="80"
+              :hover-stay-time="80"
               @tap="pickTime(t)"
             >
               <text>{{ t }}</text>
@@ -116,7 +116,7 @@ function confirm() {
           <text class="span">合计</text>
           <text class="b">¥{{ sum }}</text>
         </view>
-        <view class="btn btn--primary" hover-class="press-hover" hover-stay-time="80" @tap="confirm">
+        <view class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="confirm">
           确认预约
         </view>
       </view>
@@ -132,7 +132,7 @@ function confirm() {
           <text class="b">{{ deal.name }} {{ selectedDur }} 分钟</text>
           <text> 合计 ¥{{ sum }}，下单预付</text>
         </view>
-        <view class="btn btn--primary" hover-class="press-hover" hover-stay-time="80" @tap="emit('close')">
+        <view class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="emit('close')">
           完成
         </view>
       </view>

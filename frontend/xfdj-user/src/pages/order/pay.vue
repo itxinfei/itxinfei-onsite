@@ -180,7 +180,7 @@ onLoad((options) => {
           :data-pay="m.key"
           @tap="selectPay(m.key)"
           hover-class="press-hover"
-          hover-stay-time="80"
+          :hover-stay-time="80"
         >
           <text class="list-row__label">{{ m.label }}</text>
           <text class="list-row__value">{{ m.value }}</text>
@@ -206,7 +206,7 @@ onLoad((options) => {
 
     <!-- 底部支付栏：支付类 fixed 常驻（09 §1.4.22），自带底部安全区 -->
     <view class="submit-bar submit-bar--fixed">
-      <view class="btn btn--primary" :class="{ 'is-disabled': phase === 'paying' }" @tap="handlePay" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--primary" :class="{ 'is-disabled': phase === 'paying' }" @tap="handlePay" hover-class="press-hover" :hover-stay-time="80">
         {{ phase === 'paying' ? '支付中...' : submitText() }}
       </view>
     </view>

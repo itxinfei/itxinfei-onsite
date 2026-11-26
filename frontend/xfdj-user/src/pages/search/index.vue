@@ -133,38 +133,38 @@ function handleResultItem(item: ITherapistListItem) {
 
       <text class="sec-title">最近搜索</text>
       <view class="chips" aria-label="最近搜索">
-        <view class="chip" @tap="handleChip('肩颈舒缓')" hover-class="press-hover" hover-stay-time="80">
+        <view class="chip" @tap="handleChip('肩颈舒缓')" hover-class="press-hover" :hover-stay-time="80">
           肩颈舒缓
         </view>
-        <view class="chip" @tap="handleChip('深度保洁')" hover-class="press-hover" hover-stay-time="80">
+        <view class="chip" @tap="handleChip('深度保洁')" hover-class="press-hover" :hover-stay-time="80">
           深度保洁
         </view>
-        <view class="chip" @tap="handleChip('中式推拿')" hover-class="press-hover" hover-stay-time="80">
+        <view class="chip" @tap="handleChip('中式推拿')" hover-class="press-hover" :hover-stay-time="80">
           中式推拿
         </view>
-        <view class="chip" @tap="handleChip('李师傅')" hover-class="press-hover" hover-stay-time="80">
+        <view class="chip" @tap="handleChip('李师傅')" hover-class="press-hover" :hover-stay-time="80">
           李师傅
         </view>
-        <view class="chip" @tap="handleChip('汉阳店')" hover-class="press-hover" hover-stay-time="80">
+        <view class="chip" @tap="handleChip('汉阳店')" hover-class="press-hover" :hover-stay-time="80">
           汉阳店
         </view>
       </view>
 
       <text class="sec-title">热门搜索</text>
       <view class="chips" aria-label="热门搜索">
-        <view class="chip" @tap="handleChip('到家推拿')" hover-class="press-hover" hover-stay-time="80">
+        <view class="chip" @tap="handleChip('到家推拿')" hover-class="press-hover" :hover-stay-time="80">
           到家推拿
         </view>
-        <view class="chip" @tap="handleChip('开荒保洁')" hover-class="press-hover" hover-stay-time="80">
+        <view class="chip" @tap="handleChip('开荒保洁')" hover-class="press-hover" :hover-stay-time="80">
           开荒保洁
         </view>
-        <view class="chip" @tap="handleChip('夜间服务')" hover-class="press-hover" hover-stay-time="80">
+        <view class="chip" @tap="handleChip('夜间服务')" hover-class="press-hover" :hover-stay-time="80">
           夜间服务
         </view>
-        <view class="chip" @tap="handleChip('男技师')" hover-class="press-hover" hover-stay-time="80">
+        <view class="chip" @tap="handleChip('男技师')" hover-class="press-hover" :hover-stay-time="80">
           男技师
         </view>
-        <view class="chip" @tap="handleChip('头疗')" hover-class="press-hover" hover-stay-time="80">
+        <view class="chip" @tap="handleChip('头疗')" hover-class="press-hover" :hover-stay-time="80">
           头疗
         </view>
       </view>
@@ -180,7 +180,7 @@ function handleResultItem(item: ITherapistListItem) {
           class="list-row"
           @tap="handleSuggestion(item)"
           hover-class="press-hover"
-          hover-stay-time="80"
+          :hover-stay-time="80"
         >
           <text class="list-row__label">{{ item.label }}</text>
           <text class="list-row__value num">{{ item.value }}</text>
@@ -191,7 +191,7 @@ function handleResultItem(item: ITherapistListItem) {
       <template v-if="searched">
         <text class="sec-title">搜索结果</text>
         <view class="list-group" aria-label="搜索结果">
-          <view v-for="item in results" :key="item.id" class="t-result" @tap="handleResultItem(item)" hover-class="press-hover" hover-stay-time="80">
+          <view v-for="item in results" :key="item.id" class="t-result" @tap="handleResultItem(item)" hover-class="press-hover" :hover-stay-time="80">
             <view class="t-result__avatar">
               <image class="t-result__img" :src="item.avatar || FALLBACK_AVATAR" mode="aspectFill" />
             </view>

@@ -136,10 +136,10 @@ function goOrder() {
 
     <!-- 底部操作 -->
     <view class="submit-bar">
-      <view class="btn btn--quiet" @tap="goHome" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--quiet" hover-class="press-hover" :hover-stay-time="80" @tap="goHome">
         返回首页
       </view>
-      <view class="btn btn--primary" @tap="goOrder" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="goOrder">
         查看订单
       </view>
     </view>
@@ -199,7 +199,9 @@ function goOrder() {
 }
 
 /* 交互口径（hover/active/focus/过渡）已上收 controls.scss，本页只保留私有修饰 */
-.btn {&--primary:active {
+.btn {
+  &--primary:active {
     box-shadow: var(--shadow-btn-press);
-  }}
+  }
+}
 </style>

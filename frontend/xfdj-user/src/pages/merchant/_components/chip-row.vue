@@ -30,7 +30,7 @@ function pick(key: string) {
       :aria-pressed="modelValue === c.key ? 'true' : 'false'"
       @tap="pick(c.key)"
       hover-class="press-hover"
-      hover-stay-time="80"
+      :hover-stay-time="80"
     >
       {{ c.label }}
     </view>

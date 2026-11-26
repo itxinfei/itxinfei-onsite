@@ -64,14 +64,14 @@ const headClass = computed(() => {
 <template>
   <header :class="headClass">
     <view v-if="mode === 'row'" class="head-row">
-      <view v-if="back" class="head-back" :aria-label="backLabel || undefined" @tap="handleBack" hover-class="press-hover" hover-stay-time="80">
+      <view v-if="back" class="head-back" :aria-label="backLabel || undefined" @tap="handleBack" hover-class="press-hover" :hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
       <text class="head-title">{{ title }}</text>
       <slot name="right" />
     </view>
     <template v-else>
-      <view v-if="back" class="head-back" :aria-label="backLabel || undefined" @tap="handleBack" hover-class="press-hover" hover-stay-time="80">
+      <view v-if="back" class="head-back" :aria-label="backLabel || undefined" @tap="handleBack" hover-class="press-hover" :hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
       <text class="head-title">{{ title }}</text>

@@ -20,7 +20,7 @@ const kkItems = [
 <template>
 <header class="hero">
   <view class="top__bar hero__aux">
-    <view class="city" hover-class="press-hover" hover-stay-time="80" @tap="emit('city')">
+    <view class="city" hover-class="press-hover" :hover-stay-time="80" @tap="emit('city')">
       <text>{{ cityName }}</text>
       <image class="icon" src="/static/proto/icons/i-06.svg" mode="aspectFit" />
     </view>
@@ -29,18 +29,18 @@ const kkItems = [
       <text class="wordmark">心飞到家</text>
     </view>
     <view class="top__actions">
-      <view class="icon-btn" aria-label="消息通知" hover-class="press-hover" hover-stay-time="80" @tap="emit('notify')">
+      <view class="icon-btn" aria-label="消息通知" hover-class="press-hover" :hover-stay-time="80" @tap="emit('notify')">
         <image class="icon" src="/static/proto/icons/bell.svg" mode="aspectFit" />
         <text class="badge">3</text>
       </view>
-      <view class="top__order is-live" hover-class="press-hover" hover-stay-time="80" @tap="emit('order')">
+      <view class="top__order is-live" hover-class="press-hover" :hover-stay-time="80" @tap="emit('order')">
         <image class="icon" src="/static/proto/icons/order-phone.svg" mode="aspectFit" />
         <text>进行中</text>
       </view>
     </view>
   </view>
 
-  <view class="search-entry hero__aux" hover-class="press-hover" hover-stay-time="80" @tap="emit('search')">
+  <view class="search-entry hero__aux" hover-class="press-hover" :hover-stay-time="80" @tap="emit('search')">
     <image class="search-entry__icon" src="/static/proto/icons/search.svg" mode="aspectFit" />
     <text class="search-entry__text">搜索技师、肩颈推拿或商圈</text>
     <view class="search-entry__near">
@@ -85,7 +85,7 @@ const kkItems = [
       :key="item.name"
       class="hkk hkk--soon"
       hover-class="press-hover"
-      hover-stay-time="80"
+      :hover-stay-time="80"
       @tap="emit('kk')"
     >
       <image class="hkk__icon" :src="item.icon" mode="aspectFit" />

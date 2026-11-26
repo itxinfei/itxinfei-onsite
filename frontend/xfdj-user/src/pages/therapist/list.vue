@@ -298,10 +298,10 @@ function handleExpand() {
 
     <!-- A 顶栏：返回 + 搜索框 + 筛选入口 -->
     <header class="page-head page-head--bar">
-      <view class="head-back" @tap="handleBack" hover-class="press-hover" hover-stay-time="80">
+      <view class="head-back" @tap="handleBack" hover-class="press-hover" :hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
-      <view class="search-entry" @tap="handleSearch" hover-class="press-hover" hover-stay-time="80">
+      <view class="search-entry" @tap="handleSearch" hover-class="press-hover" :hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-search-muted.svg" mode="aspectFit" />
         <text class="search-entry__text">搜索技师或商圈</text>
         <view class="search-entry__near">
@@ -309,7 +309,7 @@ function handleExpand() {
           附近
         </view>
       </view>
-      <view class="filter-btn" @tap="openFilter" hover-class="press-hover" hover-stay-time="80">
+      <view class="filter-btn" @tap="openFilter" hover-class="press-hover" :hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-filter-ink2.svg" mode="aspectFit" />
         筛选
         <view class="filter-btn__dot" />
@@ -331,7 +331,7 @@ function handleExpand() {
         :class="{ 'is-on': activeSort === s.key }"
         @tap="handleSort(s.key)"
         hover-class="press-hover"
-        hover-stay-time="80"
+        :hover-stay-time="80"
       >
         {{ s.label }}
         <image
@@ -352,7 +352,7 @@ function handleExpand() {
         :class="{ 'is-on': c.on }"
         @tap="toggleChip(i)"
         hover-class="press-hover"
-        hover-stay-time="80"
+        :hover-stay-time="80"
       >
         {{ c.label }}
       </view>
@@ -366,7 +366,7 @@ function handleExpand() {
         class="therapist-card"
         @tap="handleCard(item)"
         hover-class="press-hover"
-        hover-stay-time="80"
+        :hover-stay-time="80"
       >
         <view class="therapist-card__avatar">
           <image class="therapist-card__img" :src="item.avatar || FALLBACK_AVATAR" lazy-load mode="aspectFill" />
@@ -429,7 +429,7 @@ function handleExpand() {
         <text>该服务 5km 内暂无技师</text>
         <text>试试扩大搜索范围？</text>
       </view>
-      <view class="btn btn--primary" @tap="handleExpand" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--primary" @tap="handleExpand" hover-class="press-hover" :hover-stay-time="80">
         扩大至 10km
       </view>
     </view>
@@ -440,7 +440,7 @@ function handleExpand() {
       <view class="sheet__grab" />
       <view class="sheet__head">
         <text class="sheet__title">筛选</text>
-        <view class="sheet__close" @tap="closeFilter" hover-class="press-hover" hover-stay-time="80">
+        <view class="sheet__close" @tap="closeFilter" hover-class="press-hover" :hover-stay-time="80">
           <image src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" />
         </view>
       </view>
@@ -455,7 +455,7 @@ function handleExpand() {
               :class="{ 'is-on': draft.distance === d }"
               @tap="draft.distance = d"
               hover-class="press-hover"
-              hover-stay-time="80"
+              :hover-stay-time="80"
             >
               <text>{{ d }}</text>
             </view>
@@ -471,7 +471,7 @@ function handleExpand() {
               :class="{ 'is-on': draft.rating === r }"
               @tap="draft.rating = r"
               hover-class="press-hover"
-              hover-stay-time="80"
+              :hover-stay-time="80"
             >
               <text>{{ r }}</text>
             </view>
@@ -487,7 +487,7 @@ function handleExpand() {
               :class="{ 'is-on': draft.level === l }"
               @tap="draft.level = draft.level === l ? '' : l"
               hover-class="press-hover"
-              hover-stay-time="80"
+              :hover-stay-time="80"
             >
               <text>{{ l }}</text>
             </view>
@@ -503,7 +503,7 @@ function handleExpand() {
               :class="{ 'is-on': draft.tag === t }"
               @tap="draft.tag = draft.tag === t ? '' : t"
               hover-class="press-hover"
-              hover-stay-time="80"
+              :hover-stay-time="80"
             >
               <text>{{ t }}</text>
             </view>
@@ -511,10 +511,10 @@ function handleExpand() {
         </view>
       </view>
       <view class="sheet__foot">
-        <view class="sheet__btn sheet__btn--ghost" @tap="resetFilter" hover-class="press-hover" hover-stay-time="80">
+        <view class="sheet__btn sheet__btn--ghost" @tap="resetFilter" hover-class="press-hover" :hover-stay-time="80">
           <text>重置</text>
         </view>
-        <view class="sheet__btn sheet__btn--primary" @tap="applyFilter" hover-class="press-hover" hover-stay-time="80">
+        <view class="sheet__btn sheet__btn--primary" @tap="applyFilter" hover-class="press-hover" :hover-stay-time="80">
           <text>确定</text>
         </view>
       </view>

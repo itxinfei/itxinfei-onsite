@@ -316,7 +316,7 @@ onPullDownRefresh(async () => {
     <text class="visually-hidden">我的订单</text>
     <app-page-head title="我的订单">
       <template #right>
-        <view class="head-action" @tap="say('在线客服暂未开放，后续版本接入')" hover-class="press-hover" hover-stay-time="80">
+        <view class="head-action" @tap="say('在线客服暂未开放，后续版本接入')" hover-class="press-hover" :hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-57.svg" mode="aspectFit" />客服
         </view>
       </template>
@@ -331,7 +331,7 @@ onPullDownRefresh(async () => {
         :class="{ 'is-on': activeTab === tab.key }"
         @tap="switchTab(tab.key)"
         hover-class="press-hover"
-        hover-stay-time="80"
+        :hover-stay-time="80"
       >
         {{ tab.label }}<text v-if="showCount(tab.key)" class="filter-tab__count">{{ tabCount(tab.key) }}</text>
       </view>
@@ -351,7 +351,7 @@ onPullDownRefresh(async () => {
         class="order-card"
         @tap="goDetail(order.orderNo)"
         hover-class="press-hover"
-        hover-stay-time="80"
+        :hover-stay-time="80"
       >
         <view class="order-card__top">
           <view class="order-card__cover">
@@ -404,7 +404,7 @@ onPullDownRefresh(async () => {
       subtext="请检查网络后重试"
     >
       <template #action>
-        <view class="empty-state__btn" @tap="loadData" hover-class="press-hover" hover-stay-time="80">
+        <view class="empty-state__btn" @tap="loadData" hover-class="press-hover" :hover-stay-time="80">
           重新加载
         </view>
       </template>

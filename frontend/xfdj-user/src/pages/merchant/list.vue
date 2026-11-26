@@ -148,14 +148,14 @@ function say(msg: string) {
     <!-- A 顶区：搜索条 -->
     <header class="page-head page-head--soft">
       <view class="search-bar">
-        <view class="search-bar__city" @tap="say('城市选择在后续版本开放')" hover-class="press-hover" hover-stay-time="80">
+        <view class="search-bar__city" @tap="say('城市选择在后续版本开放')" hover-class="press-hover" :hover-stay-time="80">
           未知城市
           <image class="icon" src="/static/proto/icons/i-06.svg" mode="aspectFit" />
         </view>
         <view class="search-bar__divider" />
         <image class="search-bar__icon" src="/static/proto/icons/i-search-muted.svg" mode="aspectFit" />
         <input class="search-bar__input" type="search" placeholder="请搜索商户姓名">
-        <view class="search-bar__btn" @tap="say('商户搜索在后续版本开放')" hover-class="press-hover" hover-stay-time="80">
+        <view class="search-bar__btn" @tap="say('商户搜索在后续版本开放')" hover-class="press-hover" :hover-stay-time="80">
           搜索
         </view>
       </view>
@@ -176,11 +176,11 @@ function say(msg: string) {
         :class="{ 'is-on': c.on }"
         @tap="say(c.tip)"
         hover-class="press-hover"
-        hover-stay-time="80"
+        :hover-stay-time="80"
       >
         {{ c.label }}
       </view>
-      <view class="chip chip--lg chip--more" aria-label="更多筛选" @tap="say('更多筛选在后续版本开放')" hover-class="press-hover" hover-stay-time="80">
+      <view class="chip chip--lg chip--more" aria-label="更多筛选" @tap="say('更多筛选在后续版本开放')" hover-class="press-hover" :hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-06.svg" mode="aspectFit" />
       </view>
     </view>
@@ -193,7 +193,7 @@ function say(msg: string) {
         class="merchant"
         @tap="say('商户详情在后续版本开放')"
         hover-class="press-hover"
-        hover-stay-time="80"
+        :hover-stay-time="80"
       >
         <view class="merchant__avatar">
           <text class="merchant__badge">{{ item.badge }}</text>

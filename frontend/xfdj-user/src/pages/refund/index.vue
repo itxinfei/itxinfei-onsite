@@ -170,9 +170,9 @@ function handleSubmit() {
           :key="item.label"
           class="chip"
           :aria-pressed="reasonIndex === index"
-          @tap="handleReason(item)"
           hover-class="press-hover"
-          hover-stay-time="80"
+          :hover-stay-time="80"
+          @tap="handleReason(item)"
         >
           {{ item.label }}
         </view>
@@ -185,7 +185,7 @@ function handleSubmit() {
         举证上传<text class="sec-hint">选填 · 最多 9 张</text>
       </view>
       <view class="upload-grid">
-        <view class="upload-tile upload-tile--add" aria-label="上传举证图片（JPG/PNG，单张 ≤10MB）" @tap="handleUpload" hover-class="press-hover" hover-stay-time="80">
+        <view class="upload-tile upload-tile--add" aria-label="上传举证图片（JPG/PNG，单张 ≤10MB）" hover-class="press-hover" :hover-stay-time="80" @tap="handleUpload">
           <image class="icon" src="/static/proto/icons/i-plus-accent.svg" mode="aspectFit" />
         </view>
       </view>
@@ -193,10 +193,10 @@ function handleSubmit() {
 
     <!-- 提交区 -->
     <view class="submit-bar">
-      <view class="btn btn--quiet" @tap="handleCancel" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--quiet" hover-class="press-hover" :hover-stay-time="80" @tap="handleCancel">
         再想想
       </view>
-      <view class="btn btn--primary" @tap="handleSubmit" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="handleSubmit">
         提交申请
       </view>
     </view>
@@ -472,7 +472,9 @@ function handleSubmit() {
 }
 
 /* 交互口径（hover/active/focus/过渡）已上收 controls.scss，本页只保留私有修饰 */
-.btn {&--primary:active {
+.btn {
+  &--primary:active {
     box-shadow: var(--shadow-btn-press);
-  }}
+  }
+}
 </style>

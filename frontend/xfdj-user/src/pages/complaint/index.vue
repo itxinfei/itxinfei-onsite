@@ -156,7 +156,7 @@ const imMessages = [
           <text class="linked-order__name">脊柱舒压 · 60 分钟</text>
           <text class="linked-order__no">XF202610210032</text>
         </view>
-        <view class="icon-btn linked-order__arrow" aria-label="更换关联订单" @tap="handleChangeOrder" hover-class="press-hover" hover-stay-time="80">
+        <view class="icon-btn linked-order__arrow" aria-label="更换关联订单" @tap="handleChangeOrder" hover-class="press-hover" :hover-stay-time="80">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
@@ -171,7 +171,7 @@ const imMessages = [
         <text class="req">*</text>
       </view>
       <view class="type-list" data-types>
-        <view class="type-row" :aria-pressed="selectedType === '1'" @tap="selectType('1')" hover-class="press-hover" hover-stay-time="80">
+        <view class="type-row" :aria-pressed="selectedType === '1'" @tap="selectType('1')" hover-class="press-hover" :hover-stay-time="80">
           <view class="type-radio" aria-hidden="true" />
           <text class="type-row__name">投诉工单</text>
           <view class="type-row__icon">
@@ -180,7 +180,7 @@ const imMessages = [
             </svg>
           </view>
         </view>
-        <view class="type-row" :aria-pressed="selectedType === '2'" @tap="selectType('2')" hover-class="press-hover" hover-stay-time="80">
+        <view class="type-row" :aria-pressed="selectedType === '2'" @tap="selectType('2')" hover-class="press-hover" :hover-stay-time="80">
           <view class="type-radio" aria-hidden="true" />
           <text class="type-row__name">退款工单</text>
           <view class="type-row__icon">
@@ -190,7 +190,7 @@ const imMessages = [
             </svg>
           </view>
         </view>
-        <view class="type-row" :aria-pressed="selectedType === '3'" @tap="selectType('3')" hover-class="press-hover" hover-stay-time="80">
+        <view class="type-row" :aria-pressed="selectedType === '3'" @tap="selectType('3')" hover-class="press-hover" :hover-stay-time="80">
           <view class="type-radio" aria-hidden="true" />
           <text class="type-row__name">紧急工单（安全/报警关联）</text>
           <view class="type-row__icon">
@@ -199,7 +199,7 @@ const imMessages = [
             </svg>
           </view>
         </view>
-        <view class="type-row" :aria-pressed="selectedType === '4'" @tap="selectType('4')" hover-class="press-hover" hover-stay-time="80">
+        <view class="type-row" :aria-pressed="selectedType === '4'" @tap="selectType('4')" hover-class="press-hover" :hover-stay-time="80">
           <view class="type-radio" aria-hidden="true" />
           <text class="type-row__name">咨询工单</text>
           <view class="type-row__icon">
@@ -209,7 +209,7 @@ const imMessages = [
             </svg>
           </view>
         </view>
-        <view class="type-row" :aria-pressed="selectedType === '5'" @tap="selectType('5')" hover-class="press-hover" hover-stay-time="80">
+        <view class="type-row" :aria-pressed="selectedType === '5'" @tap="selectType('5')" hover-class="press-hover" :hover-stay-time="80">
           <view class="type-radio" aria-hidden="true" />
           <text class="type-row__name">建议工单</text>
           <view class="type-row__icon">
@@ -245,11 +245,11 @@ const imMessages = [
       <view class="upload-grid" data-uploads>
         <view v-for="(upload, index) in uploads" :key="index" class="upload-tile">
           <image class="upload-tile__img" :src="upload.src" mode="aspectFill" />
-          <view class="upload-tile__del" aria-label="删除该附件" @tap="removeUpload(index)" hover-class="press-hover" hover-stay-time="80">
+          <view class="upload-tile__del" aria-label="删除该附件" @tap="removeUpload(index)" hover-class="press-hover" :hover-stay-time="80">
             <image class="icon" src="/static/proto/icons/i-close-w.svg" mode="aspectFit" />
           </view>
         </view>
-        <view v-if="addVisible" class="upload-tile upload-tile--add" aria-label="上传举证图片（JPG/PNG，单张 ≤10MB）" @tap="handleAddUpload" hover-class="press-hover" hover-stay-time="80">
+        <view v-if="addVisible" class="upload-tile upload-tile--add" aria-label="上传举证图片（JPG/PNG，单张 ≤10MB）" @tap="handleAddUpload" hover-class="press-hover" :hover-stay-time="80">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6" />
             <circle cx="9" cy="10" r="1.6" stroke="currentColor" stroke-width="1.6" />
@@ -261,7 +261,7 @@ const imMessages = [
 
     <!-- 提交区 -->
     <view class="submit-bar">
-      <view class="btn btn--primary" :aria-disabled="submitDisabled || submitting" @tap="handleSubmit" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--primary" :aria-disabled="submitDisabled || submitting" @tap="handleSubmit" hover-class="press-hover" :hover-stay-time="80">
         <text>{{ submitting ? '提交中...' : '提交投诉' }}</text>
       </view>
     </view>
@@ -315,7 +315,7 @@ const imMessages = [
       </view>
       <view class="im-foot">
         <input class="input" type="text" placeholder="输入消息…" aria-label="会话输入">
-        <view class="btn btn--primary" aria-disabled="true" @tap="handleSend" hover-class="press-hover" hover-stay-time="80">
+        <view class="btn btn--primary" aria-disabled="true" @tap="handleSend" hover-class="press-hover" :hover-stay-time="80">
           <text>发送</text>
         </view>
       </view>

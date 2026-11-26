@@ -278,13 +278,13 @@ async function handleShareTrip() {
           {{ c.phone }}
         </view>
         <view class="contact-card__actions">
-          <view class="btn btn--sm" @tap="openEdit(c)" hover-class="press-hover" hover-stay-time="80">
+          <view class="btn btn--sm" @tap="openEdit(c)" hover-class="press-hover" :hover-stay-time="80">
             <text>编辑</text>
           </view>
-          <view class="btn btn--sm" :class="{ 'btn--quiet': c.isDefault }" @tap="setDefault(c.id)" hover-class="press-hover" hover-stay-time="80">
+          <view class="btn btn--sm" :class="{ 'btn--quiet': c.isDefault }" @tap="setDefault(c.id)" hover-class="press-hover" :hover-stay-time="80">
             <text>{{ c.isDefault ? '已是默认' : '设为默认' }}</text>
           </view>
-          <view class="btn btn--sm btn--danger" @tap="handleDelete(c)" hover-class="press-hover" hover-stay-time="80">
+          <view class="btn btn--sm btn--danger" @tap="handleDelete(c)" hover-class="press-hover" :hover-stay-time="80">
             <text>删除</text>
           </view>
         </view>
@@ -292,7 +292,7 @@ async function handleShareTrip() {
     </view>
 
     <!-- 新增联系人 -->
-    <view v-if="!editing" class="add-btn" :class="{ 'is-disabled': isFull }" @tap="openCreate" hover-class="press-hover" hover-stay-time="80">
+    <view v-if="!editing" class="add-btn" :class="{ 'is-disabled': isFull }" @tap="openCreate" hover-class="press-hover" :hover-stay-time="80">
       <image class="icon" src="/static/proto/icons/i-plus-accent.svg" mode="aspectFit" />
       添加联系人
     </view>
@@ -301,7 +301,7 @@ async function handleShareTrip() {
     <view v-if="!editing && source.length === 0" class="empty-state">
       <image src="/static/proto/icons/i-16.svg" mode="aspectFit" />
       <view>添加紧急联系人，关键时刻自动通知</view>
-      <view class="btn btn--primary" @tap="openCreate" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--primary" @tap="openCreate" hover-class="press-hover" :hover-stay-time="80">
         <text>添加联系人</text>
       </view>
     </view>
@@ -318,7 +318,7 @@ async function handleShareTrip() {
         <image class="icon" src="/static/proto/icons/i-guarantee-insurance-muted.svg" mode="aspectFit" />
         一键报警
       </SosButton>
-      <view class="share-btn" :class="{ 'is-disabled': !hasTrip }" @tap="handleShareTrip" hover-class="press-hover" hover-stay-time="80">
+      <view class="share-btn" :class="{ 'is-disabled': !hasTrip }" @tap="handleShareTrip" hover-class="press-hover" :hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-share.svg" mode="aspectFit" />
         行程分享
       </view>
@@ -338,10 +338,10 @@ async function handleShareTrip() {
     />
 
     <view v-if="editing" class="submit-bar">
-      <view class="btn btn--quiet" @tap="closeForm" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--quiet" @tap="closeForm" hover-class="press-hover" :hover-stay-time="80">
         <text>取消</text>
       </view>
-      <view class="btn btn--primary" @tap="formRef?.submit()" hover-class="press-hover" hover-stay-time="80">
+      <view class="btn btn--primary" @tap="formRef?.submit()" hover-class="press-hover" :hover-stay-time="80">
         <text>{{ submitting ? '保存中…' : '保存' }}</text>
       </view>
     </view>

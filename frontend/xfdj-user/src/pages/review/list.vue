@@ -181,7 +181,7 @@ function handleReply() {
     <text class="visually-hidden">我的评价</text>
     <app-page-head title="我的评价">
       <template #right>
-        <view class="head-action" @tap="goSubmit" hover-class="press-hover" hover-stay-time="80">
+        <view class="head-action" @tap="goSubmit" hover-class="press-hover" :hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />评价
         </view>
       </template>
@@ -215,7 +215,7 @@ function handleReply() {
             <text class="spacer" />
             <text class="xs muted num">{{ mdTime(item.createdAt) }}</text>
           </view>
-          <view v-if="!item.reply" class="btn btn--sm btn--quiet" @tap="handleReply()" hover-class="press-hover" hover-stay-time="80">
+          <view v-if="!item.reply" class="btn btn--sm btn--quiet" @tap="handleReply()" hover-class="press-hover" :hover-stay-time="80">
             追加评价
           </view>
         </view>

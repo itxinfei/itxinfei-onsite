@@ -17,7 +17,7 @@ const coupons = ['40', '30', '20', '10']
           <text>新人专享 </text>
           <text class="b">· 大礼包</text>
         </view>
-        <text class="gift__more link-more link-more--warm" hover-class="press-hover" hover-stay-time="80" @tap="emit('coupon')">更多优惠券 ›</text>
+        <text class="gift__more link-more link-more--warm" hover-class="press-hover" :hover-stay-time="80" @tap="emit('coupon')">更多优惠券 ›</text>
       </view>
       <view class="gift__coupons">
         <view v-for="amount in coupons" :key="amount" class="coupon">
@@ -26,7 +26,7 @@ const coupons = ['40', '30', '20', '10']
             <text>{{ amount }}</text>
           </view>
           <text class="coupon__name">现金券</text>
-          <view class="coupon__use" hover-class="press-hover" hover-stay-time="80" @tap="emit('coupon')">
+          <view class="coupon__use" hover-class="press-hover" :hover-stay-time="80" @tap="emit('coupon')">
             去使用
           </view>
         </view>

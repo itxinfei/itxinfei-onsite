@@ -14,7 +14,7 @@ const catPeople = [
 
 <template>
 <view class="cat-grid">
-  <view class="cat-card cat-card--green" hover-class="press-hover" hover-stay-time="80" @tap="emit('more')">
+  <view class="cat-card cat-card--green" hover-class="press-hover" :hover-stay-time="80" @tap="emit('more')">
     <view class="cat-card__head">
       <text class="h2">保健调理</text>
       <text class="cat-card__more">全部 ›</text>
@@ -26,7 +26,7 @@ const catPeople = [
       </view>
     </view>
   </view>
-  <view class="cat-card cat-card--pink" hover-class="press-hover" hover-stay-time="80" @tap="emit('public')">
+  <view class="cat-card cat-card--pink" hover-class="press-hover" :hover-stay-time="80" @tap="emit('public')">
     <view class="cat-card__head">
       <text class="h2">心飞公益</text>
     </view>

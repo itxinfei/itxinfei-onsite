@@ -63,7 +63,7 @@ function go(page: string) {
     <text class="visually-hidden">我的足迹</text>
     <app-page-head title="我的足迹">
       <template #right>
-        <view class="head-action" @tap="say('清空全部足迹（需二次确认）')" hover-class="press-hover" hover-stay-time="80">
+        <view class="head-action" @tap="say('清空全部足迹（需二次确认）')" hover-class="press-hover" :hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/msg-clear-ink2.svg" mode="aspectFit" />
           <text>清空</text>
         </view>
@@ -86,7 +86,7 @@ function go(page: string) {
           :data-page="row.page"
           @tap="go(row.page)"
           hover-class="press-hover"
-          hover-stay-time="80"
+          :hover-stay-time="80"
         >
           <text class="list-row__label">{{ row.label }}</text>
           <text class="list-row__value num">{{ row.time }}</text>
@@ -103,7 +103,7 @@ function go(page: string) {
           :data-page="row.page"
           @tap="go(row.page)"
           hover-class="press-hover"
-          hover-stay-time="80"
+          :hover-stay-time="80"
         >
           <text class="list-row__label">{{ row.label }}</text>
           <text class="list-row__value num">{{ row.time }}</text>

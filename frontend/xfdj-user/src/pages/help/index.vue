@@ -148,7 +148,7 @@ function isOpen(index: number) {
         :aria-pressed="activeFilter === chip.key"
         @tap="handleFilter(chip.key)"
         hover-class="press-hover"
-        hover-stay-time="80"
+        :hover-stay-time="80"
       >
         <text>{{ chip.label }}</text>
       </view>
@@ -162,7 +162,7 @@ function isOpen(index: number) {
         :class="{ 'is-open': isOpen(index) }"
         :data-cat="item.cat"
       >
-        <view class="faq__summary" @tap="toggleFaq(index)" hover-class="press-hover" hover-stay-time="80">
+        <view class="faq__summary" @tap="toggleFaq(index)" hover-class="press-hover" :hover-stay-time="80">
           <text>{{ item.q }}</text>
         </view>
         <view v-if="isOpen(index)" class="faq__body">

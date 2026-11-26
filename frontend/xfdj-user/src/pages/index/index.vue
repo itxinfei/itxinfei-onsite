@@ -142,7 +142,7 @@ onPullDownRefresh(async () => {
           :key="d.name"
           :deal="d"
           hover-class="press-hover"
-          hover-stay-time="80"
+          :hover-stay-time="80"
           @tap="openSheet(d)"
         />
       </view>

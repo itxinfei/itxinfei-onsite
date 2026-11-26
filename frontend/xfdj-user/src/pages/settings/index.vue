@@ -231,22 +231,22 @@ function go(page: string) {
     <view v-if="!editing" class="page-body" aria-label="设置项">
       <text class="sec-title">账号与安全</text>
       <view class="list-group" aria-label="账号与安全设置">
-        <view class="list-row" @tap="say('更换手机号需原手机号验证（即将开放）')" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" @tap="say('更换手机号需原手机号验证（即将开放）')" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">手机号</text>
           <text class="list-row__value num">138****0000</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" data-page="c-realname.html" @tap="go('c-realname.html')" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" data-page="c-realname.html" @tap="go('c-realname.html')" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">实名认证</text>
           <text class="list-row__value">已认证</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="say('微信已绑定，可用于快捷登录')" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" @tap="say('微信已绑定，可用于快捷登录')" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">微信绑定</text>
           <text class="list-row__value">已绑定</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="say('设置登录密码（即将开放）')" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" @tap="say('设置登录密码（即将开放）')" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">登录密码</text>
           <text class="list-row__value">未设置</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
@@ -255,17 +255,17 @@ function go(page: string) {
 
       <text class="sec-title">通知与通用</text>
       <view class="list-group" aria-label="通知与通用设置">
-        <view class="list-row" @tap="say('消息通知已开启（订阅消息通道）')" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" @tap="say('消息通知已开启（订阅消息通道）')" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">消息通知</text>
           <text class="list-row__value">已开启</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="say('已清理 12.4 MB 本地缓存')" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" @tap="say('已清理 12.4 MB 本地缓存')" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">清除缓存</text>
           <text class="list-row__value num">12.4 MB</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="say('心飞到家 v1.0.0')" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" @tap="say('心飞到家 v1.0.0')" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">关于我们</text>
           <text class="list-row__value">v1.0.0</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
@@ -274,31 +274,31 @@ function go(page: string) {
 
       <text class="sec-title">隐私与数据</text>
       <view class="list-group" aria-label="隐私与数据设置">
-        <view class="list-row" @tap="handleExport" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" @tap="handleExport" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">个人信息副本</text>
           <text class="list-row__value">导出</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="handleSummary" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" @tap="handleSummary" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">查阅个人信息摘要</text>
           <text class="list-row__value">查阅</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="handleDeleteData" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" @tap="handleDeleteData" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">删除指定范围数据</text>
           <text class="list-row__value">浏览 / 地址 / IM</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="openEditForm" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" @tap="openEditForm" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">资料更正申请</text>
           <text class="list-row__value">人工审核</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" @tap="handleRevokeConsent" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row" @tap="handleRevokeConsent" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">撤回授权同意</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row list-row--alert" @tap="handleDeactivate" hover-class="press-hover" hover-stay-time="80">
+        <view class="list-row list-row--alert" @tap="handleDeactivate" hover-class="press-hover" :hover-stay-time="80">
           <text class="list-row__label">注销账号</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
@@ -318,10 +318,10 @@ function go(page: string) {
       />
 
       <view class="submit-bar">
-        <view class="btn btn--quiet" @tap="closeForm" hover-class="press-hover" hover-stay-time="80">
+        <view class="btn btn--quiet" @tap="closeForm" hover-class="press-hover" :hover-stay-time="80">
           <text>取消</text>
         </view>
-        <view class="btn btn--primary" @tap="formRef?.submit()" hover-class="press-hover" hover-stay-time="80">
+        <view class="btn btn--primary" @tap="formRef?.submit()" hover-class="press-hover" :hover-stay-time="80">
           <text>{{ submitting ? '提交中…' : '提交申请' }}</text>
         </view>
       </view>
