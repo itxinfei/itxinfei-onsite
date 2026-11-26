@@ -19,6 +19,8 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param orderNo         订单编号
  * @param status          状态值（0-13）
  * @param statusLabel     状态中文
+ * @param confirmStatus   G9 验收子态（0未确认/1用户确认中/2用户已确认/3超时默认通过，07 order.confirm_status；
+ *                        null 视为 0。前端「服务验收」页据此渲染三阶段，confirm-start/end 幂等口径见 08 §2.5）
  * @param serviceId       服务项目 ID
  * @param serviceName     项目名（冗余自下单时）
  * @param duration        时长分钟
@@ -33,6 +35,8 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param userRemark      用户备注
  * @param cancelReason    取消原因
  * @param payTime         支付时间
+ * @param confirmStartTime G9 用户发起验收时间（confirm-start 写入，未发起为 null，07 order.confirm_start_time）
+ * @param confirmEndTime   G9 用户确认通过时间（confirm-end / 超时默认通过写入，未完成为 null，07 order.confirm_end_time）
  * @param createdAt       创建时间
  * @author xfdj
  * @since 1.0.0
@@ -46,6 +50,8 @@ public record OrderDetailResp(
         Integer status,
 
         String statusLabel,
+
+        Integer confirmStatus,
 
         String serviceId,
 
@@ -74,6 +80,10 @@ public record OrderDetailResp(
         String cancelReason,
 
         @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime payTime,
+
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime confirmStartTime,
+
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime confirmEndTime,
 
         @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime createdAt
 ) {

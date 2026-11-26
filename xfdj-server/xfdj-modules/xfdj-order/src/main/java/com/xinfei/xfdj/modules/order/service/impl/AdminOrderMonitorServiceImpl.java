@@ -110,6 +110,7 @@ public class AdminOrderMonitorServiceImpl implements AdminOrderMonitorService {
                 order.getOrderNo(),
                 order.getStatus(),
                 OrderStatus.of(order.getStatus()).getLabel(),
+                order.getConfirmStatus(),
                 order.getServiceId() == null ? null : String.valueOf(order.getServiceId()),
                 item == null ? null : item.getServiceName(),
                 item == null ? null : item.getDuration(),
@@ -124,7 +125,10 @@ public class AdminOrderMonitorServiceImpl implements AdminOrderMonitorService {
                 order.getRemark(),
                 order.getCancelReason(),
                 order.getPayTime(),
-                order.getCreatedAt());
+
+                order.getConfirmStartTime(),
+                order.getConfirmEndTime(),
+order.getCreatedAt());
     }
 
     @Override

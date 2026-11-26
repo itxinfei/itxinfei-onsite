@@ -48,6 +48,8 @@ export interface IOrderDetail {
   orderNo: string
   status: number
   statusLabel: string
+  /** G9 验收子态（08 v1.31 / 07 order.confirm_status）：0未确认 1用户确认中 2用户已确认 3超时默认通过；null 视为 0 */
+  confirmStatus: number | null
   serviceId: string
   serviceName: string
   duration: number
@@ -62,6 +64,10 @@ export interface IOrderDetail {
   userRemark: string | null
   cancelReason: string | null
   payTime: string | null
+  /** G9 用户发起验收时间（confirm-start 写入，未发起为 null） */
+  confirmStartTime: string | null
+  /** G9 用户确认通过时间（confirm-end / 超时默认通过写入，未完成为 null） */
+  confirmEndTime: string | null
   createdAt: string
 }
 

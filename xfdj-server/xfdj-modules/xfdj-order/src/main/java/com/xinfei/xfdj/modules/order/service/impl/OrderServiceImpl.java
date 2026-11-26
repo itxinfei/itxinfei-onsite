@@ -243,6 +243,7 @@ public class OrderServiceImpl implements OrderService {
                 order.getOrderNo(),
                 order.getStatus(),
                 status.getLabel(),
+                order.getConfirmStatus(),
                 order.getServiceId() == null ? null : String.valueOf(order.getServiceId()),
                 item != null ? item.getServiceName() : null,
                 item != null ? item.getDuration() : null,
@@ -257,7 +258,10 @@ public class OrderServiceImpl implements OrderService {
                 order.getRemark(),
                 order.getCancelReason(),
                 order.getPayTime(),
-                order.getCreatedAt());
+
+                order.getConfirmStartTime(),
+                order.getConfirmEndTime(),
+order.getCreatedAt());
     }
 
     @Override
