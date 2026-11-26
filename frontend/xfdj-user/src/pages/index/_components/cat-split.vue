@@ -159,9 +159,48 @@ const catPeople = [
   animation-delay: 50ms;
 }
 
+/* 分类卡（首页私有组件）：悬停抬升只在有指针悬停能力的设备，触摸端不做，
+   否则 tap 完会留在浮起态。 */
+.cat-card {
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lift);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  &:active {
+    transform: scale(0.98);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 入场动效一律取消（系统开了「减弱动态效果」不该有位移） */
+  .gift,
+  .deal-section {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cat-grid {
     animation: none;
+  }
+
+  .cat-card:active,
+  .cat-card:hover {
+    transform: none;
   }
 }
 </style>
