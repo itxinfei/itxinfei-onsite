@@ -1718,3 +1718,21 @@ textarea.input {
 .app--bottom-3xl {
   padding-bottom: var(--space-3xl);
 }
+
+/* ---- 入场动效（全局单一定义）----
+ * 首页四个区块共用一个 idx-rise：页面内两块（gift / deal-section）直接用，
+ * 拆出去的子组件（home-hero / cat-split）也用同名引用——keyframes 定义在作用域样式里
+ * 会被编译成哈希名，兄弟组件引用不到，所以统一放这层全局。
+ * 位移走 --space-xs 令牌；降低动效时由各使用方自行取消（见各文件的 reduced-motion 段）。
+ */
+@keyframes idx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
