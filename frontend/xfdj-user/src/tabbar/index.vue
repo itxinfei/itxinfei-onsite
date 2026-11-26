@@ -196,8 +196,9 @@ onMounted(() => {
 }
 
 .tab__icon {
-  width: 23px;
-  height: 23px;
+  /* 图标边长只有 16 / 20 / 24 三档（原 23px 为遗留硬值，收进 --icon-lg 档） */
+  width: var(--icon-lg);
+  height: var(--icon-lg);
 }
 
 .tab__text {
