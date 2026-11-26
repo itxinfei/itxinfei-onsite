@@ -3,7 +3,9 @@ import { tabBar } from './src/tabbar/config'
 
 export default defineUniPages({
   globalStyle: {
-    navigationStyle: 'default',
+    // 全端自绘页头：顶部标题栏由 TechPageHead 承接，避免 H5 多出一条原生标题栏。
+    // 需要原生返回栏的二级页（如 about）用 definePage 单独覆盖为 default。
+    navigationStyle: 'custom',
     navigationBarTitleText: '心飞到家',
     navigationBarBackgroundColor: '#f8f8f8',
     navigationBarTextStyle: 'black',

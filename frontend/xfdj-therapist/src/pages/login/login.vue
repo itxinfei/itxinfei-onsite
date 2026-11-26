@@ -150,7 +150,7 @@ function handleJoin() {
             心飞到家技师端
           </view>
         </view>
-        <image class="login__art" src="/static/app/icons/login-hero.svg" mode="aspectFit" />
+        <image class="login__art" src="/static/images/login-hero.svg" mode="aspectFit" />
       </view>
     </view>
 
@@ -220,7 +220,7 @@ function handleJoin() {
     <view class="join" aria-labelledby="join-title">
       <view class="join__head">
         <view class="join__icon" aria-hidden="true">
-          <wd-icon name="warning" size="20" />
+          <wd-icon name="info-circle-fill" size="20" />
         </view>
         <view class="join__text">
           <text id="join-title" class="join__title">技师入驻</text>
@@ -262,7 +262,7 @@ function handleJoin() {
 .login {
   min-height: 100vh;
   background: var(--color-login-bg);
-  padding: 0 var(--page-gutter, 12px);
+  padding: 0 var(--page-gutter);
   box-sizing: border-box;
 }
 
@@ -300,13 +300,13 @@ function handleJoin() {
 
 .login__close {
   position: absolute;
-  top: var(--space-lg, 24px);
+  top: var(--space-lg);
   right: 0;
   width: 32px;
   height: 32px;
   display: grid;
   place-items: center;
-  font-size: 20px;
+  font-size: var(--text-xl);
   color: var(--color-muted);
 }
 
@@ -318,22 +318,22 @@ function handleJoin() {
 }
 
 .login__form {
-  padding: var(--space-xl, 24px) var(--space-md, 16px);
-  background: var(--color-paper, #fff);
-  border-radius: var(--radius-lg, 16px);
+  padding: var(--space-xl) var(--space-md);
+  background: var(--color-paper);
+  border-radius: var(--radius-lg);
 }
 
 .field {
   display: flex;
   align-items: center;
-  gap: var(--space-sm, 8px);
+  gap: var(--space-sm);
   min-height: 52px;
-  padding: 0 var(--space-md, 16px);
+  padding: 0 var(--space-md);
   background: var(--color-page-bg);
-  border-radius: var(--radius-pill, 999px);
+  border-radius: var(--radius-pill);
 
   & + .field {
-    margin-top: var(--space-md, 16px);
+    margin-top: var(--space-md);
   }
 }
 
@@ -343,19 +343,19 @@ function handleJoin() {
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: var(--text-lg, 16px);
+  font-size: var(--text-lg);
   color: var(--color-ink);
 }
 
 .field__clear {
-  padding: 0 6px;
+  padding: 0 var(--space-tight);
   color: var(--color-muted);
-  font-size: 18px;
+  font-size: var(--text-lg);
 }
 
 .field__resend {
   flex: none;
-  font-size: var(--text-sm, 13px);
+  font-size: var(--text-sm);
   color: var(--color-accent-deep);
   white-space: nowrap;
 }
@@ -397,9 +397,9 @@ function handleJoin() {
 .agreement {
   display: flex;
   align-items: center;
-  gap: var(--space-2xs, 4px);
-  margin-top: var(--space-md, 16px);
-  font-size: var(--text-sm, 13px);
+  gap: var(--space-2xs);
+  margin-top: var(--space-md);
+  font-size: var(--text-sm);
   color: var(--color-muted);
 }
 
@@ -409,9 +409,9 @@ function handleJoin() {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 1px solid var(--color-rule-strong);
-  color: var(--color-ink-inverse, #fff);
-  font-size: 12px;
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  color: var(--color-ink-inverse);
+  font-size: var(--text-xs);
 }
 
 .agreement.is-on .agreement__box {
@@ -421,8 +421,8 @@ function handleJoin() {
 
 /* 新技师入驻入口（原型 t-login.html onboard-entry） */
 .onboard-entry {
-  margin-top: var(--space-md, 16px);
-  font-size: var(--text-sm, 13px);
+  margin-top: var(--space-md);
+  font-size: var(--text-sm);
   color: var(--color-muted);
   text-align: center;
 }
@@ -435,9 +435,9 @@ function handleJoin() {
 .join {
   margin: var(--space-lg) 0 0;
   padding: var(--space-lg) var(--space-md);
-  background: var(--color-paper, #fff);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg, 16px);
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--card-border);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
 .join__head {
@@ -449,8 +449,8 @@ function handleJoin() {
   display: grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--control-h);
+  height: var(--control-h);
   border-radius: var(--radius-sm);
   background: var(--color-accent-soft);
   color: var(--color-accent-ink);
@@ -484,8 +484,8 @@ function handleJoin() {
   display: grid;
   flex: none;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
   border-radius: 50%;
   background: var(--color-accent-soft);
   color: var(--color-accent-ink);
@@ -493,16 +493,18 @@ function handleJoin() {
   font-weight: 700;
 }
 .join__step-text {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: var(--space-3xs);
   min-width: 0;
 }
 .join__step-title {
-  font-size: var(--text-md, 14px);
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--color-ink);
 }
 .join__step-desc {
-  margin-top: var(--space-2xs);
   font-size: var(--text-xs);
   line-height: var(--leading-body);
   color: var(--color-muted);
@@ -512,10 +514,10 @@ function handleJoin() {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 46px;
-  margin-top: var(--space-md, 16px);
-  border: 1px solid var(--color-accent-deep);
-  border-radius: var(--radius-pill, 999px);
+  min-height: var(--control-h-lg);
+  margin-top: var(--space-md);
+  border: var(--rule-hair) solid var(--color-accent-deep);
+  border-radius: var(--radius-pill);
   background: var(--color-accent-soft);
   color: var(--color-accent-ink);
   font-size: var(--text-base);
@@ -523,7 +525,7 @@ function handleJoin() {
 }
 .join__note {
   display: block;
-  margin-top: var(--space-sm, 8px);
+  margin-top: var(--space-sm);
   font-size: var(--text-xs);
   color: var(--color-muted);
   text-align: center;
