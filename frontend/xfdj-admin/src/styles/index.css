@@ -157,3 +157,28 @@ body,
     border-top: 0;
   }
 }
+
+/* ============ 基础交互层（全局唯一来源，页面不再各写一遍）============
+   按压反馈：pointer-down 即生效，只动 transform（Apple §1；PC 指针设备同样适用） */
+button:not(:disabled),
+.el-button:not(.is-disabled) {
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+button:not(:disabled):active,
+.el-button:not(.is-disabled):active {
+  transform: scale(0.98);
+}
+
+/* 减弱动效：过渡缩到最短、按压只保留颜色变化，不做位移（Apple §14） */
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .el-button {
+    transition-duration: 1ms;
+  }
+
+  button:not(:disabled):active,
+  .el-button:not(.is-disabled):active {
+    transform: none;
+  }
+}

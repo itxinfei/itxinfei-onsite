@@ -89,7 +89,12 @@
 
 body { background: var(--color-paper-2); }
 
-.topbar { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-xs); height: var(--topbar); padding: 0 var(--space-lg); border-bottom: 1px solid var(--color-rule); background: color-mix(in oklab, var(--color-paper) 94%, transparent); backdrop-filter: blur(14px); }
+.topbar { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-xs); height: var(--topbar); padding: 0 var(--space-lg); border-bottom: 1px solid var(--color-rule); background: color-mix(in oklab, var(--color-paper) 94%, transparent); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); }
+
+/* 关闭/降低透明度时吸顶栏变实心，避免与滚动内容互相干扰（Apple §14） */
+@media (prefers-reduced-transparency: reduce) {
+  .topbar { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 .brand { display: flex; align-items: center; flex: none; gap: var(--space-xs); min-height: 44px; text-decoration: none; color: var(--color-ink); }
 .brand img { width: 30px; height: 30px; border-radius: 8px; }
 .brand__name { font-size: var(--text-md); font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }

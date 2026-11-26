@@ -128,7 +128,7 @@ function getColorByIndex(index: number) {
   left: 0;
   right: 0;
   z-index: 1000;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--color-rule);
   box-sizing: border-box;
 }
 
@@ -155,11 +155,13 @@ function getColorByIndex(index: number) {
   width: 250rpx;
   height: 250rpx;
   border-radius: 50%;
-  background-color: #fff;
-  box-shadow: inset 0 0 0 1px var(--color-paper);
+  background-color: var(--color-paper);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+  transition: transform var(--dur-micro) var(--ease-out);
 
   &:active {
-    // opacity: 0.8;
+    // 中间鼓包是 tabbar 唯一的强调动作，给按下反馈（Apple §1：pointer-down 即生效）
+    transform: translateX(-50%) scale(0.47) translateY(-33%);
   }
 }
 </style>
