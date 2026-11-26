@@ -34,6 +34,19 @@ export const RELATIONSHIP_MAP: Record<number, string> = {
   5: '朋友',
 }
 
+/**
+ * 联系人表单提交载荷（页内表单子组件 → 父页接口调用）。
+ * 新增必填手机号；编辑态 contactMobile 留空表示不改（后端 UpdateReq 非空字段才更新）。
+ */
+export type EmergencyContactFormPayload = {
+  mode: 'create'
+  data: IEmergencyContactCreateReq
+} | {
+  mode: 'update'
+  id: string
+  data: Partial<IEmergencyContactCreateReq>
+}
+
 /** 联系人列表（08 §5.28 GET /api/v1/user/safety/emergency-contacts） */
 export function getEmergencyContacts() {
   return http.get<IEmergencyContact[]>('/api/v1/user/safety/emergency-contacts')
