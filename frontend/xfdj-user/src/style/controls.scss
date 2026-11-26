@@ -37,6 +37,11 @@
   box-shadow: var(--shadow-btn);
 }
 
+/* 主按钮按压阴影（唯一来源）：先前 complaint / review / refund 三页各写一份 */
+.btn--primary:active {
+  box-shadow: var(--shadow-btn-press);
+}
+
 .btn--sm {
   min-height: 30px;
   padding: 0 var(--space-sm);
@@ -76,9 +81,28 @@
   border: 1px solid var(--color-rule-strong);
   border-radius: var(--radius-pill);
   transition:
+    transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     border-color var(--dur-micro) var(--ease-out),
-    color var(--dur-micro) var(--ease-out);
+    color var(--dur-micro) var(--ease-out),
+    outline-color var(--dur-micro) var(--ease-out);
+}
+
+/* chip 按压/悬停/焦点（唯一来源）：先前 merchant/list、refund、review/submit、
+ * therapist/filter-chips 四处各复制一份，且四份宽度不一致（三份漏了 color 过渡）。 */
+.chip:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--color-accent);
+  }
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* 选中态：原型用 aria-pressed="true"，vue 侧统一加 .is-on */

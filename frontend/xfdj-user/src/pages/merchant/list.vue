@@ -467,16 +467,6 @@ function say(msg: string) {
   animation: ml-rise var(--dur-long) var(--ease-out) both;
 }
 
-.chip {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out),
-    border-color var(--dur-micro) var(--ease-out);
-
-  &:active {
-    transform: scale(0.94);
-  }
-}
 
 .merchant {
   transition:

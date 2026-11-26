@@ -220,8 +220,4 @@ function go(url: string) {
     transform: scale(0.97);
   }
 }
-
-.btn--primary:active {
-  box-shadow: var(--shadow-btn-press);
-}
 </style>

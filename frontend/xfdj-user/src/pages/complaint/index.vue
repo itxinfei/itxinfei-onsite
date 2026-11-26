@@ -169,14 +169,5 @@ const imMessages = [
   }
 }
 
-/* 提交按钮按压反馈（.btn 基类与交互口径由 controls.scss 唯一承载） */
-.btn--primary:active {
-  box-shadow: var(--shadow-btn-press);
-}
 
-@media (hover: hover) {
-  .btn--primary:hover {
-    box-shadow: var(--shadow-btn);
-  }
-}
 </style>

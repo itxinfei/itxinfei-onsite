@@ -660,11 +660,4 @@ onPageScroll((e) => {
   animation-delay: 180ms;
 }
 
-.proj-tab,
-.link-more,
-/* .btn 基类与交互口径由 controls.scss 唯一承载，本页不再重复定义 */
-
-.btn--primary:active {
-  box-shadow: var(--shadow-btn-press);
-}
 </style>

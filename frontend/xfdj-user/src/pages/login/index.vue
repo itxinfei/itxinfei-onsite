@@ -470,11 +470,4 @@ function handleAgreement(type: 'user' | 'privacy' | 'convention') {
   animation-delay: 240ms;
 }
 
-.agreement__check,
-.link,
-/* .btn 基类与交互口径由 controls.scss 唯一承载，本页不再重复定义 */
-
-.btn--primary:active {
-  box-shadow: var(--shadow-btn-press);
-}
 </style>

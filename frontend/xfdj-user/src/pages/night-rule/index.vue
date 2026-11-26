@@ -491,8 +491,4 @@ const slots = [
     transform: scale(0.96);
   }
 }
-
-.modal__foot .btn--primary:active {
-  box-shadow: var(--shadow-btn-press);
-}
 </style>

@@ -41,8 +41,4 @@ const emit = defineEmits<{
 </template>
 
 <style lang="scss" scoped>
-/* 交互口径（hover/active/focus/过渡）已上收 controls.scss，本组件只保留主按钮按压阴影 */
-.btn--primary:active {
-  box-shadow: var(--shadow-btn-press);
-}
 </style>

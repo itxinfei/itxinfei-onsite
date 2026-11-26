@@ -450,31 +450,5 @@ function handleSubmit() {
   animation-delay: 240ms;
 }
 
-.chip {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out),
-    border-color var(--dur-micro) var(--ease-out);
 
-  &:active {
-    transform: scale(0.94);
-  }
-}
-
-.upload-tile--add {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out);
-
-  &:active {
-    transform: scale(0.95);
-  }
-}
-
-/* 交互口径（hover/active/focus/过渡）已上收 controls.scss，本页只保留私有修饰 */
-.btn {
-  &--primary:active {
-    box-shadow: var(--shadow-btn-press);
-  }
-}
 </style>

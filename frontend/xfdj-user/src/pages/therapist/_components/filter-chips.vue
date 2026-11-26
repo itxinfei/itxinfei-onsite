@@ -41,13 +41,5 @@ const emit = defineEmits<{ toggle: [index: number] }>()
   display: none;
 }
 
-.chip {
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out);
 
-  &:active {
-    transform: scale(0.94);
-  }
-}
 </style>

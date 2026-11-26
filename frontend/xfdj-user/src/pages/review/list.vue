@@ -289,8 +289,4 @@ function handleReply() {
 .list-row:active {
   background-color: var(--color-paper-2);
 }
-
-.btn--primary:active {
-  box-shadow: var(--shadow-btn-press);
-}
 </style>
