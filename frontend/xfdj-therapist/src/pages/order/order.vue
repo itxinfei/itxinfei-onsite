@@ -253,7 +253,7 @@ function onSearch() {
   <view class="page page--scroll">
     <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-orders.html:140 .tt-header：标题 + 搜索） -->
     <TechPageHead title="订单中心">
-      <view class="tt-search" aria-label="搜索用户" @click="onSearch" hover-class="press-hover" hover-stay-time="80">
+      <view class="tt-search" aria-label="搜索用户" @click="onSearch" hover-class="press-hover" :hover-stay-time="80">
         <wd-icon name="search-line" size="20" />
       </view>
     </TechPageHead>
@@ -267,7 +267,7 @@ function onSearch() {
         :class="{ 'tab--active': activeTab === tab.key }"
         @click="switchTab(tab.key)"
         hover-class="press-hover"
-        hover-stay-time="80"      >
+        :hover-stay-time="80"      >
         <text class="tab-text">{{ tab.label }}</text>
         <text v-if="countOf(tab.key)" class="tab-count">{{ countOf(tab.key) }}</text>
       </view>
@@ -294,59 +294,59 @@ function onSearch() {
         <view class="actions">
           <!-- 待处理：1 抢单 / 2 接单 -->
           <template v-if="item.status === ORDER_STATUS.PENDING_ACCEPT">
-            <view class="btn btn--ghost" @click="onReject(item)" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--ghost" @click="onReject(item)" hover-class="press-hover" :hover-stay-time="80">
               拒绝
             </view>
-            <view class="btn btn--primary" @click="onGrab(item)" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--primary" @click="onGrab(item)" hover-class="press-hover" :hover-stay-time="80">
               立即抢单
             </view>
           </template>
           <template v-else-if="item.status === ORDER_STATUS.DISPATCHED">
-            <view class="btn btn--ghost" @click="onReject(item)" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--ghost" @click="onReject(item)" hover-class="press-hover" :hover-stay-time="80">
               拒绝
             </view>
-            <view class="btn btn--ghost" @click="onAccept(item)" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--ghost" @click="onAccept(item)" hover-class="press-hover" :hover-stay-time="80">
               接单确认
             </view>
-            <view class="btn btn--primary" @click="onDepart(item)" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--primary" @click="onDepart(item)" hover-class="press-hover" :hover-stay-time="80">
               我已出发
             </view>
           </template>
           <!-- 进行中：3 出发后到达 / 4 开始 / 5 完成+加钟 / 6 代用户确认 -->
           <template v-else-if="item.status === ORDER_STATUS.DEPARTED">
-            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" :hover-stay-time="80">
               联系用户
             </view>
-            <view class="btn btn--primary" @click="onArrive(item)" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--primary" @click="onArrive(item)" hover-class="press-hover" :hover-stay-time="80">
               到达打卡
             </view>
           </template>
           <template v-else-if="item.status === ORDER_STATUS.ARRIVED">
-            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" :hover-stay-time="80">
               联系用户
             </view>
-            <view class="btn btn--primary" @click="onStart(item)" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--primary" @click="onStart(item)" hover-class="press-hover" :hover-stay-time="80">
               开始服务
             </view>
           </template>
           <template v-else-if="item.status === ORDER_STATUS.IN_SERVICE">
-            <view class="btn btn--ghost" @click="onExtend(item)" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--ghost" @click="onExtend(item)" hover-class="press-hover" :hover-stay-time="80">
               加钟
             </view>
-            <view class="btn btn--primary" @click="onComplete(item)" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--primary" @click="onComplete(item)" hover-class="press-hover" :hover-stay-time="80">
               服务完成
             </view>
           </template>
           <template v-else-if="item.status === ORDER_STATUS.PENDING_CONFIRM">
-            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" :hover-stay-time="80">
               联系用户
             </view>
-            <view class="btn btn--primary" @click="onUserConfirmEnd(item)" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--primary" @click="onUserConfirmEnd(item)" hover-class="press-hover" :hover-stay-time="80">
               代用户确认
             </view>
           </template>
           <template v-else>
-            <view class="btn btn--ghost" @click="goDetail(item)" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--ghost" @click="goDetail(item)" hover-class="press-hover" :hover-stay-time="80">
               查看详情
             </view>
           </template>

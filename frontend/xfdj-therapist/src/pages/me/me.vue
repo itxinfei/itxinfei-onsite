@@ -4,13 +4,14 @@
  * 数据：08 §3.8 GET /profile + GET /services + 08 §3.2 GET /onboarding/status
  *
  * M1 边界：消息通知中心、修改密码、虚拟号保护均无 M1 契约（38 §6 为 M2 规划），
- * 统一置灰提示「暂未开放」，不发明接口。
+ * 统一置灰提示「暂未开放」，不发明接口；一键呼救已有 08 §5.28 契约，接真。
  */
 import type { IOnboardingStatus, ITherapistProfile, ITherapistService } from '@/api/therapist/types'
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { getOnboardingStatus } from '@/api/therapist/onboarding'
 import { getProfile, getServices } from '@/api/therapist/profile'
+import { useSos } from '@/hooks/useSos'
 import { useUserStore } from '@/stores/user'
 import { formatPrice } from '@/utils'
 import TechAvatar from '@/components/tech-avatar.vue'
@@ -118,6 +119,9 @@ onShow(() => {
 function notOpen(name: string) {
   uni.showToast({ icon: 'none', title: `${name} 暂未开放` })
 }
+
+/** 一键呼救：与工作台浮动 SOS 共用 hooks/useSos（08 §5.28 therapist/safety/sos-alert） */
+const { onSos } = useSos()
 
 /** ④ 消息通知中心（38 §6 ④）：6 项开关本地持久化，无 08 契约（M1 本地态） */
 const notifySwitches = ref([
@@ -231,10 +235,10 @@ function logout() {
         </view>
       </view>
       <view class="profile-actions">
-        <view class="mini-btn" @click="notOpen('编辑资料')" hover-class="press-hover" hover-stay-time="80">
+        <view class="mini-btn" @click="notOpen('编辑资料')" hover-class="press-hover" :hover-stay-time="80">
           编辑资料
         </view>
-        <view class="mini-btn" @click="notOpen('我的主页')" hover-class="press-hover" hover-stay-time="80">
+        <view class="mini-btn" @click="notOpen('我的主页')" hover-class="press-hover" :hover-stay-time="80">
           我的主页
         </view>
       </view>
@@ -314,7 +318,7 @@ function logout() {
           :aria-label="`${item.label}开关`"
           @click="toggleNotify(item)"
           hover-class="press-hover"
-          hover-stay-time="80"        >
+          :hover-stay-time="80"        >
           <view class="switch__knob" />
         </view>
       </view>
@@ -325,26 +329,26 @@ function logout() {
       <view class="card-head">
         <text class="card-title">安全中心</text>
       </view>
-      <view class="link-row" @click="notOpen('虚拟号码保护')" hover-class="press-hover" hover-stay-time="80">
+      <view class="link-row" @click="notOpen('虚拟号码保护')" hover-class="press-hover" :hover-stay-time="80">
         <text class="link-label">虚拟号码保护</text>
         <text class="link-value">即将开放</text>
       </view>
-      <view class="link-row" @click="notOpen('一键呼救')" hover-class="press-hover" hover-stay-time="80">
+      <view class="link-row" @click="onSos" hover-class="press-hover" :hover-stay-time="80">
         <text class="link-label">一键呼救</text>
-        <text class="link-value">即将开放</text>
+        <text class="link-value link-value--action">立即报警 ›</text>
       </view>
-      <view class="link-row" @click="clearCache" hover-class="press-hover" hover-stay-time="80">
+      <view class="link-row" @click="clearCache" hover-class="press-hover" :hover-stay-time="80">
         <text class="link-label">清除缓存</text>
         <text class="link-value link-value--action">清理 ›</text>
       </view>
-      <view class="link-row" @click="goAbout" hover-class="press-hover" hover-stay-time="80">
+      <view class="link-row" @click="goAbout" hover-class="press-hover" :hover-stay-time="80">
         <text class="link-label">关于我们</text>
         <text class="link-value link-value--action">›</text>
       </view>
     </view>
 
     <!-- ⑥ 退出登录 -->
-    <view class="logout" @click="logout" hover-class="press-hover" hover-stay-time="80">
+    <view class="logout" @click="logout" hover-class="press-hover" :hover-stay-time="80">
       退出当前账号
     </view>
 

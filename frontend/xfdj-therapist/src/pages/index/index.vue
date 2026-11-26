@@ -8,11 +8,10 @@ import { computed, ref } from 'vue'
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { getDispatchList } from '@/api/therapist/order'
 import { reportLocation } from '@/api/therapist/location'
-import { sosAlert } from '@/api/safety'
 import { getProfile } from '@/api/therapist/profile'
 import { getWorkbench, goOffline, goOnline } from '@/api/therapist/workbench'
+import { useSos } from '@/hooks/useSos'
 import { formatHm, formatMd, formatPrice } from '@/utils'
-import { errorMessage, getGps } from '@/utils/safety'
 import TechAvatar from '@/components/tech-avatar.vue'
 
 defineOptions({ name: 'Workbench' })
@@ -176,39 +175,8 @@ function goIncome() {
   uni.switchTab({ url: '/pages/income/income' })
 }
 
-/** 浮动 SOS（08 §5.28 therapist/safety/sos-alert）：二次确认 → GPS 上报 + P0 工单 + 短信通知默认联系人 */
-const sosing = ref(false)
-
-function onSos() {
-  if (sosing.value)
-    return
-  uni.showModal({
-    title: '一键呼救',
-    content: '确认发送报警？将上报实时位置并通知平台运营与默认紧急联系人（服务中订单才会创建 P0 工单）。',
-    confirmText: '立即报警',
-    success: async (res) => {
-      if (!res.confirm)
-        return
-      sosing.value = true
-      try {
-        const resp = await sosAlert(await getGps())
-        uni.showModal({
-          title: '报警已发送',
-          content: `${resp.message}（工单号 ${resp.ticketNo}）`,
-          showCancel: false,
-          confirmText: '知道了',
-        })
-      }
-      catch (e) {
-        console.error('提交一键报警失败:', e)
-        uni.showToast({ icon: 'none', title: errorMessage(e, '报警提交失败，请稍后重试') })
-      }
-      finally {
-        sosing.value = false
-      }
-    },
-  })
-}
+/** 浮动 SOS：与「我的 · 安全中心」共用 hooks/useSos（二次确认 → GPS 上报 + P0 工单） */
+const { onSos } = useSos()
 
 function callCustomer() {
   uni.showToast({ icon: 'none', title: '虚拟号通话暂未开放' })
@@ -237,7 +205,7 @@ function rejectDispatch() {
     <!-- ① 状态顶栏 -->
     <view class="hero">
       <view class="hero-row">
-        <view class="identity" @click="goMe" hover-class="press-hover" hover-stay-time="80">
+        <view class="identity" @click="goMe" hover-class="press-hover" :hover-stay-time="80">
           <TechAvatar :src="profile?.avatar" :text="nameInitial" />
           <view class="identity-text">
             <view class="name">
@@ -249,7 +217,7 @@ function rejectDispatch() {
             </view>
           </view>
         </view>
-        <view class="status-pill" :class="online ? 'status-pill--on' : 'status-pill--off'" @click="toggleOnline" hover-class="press-hover" hover-stay-time="80">
+        <view class="status-pill" :class="online ? 'status-pill--on' : 'status-pill--off'" @click="toggleOnline" hover-class="press-hover" :hover-stay-time="80">
           {{ onlineLabel }}
         </view>
       </view>
@@ -274,10 +242,10 @@ function rejectDispatch() {
             {{ nextOrder.address || '地址待同步' }}
           </view>
           <view class="next-actions">
-            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" :hover-stay-time="80">
               联系用户
             </view>
-            <view class="btn btn--primary" @click="goOrder" hover-class="press-hover" hover-stay-time="80">
+            <view class="btn btn--primary" @click="goOrder" hover-class="press-hover" :hover-stay-time="80">
               去履约
             </view>
           </view>
@@ -288,7 +256,7 @@ function rejectDispatch() {
       </view>
 
       <!-- ③ 实时收入 -->
-      <view class="card income-card" @click="goIncome" hover-class="press-hover" hover-stay-time="80">
+      <view class="card income-card" @click="goIncome" hover-class="press-hover" :hover-stay-time="80">
         <view class="stat">
           <text class="stat-num">{{ formatPrice(workbench?.todayIncome, true) }}</text>
           <text class="stat-label">今日收入</text>
@@ -307,19 +275,19 @@ function rejectDispatch() {
 
       <!-- ④ 快捷操作 -->
       <view class="quick-grid">
-        <view class="quick-item" @click="loadAll" hover-class="press-hover" hover-stay-time="80">
+        <view class="quick-item" @click="loadAll" hover-class="press-hover" :hover-stay-time="80">
           <view class="quick-icon i-carbon-renew" />
           <text class="quick-text">刷新数据</text>
         </view>
-        <view class="quick-item" @click="goSchedule" hover-class="press-hover" hover-stay-time="80">
+        <view class="quick-item" @click="goSchedule" hover-class="press-hover" :hover-stay-time="80">
           <view class="quick-icon i-carbon-calendar" />
           <text class="quick-text">查看排班</text>
         </view>
-        <view class="quick-item" @click="goIncome" hover-class="press-hover" hover-stay-time="80">
+        <view class="quick-item" @click="goIncome" hover-class="press-hover" :hover-stay-time="80">
           <view class="quick-icon i-carbon-wallet" />
           <text class="quick-text">收入明细</text>
         </view>
-        <view class="quick-item" @click="toggleOnline" hover-class="press-hover" hover-stay-time="80">
+        <view class="quick-item" @click="toggleOnline" hover-class="press-hover" :hover-stay-time="80">
           <view class="quick-icon i-carbon-power" />
           <text class="quick-text">{{ online ? '临时关闭' : '开始接单' }}</text>
         </view>
@@ -344,19 +312,19 @@ function rejectDispatch() {
       <!-- 演示触发：38 §7.2 派单推送弹层（评审辅助，默认隐藏） -->
       <view class="demo-switch">
         <text class="demo-switch__label">演示</text>
-        <view class="demo-btn" @click="openDispatchPop" hover-class="press-hover" hover-stay-time="80">
+        <view class="demo-btn" @click="openDispatchPop" hover-class="press-hover" :hover-stay-time="80">
           模拟派单推送
         </view>
       </view>
     </view>
 
     <!-- 浮动 SOS -->
-    <view class="sos" @click="onSos" hover-class="press-hover" hover-stay-time="80">
+    <view class="sos" @click="onSos" hover-class="press-hover" :hover-stay-time="80">
       SOS
     </view>
 
     <!-- 派单推送弹层（38 §7.2 · 31 §3.1：无应答窗、不设倒计时、无超时自动转派） -->
-    <view v-if="dispatchPopVisible" class="dispatch-pop" @click="closeDispatchPop" hover-class="press-hover" hover-stay-time="80">
+    <view v-if="dispatchPopVisible" class="dispatch-pop" @click="closeDispatchPop" hover-class="press-hover" :hover-stay-time="80">
       <view class="dispatch-pop__card" @click.stop>
         <view class="dispatch-pop__head">
           <text class="dispatch-pop__bell" aria-hidden="true" />
@@ -368,10 +336,10 @@ function rejectDispatch() {
           <text class="dispatch-pop__meta">张先生 · 11-15 14:00 · 武汉市洪山区珞喻路 18 号 · 距您 0.8km</text>
         </view>
         <view class="dispatch-pop__acts">
-          <view class="dispatch-pop__reject" @click="rejectDispatch" hover-class="press-hover" hover-stay-time="80">
+          <view class="dispatch-pop__reject" @click="rejectDispatch" hover-class="press-hover" :hover-stay-time="80">
             拒绝
           </view>
-          <view class="dispatch-pop__accept" @click="acceptDispatch" hover-class="press-hover" hover-stay-time="80">
+          <view class="dispatch-pop__accept" @click="acceptDispatch" hover-class="press-hover" :hover-stay-time="80">
             立即接单
           </view>
         </view>

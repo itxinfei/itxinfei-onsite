@@ -161,7 +161,7 @@ onReachBottom(() => {
   <view class="page page--inset">
     <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-earnings.html:180 .tt-header：标题 + 筛选） -->
     <TechPageHead title="收入明细" bleed>
-      <view class="tt-header__filter" :class="{ 'is-on': appliedRange !== '全部' }" @click="openFilter" hover-class="press-hover" hover-stay-time="80">
+      <view class="tt-header__filter" :class="{ 'is-on': appliedRange !== '全部' }" @click="openFilter" hover-class="press-hover" :hover-stay-time="80">
         <text>筛选</text>
       </view>
     </TechPageHead>
@@ -225,7 +225,7 @@ onReachBottom(() => {
     <!-- 已应用筛选时展示当前条件（点击「筛选」可修改） -->
     <view v-if="appliedRange !== '全部'" class="filter-applied">
       <text class="filter-applied__text">筛选：{{ appliedRange }}</text>
-      <text class="filter-applied__clear" @click="appliedRange = '全部'" hover-class="press-hover" hover-stay-time="80">清除</text>
+      <text class="filter-applied__clear" @click="appliedRange = '全部'" hover-class="press-hover" :hover-stay-time="80">清除</text>
     </view>
 
     <TechEmpty
@@ -259,7 +259,7 @@ onReachBottom(() => {
       <view class="sheet__grab" />
       <view class="sheet__head">
         <text class="sheet__title">筛选</text>
-        <view class="sheet__close" @click="closeFilter" hover-class="press-hover" hover-stay-time="80">
+        <view class="sheet__close" @click="closeFilter" hover-class="press-hover" :hover-stay-time="80">
           <wd-icon name="close" class="sheet__close-x" size="16" />
         </view>
       </view>
@@ -274,7 +274,7 @@ onReachBottom(() => {
               :class="{ 'is-on': draftRange === r }"
               @click="draftRange = r"
               hover-class="press-hover"
-              hover-stay-time="80"            >
+              :hover-stay-time="80"            >
               <text>{{ r }}</text>
             </view>
           </view>
@@ -290,10 +290,10 @@ onReachBottom(() => {
         </view>
       </view>
       <view class="sheet__foot">
-        <view class="sheet__btn sheet__btn--ghost" @click="resetFilter" hover-class="press-hover" hover-stay-time="80">
+        <view class="sheet__btn sheet__btn--ghost" @click="resetFilter" hover-class="press-hover" :hover-stay-time="80">
           <text>重置</text>
         </view>
-        <view class="sheet__btn sheet__btn--primary" @click="applyFilter" hover-class="press-hover" hover-stay-time="80">
+        <view class="sheet__btn sheet__btn--primary" @click="applyFilter" hover-class="press-hover" :hover-stay-time="80">
           <text>确定</text>
         </view>
       </view>

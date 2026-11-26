@@ -10,7 +10,7 @@
 <script lang="ts" setup>
 defineOptions({ name: 'TechPageHead' })
 
-withDefaults(defineProps<{ title: string; bleed?: boolean }>(), {
+withDefaults(defineProps<{ title: string, bleed?: boolean }>(), {
   bleed: false,
 })
 </script>
