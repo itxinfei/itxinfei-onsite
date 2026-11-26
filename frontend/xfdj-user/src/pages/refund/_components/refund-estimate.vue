@@ -8,6 +8,8 @@
  */
 defineOptions({ name: 'RefundEstimate' })
 
+import FeeLines from '@/components/FeeLines.vue'
+
 withDefaults(defineProps<{
   amount: string
   ratioBadge: string
@@ -30,14 +32,7 @@ withDefaults(defineProps<{
       </view>
     </view>
     <view class="refund-detail">
-      <view
-        v-for="(line, i) in lines"
-        :key="line.label"
-        class="fee-line"
-        :class="{ 'is-total': i === lines.length - 1 }"
-      >
-        <text>{{ line.label }}</text><text class="b">{{ line.value }}</text>
-      </view>
+      <FeeLines :lines="lines" gap="var(--space-2xs)" />
     </view>
     <view v-if="note" class="refund-note">
       <image class="icon" src="/static/proto/icons/i-complaint-ink2.svg" mode="aspectFit" />
@@ -89,9 +84,6 @@ withDefaults(defineProps<{
 }
 
 .refund-detail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
   margin-top: var(--space-md);
 }
 
