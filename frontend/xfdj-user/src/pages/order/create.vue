@@ -6,6 +6,8 @@ import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref, watch } from 'vue'
 import { getAddressList } from '@/api/address'
 import { calcOrder, createOrder } from '@/api/order'
+import { getServiceList } from '@/api/service'
+import type { IUserServiceItem } from '@/api/service'
 import { getTherapistDetail, getTherapistSchedule, getTherapistServices } from '@/api/therapist'
 import SchedulePicker from '@/components/schedule-picker.vue'
 import { useTokenStore } from '@/stores/token'
@@ -26,6 +28,8 @@ definePage({
 const tokenStore = useTokenStore()
 
 const therapistId = ref('')
+/** 平台派单模式：由项目详情进入（无指定技师）——08 §2.5 create 的 therapistId 本就可选 */
+const therapistMode = ref(true)
 const detail = ref<ITherapistDetail | null>(null)
 const services = ref<ITherapistService[]>([])
 const selectedServiceId = ref('')
@@ -92,7 +96,7 @@ const serviceInfo = computed(() => {
   return {
     name: selectedService.value?.name || '中式全身推拿',
     meta: `${duration} 分钟 · 肩颈重点`,
-    tech: detail.value?.name || '王师傅',
+    tech: therapistMode.value ? (detail.value?.name || '王师傅') : '平台派单',
     duration,
   }
 })
@@ -143,19 +147,42 @@ async function loadDetail() {
   }
 }
 
+/** 回填服务列表并校正选中项：指定 id 不在结果内则回落首项（两种取数口径共用） */
+function fillServices(list: ITherapistService[], wantId: string) {
+  services.value = list
+  if (wantId && list.some(s => s.serviceId === wantId))
+    return
+  selectedServiceId.value = list[0]?.serviceId ?? ''
+}
+
 async function loadServices() {
   try {
-    services.value = await getTherapistServices(therapistId.value)
-    if (selectedServiceId.value) {
-      const exists = services.value.some(s => s.serviceId === selectedServiceId.value)
-      if (!exists)
-        selectedServiceId.value = ''
-    }
-    if (!selectedServiceId.value && services.value.length)
-      selectedServiceId.value = services.value[0].serviceId
+    fillServices(await getTherapistServices(therapistId.value), selectedServiceId.value)
   }
   catch (e) {
     console.error('服务项目加载失败:', e)
+  }
+}
+
+/**
+ * 平台派单模式取服务：08 §2.2 `GET /api/v1/user/service/list`。
+ * 映射为 ITherapistService 同构形状，复用服务卡 / 试算 / 下单全部既有逻辑。
+ */
+async function loadPlatformServices() {
+  try {
+    const list: IUserServiceItem[] = await getServiceList()
+    fillServices(list.map(item => ({
+      serviceId: item.id,
+      name: item.name,
+      defaultPrice: item.price,
+      customPrice: null,
+      effectivePrice: item.price,
+      durationMin: item.durationMin,
+      isVisible: 1,
+    })), selectedServiceId.value)
+  }
+  catch (e) {
+    console.error('平台服务项目加载失败:', e)
   }
 }
 
@@ -197,7 +224,8 @@ async function loadCalc() {
   try {
     const result = await calcOrder({
       serviceId: selectedService.value!.serviceId,
-      therapistId: therapistId.value,
+      // 平台派单模式不传 therapistId（08 §2.5 该字段可选；空串会导致后端 Long 转换失败）
+      therapistId: therapistMode.value ? therapistId.value : undefined,
       appointTime: appointTimeFull.value,
       addressId: selectedAddress.value!.id,
       durationMinutes: selectedService.value!.durationMin,
@@ -215,10 +243,35 @@ async function loadCalc() {
   }
 }
 
-// 切换日期：清空旧时段并按新日期重新拉取排班（直达进入本页时也可选时段，O-112）
+/**
+ * 无指定技师时的标准可约时段（30 §3.2.2：30min 颗粒度、09:00-22:00；M1 夜间恒关、不加价）。
+ * 当天仅保留「当前时间 + 2h」之后的时段（30 §3.2.1 校验 B2）。不发明接口——本地生成后走既有
+ * schedule-picker 组件与 create 契约（therapistId 可选）。
+ */
+function buildStandardSlots(date: string): IScheduleSlot[] {
+  const slots: IScheduleSlot[] = []
+  const now = new Date()
+  const minMinute = date === formatDate(now) ? now.getHours() * 60 + now.getMinutes() + 120 : 0
+  for (let m = 9 * 60; m < 22 * 60; m += 30) {
+    if (m < minMinute)
+      continue
+    const pad = (n: number) => String(n).padStart(2, '0')
+    slots.push({ start: `${pad(Math.floor(m / 60))}:${pad(m % 60)}`, end: `${pad(Math.floor((m + 30) / 60))}:${pad((m + 30) % 60)}`, available: 1 })
+  }
+  return slots
+}
+
+// 切换日期：清空旧时段并按新日期取时段（直达进入本页时也可选时段，O-112）
 watch(activeDate, (date) => {
   selectedSlot.value = null
-  loadSchedule(date)
+  if (therapistMode.value) {
+    loadSchedule(date)
+    return
+  }
+  // 平台派单无排班接口可拉，用标准时段矩阵（30 §3.2.2）
+  scheduleLoading.value = true
+  schedule.value = { date, slots: buildStandardSlots(date) }
+  scheduleLoading.value = false
 })
 
 // 监听具体选择而非 canQuote 布尔：齐备后再切换服务/时段/地址也必须重新试算，
@@ -260,7 +313,7 @@ async function handleSubmit() {
   try {
     const res: IOrderCreateResp = await createOrder({
       serviceId: selectedService.value!.serviceId,
-      therapistId: therapistId.value,
+      therapistId: therapistMode.value ? therapistId.value : undefined,
       appointTime: appointTimeFull.value,
       addressId: selectedAddress.value!.id,
       userRemark: userRemark.value || undefined,
@@ -296,15 +349,24 @@ function weekdayLabel(d: Date): string {
 
 // ============ 生命周期 ============
 onLoad((options) => {
-  if (!options?.therapistId) {
-    uni.showToast({ title: '请先选择技师再下单', icon: 'none' })
+  const hasTherapist = !!options?.therapistId
+  if (!hasTherapist && !options?.serviceId) {
+    uni.showToast({ title: '请先选择服务项目或技师', icon: 'none' })
     setTimeout(() => uni.navigateBack(), 1000)
     return
   }
+  therapistMode.value = hasTherapist
 
-  // 未登录 → 跳登录页，登录后回跳
+  // 未登录 → 跳登录页，登录后回跳（回跳必须带走全部入参：技师/服务/预约日期/时段，
+  // 只留 therapistId 会让用户从技师详情点选的时段在登录后凭空丢失）
   if (!tokenStore.hasLogin) {
-    const redirect = encodeURIComponent(`/pages/order/create?therapistId=${options.therapistId}`)
+    const params = new URLSearchParams()
+    for (const key of ['therapistId', 'serviceId', 'appointDate', 'appointTime'] as const) {
+      const val = options[key]
+      if (val)
+        params.set(key, String(val))
+    }
+    const redirect = encodeURIComponent(`/pages/order/create?${params.toString()}`)
     uni.redirectTo({ url: `/pages/login/index?redirect=${redirect}` })
     return
   }
@@ -315,8 +377,13 @@ onLoad((options) => {
   activeDate.value = options.appointDate || formatDate(new Date())
   days.value = buildScheduleDays()
 
-  loadDetail()
-  loadServices()
+  if (hasTherapist) {
+    loadDetail()
+    loadServices()
+  }
+  else {
+    loadPlatformServices()
+  }
   loadAddresses()
 
   if (options.appointTime) {
@@ -390,7 +457,7 @@ onLoad((options) => {
     <!-- 联系信息 -->
     <section class="section section--panel">
       <text class="section__title">联系信息</text>
-      <view class="contact-row" @tap="handleModify('点击修改联系电话')" hover-class="press-hover" hover-stay-time="80">
+      <view class="contact-row" @tap="handleModify('点击修改联系电话')" hover-class="press-hover" :hover-stay-time="80">
         <view class="contact-row__icon">
           <image class="icon" src="/static/proto/icons/i-phone-accent.svg" mode="aspectFit" />
         </view>
@@ -398,7 +465,7 @@ onLoad((options) => {
         <text class="contact-row__value">{{ contactInfo.phone }}</text>
         <text class="contact-row__change">修改<image class="icon" src="/static/proto/icons/i-chevron-right-accent.svg" mode="aspectFit" /></text>
       </view>
-      <view class="contact-row" @tap="handleModify('点击修改服务地址')" hover-class="press-hover" hover-stay-time="80">
+      <view class="contact-row" @tap="handleModify('点击修改服务地址')" hover-class="press-hover" :hover-stay-time="80">
         <view class="contact-row__icon">
           <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
         </view>
@@ -406,7 +473,7 @@ onLoad((options) => {
         <text class="contact-row__value">{{ contactInfo.address }}</text>
         <text class="contact-row__change">修改<image class="icon" src="/static/proto/icons/i-chevron-right-accent.svg" mode="aspectFit" /></text>
       </view>
-      <view class="contact-row" @tap="handleModify('点击修改联系人姓名')" hover-class="press-hover" hover-stay-time="80">
+      <view class="contact-row" @tap="handleModify('点击修改联系人姓名')" hover-class="press-hover" :hover-stay-time="80">
         <view class="contact-row__icon">
           <image class="icon" src="/static/proto/icons/i-16-accent.svg" mode="aspectFit" />
         </view>
@@ -449,7 +516,7 @@ onLoad((options) => {
 
     <!-- 使用优惠券 -->
     <section class="section section--panel">
-      <view class="coupon-row" @tap="handleModify('M1 无券体系，优惠券入口为占位，营销功能 M3 开放')" hover-class="press-hover" hover-stay-time="80">
+      <view class="coupon-row" @tap="handleModify('M1 无券体系，优惠券入口为占位，营销功能 M3 开放')" hover-class="press-hover" :hover-stay-time="80">
         <view class="coupon-row__icon">
           <image class="icon" src="/static/proto/icons/i-coupon-alert.svg" mode="aspectFit" />
         </view>
@@ -488,7 +555,7 @@ onLoad((options) => {
         </view>
         <text>爽约包退 · 个人信息加密 · 出行轨迹追踪</text>
       </view>
-      <view class="promise-row check-line" :class="{ 'is-on': agreed }" @tap="handleToggleAgree" hover-class="press-hover" hover-stay-time="80">
+      <view class="promise-row check-line" :class="{ 'is-on': agreed }" @tap="handleToggleAgree" hover-class="press-hover" :hover-stay-time="80">
         <view class="check-line__box">
           <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
         </view>
@@ -503,7 +570,7 @@ onLoad((options) => {
           <text class="pay-sum__label">实付金额</text>
           <text class="pay-sum__val">{{ payAmount }}</text>
         </view>
-        <view class="pay-btn" :class="{ 'is-disabled': !canSubmit }" @tap="handleSubmit" hover-class="press-hover" hover-stay-time="80">
+        <view class="pay-btn" :class="{ 'is-disabled': !canSubmit }" @tap="handleSubmit" hover-class="press-hover" :hover-stay-time="80">
           立即支付
         </view>
       </view>

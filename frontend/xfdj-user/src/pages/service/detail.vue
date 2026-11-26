@@ -31,10 +31,25 @@ function handleBack() {
   say('返回上一页')
 }
 
+/* ============ 真实数据（渐进接入） ============ */
+// 带 id 进入（来自真实服务列表）→ 拉详情；无 id → 保留原型示例数据
+const detail = ref<IUserServiceDetail | null>(null)
+
 /**
- * 三入口点击触发（原型 c-service-detail.html:250/261/272：跳转技师列表 / 日历时段矩阵 / 地址簿）
- * M1：技师列表与地址簿已有页面可直接跳转；日历时段矩阵页未实现 → 提示并登记 45 §8。
+ * 三入口点击触发（原型 c-service-detail.html:250/261/272：跳转技师列表 / 日历时段矩阵 / 地址簿）。
+ * M1：技师列表与地址簿已有页面直达；「选择时间」与「提交订单」统一进确认订单页
+ * （pages/order/create，平台派单模式——08 §2.5 create 的 therapistId 可选），
+ * 时段矩阵在该页内呈现（30 §3.2.2：30min 颗粒度 / 09:00-22:00 / 提前 2h）。
  */
+function goCreate() {
+  const id = detail.value?.id
+  if (!id) {
+    say('请先在项目列表选择服务项目')
+    return
+  }
+  uni.navigateTo({ url: `/pages/order/create?serviceId=${id}` })
+}
+
 function handleEntry(kind: 'therapist' | 'time' | 'address') {
   if (kind === 'therapist') {
     // pages.json：pages/therapist/list 是 tabBar 页（「预约」），只能 switchTab
@@ -45,7 +60,7 @@ function handleEntry(kind: 'therapist' | 'time' | 'address') {
     uni.navigateTo({ url: '/pages/address/index' })
     return
   }
-  say('日历时段选择暂未开放')
+  goCreate()
 }
 
 function handleTravelFee() {
@@ -53,12 +68,8 @@ function handleTravelFee() {
 }
 
 function handleSubmit() {
-  say('跳转预约下单页，确认并提交订单')
+  goCreate()
 }
-
-/* ============ 真实数据（渐进接入） ============ */
-// 带 id 进入（来自真实服务列表）→ 拉详情；无 id → 保留原型示例数据
-const detail = ref<IUserServiceDetail | null>(null)
 
 onLoad(async (options) => {
   const id = options?.id
@@ -91,7 +102,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
 
     <!-- 顶栏（浮于封面上） -->
     <header class="page-head page-head--overlay">
-      <view class="head-back" aria-label="返回" @tap="handleBack" hover-class="press-hover" hover-stay-time="80">
+      <view class="head-back" aria-label="返回" @tap="handleBack" hover-class="press-hover" :hover-stay-time="80">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
     </header>
@@ -147,7 +158,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
 
     <!-- 三入口行：选技师 / 选时间 / 选地址 -->
     <view class="entry-list">
-      <view class="entry-row" @tap="handleEntry('therapist')" hover-class="press-hover" hover-stay-time="80">
+      <view class="entry-row" @tap="handleEntry('therapist')" hover-class="press-hover" :hover-stay-time="80">
         <view class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/i-16.svg" mode="aspectFit" />
         </view>
@@ -160,7 +171,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
           <image class="icon" src="/static/proto/icons/i-chevron-right-rule.svg" mode="aspectFit" />
         </view>
       </view>
-      <view class="entry-row" @tap="handleEntry('time')" hover-class="press-hover" hover-stay-time="80">
+      <view class="entry-row" @tap="handleEntry('time')" hover-class="press-hover" :hover-stay-time="80">
         <view class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/msg-cat-order-accent.svg" mode="aspectFit" />
         </view>
@@ -173,7 +184,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
           <image class="icon" src="/static/proto/icons/i-chevron-right-rule.svg" mode="aspectFit" />
         </view>
       </view>
-      <view class="entry-row" @tap="handleEntry('address')" hover-class="press-hover" hover-stay-time="80">
+      <view class="entry-row" @tap="handleEntry('address')" hover-class="press-hover" :hover-stay-time="80">
         <view class="entry-row__icon">
           <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
         </view>
@@ -195,7 +206,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
           <text class="cost-row__label">项目费</text><text>¥218</text>
         </view>
         <view class="cost-row">
-          <text class="cost-row__label" @tap="handleTravelFee" hover-class="press-hover" hover-stay-time="80">出行费</text><text>¥8</text>
+          <text class="cost-row__label" @tap="handleTravelFee" hover-class="press-hover" :hover-stay-time="80">出行费</text><text>¥8</text>
         </view>
         <view class="cost-row">
           <text class="cost-row__label">优惠券</text><text class="cost-row__val--discount">-¥0</text>
@@ -205,7 +216,7 @@ const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟
           <text class="cost-row__total-val">¥226</text>
           <text class="cost-row__total-hint">试算，最终以订单为准</text>
         </view>
-        <view class="cost-btn" @tap="handleSubmit" hover-class="press-hover" hover-stay-time="80">
+        <view class="cost-btn" @tap="handleSubmit" hover-class="press-hover" :hover-stay-time="80">
           提交订单
         </view>
       </view>
