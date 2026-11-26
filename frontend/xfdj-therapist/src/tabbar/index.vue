@@ -129,7 +129,9 @@ function getColorByIndex(index: number) {
   bottom: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  /* H5 浮动 tabbar 层：必须低于 --z-modal（400），否则底部弹层/遮罩被 tabbar 盖住，
+   * 弹层底部按钮点不到（收入页筛选面板实测被 tabbar 拦断指针）。 */
+  z-index: var(--z-sticky-nav);
   border-top: var(--rule-hair) solid var(--color-rule);
   box-sizing: border-box;
 }
