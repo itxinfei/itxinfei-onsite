@@ -75,9 +75,22 @@ public class OrderApiImpl implements OrderApi {
                 .in(Order::getStatus, ACTIVE_STATUS)
                 .orderByDesc(Order::getCreatedAt)
                 .last("LIMIT 1"));
-        if (order == null) {
-            return null;
-        }
+        return order == null ? null : toActiveDTO(order);
+    }
+
+    @Override
+    public ActiveOrderDTO getActiveOrderByTherapist(Long therapistId) {
+        // 技师端 sos-alert/share-trip 前置校验（08 §5.28 · O-115）：归属维度为 therapist_id
+        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>()
+                .eq(Order::getTherapistId, therapistId)
+                .in(Order::getStatus, ACTIVE_STATUS)
+                .orderByDesc(Order::getCreatedAt)
+                .last("LIMIT 1"));
+        return order == null ? null : toActiveDTO(order);
+    }
+
+    /** 进行中订单 → 富化 DTO（服务项/技师名称经 CatalogApi / TherapistApi，13 §16.1）。 */
+    private ActiveOrderDTO toActiveDTO(Order order) {
         String serviceName = null;
         if (order.getServiceId() != null) {
             ServiceItemDTO item = catalogApi.getById(order.getServiceId());

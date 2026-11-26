@@ -38,6 +38,17 @@ public interface OrderApi {
     ActiveOrderDTO getActiveOrderByUser(Long userId);
 
     /**
+     * 查询技师当前进行中订单（技师端 sos-alert/share-trip 前置校验，08 §5.28 · O-115 第 210 批新增）。
+     *
+     * <p>状态域与 {@link #getActiveOrderByUser} 一致（status∈[2,5]），
+     * 仅归属维度由 user_id 改为 therapist_id（订单已指派该技师）。
+     *
+     * @param therapistId 技师 ID
+     * @return 进行中订单 DTO（含服务项/技师名称富化）；无进行中订单返回 null
+     */
+    ActiveOrderDTO getActiveOrderByTherapist(Long therapistId);
+
+    /**
      * 写报警轨迹（sos-alert 流程②，08 §5.28：写 {@code order_track} eventType=9 报警态）。
      *
      * @param orderId   订单 ID
