@@ -1,0 +1,65 @@
+# xfdj CI：push 到 main 或手动触发，在 131 宿主机上跑 /opt/xfdj/ci/ci.sh
+# runner = vm-host（act_runner v0.6.1，标签 host，直接在 VM 上执行，不是容器里）
+# schedule 每周一 03:00 UTC（北京时间 11:00）只跑清理，不跑编译单测
+# 全流程：后端打包 + 单测 + 四端前端构建 + 镜像 + compose 部署 + 健康检查
+name: xfdj-ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vm-ci:
+    name: VM 编译+单测+前端构建+镜像+部署
+    runs-on: host
+    if: github.event_name != 'schedule'
+    # 四端前端 install/build（约 6 分钟）+ 后端单测 + 镜像构建 + 部署健康检查，60 分钟偏紧
+    timeout-minutes: 90
+    steps:
+      - name: 环境预检
+        run: |
+          echo "触发 commit: ${{ github.sha }}"
+          echo "分支: ${{ github.ref_name }}"
+          git --version
+          java -version 2>&1 | head -1 || true
+          docker version --format 'docker {{.Server.Version}}' || true
+          test -r /opt/xfdj/ci/ci.env && echo "ci.env 可读" || echo "缺 /opt/xfdj/ci/ci.env"
+
+      - name: 执行 VM CI
+        # 走宿主机绝对路径：runner 的工作区 checkout 不保证可用，CI 本身也不需要它
+        # （ci.sh 会自己从 Gitea 拉源码，并按 CI_COMMIT_SHA 校验 commit 一致性）
+        # 开关经 gitea-actions.sh 覆盖 ci.env（ci.env 只作本机手动跑时的默认值）：
+        #   WITH_TESTS    后端单测门禁（走隔离测试库，不碰 dev 库 xfdj）
+        #   WITH_FRONTEND 四端 lint/type-check/真实构建（uni 端走 mp-weixin + h5 双产物）
+        #   WITH_IMAGE    后台 Java + 四端前端 docker 镜像
+        #   WITH_DEPLOY   compose 重建 app 与四个 web 容器并做 /health 健康检查
+        run: bash /opt/xfdj/ci/gitea-actions.sh
+        env:
+          CI_COMMIT_SHA: ${{ github.sha }}
+          WITH_TESTS: "1"
+          WITH_FRONTEND: "1"
+          WITH_IMAGE: "1"
+          WITH_DEPLOY: "1"
+          FRONTEND_APPS: "xfdj-user xfdj-therapist xfdj-merchant xfdj-admin"
+          FRONTEND_IMAGE_APPS: "xfdj-user xfdj-therapist xfdj-merchant xfdj-admin"
+
+  weekly-clean:
+    name: 每周清理构建缓存
+    runs-on: host
+    if: github.event_name == 'schedule'
+    timeout-minutes: 10
+    steps:
+      - name: 清理 7 天前构建缓存与悬空镜像
+        run: |
+          echo "每周定时清理：回收构建缓存与悬空镜像，防 VM 盘堆积"
+          docker builder prune -f --filter until=168h
+          docker image prune -f --filter until=168h
+          echo "=== 清理后磁盘占用 ==="
+          docker system df
