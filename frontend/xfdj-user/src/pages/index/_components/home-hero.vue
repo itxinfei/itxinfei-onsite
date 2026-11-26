@@ -2,19 +2,16 @@
 /* 首页通栏绿头（自 pages/index/index.vue 拆出，2026-11-26 第 199 批）
  * props: cityName —— C 端城市名，接口降级时由父级给默认值
  * emits: city / notify / order / search / kk —— 交互交给页面，组件不直连路由
+ * 拆分：数据背书 hero-proof、服务金刚 hero-kk 各自成组件（13 §19.2 单文件 ≤400 行）
  * 样式：原型 c-home.html .hero 段，单位保持 px（H5 1:1）
  */
+import HeroKk from './hero-kk.vue'
+import HeroProof from './hero-proof.vue'
+
 defineOptions({ name: 'HomeHero' })
 
 defineProps<{ cityName: string }>()
 const emit = defineEmits<{ city: []; notify: []; order: []; search: []; kk: [] }>()
-
-const kkItems = [
-  { name: '心飞骏卡', icon: '/static/proto/icons/kk-card-w.svg' },
-  { name: '商户入驻', icon: '/static/proto/icons/kk-merchant-w.svg' },
-  { name: '收藏商户', icon: '/static/proto/icons/kk-fav-w.svg' },
-  { name: '我浏览过', icon: '/static/proto/icons/kk-history-w.svg' },
-]
 </script>
 
 <template>
@@ -61,37 +58,10 @@ const kkItems = [
       <text class="h1">心飞到家</text>
       <text class="slogan">专业推拿 · 就在心飞</text>
     </view>
-    <view class="hero__proof">
-      <view class="proof-pill">
-        <text>已覆盖全城 </text>
-        <text class="b">30+</text>
-        <text> 服务片区</text>
-      </view>
-      <view class="proof-row">
-        <text>注册用户超 </text>
-        <text class="b">1.2 万人</text>
-      </view>
-      <view class="proof-row">
-        <text>认证技师 </text>
-        <text class="b">800+</text>
-        <text> 位</text>
-      </view>
-    </view>
+    <HeroProof />
   </view>
 
-  <view class="hero__kk">
-    <view
-      v-for="item in kkItems"
-      :key="item.name"
-      class="hkk hkk--soon"
-      hover-class="press-hover"
-      :hover-stay-time="80"
-      @tap="emit('kk')"
-    >
-      <image class="hkk__icon" :src="item.icon" mode="aspectFit" />
-      <text class="hkk__name">{{ item.name }}</text>
-    </view>
-  </view>
+  <HeroKk @pick="emit('kk')" />
 </header>
 </template>
 
@@ -104,6 +74,15 @@ const kkItems = [
   color: var(--color-ink-inverse);
   background: var(--color-accent-gradient);
   border-radius: 0 0 50% 50% / 0 0 9px 9px;
+
+  /* 首屏第一个区块立即入场（idx-rise 定义在全局 style/app-shell.scss） */
+  animation: idx-rise var(--dur-long) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    animation: none;
+  }
 }
 
 /* 真机首屏折叠顶部 3 秒区（原型口径，恢复时删此行） */
@@ -114,14 +93,14 @@ const kkItems = [
 .top__bar {
   position: relative;
   display: flex;
-  align-items: center;
   gap: var(--space-sm);
+  align-items: center;
 }
 
 .city {
   display: inline-flex;
-  align-items: center;
   gap: var(--space-2xs);
+  align-items: center;
   padding: var(--space-2xs) var(--space-xs);
   margin-left: calc(-1 * var(--space-xs));
   font-size: var(--text-md);
@@ -136,8 +115,8 @@ const kkItems = [
 
 .brand {
   display: inline-flex;
-  align-items: center;
   gap: var(--space-2xs);
+  align-items: center;
 
   .brand__logo {
     width: 26px;
@@ -155,8 +134,8 @@ const kkItems = [
 
 .top__actions {
   display: flex;
-  align-items: center;
   gap: var(--space-3xs);
+  align-items: center;
   margin-left: auto;
 }
 
@@ -169,8 +148,8 @@ const kkItems = [
 
 .top__order {
   display: inline-flex;
-  align-items: center;
   gap: var(--space-2xs);
+  align-items: center;
   height: 38px;
   padding: 0 var(--space-xs);
   font-size: var(--text-sm);
@@ -194,8 +173,8 @@ const kkItems = [
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: center;
   gap: var(--space-xs);
+  align-items: center;
   min-height: var(--control-h);
   padding: 0 var(--space-sm);
   margin: var(--space-sm) 0 0;
@@ -216,8 +195,8 @@ const kkItems = [
 
   .search-entry__near {
     display: inline-flex;
-    align-items: center;
     gap: var(--space-2xs);
+    align-items: center;
     margin-left: auto;
     font-size: var(--text-xs);
     font-weight: 600;
@@ -232,7 +211,7 @@ const kkItems = [
   }
 }
 
-/* 品牌心智 + 数据背书 */
+/* 品牌心智：城市剪影 + 代言人竖排 slogan + 主标 */
 .hero__intro {
   position: relative;
   margin-top: var(--geo-hero-intro-gap);
@@ -243,8 +222,8 @@ const kkItems = [
   z-index: 1;
   display: flex;
   flex-wrap: nowrap;
-  align-items: baseline;
   gap: 3px;
+  align-items: baseline;
 
   .h1 {
     font-family: var(--font-display);
@@ -260,17 +239,6 @@ const kkItems = [
     color: color-mix(in oklab, var(--color-paper) 88%, transparent);
     white-space: nowrap;
   }
-}
-
-.hero__proof {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  width: 156px;
-  margin: var(--geo-proof-gap) auto 0;
 }
 
 .hero__city {
@@ -289,8 +257,8 @@ const kkItems = [
   right: 0;
   z-index: 1;
   display: flex;
-  align-items: flex-end;
   gap: 3px;
+  align-items: flex-end;
 
   .avatar {
     width: 85px;
@@ -329,120 +297,6 @@ const kkItems = [
     color: color-mix(in oklab, var(--color-paper) 72%, transparent);
     letter-spacing: 0.04em;
     writing-mode: vertical-rl;
-  }
-}
-
-.proof-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3xs);
-  font-size: var(--text-md);
-  line-height: 1.05;
-  color: color-mix(in oklab, var(--color-paper) 96%, transparent);
-  text-shadow: 0 1px 3px color-mix(in oklab, var(--color-ink) 55%, transparent);
-  white-space: nowrap;
-
-  .b {
-    font-family: var(--font-num);
-    font-size: var(--text-base);
-    font-weight: 800;
-    color: var(--color-paper);
-  }
-}
-
-.proof-pill {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3xs);
-  height: 20px;
-  padding: 0 var(--space-xs);
-  font-size: var(--text-2xs);
-  font-weight: 700;
-  color: var(--color-accent-ink);
-  white-space: nowrap;
-  background: var(--glass-bg-strong);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  box-shadow: 0 2px 8px -4px color-mix(in oklab, var(--color-ink) 22%, transparent);
-
-  .b {
-    font-family: var(--font-num);
-    color: var(--color-alert-strong);
-  }
-}
-
-/* 服务金刚（苹果式磨砂玻璃卡片嵌于绿头下缘，对齐心飞真机/原型 c-home.html） */
-.hero__kk {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  padding: 7px 7px 6px;
-  margin: var(--space-tight) 0 0;
-  background: var(--color-hero-glass);
-  border-radius: 10px 10px 0 0;
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
-  box-shadow: 0 6px 14px var(--color-hero-shadow);
-
-  /* 上 + 左 + 右 1px 边框：圆角色条沿 10px 圆角连续，底部由绿头弧线裁断。
-       #000 在这里只是 mask 的 alpha 占位（不产生可见颜色），不是色值，审计时不计裸色。 */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    padding: 1px 1px 0;
-    border-radius: 10px 10px 0 0;
-    background: var(--color-hero-edge);
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-}
-
-.hkk {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-tight);
-  /* 原型是 <button>，UA 默认内边距 1px 6px（实测 .hkk 高 48 = 1+28+6+12+1）
-   * vue 用 view 无内边距只有 46，补回使 .hero__kk 高度 61 与原型一致 */
-  padding: 1px 6px;
-  min-width: 0;
-  text-align: center;
-
-  .hkk__icon {
-    width: 28px;
-    height: 28px;
-  }
-
-  .hkk__name {
-    font-size: var(--text-xs);
-    line-height: 1;
-    white-space: nowrap;
-  }
-}
-
-/* 首屏第一个区块立即入场（idx-rise 定义在全局 style/app-shell.scss） */
-.hero {
-  animation: idx-rise var(--dur-long) var(--ease-out) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero {
-    animation: none;
   }
 }
 </style>

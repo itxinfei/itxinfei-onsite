@@ -6,6 +6,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import type { IDeal } from './types'
+import BookingDone from './booking-done.vue'
 
 const props = defineProps<{ visible: boolean, deal: IDeal }>()
 const emit = defineEmits<{ close: [] }>()
@@ -120,22 +121,14 @@ function confirm() {
           确认预约
         </view>
       </view>
-      <view class="sheet__done">
-        <view class="sheet__tick">
-          <image src="/static/proto/icons/i-close-thin.svg" mode="aspectFit" class="tick-icon" />
-        </view>
-        <text class="h3">预约已提交</text>
-        <view class="p">
-          <text>技师 </text>
-          <text class="b">张小芳</text>
-          <text> 已接单，{{ selectedTime }} 上门提供 </text>
-          <text class="b">{{ deal.name }} {{ selectedDur }} 分钟</text>
-          <text> 合计 ¥{{ sum }}，下单预付</text>
-        </view>
-        <view class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="emit('close')">
-          完成
-        </view>
-      </view>
+      <BookingDone
+        v-if="done"
+        :time="selectedTime"
+        :deal-name="deal.name"
+        :dur="selectedDur"
+        :sum="sum"
+        @close="emit('close')"
+      />
     </view>
 </template>
 
@@ -351,57 +344,11 @@ function confirm() {
   font-size: var(--text-control);
   font-weight: 700;
 }
-
-.sheet__done {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-snug);
-  padding: 18px var(--space-lg) 26px;
-  text-align: center;
-}
-
+/* 成功态（`.sheet__done` 的图标/文案/按钮）已随 BookingDone 组件搬走，
+ * 这里只保留「成功后把表单体与底栏收起」的显隐开关。 */
 .sheet.is-done .sheet__body,
 .sheet.is-done .sheet__foot {
   display: none;
-}
-
-.sheet.is-done .sheet__done {
-  display: flex;
-}
-
-.sheet__tick {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  color: var(--color-accent-ink);
-  background: var(--color-accent-soft);
-  border-radius: 50%;
-
-  .tick-icon {
-    width: 26px;
-    height: 26px;
-  }
-}
-
-.sheet__done .h3 {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 800;
-  color: var(--color-ink);
-}
-
-.sheet__done .p {
-  font-size: var(--text-sm);
-  line-height: var(--leading-body);
-  color: var(--color-ink-2);
-}
-
-.sheet__done .btn {
-  min-height: 42px;
-  padding: 0 28px;
-  margin-top: 6px;
 }
 
 /* ── 动效层（design-taste-frontend 微交互口径）──

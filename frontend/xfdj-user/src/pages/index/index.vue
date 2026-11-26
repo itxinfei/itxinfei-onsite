@@ -33,25 +33,47 @@ const categories = ref<ICategoryNode[]>([])
 const cities = ref<ICity[]>([])
 const recommendTherapists = ref<IRecommendTherapist[]>([])
 const reviewList = ref<IReviewFeedItem[]>([])
+const loading = ref(false)
+const loadError = ref(false)
 
 const cityName = computed(() => cities.value[0]?.cityName || '武汉')
 
 async function loadHomeData() {
-  const tasks: Promise<unknown>[] = [
-    getBanners().then((res) => { banners.value = res }).catch(() => {}),
-    getCategories().then((res) => { categories.value = res }).catch(() => {}),
-    getCities().then((res) => { cities.value = res }).catch(() => {}),
-    getRecommend().then((res) => { recommendTherapists.value = res.therapists }).catch(() => {}),
-  ]
-  await Promise.allSettled(tasks)
-  // 评价流依赖城市 ID（08 §2.2 review-feed?cityId=）
-  const cityId = cities.value[0]?.cityId
-  if (cityId) {
-    getReviewFeed(cityId)
-      .then((res) => {
-        reviewList.value = res.list
-      })
-      .catch(() => {})
+  if (loading.value)
+    return
+  loading.value = true
+  loadError.value = false
+  try {
+    const [bannerRes, categoryRes, cityRes, recommendRes] = await Promise.allSettled([
+      getBanners(),
+      getCategories(),
+      getCities(),
+      getRecommend(),
+    ])
+    const results = [bannerRes, categoryRes, cityRes, recommendRes]
+    if (bannerRes.status === 'fulfilled')
+      banners.value = bannerRes.value
+    if (categoryRes.status === 'fulfilled')
+      categories.value = categoryRes.value
+    if (cityRes.status === 'fulfilled')
+      cities.value = cityRes.value
+    if (recommendRes.status === 'fulfilled')
+      recommendTherapists.value = recommendRes.value.therapists
+    loadError.value = results.some(r => r.status === 'rejected')
+
+    const cityId = cities.value[0]?.cityId
+    if (cityId) {
+      try {
+        const reviewRes = await getReviewFeed(cityId)
+        reviewList.value = reviewRes.list
+      }
+      catch {
+        loadError.value = true
+      }
+    }
+  }
+  finally {
+    loading.value = false
   }
 }
 
@@ -131,10 +153,17 @@ onPullDownRefresh(async () => {
     <!-- 新人专享大礼包（子组件 gift-pack） -->
     <GiftPack @coupon="handleCoupon" />
 
+    <view v-if="loading" class="home-status" role="status" aria-live="polite">正在更新首页内容…</view>
+    <view v-else-if="loadError" class="home-status" role="alert">
+      <text>部分内容加载失败，请重试。</text>
+      <button class="link-more" @click="loadHomeData">重新加载</button>
+    </view>
+
     <!-- 推荐项目：全宽横卡列表 -->
-    <view class="section deal-section">
+    <view class="section deal-section" aria-labelledby="deals-title">
       <view class="sec-head">
-        <text class="h2">推荐项目</text>
+        <text id="deals-title" class="h2">推荐项目</text>
+        <text class="sec-head__count">{{ deals.length }} 项</text>
       </view>
       <view class="proj-list proj-list--bleed proj-list--flush">
         <DealCard
@@ -179,7 +208,7 @@ onPullDownRefresh(async () => {
   display: flex;
   align-items: baseline;
   gap: var(--space-xs);
-  padding-left: 9px;
+  padding-left: 0;
   margin-bottom: var(--space-sm);
 
   .h2 {
@@ -210,105 +239,19 @@ onPullDownRefresh(async () => {
   }
 }
 
-.proj-row {
+.home-status {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  height: var(--geo-deal-row-h);
-  padding: var(--geo-deal-pad);
-  overflow: hidden;
-  background: var(--color-paper);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-.proj-row__cover {
-  position: relative;
-  flex: none;
-  width: var(--geo-deal-cover);
-  height: var(--geo-deal-cover);
-  overflow: hidden;
-  background: var(--color-accent-soft);
-  border-radius: var(--radius-xs);
-
-  image {
-    width: 100%;
-    height: 100%;
-  }
-}
-
-.proj-row__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.proj-row__top {
-  display: flex;
-  align-items: center;
-  gap: var(--space-tight);
-}
-
-.proj-row__name {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  font-size: var(--text-md);
-  font-weight: 800;
-  color: var(--color-ink-deep);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.proj-row__count {
-  margin-left: auto;
-  font-size: var(--text-2xs);
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin: var(--space-sm) var(--page-gutter) 0;
   color: var(--color-muted);
-  white-space: nowrap;
-}
-
-.proj-row__tagline {
-  display: block;
-  align-self: flex-start;
-  margin-top: 5px;
-  overflow: hidden;
   font-size: var(--text-xs);
-  color: var(--color-ink-2);
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
-.proj-row__foot {
-  display: flex;
-  align-items: center;
-  margin-top: var(--space-xs);
-}
-
-.proj-row__price {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-tight);
-
-  .b {
-    font-family: var(--font-num);
-    font-size: var(--text-xl);
-    font-weight: 800;
-    color: var(--color-alert-cta);
-  }
-
-  .s {
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-  }
-
-  .dur {
-    padding-left: var(--space-xs);
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-    border-left: 1px solid var(--color-rule);
-  }
+.sec-head__count {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
 }
 
 /* 共享按钮 / 标签 / 轻链接（.btn / .btn--primary / .btn--sm / .proj-row__foot .btn /

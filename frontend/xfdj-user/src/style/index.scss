@@ -131,9 +131,14 @@ border-t-1
  *   animationType，M2/M3 再配）。
  * - 位移走 --space-xs 令牌；prefers-reduced-motion 降级，与骨架屏口径一致。
  * - 仅「进入」不做「离开」：uni-app H5 页面栈为 DOM 替换，离开动画不可靠。
+ * - 填充模式只用 backwards，不用 both：`both` 会让 300ms 结束后仍保留末帧的
+ *   `translateY(0)`，uni-page 因此长期携带 transform，成为 `position: fixed` 的
+ *   包含块 —— 弹层遮罩、常驻底栏、吸顶条都会跟着页面滚（实测滚 430px 打开预约
+ *   弹层，.sheet 顶边 -23px、底部被裁）。backwards 只在开始前补首帧，不保留末帧。
+ *   末帧 transform 于视觉无意义，去掉不影响动画观感。
  */
 uni-page {
-  animation: page-enter 300ms var(--ease-in-out) both;
+  animation: page-enter 300ms var(--ease-in-out) backwards;
 }
 
 @keyframes page-enter {
