@@ -251,4 +251,13 @@ page {
   --icon-md: 20px; /* 次级图标（列表项、输入框前） */
   --icon-lg: 24px; /* 主导图标（TabBar） */
   --icon-empty: 48px; /* 空态主图（对齐用户端 empty-state compact 口径） */
+  /* 开关几何（我的 · 消息通知中心，iOS 44×24 口径；全站开关只许用这三档，禁止页面写 px） */
+  --switch-w: 44px; /* 轨道宽 */
+  --switch-h: 24px; /* 轨道高 */
+  --switch-knob: 20px; /* 滑钮边长（轨道高 − 上下各 2px） */
+  /* 头像边长（TechAvatar 唯一来源；md = 工作台身份区，lg = 我的页资料卡） */
+  --avatar-md: 44px;
+  --avatar-lg: 56px;
+  --avatar-text-sm: var(--text-lg); /* md 头像回落字符字号 */
+  --avatar-text-lg: var(--text-xl); /* lg 头像回落字符字号 */
 }

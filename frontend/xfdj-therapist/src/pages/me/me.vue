@@ -5,6 +5,9 @@
  *
  * M1 边界：消息通知中心、修改密码、虚拟号保护均无 M1 契约（38 §6 为 M2 规划），
  * 统一置灰提示「暂未开放」，不发明接口。
+ *
+ * 组件：资料卡 / 资质审核卡 / 服务设置卡 / 消息通知中心各自独立成 SFC（13 §19.2 单页 ≤400 行），
+ * 本页只保留取数与页面级动作（占位提示、清缓存、退出登录、安全中心行）。
  */
 import type { IOnboardingStatus, ITherapistProfile, ITherapistService } from '@/api/therapist/types'
 import { computed, ref } from 'vue'
@@ -12,8 +15,11 @@ import { onShow } from '@dcloudio/uni-app'
 import { getOnboardingStatus } from '@/api/therapist/onboarding'
 import { getProfile, getServices } from '@/api/therapist/profile'
 import { useUserStore } from '@/stores/user'
-import { formatPrice } from '@/utils'
-import TechAvatar from '@/components/tech-avatar.vue'
+import TechPageHead from '@/components/tech-page-head.vue'
+import NotifyCard from './_components/notify-card.vue'
+import ProfileCard from './_components/profile-card.vue'
+import QualCard from './_components/qual-card.vue'
+import ServiceCard from './_components/service-card.vue'
 
 defineOptions({ name: 'TherapistMe' })
 
@@ -58,8 +64,6 @@ const ratingText = computed(() => {
 
 const nameInitial = computed(() => (profile.value?.name || '技').slice(0, 1))
 
-const visibleServices = computed(() => services.value.filter(s => s.isVisible === 1))
-
 /** 资质项（auth* 1 = 已认证，0 = 未认证） */
 const qualifications = computed(() => [
   { label: '实名认证', ok: profile.value?.authFace === 1 },
@@ -69,32 +73,6 @@ const qualifications = computed(() => [
 
 /** 入驻资质审核（onboarding.qualifications，auditStatus 0 待审 / 1 通过 / 2 驳回） */
 const onboardingQuals = computed(() => onboarding.value?.qualifications ?? [])
-
-function qualTypeLabel(type: number) {
-  switch (type) {
-    case 1: return '健康证'
-    case 2: return '技能证'
-    case 3: return '身份证'
-    case 4: return '培训合格证'
-    default: return '资质'
-  }
-}
-
-function auditLabel(status: number) {
-  switch (status) {
-    case 1: return '已通过'
-    case 2: return '已驳回'
-    default: return '审核中'
-  }
-}
-
-function auditClass(status: number) {
-  switch (status) {
-    case 1: return 'qual-tag qual-tag--ok'
-    case 2: return 'qual-tag qual-tag--bad'
-    default: return 'qual-tag qual-tag--wait'
-  }
-}
 
 async function load() {
   const [profileRes, onboardingRes, servicesRes] = await Promise.allSettled([
@@ -112,47 +90,10 @@ async function load() {
 
 onShow(() => {
   load()
-  loadNotifySettings()
 })
 
 function notOpen(name: string) {
   uni.showToast({ icon: 'none', title: `${name} 暂未开放` })
-}
-
-/** ④ 消息通知中心（38 §6 ④）：6 项开关本地持久化，无 08 契约（M1 本地态） */
-const notifySwitches = ref([
-  { key: 'order', label: '订单通知', desc: '派单/接单提醒', on: true },
-  { key: 'training', label: '培训通知', desc: '课程与考核提醒', on: true },
-  { key: 'review', label: '评价通知', desc: '新评价与回复', on: true },
-  { key: 'complaint', label: '客诉通知', desc: '工单进度提醒', on: true },
-  { key: 'notice', label: '系统公告', desc: '平台公告', on: true },
-  { key: 'sms', label: '短信通知', desc: '重要事项短信兜底', on: false },
-])
-
-function loadNotifySettings() {
-  try {
-    const raw = uni.getStorageSync('therapist_notify_settings') as string
-    if (!raw)
-      return
-    const saved = JSON.parse(raw) as [string, boolean][]
-    notifySwitches.value.forEach((item) => {
-      const hit = saved.find(([key]) => key === item.key)
-      if (hit)
-        item.on = hit[1]
-    })
-  }
-  catch {
-    // 本地设置损坏时保持默认值
-  }
-}
-
-function toggleNotify(item: { key: string, label: string, on: boolean }) {
-  item.on = !item.on
-  uni.setStorageSync(
-    'therapist_notify_settings',
-    JSON.stringify(notifySwitches.value.map(s => [s.key, s.on])),
-  )
-  uni.showToast({ icon: 'none', title: `${item.label}已${item.on ? '开启' : '关闭'}` })
 }
 
 function goAbout() {
@@ -178,8 +119,8 @@ function clearCache() {
 }
 
 /**
- * 退出登录：技师端登录页尚未落地（无 /pages/login/index），
- * 这里只清本地登录态，不做远程注销（08 §3.1 未提供 therapist logout 契约）。
+ * 退出登录：只清本地登录态，不做远程注销（08 §3.1 未提供 therapist logout 契约）。
+ * 同时清除持久化的用户资料（PII：手机号 / 姓名），避免换账号后残留。
  */
 function logout() {
   uni.showModal({
@@ -191,7 +132,6 @@ function logout() {
       uni.removeStorageSync('token')
       uni.removeStorageSync('accessTokenExpireTime')
       uni.removeStorageSync('refreshTokenExpireTime')
-      // 清除持久化的用户资料（PII：手机号 / 姓名），避免换账号后残留
       userStore.clearUserInfo()
       profile.value = null
       onboarding.value = null
@@ -212,139 +152,48 @@ function logout() {
     </TechPageHead>
 
     <!-- ① 资料卡 -->
-    <view class="profile-card">
-      <view class="profile-top">
-        <TechAvatar :src="profile?.avatar" :text="nameInitial" />
-        <view class="profile-info">
-          <view class="profile-name">
-            {{ profile?.name || '技师' }}
-            <text class="level-tag">{{ levelLabel }}</text>
-          </view>
-          <view class="profile-id">
-            ID: {{ profile?.id || '—' }} · {{ statusLabel }}
-          </view>
-          <view class="profile-meta">
-            <text class="meta-item"><wd-icon name="star-fill" class="meta-item__icon" size="12" /> {{ ratingText }}</text>
-            <text class="meta-item">累计 {{ profile?.totalOrders ?? 0 }} 单</text>
-            <text class="meta-item">本月 {{ profile?.monthOrders ?? 0 }} 单</text>
-          </view>
-        </view>
-      </view>
-      <view class="profile-actions">
-        <view class="mini-btn" @click="notOpen('编辑资料')" hover-class="press-hover" hover-stay-time="80">
-          编辑资料
-        </view>
-        <view class="mini-btn" @click="notOpen('我的主页')" hover-class="press-hover" hover-stay-time="80">
-          我的主页
-        </view>
-      </view>
-    </view>
+    <ProfileCard
+      :profile="profile"
+      :level-label="levelLabel"
+      :status-label="statusLabel"
+      :rating-text="ratingText"
+      :name-initial="nameInitial"
+    />
 
     <!-- ② 资质审核状态 -->
-    <view class="card">
-      <view class="card-head">
-        <text class="card-title">资质审核</text>
-        <text class="card-extra">{{ statusLabel }}</text>
-      </view>
-      <view class="qual-row">
-        <view v-for="q in qualifications" :key="q.label" class="qual-item">
-          <wd-icon
-            :name="q.ok ? 'check' : 'close'"
-            class="qual-icon"
-            :class="q.ok ? 'qual-icon--ok' : 'qual-icon--no'"
-            size="14"
-          />
-          <text class="qual-label">{{ q.label }}</text>
-        </view>
-      </view>
-      <view v-if="onboardingQuals.length" class="qual-list">
-        <view v-for="item in onboardingQuals" :key="item.id" class="qual-line">
-          <text class="qual-line-name">{{ qualTypeLabel(item.qualType) }}</text>
-          <text :class="auditClass(item.auditStatus)">{{ auditLabel(item.auditStatus) }}</text>
-          <text class="qual-line-valid">有效期至 {{ item.validUntil }}</text>
-        </view>
-      </view>
-      <view v-else class="empty-line">
-        暂无在审资质
-      </view>
-    </view>
+    <QualCard :qualifications="qualifications" :items="onboardingQuals" :status-label="statusLabel" />
 
     <!-- ③ 服务设置 -->
-    <view class="card">
-      <view class="card-head">
-        <text class="card-title">服务设置</text>
-        <text class="card-extra">{{ visibleServices.length }} 个服务项</text>
-      </view>
-      <view class="setting-row">
-        <text class="setting-label">服务半径</text>
-        <text class="setting-value">{{ profile?.serviceRadius ?? '—' }} km</text>
-      </view>
-      <view class="setting-row">
-        <text class="setting-label">专长标签</text>
-        <text class="setting-value">{{ profile?.skill?.length ? profile.skill.join('、') : '未设置' }}</text>
-      </view>
-      <view class="service-list">
-        <view v-for="svc in visibleServices" :key="svc.serviceId" class="service-item">
-          <text class="service-name">{{ svc.name }}</text>
-          <text class="service-meta">{{ svc.durationMin }} 分钟</text>
-          <text class="service-price">{{ formatPrice(svc.effectivePrice, true) }}</text>
-        </view>
-        <view v-if="!visibleServices.length" class="empty-line">
-          暂无已绑定服务项，请联系运营开通
-        </view>
-      </view>
-    </view>
+    <ServiceCard :profile="profile" :services="services" />
 
     <!-- ④ 消息通知中心（38 §6 ④） -->
-    <view class="card">
-      <view class="card-head">
-        <text class="card-title">消息通知中心</text>
-        <text class="card-extra">本地设置</text>
-      </view>
-      <view v-for="item in notifySwitches" :key="item.key" class="notify-row">
-        <view class="notify-text">
-          <text class="notify-label">{{ item.label }}</text>
-          <text class="notify-desc">{{ item.desc }}</text>
-        </view>
-        <view
-          class="switch"
-          :class="{ 'switch--on': item.on }"
-          role="switch"
-          :aria-checked="item.on"
-          :aria-label="`${item.label}开关`"
-          @click="toggleNotify(item)"
-          hover-class="press-hover"
-          hover-stay-time="80"        >
-          <view class="switch__knob" />
-        </view>
-      </view>
-    </view>
+    <NotifyCard />
 
     <!-- ⑤ 安全中心 -->
     <view class="card">
       <view class="card-head">
         <text class="card-title">安全中心</text>
       </view>
-      <view class="link-row" @click="notOpen('虚拟号码保护')" hover-class="press-hover" hover-stay-time="80">
+      <view class="link-row" @click="notOpen('虚拟号码保护')" hover-class="press-hover" :hover-stay-time="80">
         <text class="link-label">虚拟号码保护</text>
         <text class="link-value">即将开放</text>
       </view>
-      <view class="link-row" @click="notOpen('一键呼救')" hover-class="press-hover" hover-stay-time="80">
+      <view class="link-row" @click="notOpen('一键呼救')" hover-class="press-hover" :hover-stay-time="80">
         <text class="link-label">一键呼救</text>
         <text class="link-value">即将开放</text>
       </view>
-      <view class="link-row" @click="clearCache" hover-class="press-hover" hover-stay-time="80">
+      <view class="link-row" @click="clearCache" hover-class="press-hover" :hover-stay-time="80">
         <text class="link-label">清除缓存</text>
         <text class="link-value link-value--action">清理 ›</text>
       </view>
-      <view class="link-row" @click="goAbout" hover-class="press-hover" hover-stay-time="80">
+      <view class="link-row" @click="goAbout" hover-class="press-hover" :hover-stay-time="80">
         <text class="link-label">关于我们</text>
         <text class="link-value link-value--action">›</text>
       </view>
     </view>
 
     <!-- ⑥ 退出登录 -->
-    <view class="logout" @click="logout" hover-class="press-hover" hover-stay-time="80">
+    <view class="logout" @click="logout" hover-class="press-hover" :hover-stay-time="80">
       退出当前账号
     </view>
 
@@ -367,261 +216,7 @@ function logout() {
   color: inherit;
 }
 
-/* ① 资料卡 */
-.profile-card {
-  background: var(--color-accent-ink);
-  border-radius: var(--radius-lg);
-  padding: var(--space-md) var(--space-sm);
-  box-shadow: var(--shadow-lift);
-}
-.profile-top {
-  display: flex;
-  align-items: center;
-  gap: var(--space-snug);
-}
-.avatar {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-mid);
-  flex: none;
-}
-.avatar--fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-accent-ink);
-  font-size: var(--text-xl);
-  font-weight: 600;
-}
-.profile-info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3xs);
-}
-.profile-name {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  color: var(--color-ink-inverse);
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-.level-tag {
-  padding: var(--space-3xs) var(--space-2xs);
-  border-radius: var(--radius-2xs);
-  background: oklch(100% 0 0 / 0.16);
-  color: var(--color-accent-mid);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-}
-.profile-id {
-  font-family: var(--font-num);
-  font-size: var(--text-2xs);
-  color: var(--color-accent-mid);
-}
-.profile-meta {
-  display: flex;
-  gap: var(--space-sm);
-  margin-top: var(--space-3xs);
-}
-.meta-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3xs);
-  font-size: var(--text-2xs);
-  color: var(--color-accent-mid);
-}
-
-.meta-item__icon {
-  flex: none;
-  color: var(--color-accent-mid);
-}
-.profile-actions {
-  display: flex;
-  gap: var(--space-snug);
-  margin-top: var(--space-sm);
-}
-.mini-btn {
-  flex: 1;
-  height: var(--control-h-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill);
-  border: var(--rule-hair) solid oklch(100% 0 0 / 0.28);
-  color: var(--color-ink-inverse);
-  font-size: var(--text-sm);
-}
-
-/* 通用卡 */
-/* .card / .card-head / .card-title / .card-extra / .empty-line 外观由 app-shell 提供 */
-
-/* ④ 消息通知中心 */
-.notify-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-snug);
-  padding: var(--space-2xs) 0;
-}
-.notify-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3xs);
-}
-.notify-label {
-  font-size: var(--text-sm);
-  color: var(--color-ink);
-}
-.notify-desc {
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-}
-.switch {
-  flex: none;
-  width: 44px;
-  height: 24px;
-  border-radius: var(--radius-pill);
-  background: var(--color-paper-3);
-  position: relative;
-  transition: background 0.2s ease;
-}
-.switch--on {
-  background: var(--color-accent);
-}
-.switch__knob {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
-  border-radius: var(--radius-pill);
-  background: var(--color-paper);
-  box-shadow: var(--shadow-card);
-  transition: transform 0.2s ease;
-}
-.switch--on .switch__knob {
-  transform: translateX(20px);
-}
-
-/* ② 资质 */
-.qual-row {
-  display: flex;
-  gap: var(--space-xs);
-}
-.qual-item {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3xs);
-  padding: var(--space-tight) var(--space-2xs);
-  border-radius: var(--radius-xs);
-  background: var(--color-paper-2);
-}
-.qual-icon {
-  display: block;
-  width: 16px;
-  height: 16px;
-}
-.qual-icon--ok {
-  color: var(--color-accent-ink);
-}
-.qual-icon--no {
-  color: var(--color-muted);
-}
-.qual-label {
-  font-size: var(--text-2xs);
-  color: var(--color-ink-2);
-}
-.qual-list {
-  margin-top: var(--space-sm);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-tight);
-}
-.qual-line {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-.qual-line-name {
-  font-size: var(--text-xs);
-  color: var(--color-ink-2);
-}
-.qual-line-valid {
-  margin-left: auto;
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-}
-.qual-tag {
-  padding: var(--space-3xs) var(--space-2xs);
-  border-radius: var(--radius-2xs);
-  font-size: var(--text-2xs);
-}
-.qual-tag--ok {
-  background: var(--color-accent-mid);
-  color: var(--color-accent-ink);
-}
-.qual-tag--wait {
-  background: var(--color-warn-soft);
-  color: var(--color-warn-text);
-}
-.qual-tag--bad {
-  background: var(--color-alert-soft);
-  color: var(--color-alert-text);
-}
-
-/* ③ 服务设置 */
-.setting-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-xs);
-  padding: var(--space-tight) 0;
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-}
-.setting-label {
-  font-size: var(--text-sm);
-  color: var(--color-ink-2);
-}
-.setting-value {
-  font-size: var(--text-sm);
-  color: var(--color-ink);
-  text-align: right;
-}
-.service-list {
-  margin-top: var(--space-tight);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-tight);
-}
-.service-item {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-xs);
-}
-.service-name {
-  font-size: var(--text-sm);
-  color: var(--color-ink);
-  min-width: 0;
-}
-.service-meta {
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-}
-.service-price {
-  margin-left: auto;
-  font-family: var(--font-num);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-alert-strong);
-}
-
-/* ④ 安全中心 */
+/* ⑤ 安全中心 */
 .link-row {
   display: flex;
   align-items: center;
@@ -645,7 +240,7 @@ function logout() {
   font-size: var(--text-xs);
 }
 
-/* ⑤ 退出 */
+/* ⑥ 退出 */
 .logout {
   height: var(--control-h-lg);
   display: flex;
