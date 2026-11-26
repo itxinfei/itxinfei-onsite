@@ -1,9 +1,3 @@
-<!--
-  已知问题（2026-11-26 探查）：`src/pages.json` 由 @uni-helper/vite-plugin-uni-pages 生成，手改 style
-  （如 navigationStyle: custom）与 route 块都会被构建覆盖回默认，导致本页 H5 顶部多出一条「排班」原生
-  标题栏，而首页/订单/收入/我的 是通过 `#ifdef H5` 条件块保住 custom 的。修法需先定 pages.json 生成源
-  归属（route 块未生效），属独立工单，不在共享层收敛批次内。
--->
 <script lang="ts" setup>
 /**
  * 排班日历 —— 38 §4（周日历网格 + 4 时段块 + 底统计）

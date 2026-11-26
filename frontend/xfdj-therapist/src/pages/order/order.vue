@@ -254,7 +254,7 @@ function onSearch() {
     <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-orders.html:140 .tt-header：标题 + 搜索） -->
     <TechPageHead title="订单中心">
       <view class="tt-search" aria-label="搜索用户" @click="onSearch">
-        <wd-icon name="search" size="20" />
+        <wd-icon name="search-line" size="20" />
       </view>
     </TechPageHead>
 
