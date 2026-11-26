@@ -134,3 +134,13 @@ scripts/.review-stats.sh
 /_*.py
 /_*.txt
 
+
+# --- AI 指令文件（其他厂商，同 §8.1 口径）---
+/GEMINI.md
+/.gemini/
+# --- AI 工具目录（Trae 编辑器规则）---
+.trae/
+**/.trae/
+# --- 编辑备份（含时间戳后缀，如 AGENTS.md.bak-20261126-101626）---
+*.bak-*
+*.bak.*
