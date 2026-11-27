@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import FgTabbar from '@/tabbar/index.vue'
 import { allowGuest } from '@/utils/guest'
 /**
  * 心飞到家 · C 端技师列表（搜索结果）
@@ -271,6 +272,7 @@ function handleExpand() {
 
 <template>
   <view class="app">
+    <FgTabbar />
     <text class="visually-hidden">技师列表</text>
 
     <SearchHead @back="handleBack" @search="handleSearch" @filter="openFilter" />

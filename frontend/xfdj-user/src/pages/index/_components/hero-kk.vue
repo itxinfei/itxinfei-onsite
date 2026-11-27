@@ -17,7 +17,7 @@ const kkItems = [
 
 <template>
   <view class="hero__kk">
-    <view
+    <button
       v-for="item in kkItems"
       :key="item.name"
       class="hkk hkk--soon"
@@ -27,7 +27,7 @@ const kkItems = [
     >
       <image class="hkk__icon" :src="item.icon" mode="aspectFit" />
       <text class="hkk__name">{{ item.name }}</text>
-    </view>
+    </button>
   </view>
 </template>
 
@@ -75,10 +75,13 @@ const kkItems = [
   gap: var(--space-tight);
   align-items: center;
   min-width: 0;
-  /* 原型是 <button>，UA 默认内边距 1px 6px（实测 .hkk 高 48 = 1+28+6+12+1）
-   * vue 用 view 无内边距只有 46，补回使 .hero__kk 高度 61 与原型一致 */
+  min-height: var(--control-h-touch);
   padding: 1px 6px;
+  font: inherit;
   text-align: center;
+  color: inherit;
+  background: transparent;
+  border: 0;
 
   .hkk__icon {
     width: 28px;
@@ -89,6 +92,11 @@ const kkItems = [
     font-size: var(--text-xs);
     line-height: 1;
     white-space: nowrap;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-on-accent);
+    outline-offset: -2px;
   }
 }
 </style>

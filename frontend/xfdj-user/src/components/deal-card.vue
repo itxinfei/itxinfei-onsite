@@ -2,7 +2,7 @@
   DealCard —— 服务项目横卡（首页推荐 / 商户详情 / 项目列表复用，13 §19.1）
   用途：封面 + 名称/标签/已售 + 卖点 + 价格/时长 + 操作按钮；整卡点击统一 emit('tap')。
   props：deal { name, tag?, tagline?, price, orig?, durText?, cover?, count? }；lazy 封面是否懒加载。
-  emits：tap(deal)；actions 插槽可替换默认「去预约」按钮（页面自定义跳转行为）。
+  emits：tap(deal)；actions 插槽仅替换默认「去预约」视觉，点击仍由整卡统一触发。
   样式：结构色板全部来自共享层 app-shell.scss / controls.scss；下列仅为 uni-app 编译适配
         （共享层 img/image 元素选择器不匹配 uni-image，b/s/span 不匹配 text.b/.s/.dur）。
 -->
@@ -29,25 +29,35 @@ interface Deal {
 </script>
 
 <template>
-  <view class="proj-row" @tap="emit('tap', deal)" hover-class="press-hover" :hover-stay-time="80">
+  <view
+    class="proj-row"
+    role="button"
+    tabindex="0"
+    :aria-label="`查看${deal.name}详情`"
+    @tap="emit('tap', deal)"
+    @keydown.enter.prevent="emit('tap', deal)"
+    @keydown.space.prevent="emit('tap', deal)"
+    hover-class="press-hover"
+    :hover-stay-time="80"
+  >
     <view class="proj-row__cover">
-      <image :src="deal.cover" :lazy-load="lazy" mode="aspectFill" />
+      <image v-if="deal.cover" :src="deal.cover" :lazy-load="lazy" mode="aspectFill" />
     </view>
     <view class="proj-row__body">
       <view class="proj-row__top">
         <text class="proj-row__name">{{ deal.name }}</text>
         <text v-if="deal.tag" class="tag tag--brand">{{ deal.tag }}</text>
-        <text v-if="deal.count" class="proj-row__count">{{ deal.count }}</text>
       </view>
-      <text class="proj-row__tagline">{{ deal.tagline }}</text>
+      <text v-if="deal.count" class="proj-row__count">{{ deal.count }}</text>
+      <text v-if="deal.tagline" class="proj-row__tagline">{{ deal.tagline }}</text>
       <view class="proj-row__foot">
         <view class="proj-row__price">
           <text class="b">¥{{ deal.price }}</text>
-          <text class="s">¥{{ deal.orig }}</text>
-          <text class="dur">{{ deal.durText }}</text>
+          <text v-if="deal.orig" class="s">¥{{ deal.orig }}</text>
+          <text v-if="deal.durText" class="dur">{{ deal.durText }}</text>
         </view>
         <slot name="actions">
-          <view class="btn btn--primary btn--sm" @tap.stop="emit('tap', deal)">
+          <view class="btn btn--primary btn--sm" aria-hidden="true">
             去预约
           </view>
         </slot>
@@ -57,6 +67,15 @@ interface Deal {
 </template>
 
 <style scoped lang="scss">
+.proj-row {
+  cursor: pointer;
+}
+
+.proj-row:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 /* 原型 .proj-row__cover img（共享层写 img/image，不匹配 uni-image） */
 .proj-row__cover :deep(uni-image) {
   display: block;

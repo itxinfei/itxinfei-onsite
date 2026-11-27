@@ -1,13 +1,14 @@
-/* 首页项目卡 / 预约弹层共用的项目数据形状（原定义在 index.vue，拆组件时上收） */
+/* 首页项目卡数据形状 */
 export interface IDeal {
+  id: string
   name: string
-  tag: string
-  count: string
-  tagline: string
+  tag?: string
+  count?: string | number
+  tagline?: string
   price: string
-  orig: string
+  orig?: string
   dur: number
   durText: string
-  cover: string
-  avatar: string
+  cover?: string
+  avatar?: string
 }

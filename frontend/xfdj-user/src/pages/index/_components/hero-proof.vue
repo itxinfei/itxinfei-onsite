@@ -1,25 +1,34 @@
 <script lang="ts" setup>
-/* 首页绿头 · 数据背书（原型 c-home.html .hero__proof：覆盖片区 / 注册用户 / 认证技师）
- * 纯展示，无交互；数字与文案沿用原型示例口径，接口接入后由父级传值。
- */
+/* 首页绿头 · 数据背书：仅展示城市接口返回的商户/技师数量，无数据时回退到产品承诺。 */
+import { computed } from 'vue'
+
 defineOptions({ name: 'HeroProof' })
+
+const props = defineProps<{
+  merchantCount?: number
+  therapistCount?: number
+}>()
+
+const hasStats = computed(() => props.merchantCount !== undefined && props.therapistCount !== undefined)
 </script>
 
 <template>
   <view class="hero__proof">
-    <view class="proof-pill">
-      <text>已覆盖全城 </text>
-      <text class="b">30+</text>
-      <text> 服务片区</text>
-    </view>
-    <view class="proof-row">
-      <text>注册用户超 </text>
-      <text class="b">1.2 万人</text>
-    </view>
-    <view class="proof-row">
-      <text>认证技师 </text>
-      <text class="b">800+</text>
-      <text> 位</text>
+    <view class="proof-pill">同城服务 · 全程可追踪</view>
+    <template v-if="hasStats">
+      <view class="proof-row">
+        <text>已入驻商户 </text>
+        <text class="b">{{ merchantCount }}</text>
+        <text> 家</text>
+      </view>
+      <view class="proof-row">
+        <text>认证技师 </text>
+        <text class="b">{{ therapistCount }}</text>
+        <text> 位</text>
+      </view>
+    </template>
+    <view v-else class="proof-row">
+      <text>安心 · 透明 · 可追踪</text>
     </view>
   </view>
 </template>
@@ -42,15 +51,14 @@ defineOptions({ name: 'HeroProof' })
   align-items: center;
   font-size: var(--text-md);
   line-height: 1.05;
-  color: color-mix(in oklab, var(--color-paper) 96%, transparent);
-  text-shadow: 0 1px 3px color-mix(in oklab, var(--color-ink) 55%, transparent);
+  color: var(--color-on-accent);
   white-space: nowrap;
 
   .b {
     font-family: var(--font-num);
     font-size: var(--text-base);
     font-weight: 800;
-    color: var(--color-paper);
+    color: var(--color-on-accent);
   }
 }
 

@@ -14,7 +14,7 @@ const catPeople = [
 
 <template>
 <view class="cat-grid">
-  <view class="cat-card cat-card--green" hover-class="press-hover" :hover-stay-time="80" @tap="emit('more')">
+  <button class="cat-card cat-card--green" hover-class="press-hover" :hover-stay-time="80" @tap="emit('more')">
     <view class="cat-card__head">
       <text class="h2">保健调理</text>
       <text class="cat-card__more">全部 ›</text>
@@ -25,8 +25,8 @@ const catPeople = [
         <text class="i">{{ p.label }}</text>
       </view>
     </view>
-  </view>
-  <view class="cat-card cat-card--pink" hover-class="press-hover" :hover-stay-time="80" @tap="emit('public')">
+  </button>
+  <button class="cat-card cat-card--pink" hover-class="press-hover" :hover-stay-time="80" @tap="emit('public')">
     <view class="cat-card__head">
       <text class="h2">心飞公益</text>
     </view>
@@ -36,7 +36,7 @@ const catPeople = [
     </view>
     <text class="cat-card__cta">前往查看 ›</text>
     <image class="cat-card__img" src="/static/proto/public/public-girl-wide.jpg" mode="aspectFill" />
-  </view>
+  </button>
 </view>
 </template>
 
@@ -52,9 +52,15 @@ const catPeople = [
 
 .cat-card {
   position: relative;
+  width: 100%;
+  min-width: 0;
   height: var(--geo-cat-card-h);
   padding: 9px 11px var(--space-xs);
   overflow: hidden;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
   border: 1px solid var(--card-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);

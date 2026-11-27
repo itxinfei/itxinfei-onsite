@@ -1,55 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import FgTabbar from '@/tabbar/index.vue'
-import { isPageTabbar } from './tabbar/store'
-import { currRoute } from './utils'
+import { ref } from 'vue'
 
-// #ifdef H5
-// H5 是 SPA：App 级 onShow 只在首屏触发一次，路由切换不会刷新，
-// 导致详情/列表/搜索等非 tab 页一直挂着 tabbar（初始值 true）。
-// 改为监听 hash 变化实时判断，与原生 tabbar 一致：只在 tab 页显示。
-
-const h5RoutePath = ref('')
-
-function syncRoutePathFromHash() {
-  const hash = window.location.hash.replace(/^#/, '') || '/'
-  h5RoutePath.value = hash.split('?')[0]
-}
-
-onMounted(() => {
-  syncRoutePathFromHash()
-  window.addEventListener('hashchange', syncRoutePathFromHash)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('hashchange', syncRoutePathFromHash)
-})
-
-// 变量名带 H5 后缀：vue-tsc 不做条件编译预处理，与非 H5 分支的 ref 同名会被判重复声明
-const isCurrentPageTabbarH5 = computed(() => {
-  const path = h5RoutePath.value
-  if (!path || path === '/') {
-    return true
-  }
-  return isPageTabbar(path)
-})
-// #endif
-
-// #ifndef H5
-const isCurrentPageTabbar = ref(true)
-onShow(() => {
-  const { path } = currRoute()
-  // “蜡笔小开心”提到本地是 '/pages/index/index'，线上是 '/' 导致线上 tabbar 不见了
-  // 所以这里需要判断一下，如果是 '/' 就当做首页，也要显示 tabbar
-  if (path === '/') {
-    isCurrentPageTabbar.value = true
-  }
-  else {
-    isCurrentPageTabbar.value = isPageTabbar(path)
-  }
-})
-// #endif
-
+/**
+ * App 级全局容器（unibest 约定：KuRootView 承载页面渲染）。
+ *
+ * tabbar 不在这里渲染：H5 下同一页面内 App.ku 会被创建多份（实测 8 份），
+ * 在 App.ku 里渲染 tabbar 会得到 8 份叠影；Teleport 到 body 则更糟——
+ * 节点在实例销毁时残留，实测 body 里堆到 8~17 份 .tabbar，还多出约 72px 空白，
+ * 并在非 tab 页触发 uni.hideTabBar 报 "not TabBar page"。
+ * 因此 tabbar 由 5 个 tab 页各自渲染一份（fixed 定位，不占流）。
+ */
 const helloKuRoot = ref('Hello AppKuVue')
 
 const exposeRef = ref('this is form app.Ku.vue')
@@ -67,16 +27,5 @@ defineExpose({
     </view>
 
     <KuRootView />
-
-    <!-- H5：uni-page 带 transform，会使内部 position:fixed 相对页面而非视口（滚动时 tabbar 跟走）。
-         Teleport 到 body 后 fixed 相对视口，滚动保持固定。 -->
-    <Teleport to="body">
-      <!-- #ifdef H5 -->
-      <FgTabbar v-if="isCurrentPageTabbarH5" />
-      <!-- #endif -->
-      <!-- #ifndef H5 -->
-      <FgTabbar v-if="isCurrentPageTabbar" />
-      <!-- #endif -->
-    </Teleport>
   </view>
 </template>

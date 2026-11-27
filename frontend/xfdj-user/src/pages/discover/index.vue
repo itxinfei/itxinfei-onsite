@@ -6,6 +6,7 @@
  * 口径：分类 Tab 仅「推荐」可用，其余按原型 data-tip 提示「后续版本开放」
  * 拆分：分类 Tab 与瀑布流卡片各自成组件（13 §19.2 页面 ≤400 行）。
  */
+import FgTabbar from '@/tabbar/index.vue'
 import { ref } from 'vue'
 import { onPullDownRefresh } from '@dcloudio/uni-app'
 import DiscoverTabs from './_components/discover-tabs.vue'
@@ -107,6 +108,7 @@ onPullDownRefresh(() => uni.stopPullDownRefresh())
 
 <template>
   <view class="app">
+    <FgTabbar />
     <text class="visually-hidden">发现</text>
 
     <DiscoverTabs v-model="activeCat" @pick="handlePick" />

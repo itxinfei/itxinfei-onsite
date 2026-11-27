@@ -75,6 +75,12 @@ onLoad(() => {
 })
 // #endif
 
+onMounted(() => {
+  // 本组件现在由「tab 页自己渲染一份」（见 App.ku.vue 注释）：挂载即说明当前页就是 tab 页，
+  // 高亮直接按当前路由纠正，避免 storage 里存的是上一次停留的 tab 导致首屏高亮错位。
+  tabbarStore.syncCurIdxByCurrentPage()
+})
+
 // #ifdef H5
 // H5 侧 custom:true 仍会渲染原生 uni-tabbar（只有文字、无图标），与自绘 tabbar 上下叠在一起，
 // 原生条白底会盖掉自绘图标的下一半。组件内 onLoad 无效，必须在 mounted 后显式隐藏。

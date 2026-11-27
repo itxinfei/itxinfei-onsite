@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import FgTabbar from '@/tabbar/index.vue'
 import { computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useTokenStore } from '@/stores/token'
@@ -105,6 +106,7 @@ function handleFn(page: string) {
 
 <template>
   <view class="app">
+    <FgTabbar />
     <!-- 无障碍标题：与原型 c-mine.html 的 H1.vi 对齐（视觉隐藏，仅读屏可见） -->
     <text class="visually-hidden">我的</text>
 

@@ -10,7 +10,11 @@ import HeroProof from './hero-proof.vue'
 
 defineOptions({ name: 'HomeHero' })
 
-defineProps<{ cityName: string }>()
+defineProps<{
+  cityName: string
+  merchantCount?: number
+  therapistCount?: number
+}>()
 const emit = defineEmits<{ city: []; notify: []; order: []; search: []; kk: [] }>()
 </script>
 
@@ -28,23 +32,29 @@ const emit = defineEmits<{ city: []; notify: []; order: []; search: []; kk: [] }
     <view class="top__actions">
       <view class="icon-btn" aria-label="消息通知" hover-class="press-hover" :hover-stay-time="80" @tap="emit('notify')">
         <image class="icon" src="/static/proto/icons/bell.svg" mode="aspectFit" />
-        <text class="badge">3</text>
       </view>
       <view class="top__order is-live" hover-class="press-hover" :hover-stay-time="80" @tap="emit('order')">
         <image class="icon" src="/static/proto/icons/order-phone.svg" mode="aspectFit" />
-        <text>进行中</text>
+        <text>我的订单</text>
       </view>
     </view>
   </view>
 
-  <view class="search-entry hero__aux" hover-class="press-hover" :hover-stay-time="80" @tap="emit('search')">
+  <!-- 用 button 承载是为拿到原生可聚焦语义；uni 的 button 没有 HTML 的 type="button"，
+       取值只有 default/primary/warn，故不写 type 属性 -->
+  <button
+    class="search-entry hero__aux"
+    hover-class="press-hover"
+    :hover-stay-time="80"
+    @tap="emit('search')"
+  >
     <image class="search-entry__icon" src="/static/proto/icons/search.svg" mode="aspectFit" />
     <text class="search-entry__text">搜索技师、肩颈推拿或商圈</text>
     <view class="search-entry__near">
       <image class="icon" src="/static/proto/icons/i-65.svg" mode="aspectFit" />
       <text>附近</text>
     </view>
-  </view>
+  </button>
 
   <view class="hero__intro">
     <image class="hero__city" src="/static/proto/icons/city-skyline.svg" mode="aspectFit" />
@@ -58,7 +68,7 @@ const emit = defineEmits<{ city: []; notify: []; order: []; search: []; kk: [] }
       <text class="h1">心飞到家</text>
       <text class="slogan">专业推拿 · 就在心飞</text>
     </view>
-    <HeroProof />
+    <HeroProof :merchant-count="merchantCount" :therapist-count="therapistCount" />
   </view>
 
   <HeroKk @pick="emit('kk')" />
@@ -175,12 +185,16 @@ const emit = defineEmits<{ city: []; notify: []; order: []; search: []; kk: [] }
   display: flex;
   gap: var(--space-xs);
   align-items: center;
-  min-height: var(--control-h);
+  min-height: var(--control-h-touch);
+  width: 100%;
   padding: 0 var(--space-sm);
   margin: var(--space-sm) 0 0;
+  font: inherit;
   font-size: var(--text-md);
+  text-align: left;
   color: var(--color-muted);
   background: var(--color-paper);
+  border: 0;
   border-radius: var(--radius-pill);
 
   .search-entry__icon {
@@ -231,12 +245,13 @@ const emit = defineEmits<{ city: []; notify: []; order: []; search: []; kk: [] }
     font-weight: 900;
     line-height: 0.95;
     letter-spacing: -0.035em;
+    color: var(--color-on-accent);
     white-space: nowrap;
   }
 
   .slogan {
     font-size: var(--text-2xs);
-    color: color-mix(in oklab, var(--color-paper) 88%, transparent);
+    color: var(--color-on-accent);
     white-space: nowrap;
   }
 }
@@ -294,7 +309,7 @@ const emit = defineEmits<{ city: []; notify: []; order: []; search: []; kk: [] }
     padding-right: 0.04em;
     font-size: var(--text-2xs);
     line-height: 1.3;
-    color: color-mix(in oklab, var(--color-paper) 72%, transparent);
+    color: var(--color-on-accent);
     letter-spacing: 0.04em;
     writing-mode: vertical-rl;
   }

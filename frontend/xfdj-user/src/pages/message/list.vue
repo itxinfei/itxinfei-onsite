@@ -3,6 +3,7 @@
 // 结构：浅绿页头（消息通知 + 清除未读 + 消息管理）+ 4 分类宫格 + 空态/分组列表 + toast
 // 数据：优先 08 §2.9 通知接口（有数据用真实值），无数据回退原型示例（保持 1:1 观感）
 // 拆分：分类宫格与消息行各自成组件（13 §19.2 页面 ≤400 行）
+import FgTabbar from '@/tabbar/index.vue'
 import { computed, reactive, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getNotificationList, readAllNotifications } from '@/api/notification'
@@ -205,6 +206,7 @@ function handleManage() {
 
 <template>
   <view class="app app--column">
+    <FgTabbar />
     <!-- 浅绿页头：标题 + 清除未读 + 消息管理 -->
     <app-page-head title="消息通知" modifier="page-head--tall" :back="false">
       <template #right>
