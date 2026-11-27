@@ -19,6 +19,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -210,6 +211,46 @@ class ReviewServiceImplTest {
         assertThatThrownBy(() -> service.reply(USER_A, 10L, new ReviewReplyReq("追评")))
                 .isInstanceOf(ParamException.class);
         verify(reviewMapper, never()).updateById(any(Review.class));
+    }
+
+    @Test
+    void replyRejectsWhenOver72Hours() {
+        Review review = new Review();
+        review.setId(10L);
+        review.setUserId(USER_A);
+        review.setReply(null);
+        // 30 §8.4.1：提交后超过 72h 不可追加
+        review.setCreatedAt(LocalDateTime.now().minusHours(73));
+        when(reviewMapper.selectById(10L)).thenReturn(review);
+        assertThatThrownBy(() -> service.reply(USER_A, 10L, new ReviewReplyReq("补充说明")))
+                .isInstanceOf(ParamException.class)
+                .hasMessageContaining("72 小时");
+        verify(reviewMapper, never()).updateById(any(Review.class));
+    }
+
+    @Test
+    void replyAllowsWithinWindow() {
+        Review review = new Review();
+        review.setId(10L);
+        review.setUserId(USER_A);
+        review.setReply(null);
+        review.setCreatedAt(LocalDateTime.now().minusHours(71));
+        when(reviewMapper.selectById(10L)).thenReturn(review);
+        service.reply(USER_A, 10L, new ReviewReplyReq("窗口内补充"));
+        verify(reviewMapper).updateById(any(Review.class));
+    }
+
+    @Test
+    void replySkipsWindowWhenCreatedAtMissing() {
+        // 历史数据无 createdAt：跳过窗口校验，仅保留归属/重复校验，不误伤存量
+        Review review = new Review();
+        review.setId(10L);
+        review.setUserId(USER_A);
+        review.setReply(null);
+        review.setCreatedAt(null);
+        when(reviewMapper.selectById(10L)).thenReturn(review);
+        service.reply(USER_A, 10L, new ReviewReplyReq("无创建时间仍可补充"));
+        verify(reviewMapper).updateById(any(Review.class));
     }
 
     @Test

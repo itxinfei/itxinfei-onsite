@@ -14,9 +14,13 @@ export interface IReviewSubmitReq {
   isAnonymous?: boolean
 }
 
-/** 追评请求（ReviewReplyReq，08 §2.8） */
+/**
+ * 追评请求（ReviewReplyReq，08 §2.8 POST /user/review/{id}/reply）。
+ * 字段名 `content` 与后端 DTO 一致（原签名误写为 reply，会导致后端 @NotBlank 校验失败）。
+ */
 export interface IReviewReplyReq {
-  reply: string // 追评内容
+  /** 补充说明内容（30 §8.4.2 ≤200 字；后端 @NotBlank @Size(max=1024)） */
+  content: string
 }
 
 /** 我的评价列表项（ReviewListResp，08 §2.8） */

@@ -160,6 +160,12 @@ public class ReviewServiceImpl implements ReviewService {
             // 24 无专用"评价不存在"码，按模块惯例走 ParamException 兜底（同 OrderErrorCode 头注）
             throw new ParamException("评价不存在或无权操作");
         }
+        // 追加窗口：30 §8.4.1「评价提交后 72h 内可追加 1 次回复/说明」。
+        // createdAt 为空（历史/异常数据）时跳过窗口校验，仅保留归属与重复校验，不误伤存量。
+        if (review.getCreatedAt() != null
+                && review.getCreatedAt().plusHours(72).isBefore(LocalDateTime.now())) {
+            throw new ParamException("评价提交已超过 72 小时，不可追加补充说明");
+        }
         if (review.getReply() != null && !review.getReply().isBlank()) {
             throw new ParamException("该评价已有回复，不可重复追评");
         }

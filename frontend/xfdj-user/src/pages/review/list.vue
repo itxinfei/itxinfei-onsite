@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import { allowGuest } from '@/utils/guest'
 import type { IReviewListItem } from '@/api/review'
-import { getMyReviews } from '@/api/review'
+import { getMyReviews, replyReview } from '@/api/review'
+import { errorMessage } from '@/utils/error'
 import { computed, onMounted, ref } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { useTokenStore } from '@/stores/token'
@@ -30,7 +31,11 @@ interface IDemoReview {
   overallRating: number
   content: string
   createdAt: string
-  /** 原型仅「康悦到家」那条显示追加按钮（未追评过）；已追加的 reply 非空则不显示 */
+  /**
+   * 原型仅「康悦到家」那条显示追加按钮（未追评过）；已追加的 reply 非空则不显示。
+   * M1 口径：该列为**用户自己的补充说明**（30 §8.4；后端 ReviewReplyReq 复用同列，
+   * M2 拆独立 follow_up 列），故 demo 文案按“未追评/已追评”二态示意。
+   */
   reply: string | null
   /** 评价是否匿名（IReviewListItem 含此字段，demo 评价默认非匿名，缺省即 falsy） */
   isAnonymous?: boolean
@@ -172,8 +177,52 @@ function goSubmit() {
   uni.navigateTo({ url: '/pages/review/submit' })
 }
 
-function handleReply() {
-  say('对该评价补充追评')
+/**
+ * 补充说明（30 §8.4：本人评价 · 提交后 72h 内可追加 1 次 · ≤200 字）。
+ * 口径：与后端 ReviewServiceImpl.reply 的归属 / 重复 / 72h 窗口校验一致；
+ * 演示数据不给假成功（同 address 页），登录后走真实接口。
+ */
+const replying = ref(false)
+
+function handleReply(item: ReviewItem) {
+  if (isDemo.value) {
+    say('当前为演示数据，登录后操作')
+    return
+  }
+  if (replying.value)
+    return
+  uni.showModal({
+    title: '补充说明',
+    editable: true,
+    placeholderText: '请输入补充说明（200 字以内）',
+    confirmText: '提交',
+    success: async (res) => {
+      if (!res.confirm)
+        return
+      const content = (res.content || '').trim()
+      if (!content) {
+        say('补充说明不能为空')
+        return
+      }
+      if (content.length > 200) {
+        say('补充说明不能超过 200 字')
+        return
+      }
+      replying.value = true
+      try {
+        await replyReview(item.reviewId, { content })
+        say('补充说明已提交')
+        await loadData()
+      }
+      catch (e) {
+        console.error('提交补充说明失败:', e)
+        say(errorMessage(e, '提交失败，请稍后重试'))
+      }
+      finally {
+        replying.value = false
+      }
+    },
+  })
 }
 </script>
 
@@ -209,6 +258,8 @@ function handleReply() {
             <text class="tag tag--brand">{{ ratingText(item.overallRating) }}</text>
           </view>
           <text class="small">{{ item.content || '用户未填写评价内容' }}</text>
+          <!-- 我的补充说明（30 §8.4.2：附挂在原评价下方）；演示态 reply 为示意文案，不渲染 -->
+          <text v-if="!isDemo && item.reply" class="xs muted">我的补充说明：{{ item.reply }}</text>
           <view class="rule" />
           <view class="row row--sm">
             <text class="xs muted">{{ serviceLabel(item) }}</text>
@@ -216,13 +267,13 @@ function handleReply() {
             <text class="spacer" />
             <text class="xs muted num">{{ mdTime(item.createdAt) }}</text>
           </view>
-          <view v-if="!item.reply" class="btn btn--sm btn--quiet" @tap="handleReply()" hover-class="press-hover" :hover-stay-time="80">
+          <view v-if="!item.reply" class="btn btn--sm btn--quiet" @tap="handleReply(item)" hover-class="press-hover" :hover-stay-time="80">
             追加评价
           </view>
         </view>
       </template>
 
-      <text class="xs muted">评价发布后不可删除，可在 30 日内追加一次；含真人信息的内容需过反作弊审核。</text>
+      <text class="xs muted">评价发布后不可删除，可在提交后 72 小时内追加一次补充说明（30 §8.4）；含真人信息的内容需过反作弊审核。</text>
     </view>
 
     <!-- 加载骨架屏（首屏异步占位，54 报告阶段二 #6） -->
