@@ -4,10 +4,9 @@ import { computed, ref } from 'vue'
 import { onHide, onLoad, onPullDownRefresh, onShow, onUnload } from '@dcloudio/uni-app'
 import EmptyState from '@/components/empty-state.vue'
 import DemoBadge from '@/components/demo-badge.vue'
-import { getOrderDetail, getOrderTrack, refundApply } from '@/api/order'
+import { getOrderDetail, getOrderTrack } from '@/api/order'
 import type { IOrderDetail, IOrderTrack } from '@/api/types/order'
 import { ORDER_STATUS } from '@/api/types/order'
-import { formatPrice } from '@/utils'
 import { useTokenStore } from '@/stores/token'
 import OrderStateHead from './_components/order-state-head.vue'
 import OrderFulfill from './_components/order-fulfill.vue'
@@ -16,7 +15,6 @@ import OrderTimeline from './_components/order-timeline.vue'
 import OrderFee from './_components/order-fee.vue'
 import OrderActions from './_components/order-actions.vue'
 import OrderSafety from './_components/order-safety.vue'
-import OrderRefundModal from './_components/order-refund-modal.vue'
 import { buildDemoOrder } from './_components/demo-order'
 import { useOrderActions } from './_components/use-order-actions'
 
@@ -37,7 +35,6 @@ const loading = ref(false)
 const loadError = ref(false)
 const detail = ref<IOrderDetail | null>(null)
 const track = ref<IOrderTrack | null>(null)
-const refundVisible = ref(false)
 
 const tokenStore = useTokenStore()
 
@@ -160,31 +157,11 @@ const {
   openRefund,
 })
 
-// ---- 退款申请 ----
+// ---- 退款申请（唯一入口：pages/refund，弹窗版已移除；退款链路只在那边走 refundApply） ----
 function openRefund() {
   if (demoGuard())
     return
-  refundVisible.value = true
-}
-
-async function submitRefund(reason: string) {
-  if (!reason) {
-    uni.showToast({ title: '请填写退款原因', icon: 'none' })
-    return
-  }
-  try {
-    const res = await refundApply(orderNo.value, { reason })
-    refundVisible.value = false
-    uni.showModal({
-      title: '退款申请已提交',
-      content: `退款单号：${res.refundNo}\n退款金额：${formatPrice(res.refundAmount, true)}\n等待审核处理`,
-      showCancel: false,
-    })
-    loadData()
-  }
-  catch (err) {
-    console.error('退款申请失败', err)
-  }
+  uni.navigateTo({ url: `/pages/refund/index?orderNo=${orderNo.value}` })
 }
 
 onLoad((options) => {
@@ -286,12 +263,6 @@ onPullDownRefresh(async () => {
     <view v-else-if="!loading && !detail" class="empty-state">
       <text>订单不存在或已删除</text>
     </view>
-
-    <OrderRefundModal
-      :visible="refundVisible"
-      @close="refundVisible = false"
-      @submit="submitRefund"
-    />
 
     <!-- 轻提示 toast -->
     <app-toast ref="toastRef" />

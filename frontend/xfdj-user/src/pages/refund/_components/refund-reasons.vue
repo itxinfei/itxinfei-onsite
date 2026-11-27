@@ -4,22 +4,12 @@
  *
  * props: modelValue（选中下标，-1 为未选）
  * emits: update:modelValue —— 选中第几项；pick(label) —— 附带文案，页面据此提示
+ * 文案单一来源：./reasons.ts（REFUND_REASONS，9 条对应 14 sys_dict.refund_reason id90-98）
  * 依赖：共享 `.section--panel` / `.sec-label` / `.req` / `.chip`（chip 交互口径在 controls.scss）。
  */
-defineOptions({ name: 'RefundReasons' })
+import { REFUND_REASONS } from './reasons'
 
-/** 9 条原因对应 14 sys_dict.refund_reason id90-98（口径见 07/14） */
-const REASONS = [
-  { label: '服务时长不足', tip: '退款原因单选：服务时长不足（14 sys_dict.refund_reason id90）' },
-  { label: '技师未按约定时间到达', tip: '退款原因单选：技师未按约定时间到达（id91）' },
-  { label: '技师服务态度差', tip: '退款原因单选：技师服务态度差（id92）' },
-  { label: '服务效果不满意', tip: '退款原因单选：服务效果不满意（id93）' },
-  { label: '技师推销/过度营销', tip: '退款原因单选：技师推销/过度营销（id94）' },
-  { label: '技师多收费', tip: '退款原因单选：技师多收费（id95）' },
-  { label: '技师人身/财产安全隐患', tip: '退款原因单选：技师人身/财产安全隐患（id96）' },
-  { label: '更换技师', tip: '退款原因单选：更换技师（id97）' },
-  { label: '其他（文字说明）', tip: '退款原因单选：其他（文字说明，id98）' },
-]
+defineOptions({ name: 'RefundReasons' })
 
 const props = withDefaults(defineProps<{ modelValue?: number }>(), { modelValue: -1 })
 const emit = defineEmits<{
@@ -31,7 +21,7 @@ function pickOne(index: number) {
   if (index === props.modelValue)
     return
   emit('update:modelValue', index)
-  emit('pick', REASONS[index].tip)
+  emit('pick', REFUND_REASONS[index].tip)
 }
 </script>
 
@@ -42,7 +32,7 @@ function pickOne(index: number) {
     </view>
     <view class="reason-grid">
       <view
-        v-for="(item, index) in REASONS"
+        v-for="(item, index) in REFUND_REASONS"
         :key="item.label"
         class="chip"
         :aria-pressed="modelValue === index"

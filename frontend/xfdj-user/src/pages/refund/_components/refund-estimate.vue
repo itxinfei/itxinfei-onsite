@@ -16,16 +16,20 @@ withDefaults(defineProps<{
   auditBadge: string
   lines: Array<{ label: string, value: string }>
   note?: string
-}>(), { note: '' })
+  /** 待核算态：08 无 C 端试算端点，提交前用中号字展示「待核算」而非大字号金额 */
+  pending?: boolean
+}>(), { note: '', pending: false })
 </script>
 
 <template>
   <section class="section section--panel" aria-label="预计可退试算">
     <view class="sec-label">
-      预计可退<text class="sec-hint">实时试算</text>
+      预计可退<text class="sec-hint">{{ pending ? '提交后核算' : '实时试算' }}</text>
     </view>
     <view class="refund-amount">
-      <text class="refund-amount__num"><text class="refund-amount__unit">¥</text>{{ amount }}</text>
+      <text :class="['refund-amount__num', { 'refund-amount__num--pending': pending }]">
+        <text v-if="!pending" class="refund-amount__unit">¥</text>{{ amount }}
+      </text>
       <view class="refund-badges">
         <text class="tier-badge">{{ ratioBadge }}</text>
         <text class="tier-badge tier-badge--audit">{{ auditBadge }}</text>
@@ -60,6 +64,13 @@ withDefaults(defineProps<{
 
 .refund-amount__unit {
   font-size: var(--text-xl);
+}
+
+/* 待核算：不用 display-xl 大字号，避免中文撑成两行 */
+.refund-amount__num--pending {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-warn-text);
 }
 
 .refund-badges {
