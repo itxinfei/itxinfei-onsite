@@ -25,6 +25,7 @@ definePage({
 })
 
 const {
+  orderNo,
   loading,
   loadError,
   detail,
@@ -71,7 +72,15 @@ onLoad((options) => {
 
     <app-page-head title="服务验收" @back="handleBack" />
 
-    <view v-if="loading && !detail" class="loading-wrap">
+    <!-- 缺订单号：不静默空转，明确告知入口（与退款页同口径） -->
+    <EmptyState
+      v-if="!orderNo"
+      icon="no-result"
+      text="缺少订单号"
+      subtext="请从订单详情页点「服务验收」进入"
+    />
+
+    <view v-else-if="loading && !detail" class="loading-wrap">
       <text class="loading-text">加载中...</text>
     </view>
 
