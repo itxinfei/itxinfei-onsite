@@ -18,6 +18,7 @@ import com.xinfei.xfdj.modules.merchant.mapper.MerchantStaffMapper;
 import com.xinfei.xfdj.starter.satoken.StpMerchantUtil;
 import com.xinfei.xfdj.modules.merchant.service.MerchantStaffService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.stereotype.Service;
 
 /**
@@ -26,7 +27,7 @@ import org.springframework.stereotype.Service;
  * <p>越权防护：所有操作先 {@link #getOwned} 校验归属，不存在/非本商户统一报
  * "子账号不存在"（PARAM_INVALID，不泄露存在性）。
  *
- * <p>M1 Mock：password 明文存储，M2 接 BCrypt（26 §3）。
+ * <p>密码口径（O-113）：新增/修改统一 BCrypt.hashpw(强度 10) 落库，与 admin 侧一致（26 §1.2）。
  *
  * @author xfdj
  * @since 1.0.0
@@ -59,7 +60,7 @@ public class MerchantStaffServiceImpl implements MerchantStaffService {
         staff.setName(req.name());
         staff.setMobile(req.mobile());
         staff.setRole(req.role());
-        staff.setPasswordHash(req.password());
+        staff.setPasswordHash(BCrypt.hashpw(req.password(), BCrypt.gensalt(10)));
         staff.setStatus(req.status() == null ? 1 : req.status());
         staffMapper.insert(staff);
         return toResp(staff);
@@ -79,9 +80,9 @@ public class MerchantStaffServiceImpl implements MerchantStaffService {
         if (req.status() != null) {
             staff.setStatus(req.status());
         }
-        // password null=不改；M2 改 BCrypt.hashpw
+        // password null=不改；否则 BCrypt 哈希后落库（O-113）
         if (req.password() != null && !req.password().isBlank()) {
-            staff.setPasswordHash(req.password());
+            staff.setPasswordHash(BCrypt.hashpw(req.password(), BCrypt.gensalt(10)));
         }
         staffMapper.updateById(staff);
     }

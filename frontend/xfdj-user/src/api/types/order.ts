@@ -48,6 +48,8 @@ export interface IOrderDetail {
   orderNo: string
   status: number
   statusLabel: string
+  /** G9 验收子态（08 v1.31 / 07 order.confirm_status）：0未确认 1用户确认中 2用户已确认 3超时默认通过；null 视为 0 */
+  confirmStatus: number | null
   serviceId: string
   serviceName: string
   duration: number
@@ -62,6 +64,10 @@ export interface IOrderDetail {
   userRemark: string | null
   cancelReason: string | null
   payTime: string | null
+  /** G9 用户发起验收时间（confirm-start 写入，未发起为 null） */
+  confirmStartTime: string | null
+  /** G9 用户确认通过时间（confirm-end / 超时默认通过写入，未完成为 null） */
+  confirmEndTime: string | null
   createdAt: string
 }
 
@@ -71,9 +77,12 @@ export interface IOrderListItem {
   status: number
   statusLabel: string
   serviceName: string
+  /** 实付金额（分，String） */
   payAmount: string
   appointTime: string
   createdAt: string
+  /** 是否已提交评价（08 v1.30 / O-114）：已完成单据此渲染「已评价/去评价」 */
+  reviewed?: boolean
 }
 
 /** Mock 支付响应（MockPayResp） */
@@ -166,4 +175,15 @@ export interface IRefundApplyResp {
   refundNo: string
   refundAmount: string // 分，String 出参
   status: number // 退款单状态（0=申请）
+}
+
+/**
+ * 虚拟号拨打响应（PrivacyCallResp，08 §2.5）。
+ * M1 Mock 通道：axbNo 由订单 ID 确定性生成（同单同号），expireAt 为 24h 后。
+ */
+export interface IPrivacyCallResp {
+  /** 临时中转号（X 号码；M1 Mock 生成，M2 运营商 AXB） */
+  axbNo: string
+  /** 失效时间（订单完成 + N 小时自动解绑；M1 Mock 24h） */
+  expireAt: string
 }

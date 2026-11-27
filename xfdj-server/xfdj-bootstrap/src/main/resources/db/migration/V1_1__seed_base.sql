@@ -320,7 +320,7 @@ INSERT INTO `sys_permission` (`id`, `parent_id`, `perm_code`, `perm_name`, `path
 (91, 11, 'system:user', '用户管理（后台）', NULL, NULL, 2, 2, 1),
 (92, 11, 'system:dict', '字典管理', NULL, NULL, 2, 3, 1),
 (93, 11, 'system:audit-log', '审计日志', NULL, NULL, 2, 4, 1),
-(94, 11, 'system:city', '城市开通', NULL, NULL, 2, 5, 1);
+(94, 11, 'system:city', '城市开通', NULL, NULL, 2, 5, 1),
 
 -- C2 补齐：客服中心顶级菜单 + 子系统子权限（§23 CS 系统 7 页面路由绑定）
 (150, 0, 'menu:cs', '客服中心', '/ticket/list', NULL, 1, 12, 1),
@@ -330,23 +330,23 @@ INSERT INTO `sys_permission` (`id`, `parent_id`, `perm_code`, `perm_name`, `path
 (154, 150, 'cs:call-search', '录音检索', '/cs/call-search', NULL, 2, 4, 1),
 (155, 150, 'cs:quality', 'AI质检', '/cs/quality', NULL, 2, 5, 1),
 (156, 150, 'cs:dashboard', '实时大屏', '/cs/dashboard', NULL, 2, 6, 1),
-(157, 150, 'cs:outbound', '外呼管理', '/cs/outbound', NULL, 2, 7, 1);
+(157, 150, 'cs:outbound', '外呼管理', '/cs/outbound', NULL, 2, 7, 1),
 
 -- C2 补齐：培训管理顶级菜单 + 子系统子权限（G18 关闭 - 5 类型课程 + 4 题型 + 补考规则）
 (160, 0, 'menu:training', '培训管理', '/training', NULL, 1, 13, 1),
 (161, 160, 'training:course', '课程管理', '/training/course', NULL, 2, 1, 1),
 (162, 160, 'training:exam', '考试管理', '/training/exam', NULL, 2, 2, 1),
-(163, 160, 'training:progress', '学员进度', '/training/progress', NULL, 2, 3, 1);
+(163, 160, 'training:progress', '学员进度', '/training/progress', NULL, 2, 3, 1),
 
 -- C2 补齐：保险管理顶级菜单 + 子系统子权限（G1 关闭 - 投保/台账/理赔）
 (170, 0, 'menu:insurance', '保险管理', '/insurance', NULL, 1, 14, 1),
 (171, 170, 'insurance:policy', '保单管理', '/insurance/policy', NULL, 2, 1, 1),
-(172, 170, 'insurance:claim', '理赔管理', '/insurance/claim', NULL, 2, 2, 1);
+(172, 170, 'insurance:claim', '理赔管理', '/insurance/claim', NULL, 2, 2, 1),
 
 -- C2 补齐：回访任务顶级菜单 + 外呼人群圈选（G17 关闭 - 流失召回 + 话术模板）
 (175, 0, 'menu:outbound', '回访任务', '/outbound', NULL, 1, 15, 1),
 (176, 175, 'outbound:task', '任务管理', '/outbound/task', NULL, 2, 1, 1),
-(177, 175, 'outbound:audience', '人群圈选', '/outbound/audience', NULL, 2, 2, 1);
+(177, 175, 'outbound:audience', '人群圈选', '/outbound/audience', NULL, 2, 2, 1),
 
 -- C2 补齐：营销管理子权限扩展（Banner/自定义报表 - M2 §19 已有落地基础）
 (180, 7, 'marketing:banner', 'Banner管理', NULL, NULL, 2, 3, 1),

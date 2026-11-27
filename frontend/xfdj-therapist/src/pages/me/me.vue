@@ -14,6 +14,7 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { getOnboardingStatus } from '@/api/therapist/onboarding'
 import { getProfile, getServices } from '@/api/therapist/profile'
+import { useSos } from '@/hooks/useSos'
 import { useUserStore } from '@/stores/user'
 import TechPageHead from '@/components/tech-page-head.vue'
 import NotifyCard from './_components/notify-card.vue'
@@ -35,6 +36,8 @@ const profile = ref<ITherapistProfile | null>(null)
 const onboarding = ref<IOnboardingStatus | null>(null)
 const services = ref<ITherapistService[]>([])
 const userStore = useUserStore()
+/** 一键呼救 —— 与工作台浮动 SOS 共用 hooks/useSos（08 §5.28 sos-alert），不各写一遍 */
+const { onSos } = useSos()
 
 const levelLabel = computed(() => {
   switch (profile.value?.level) {
@@ -178,9 +181,9 @@ function logout() {
         <text class="link-label">虚拟号码保护</text>
         <text class="link-value">即将开放</text>
       </view>
-      <view class="link-row" @click="notOpen('一键呼救')" hover-class="press-hover" :hover-stay-time="80">
+      <view class="link-row" @click="onSos" hover-class="press-hover" :hover-stay-time="80">
         <text class="link-label">一键呼救</text>
-        <text class="link-value">即将开放</text>
+        <text class="link-value link-value--action">立即报警 ›</text>
       </view>
       <view class="link-row" @click="clearCache" hover-class="press-hover" :hover-stay-time="80">
         <text class="link-label">清除缓存</text>

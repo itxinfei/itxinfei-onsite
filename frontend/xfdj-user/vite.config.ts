@@ -157,12 +157,14 @@ export default defineConfig(({ command, mode }) => {
             .replace('%VITE_APP_TITLE%', VITE_APP_TITLE)
         },
       },
-      // 打包分析插件，h5 + 生产环境才弹出
+      // 打包体积分析（rollup-plugin-visualizer）：h5 + 生产环境才生成报告。
+      // open 改为按需：默认不弹浏览器（原 open:true 每次生产构建都强开 stats.html）；
+      // 需要看报告时显式开启：ANALYZE=1 pnpm build:h5:prod
       UNI_PLATFORM === 'h5'
       && mode === 'production'
       && visualizer({
         filename: './node_modules/.cache/visualizer/stats.html',
-        open: true,
+        open: process.env.ANALYZE === '1',
         gzipSize: true,
         brotliSize: true,
       }),

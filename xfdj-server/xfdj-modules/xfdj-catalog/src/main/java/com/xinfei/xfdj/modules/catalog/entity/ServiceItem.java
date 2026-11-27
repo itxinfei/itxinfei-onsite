@@ -46,6 +46,9 @@ public class ServiceItem {
     /** 发布商户（平台发布为 null）。 */
     private Long merchantId;
 
+    /** 归属模式（07 service.merchant_mode，22§9.2 TINYINT 枚举）：1 PLATFORM 平台自营 / 2 MERCHANT 商户自营。 */
+    private Integer merchantMode;
+
     /** 项目名。 */
     private String name;
 

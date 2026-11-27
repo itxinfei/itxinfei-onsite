@@ -19,7 +19,7 @@ import jakarta.validation.constraints.Size;
  * <p>新增（create）：password 必填，Service 层校验非空。
  * 编辑（update）：password 传 null 表示不修改密码。
  *
- * <p>M1 Mock 口径：password 明文存储，M2 接 BCrypt（26 §3 密钥中心）。
+ * <p>密码口径（O-113）：新增/修改经 BCrypt.hashpw（强度 10）落库，与 admin 侧一致（26 §1.2）。
  *
  * @author xfdj
  * @since 1.0.0

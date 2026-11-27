@@ -1,4 +1,4 @@
-import type { IMockPayResp, IOrderCalcReq, IOrderCalcResp, IOrderCreateReq, IOrderCreateResp, IOrderDetail, IOrderListItem, IOrderTrack, IPayCallbackMockReq, IPayStatusResp, IRefundApplyReq, IRefundApplyResp, IUrgeResp } from './types/order'
+import type { IMockPayResp, IOrderCalcReq, IOrderCalcResp, IOrderCreateReq, IOrderCreateResp, IOrderDetail, IOrderListItem, IOrderTrack, IPayCallbackMockReq, IPayStatusResp, IPrivacyCallResp, IRefundApplyReq, IRefundApplyResp, IUrgeResp } from './types/order'
 import type { CustomRequestOptions } from '@/utils/http/types'
 import { http } from '@/utils/request'
 
@@ -65,4 +65,9 @@ export function getOrderTrack(orderNo: string) {
 /** 退款申请（08 §2.5 POST /api/v1/user/order/{orderNo}/refund-apply） */
 export function refundApply(orderNo: string, data: IRefundApplyReq) {
   return http.post<IRefundApplyResp>(`/api/v1/user/order/${orderNo}/refund-apply`, data)
+}
+
+/** 虚拟号拨打（08 §2.5 POST /api/v1/user/order/{orderNo}/privacy-call，隐私号 AXB · M1 Mock） */
+export function privacyCall(orderNo: string) {
+  return http.post<IPrivacyCallResp>(`/api/v1/user/order/${orderNo}/privacy-call`)
 }

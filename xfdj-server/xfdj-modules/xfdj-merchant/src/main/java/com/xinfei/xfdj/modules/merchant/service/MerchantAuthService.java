@@ -22,7 +22,7 @@ public interface MerchantAuthService {
     /**
      * 商户入驻申请：写 merchant(status=0) + 自动创建店长子账号 + 营业执照落 qualification。
      *
-     * <p>M1 Mock：注册即创建店长账号（初始密码 123456），商户可立即登录；
+     * <p>M1 Mock：注册即创建店长账号（初始密码 admin123，BCrypt 落库），商户可立即登录；
      * M2 改为运营审核通过后短信下发初始密码。
      */
     MerchantRegisterResp register(MerchantRegisterReq req);
@@ -30,7 +30,7 @@ public interface MerchantAuthService {
     /**
      * 商户子账号登录：mobile+password → Sa-Token(type=merchant) 会话。
      *
-     * <p>M1 Mock：password 明文比对；M2 接 BCrypt（26 §3）。
+     * <p>O-113：password 使用 BCrypt.checkpw 校验（强度 10），历史明文行登录成功时透明升级。
      */
     MerchantLoginResp login(MerchantLoginReq req);
 }

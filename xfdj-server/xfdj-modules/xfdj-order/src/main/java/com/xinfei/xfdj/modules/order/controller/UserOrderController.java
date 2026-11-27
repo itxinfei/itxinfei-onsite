@@ -20,12 +20,14 @@ import com.xinfei.xfdj.modules.order.dto.OrderCreateResp;
 import com.xinfei.xfdj.modules.order.dto.OrderDetailResp;
 import com.xinfei.xfdj.modules.order.dto.OrderListResp;
 import com.xinfei.xfdj.modules.order.dto.OrderTrackResp;
+import com.xinfei.xfdj.modules.order.dto.PrivacyCallResp;
 import com.xinfei.xfdj.modules.order.dto.RefundApplyReq;
 import com.xinfei.xfdj.modules.order.dto.RefundApplyResp;
 import com.xinfei.xfdj.modules.order.dto.UrgeResp;
 import com.xinfei.xfdj.modules.order.service.FulfillmentService;
 import com.xinfei.xfdj.modules.order.service.OrderService;
 import com.xinfei.xfdj.modules.order.service.PayService;
+import com.xinfei.xfdj.modules.order.service.PrivacyCallService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -54,12 +56,15 @@ public class UserOrderController {
     private final OrderService orderService;
     private final PayService payService;
     private final FulfillmentService fulfillmentService;
+    private final PrivacyCallService privacyCallService;
 
     public UserOrderController(OrderService orderService, PayService payService,
-                               FulfillmentService fulfillmentService) {
+                               FulfillmentService fulfillmentService,
+                               PrivacyCallService privacyCallService) {
         this.orderService = orderService;
         this.payService = payService;
         this.fulfillmentService = fulfillmentService;
+        this.privacyCallService = privacyCallService;
     }
 
     /** 费用试算（不下单）。 */
@@ -129,6 +134,23 @@ public class UserOrderController {
         long userId = StpUtil.getLoginIdAsLong();
         fulfillmentService.confirmEnd(userId, orderNo);
         return R.ok("验收确认完成");
+    }
+
+    /** 确认服务完成（6→6 确认自环·仅留痕，不迁移状态，08 §2.5 / 25 §2.1 行126）。 */
+    @PostMapping("/{orderNo}/confirm-complete")
+    @SaCheckLogin
+    public R<String> confirmComplete(@PathVariable String orderNo) {
+        long userId = StpUtil.getLoginIdAsLong();
+        fulfillmentService.confirmComplete(userId, orderNo);
+        return R.ok("服务完成已确认");
+    }
+
+    /** 虚拟号拨打（隐私号 AXB，写 privacy_number_bind，返回临时中转号，08 §2.5 / 24 90013）。 */
+    @PostMapping("/{orderNo}/privacy-call")
+    @SaCheckLogin
+    public R<PrivacyCallResp> privacyCall(@PathVariable String orderNo) {
+        long userId = StpUtil.getLoginIdAsLong();
+        return R.ok(privacyCallService.privacyCall(userId, orderNo));
     }
 
     /** 确认加时/加项补差价（5→5 自环，08 §2.5）。 */

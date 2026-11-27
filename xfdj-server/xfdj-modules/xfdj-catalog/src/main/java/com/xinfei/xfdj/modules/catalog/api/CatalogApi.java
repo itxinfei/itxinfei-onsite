@@ -6,6 +6,8 @@
  */
 package com.xinfei.xfdj.modules.catalog.api;
 
+import java.util.List;
+
 import com.xinfei.xfdj.modules.catalog.api.dto.ServiceItemDTO;
 
 /**
@@ -36,4 +38,14 @@ public interface CatalogApi {
      * @throws com.xinfei.xfdj.modules.catalog.error.CatalogErrorCode#NOT_FOUND_OR_OFF_SALE 项目不存在或已下架
      */
     ServiceItemDTO getOnSaleById(Long id);
+
+    /**
+     * 上架服务项列表（G19 定价建议，08 §5.29：城市均价 / 商户在架项）。
+     *
+     * @param cityId     城市 ID（可空 = 不限城市）
+     * @param merchantId 商户 ID（可空 = 不限商户）
+     * @param limit      上限
+     * @return 上架服务项（status=1）
+     */
+    List<ServiceItemDTO> listOnSale(Integer cityId, Long merchantId, int limit);
 }

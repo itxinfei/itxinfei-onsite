@@ -6,7 +6,7 @@
 # ============================================================
 services:
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4.13
     container_name: xfdj-dev-mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -24,7 +24,7 @@ services:
     networks: [xfdj-dev-net]
 
   redis:
-    image: redis:7-alpine
+    image: redis:8.10.3-alpine
     container_name: xfdj-dev-redis
     # dev 也启用口令；应用经 REDIS_PASS 注入（10 §5 Redis key 统一 xfdj: 前缀）
     command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 512mb
@@ -36,7 +36,7 @@ services:
     networks: [xfdj-dev-net]
 
   rocketmq-namesrv:
-    image: apache/rocketmq:5.3.1
+    image: apache/rocketmq:5.5.0
     container_name: xfdj-dev-namesrv
     command: sh mqnamesrv
     ports:
@@ -45,7 +45,7 @@ services:
     networks: [xfdj-dev-net]
 
   rocketmq-broker:
-    image: apache/rocketmq:5.3.1
+    image: apache/rocketmq:5.5.0
     container_name: xfdj-dev-broker
     command: sh mqbroker -n rocketmq-namesrv:9876 -c /home/rocketmq/conf/broker.conf
     volumes:
@@ -62,7 +62,7 @@ services:
   # 首次启动前需向 xxl_job 库导入官方 2.4.1 tag 的 Tables_xxl_job.sql
   # （https://github.com/xuxueli/xxl-job/blob/2.4.1/doc/db/tables_xxl_job.sql），否则 admin 启动报表不存在
   xxl-job-admin:
-    image: xuxueli/xxl-job-admin:2.4.1
+    image: xuxueli/xxl-job-admin:3.5.0
     container_name: xfdj-dev-xxljob
     environment:
       PARAMS: >-
@@ -86,10 +86,10 @@ services:
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
-    # API 用 9100、控制台 9101，避让本机 unibest H5 默认 9000 端口
+    # MinIO 统一使用默认端口 9000/9001
     ports:
-      - "9100:9000"
-      - "9101:9001"
+      - "9000:9000"
+      - "9001:9001"
     restart: unless-stopped
     networks: [xfdj-dev-net]
 

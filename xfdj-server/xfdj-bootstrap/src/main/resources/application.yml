@@ -12,7 +12,7 @@ spring:
       enabled: true # 虚拟线程基线（02 §4.3，Boot 4 红利必须启用）
   modulith:
     # 显式标注模块：仅识别带 @ApplicationModule 的包（O-77）。
-    # 2.1.2 默认 directSubPackage() 只认启动类直接子包，会把 8 个业务模块吞成 modules 一个模块，
+    # 2.1.2 认认 directSubPackage() 只认启动类直接子包，会把 8 个业务模块吞成 modules 一个模块，
     # 导致 XfdjModulithTests.verify() 无法校验业务模块边界（02 §5 / 13 §16.1）。
     detection-strategy: explicitly-annotated
   lifecycle:
@@ -32,7 +32,7 @@ spring:
     enabled: true
     baseline-on-migrate: true
     baseline-version: 1
-    # 安全默认：仅全环境版本化迁移；dev/test 造数目录 classpath:db/seed-dev
+    # 安全认认：仅全环境版本化迁移；dev/test 造数目录 classpath:db/seed-dev
     # 只在 application-dev.yml 追加，prod 不激活 dev profile 即天然不加载（07 §6）
     locations: classpath:db/migration
     out-of-order: false # 严格按版本顺序，禁止跳序（22 §1.2）
@@ -60,7 +60,11 @@ sa-token:
   token-prefix: Bearer
   timeout: 604800 # 7 天（O-38① 裁决：token 绝对有效期，08 §2.1；框架级配置，不进 sys_config）
   active-timeout: -1
-  is-concurrent: true
+  is-concurrent: true   # 多设备可同时在线
+  # 同账号最大并发会话数：Sa-Token 默认 16，超出淘汰最早登录的 token。C 端 Mock 登录（M1）每次进入均建会话，
+  # 真实用户一天内多次进入小程序会被默认上限顶下线；放宽到 1024（既防会话无序堆积，也不误伤正常重复进入）。
+  # 第 216 批 N1 混合负载复测定位：同账号高频重登把在用 token 淘汰 → 鉴权接口 401 风暴。M2 接真实微信登录时按设备维度复核。
+  max-login-count: 1024
   token-style: uuid
   is-read-cookie: false
   is-read-header: true

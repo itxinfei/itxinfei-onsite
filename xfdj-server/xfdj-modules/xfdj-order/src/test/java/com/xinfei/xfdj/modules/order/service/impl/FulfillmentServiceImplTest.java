@@ -13,15 +13,21 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.conditions.AbstractWrapper;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
+import com.xinfei.xfdj.infrastructure.config.ConfigService;
 import com.xinfei.xfdj.modules.order.dto.ExtendReq;
 import com.xinfei.xfdj.modules.order.dto.ExtendResp;
 import com.xinfei.xfdj.modules.order.dto.OrderTrackResp;
@@ -46,6 +52,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.SimpleTransactionStatus;
 
 /**
  * 履约越权防护单测（11 Week5 行 131 场景 3：用户不可查他单轨迹 / 技师不可操作他单履约）。
@@ -66,6 +75,8 @@ class FulfillmentServiceImplTest {
     private static final Long THERAPIST_A = 300L;
     private static final Long THERAPIST_B = 400L;
     private static final String ORDER_NO = "xfdj20261114002";
+    private static final String AUTO_COMPLETE_SECONDS_KEY = "order.seconds_to_auto_complete";
+    private static final int DEFAULT_AUTO_COMPLETE_SECONDS = 86_400;
 
     private OrderMapper orderMapper;
     private OrderItemMapper orderItemMapper;
@@ -73,6 +84,8 @@ class FulfillmentServiceImplTest {
     private PayRecordMapper payRecordMapper;
     private OrderStateMachine stateMachine;
     private TherapistContext therapistContext;
+    private ConfigService configService;
+    private PlatformTransactionManager transactionManager;
     private FulfillmentServiceImpl service;
 
     @BeforeEach
@@ -83,6 +96,10 @@ class FulfillmentServiceImplTest {
         payRecordMapper = mock(PayRecordMapper.class);
         stateMachine = mock(OrderStateMachine.class);
         therapistContext = mock(TherapistContext.class);
+        configService = mock(ConfigService.class);
+        transactionManager = mock(PlatformTransactionManager.class);
+        when(transactionManager.getTransaction(any())).thenAnswer(invocation -> new SimpleTransactionStatus());
+        when(orderMapper.updateById(any(Order.class))).thenReturn(1);
         service = new FulfillmentServiceImpl(
                 orderMapper,
                 orderItemMapper,
@@ -90,7 +107,9 @@ class FulfillmentServiceImplTest {
                 payRecordMapper,
                 stateMachine,
                 mock(TherapistApi.class),
-                therapistContext);
+                therapistContext,
+                configService,
+                transactionManager);
     }
 
     /** MP Lambda 缓存初始化：纯单测不启动 Spring，LambdaWrapper 取列名需实体 TableInfo。 */
@@ -219,6 +238,115 @@ class FulfillmentServiceImplTest {
                 .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
                         .isEqualTo(OrderErrorCode.ORDER_NOT_FOUND));
         verify(stateMachine, never()).fire(anyString(), any(), any(), any(), any());
+    }
+
+    // ==================== G9 自动完成超时参数化（35 #3） ====================
+
+    @Test
+    void autoConfirmTimeoutUsesDefault86400Seconds() {
+        when(orderMapper.selectList(any())).thenReturn(List.of());
+
+        assertTimeoutThreshold(DEFAULT_AUTO_COMPLETE_SECONDS);
+        verifyNoInteractions(stateMachine);
+    }
+
+    @Test
+    void autoConfirmTimeoutUsesConfiguredSecondsAndFulfillTime() {
+        Order order = orderOf(USER_A, THERAPIST_A);
+        when(configService.getInt(AUTO_COMPLETE_SECONDS_KEY, DEFAULT_AUTO_COMPLETE_SECONDS)).thenReturn(3_600);
+        when(orderMapper.selectList(any())).thenReturn(List.of(order));
+
+        assertTimeoutThreshold(3_600);
+
+        verify(stateMachine).fire(eq(ORDER_NO), eq(OrderEvent.CONFIRM_TIMEOUT),
+                eq(OperatorType.SYSTEM), eq(0L), anyString());
+        ArgumentCaptor<Order> updateCaptor = ArgumentCaptor.forClass(Order.class);
+        verify(orderMapper).updateById(updateCaptor.capture());
+        assertThat(updateCaptor.getValue().getConfirmStatus()).isEqualTo(3);
+        assertThat(updateCaptor.getValue().getCompleteTime()).isNotNull();
+    }
+
+    @Test
+    void autoConfirmTimeoutRollsBackFailedOrderAndContinuesNextOrder() {
+        when(configService.getInt(AUTO_COMPLETE_SECONDS_KEY, DEFAULT_AUTO_COMPLETE_SECONDS)).thenReturn(3_600);
+        Order failed = orderOf(USER_A, THERAPIST_A);
+        failed.setId(3L);
+        failed.setOrderNo("xfdj20261124003");
+        Order succeeded = orderOf(USER_A, THERAPIST_B);
+        succeeded.setId(4L);
+        succeeded.setOrderNo("xfdj20261124004");
+        when(orderMapper.selectList(any())).thenReturn(List.of(failed, succeeded));
+        when(orderMapper.updateById(any(Order.class))).thenAnswer(invocation -> {
+            Order update = invocation.getArgument(0);
+            if (failed.getId().equals(update.getId())) {
+                throw new IllegalStateException("子态回写失败");
+            }
+            return 1;
+        });
+
+        assertThat(service.autoConfirmTimeout()).isEqualTo(1);
+
+        verify(transactionManager, times(2)).getTransaction(any());
+        verify(transactionManager).rollback(any(TransactionStatus.class));
+        verify(transactionManager).commit(any(TransactionStatus.class));
+        verify(stateMachine).fire(eq(failed.getOrderNo()), eq(OrderEvent.CONFIRM_TIMEOUT),
+                eq(OperatorType.SYSTEM), eq(0L), anyString());
+        verify(stateMachine).fire(eq(succeeded.getOrderNo()), eq(OrderEvent.CONFIRM_TIMEOUT),
+                eq(OperatorType.SYSTEM), eq(0L), anyString());
+    }
+
+    @Test
+    void autoConfirmTimeoutRollsBackWhenSubstateUpdateAffectsNoRows() {
+        when(configService.getInt(AUTO_COMPLETE_SECONDS_KEY, DEFAULT_AUTO_COMPLETE_SECONDS)).thenReturn(3_600);
+        when(orderMapper.selectList(any())).thenReturn(List.of(orderOf(USER_A, THERAPIST_A)));
+        when(orderMapper.updateById(any(Order.class))).thenReturn(0);
+
+        assertThat(service.autoConfirmTimeout()).isZero();
+
+        verify(transactionManager).rollback(any(TransactionStatus.class));
+        verify(transactionManager, never()).commit(any(TransactionStatus.class));
+    }
+
+    @Test
+    void autoConfirmTimeoutDisabledWhenConfiguredZero() {
+        when(configService.getInt(AUTO_COMPLETE_SECONDS_KEY, DEFAULT_AUTO_COMPLETE_SECONDS)).thenReturn(0);
+
+        assertThat(service.autoConfirmTimeout()).isZero();
+
+        verify(configService).getInt(AUTO_COMPLETE_SECONDS_KEY, DEFAULT_AUTO_COMPLETE_SECONDS);
+        verifyNoInteractions(orderMapper, stateMachine);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void assertTimeoutThreshold(int configuredSeconds) {
+        when(configService.getInt(AUTO_COMPLETE_SECONDS_KEY, DEFAULT_AUTO_COMPLETE_SECONDS))
+                .thenReturn(configuredSeconds);
+        LocalDateTime before = LocalDateTime.now();
+
+        service.autoConfirmTimeout();
+
+        LocalDateTime after = LocalDateTime.now();
+        verify(configService).getInt(AUTO_COMPLETE_SECONDS_KEY, DEFAULT_AUTO_COMPLETE_SECONDS);
+        ArgumentCaptor<Wrapper<Order>> queryCaptor = ArgumentCaptor.forClass(Wrapper.class);
+        verify(orderMapper).selectList(queryCaptor.capture());
+        AbstractWrapper<Order, ?, ?> query = (AbstractWrapper<Order, ?, ?>) queryCaptor.getValue();
+        assertThat(query.getSqlSegment())
+                .contains("status")
+                .contains("fulfill_time")
+                .contains("confirm_status")
+                .doesNotContain("confirm_start_time");
+        assertThat(query.getParamNameValuePairs())
+                .containsValue(6)
+                .containsValue(0)
+                .containsValue(1);
+        LocalDateTime threshold = query.getParamNameValuePairs().values().stream()
+                .filter(LocalDateTime.class::isInstance)
+                .map(LocalDateTime.class::cast)
+                .findFirst()
+                .orElseThrow();
+        assertThat(threshold).isBetween(
+                before.minusSeconds(configuredSeconds),
+                after.minusSeconds(configuredSeconds));
     }
 
     // ==================== extend 技师发起加钟（08 §3.5） ====================

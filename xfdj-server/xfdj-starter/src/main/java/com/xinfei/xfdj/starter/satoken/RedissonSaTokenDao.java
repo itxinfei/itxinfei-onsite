@@ -53,12 +53,12 @@ public class RedissonSaTokenDao implements SaTokenDao {
         return SaManager.getSaJsonTemplate();
     }
 
-    /** 按 timeout 语义写入 Redis（NEVER_EXPIRE 不设 TTL，否则带毫秒 TTL）。 */
+    /** 按 timeout 语义写入 Redis（NEVER_EXPIRE 不设 TTL；Sa-Token 的 timeout 单位是秒，见 08 §2.1 token 有效期口径）。 */
     private void applyTimeout(RBucket<String> bucket, String value, long timeout) {
         if (timeout == NEVER_EXPIRE) {
             bucket.set(value);
         } else {
-            bucket.set(value, timeout, TimeUnit.MILLISECONDS);
+            bucket.set(value, timeout, TimeUnit.SECONDS);
         }
     }
 
@@ -78,8 +78,9 @@ public class RedissonSaTokenDao implements SaTokenDao {
         if (!bucket.isExists()) {
             return NOT_VALUE_EXPIRE;
         }
-        long remain = bucket.remainTimeToLive();
-        return remain == -1 ? NEVER_EXPIRE : remain;
+        // Redisson 返回剩余毫秒，Sa-Token 的 timeout 语义是秒：必须换算，否则 getTimeout 放大 1000 倍。
+        long remainMs = bucket.remainTimeToLive();
+        return remainMs == -1 ? NEVER_EXPIRE : TimeUnit.MILLISECONDS.toSeconds(remainMs);
     }
 
     // ---------- 字符串（token 值 / 映射） ----------
@@ -115,7 +116,7 @@ public class RedissonSaTokenDao implements SaTokenDao {
         if (timeout == NEVER_EXPIRE) {
             bucket.clearExpire();
         } else {
-            bucket.expire(timeout, TimeUnit.MILLISECONDS);
+            bucket.expire(timeout, TimeUnit.SECONDS);
         }
     }
 

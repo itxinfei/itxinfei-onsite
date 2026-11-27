@@ -6,6 +6,10 @@
  */
 package com.xinfei.xfdj.modules.order.controller;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,9 +20,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.xinfei.xfdj.common.web.PageResult;
 import com.xinfei.xfdj.common.web.R;
+import com.xinfei.xfdj.modules.order.dto.AdminDispatchStatsResp;
 import com.xinfei.xfdj.modules.order.dto.AdminFullTrackResp;
+import com.xinfei.xfdj.modules.order.dto.AdminOrderCancelReq;
 import com.xinfei.xfdj.modules.order.dto.AdminOrderListResp;
+import com.xinfei.xfdj.modules.order.dto.AdminOrderPoolResp;
 import com.xinfei.xfdj.modules.order.dto.AdminRefundResp;
+import com.xinfei.xfdj.modules.order.dto.GpsTrailResp;
 import com.xinfei.xfdj.modules.order.dto.OrderDetailResp;
 import com.xinfei.xfdj.modules.order.dto.RefundAuditReq;
 import com.xinfei.xfdj.modules.order.service.AdminOrderMonitorService;
@@ -72,6 +80,17 @@ public class AdminOrderMonitorController {
         return R.ok(adminOrderMonitorService.fullTrack(orderNo));
     }
 
+    /** GPS 轨迹回放（08 §5.29 G21：坐标序列 + 速度 + 里程，from/to 时间筛选可空）。 */
+    @GetMapping("/order/{orderNo}/gps-trail")
+    @SaCheckLogin(type = "admin")
+    public R<GpsTrailResp> gpsTrail(@PathVariable String orderNo,
+                                    @RequestParam(required = false)
+                                    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime from,
+                                    @RequestParam(required = false)
+                                    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime to) {
+        return R.ok(adminOrderMonitorService.gpsTrail(orderNo, from, to));
+    }
+
     /** 退款工单分页列表（08 §5.6）。 */
     @GetMapping("/refund/list")
     @SaCheckLogin(type = "admin")
@@ -87,5 +106,28 @@ public class AdminOrderMonitorController {
     public R<Void> auditRefund(@PathVariable Long id, @Valid @RequestBody RefundAuditReq req) {
         adminOrderMonitorService.auditRefund(id, req, StpAdminUtil.getLoginIdAsLong());
         return R.ok();
+    }
+
+    // ==================== 派单调度（08 §5.5：pool / 强制取消 / stats） ====================
+
+    /** 全量待派单池（08 §5.5，status=1 下单时间升序）。 */
+    @GetMapping("/order/pool")
+    @SaCheckLogin(type = "admin")
+    public R<List<AdminOrderPoolResp>> pool() {
+        return R.ok(adminOrderMonitorService.pool());
+    }
+
+    /** 强制取消（0/1/2→12，08 §5.5；已支付全额退款，M1 Mock 通道）。 */
+    @PostMapping("/order/{orderNo}/cancel")
+    @SaCheckLogin(type = "admin")
+    public R<String> cancel(@PathVariable String orderNo, @Valid @RequestBody AdminOrderCancelReq req) {
+        return R.ok(adminOrderMonitorService.forceCancel(orderNo, req, StpAdminUtil.getLoginIdAsLong()));
+    }
+
+    /** 派单效率统计（08 §5.5）。 */
+    @GetMapping("/order/stats")
+    @SaCheckLogin(type = "admin")
+    public R<AdminDispatchStatsResp> stats() {
+        return R.ok(adminOrderMonitorService.dispatchStats());
     }
 }

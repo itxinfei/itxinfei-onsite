@@ -10,8 +10,11 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import org.redisson.api.RAtomicLong;
 import org.redisson.api.RBucket;
@@ -41,6 +44,7 @@ import com.xinfei.xfdj.modules.order.dto.UrgeResp;
 import com.xinfei.xfdj.modules.order.entity.Order;
 import com.xinfei.xfdj.modules.order.entity.OrderItem;
 import com.xinfei.xfdj.modules.order.entity.OrderRefund;
+import com.xinfei.xfdj.modules.order.entity.Review;
 import com.xinfei.xfdj.modules.order.enums.OrderEvent;
 import com.xinfei.xfdj.modules.order.enums.OrderStatus;
 import com.xinfei.xfdj.modules.order.enums.OperatorType;
@@ -48,7 +52,10 @@ import com.xinfei.xfdj.modules.order.error.OrderErrorCode;
 import com.xinfei.xfdj.modules.order.mapper.OrderItemMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderMapper;
 import com.xinfei.xfdj.modules.order.mapper.OrderRefundMapper;
+import com.xinfei.xfdj.modules.order.mapper.ReviewMapper;
 import com.xinfei.xfdj.modules.order.service.OrderService;
+import com.xinfei.xfdj.modules.order.service.RefundRuleService;
+import com.xinfei.xfdj.modules.order.service.RefundRuleService.RefundQuote;
 import com.xinfei.xfdj.modules.order.statemachine.OrderStateMachine;
 import com.xinfei.xfdj.modules.user.api.UserApi;
 import com.xinfei.xfdj.modules.user.api.dto.UserDTO;
@@ -70,6 +77,9 @@ import com.xinfei.xfdj.modules.user.api.dto.UserAddressDTO;
 @Service
 public class OrderServiceImpl implements OrderService {
 
+    /** 服务归属模式（07 service.merchant_mode）：1 平台自营 / 2 商户自营。 */
+    private static final int MERCHANT_MODE_PLATFORM = 1;
+
     /** 出行费 type=1 按距离的 M1 兜底值（分，M2 接腾讯地图后废除）。 */
     private static final long TRAVEL_FEE_FALLBACK = 1500L;
 
@@ -90,6 +100,8 @@ public class OrderServiceImpl implements OrderService {
     private final UserApi userApi;
     private final RedissonClient redissonClient;
     private final ObjectMapper objectMapper;
+    private final RefundRuleService refundRuleService;
+    private final ReviewMapper reviewMapper;
 
     public OrderServiceImpl(OrderMapper orderMapper,
                             OrderItemMapper orderItemMapper,
@@ -98,7 +110,9 @@ public class OrderServiceImpl implements OrderService {
                             CatalogApi catalogApi,
                             UserApi userApi,
                             RedissonClient redissonClient,
-                            ObjectMapper objectMapper) {
+                            ObjectMapper objectMapper,
+                            RefundRuleService refundRuleService,
+                            ReviewMapper reviewMapper) {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.orderRefundMapper = orderRefundMapper;
@@ -107,6 +121,8 @@ public class OrderServiceImpl implements OrderService {
         this.userApi = userApi;
         this.redissonClient = redissonClient;
         this.objectMapper = objectMapper;
+        this.refundRuleService = refundRuleService;
+        this.reviewMapper = reviewMapper;
     }
 
     @Override
@@ -168,7 +184,18 @@ public class OrderServiceImpl implements OrderService {
         order.setAddressId(req.addressId());
         order.setAddressSnapshot(buildAddressSnapshot(address));
         order.setTherapistId(req.therapistId());
-        order.setMerchantId(service.getMerchantId() != null ? service.getMerchantId() : 0L);
+        // O-111 乙案：归属模式显式判定——平台自营(mode=1)归 0（平台运营承接、商户端不可见）；
+        // 商户自营(mode=2)归 merchant_id；mode 缺省按「有 merchant_id 即商户自营」兼容存量数据
+        Integer merchantMode = service.getMerchantMode();
+        if (merchantMode != null && merchantMode == MERCHANT_MODE_PLATFORM) {
+            order.setMerchantId(0L);
+        } else {
+            if (service.getMerchantId() == null) {
+                // 10002 参数错误兜底（同模块既有口径，未自造错误码）
+                throw new ParamException("服务未归属商户，无法确定接单商户: " + service.getId());
+            }
+            order.setMerchantId(service.getMerchantId());
+        }
         order.setServiceId(req.serviceId());
         order.setAppointTime(req.appointTime());
         order.setAmount(amount);
@@ -216,6 +243,7 @@ public class OrderServiceImpl implements OrderService {
                 order.getOrderNo(),
                 order.getStatus(),
                 status.getLabel(),
+                order.getConfirmStatus(),
                 order.getServiceId() == null ? null : String.valueOf(order.getServiceId()),
                 item != null ? item.getServiceName() : null,
                 item != null ? item.getDuration() : null,
@@ -230,7 +258,10 @@ public class OrderServiceImpl implements OrderService {
                 order.getRemark(),
                 order.getCancelReason(),
                 order.getPayTime(),
-                order.getCreatedAt());
+
+                order.getConfirmStartTime(),
+                order.getConfirmEndTime(),
+order.getCreatedAt());
     }
 
     @Override
@@ -242,6 +273,15 @@ public class OrderServiceImpl implements OrderService {
             wrapper.eq(Order::getStatus, status);
         }
         List<Order> orders = orderMapper.selectList(wrapper);
+        // O-114（08 v1.30）：批量判定已评价订单，避免逐单查询（无 N+1）
+        Set<Long> reviewedOrderIds = Collections.emptySet();
+        if (!orders.isEmpty()) {
+            List<Long> orderIds = orders.stream().map(Order::getId).toList();
+            reviewedOrderIds = reviewMapper.selectList(
+                            new LambdaQueryWrapper<Review>().in(Review::getOrderId, orderIds))
+                    .stream().map(Review::getOrderId).collect(Collectors.toSet());
+        }
+        final Set<Long> reviewedIds = reviewedOrderIds;
         return orders.stream().map(o -> {
             OrderItem item = orderItemMapper.selectOne(
                     new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderId, o.getId()).last("LIMIT 1"));
@@ -252,7 +292,8 @@ public class OrderServiceImpl implements OrderService {
                     item != null ? item.getServiceName() : null,
                     String.valueOf(o.getPayAmount()),
                     o.getAppointTime(),
-                    o.getCreatedAt());
+                    o.getCreatedAt(),
+                    reviewedIds.contains(o.getId()));
         }).toList();
     }
 
@@ -264,8 +305,8 @@ public class OrderServiceImpl implements OrderService {
 
         long refundAmount;
         switch (current) {
-            case PAY_PENDING -> refundAmount = 0L; // 未支付，无需退款
-            case ASSIGN_PENDING, ASSIGNED -> refundAmount = calcRefundByTime(order);
+            case PAY_PENDING -> refundAmount = 0L;
+            case ASSIGN_PENDING, ASSIGNED -> refundAmount = refundRuleService.quoteCancellation(order).refundAmount();
             default -> throw new BusinessException(OrderErrorCode.IN_SERVICE_CANNOT_CANCEL);
         }
 
@@ -315,29 +356,34 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(rollbackFor = Exception.class)
     public RefundApplyResp refundApply(Long userId, String orderNo, RefundApplyReq req) {
         Order order = requireOwnedOrder(userId, orderNo);
+        OrderStatus current = OrderStatus.of(order.getStatus());
+        if (current != OrderStatus.CONFIRM_PENDING && current != OrderStatus.COMPLETED
+                && current != OrderStatus.SPLIT_PENDING) {
+            throw new BusinessException(OrderErrorCode.ORDER_STATUS_INVALID,
+                    "订单当前状态不支持退款申请");
+        }
 
-        // 1. 状态机 fire REFUND_APPLY（6/7/8 → 9 售后中，25 §2.1；非法状态自动抛 20007）
+        RefundQuote quote = refundRuleService.quoteAfterSales(order);
+
         stateMachine.fire(orderNo, OrderEvent.REFUND_APPLY, OperatorType.USER, userId, req.reason());
 
-        // 2. 退款金额试算：M1 简化全额 payAmount——08 行 253 要求按 refund_rule 档位 + 01 §4.1
-        //    四档阈值，但 14.sql 无 refund_rule 行种子且售后争议场景距预约时间窗口不适用；
-        //    M2 运营配置档位后补查询，此处注释留痕。
-        long refundAmount = order.getPayAmount();
-
-        // 3. 落退款申请单（status=0 申请，07 order_refund）
         OrderRefund refund = new OrderRefund();
         refund.setOrderId(order.getId());
         refund.setOrderNo(orderNo);
         refund.setRefundNo(generateRefundNo());
-        refund.setRefundAmount(refundAmount);
+        refund.setRefundAmount(quote.refundAmount());
+        refund.setRefundRuleId(quote.refundRuleId());
+        refund.setAuditRuleId(quote.auditRuleId());
+        refund.setAuditLevel(quote.auditLevel());
+        refund.setRuleSnapshot(quote.ruleSnapshot());
         refund.setReason(req.reason());
-        refund.setRefundType(1);
+        refund.setRefundType(quote.refundAmount() == order.getPayAmount() ? 1 : 2);
         refund.setStatus(0);
         orderRefundMapper.insert(refund);
 
-        // 4. TP_REFUND_APPLY 消息 M2 补（23 §2.2）；审核链路 9→10→11 随 M2 真实退款通道（45 C9）
+        // TP_REFUND_APPLY 消息 M2 补（23 §2.2）；审核链路 9→10→11 随 M2 真实退款通道（45 C9）
         return new RefundApplyResp(refund.getRefundNo(),
-                String.valueOf(refundAmount), refund.getStatus());
+                String.valueOf(quote.refundAmount()), refund.getStatus());
     }
 
     // ==================== 内部方法 ====================
@@ -374,19 +420,6 @@ public class OrderServiceImpl implements OrderService {
             }
         }
         return TRAVEL_FEE_FALLBACK;
-    }
-
-    /**
-     * 退款窗口试算（25 §4.3 分档退款比例，按预约时间距当前时长）。
-     * ≥24h→100% / 24~12h→80% / 12~2h→50% / <2h→不可取消（抛 20018）。
-     */
-    private long calcRefundByTime(Order order) {
-        long hoursToAppoint = Duration.between(LocalDateTime.now(), order.getAppointTime()).toHours();
-        if (hoursToAppoint < 2) {
-            throw new BusinessException(OrderErrorCode.CANCEL_TIMEOUT);
-        }
-        long ratio = hoursToAppoint >= 24 ? 100L : hoursToAppoint >= 12 ? 80L : 50L;
-        return order.getPayAmount() * ratio / 100L;
     }
 
     /** 生成订单号：XF + yyMMdd + 6 位日序列（Redis INCR，TTL 48h）。 */

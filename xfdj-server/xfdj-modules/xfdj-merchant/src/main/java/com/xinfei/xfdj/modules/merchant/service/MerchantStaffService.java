@@ -24,7 +24,7 @@ public interface MerchantStaffService {
     /** 列出本商户全部子账号。 */
     List<StaffResp> list(Long merchantId);
 
-    /** 新增子账号（password 必填；M1 明文存储，M2 接 BCrypt）。 */
+    /** 新增子账号（password 必填，BCrypt 哈希落库，O-113）。 */
     StaffResp create(Long merchantId, StaffSaveReq req);
 
     /** 编辑子账号（password null=不改密码）。 */

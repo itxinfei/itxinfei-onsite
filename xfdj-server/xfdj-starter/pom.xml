@@ -49,6 +49,11 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-mysql</artifactId>
         </dependency>
+        <!-- Boot 4 将 Flyway 自动配置拆到独立模块 spring-boot-flyway；仅引 flyway-core/flyway-mysql 不会触发启动期迁移（2026-11-25 定位并修复）。版本由 Boot BOM 管理 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
 
         <!-- Redisson：分布式锁/限流/延迟队列/GEO（02 §4.1，4.6.0 起支持 Boot 4.1） -->
         <dependency>

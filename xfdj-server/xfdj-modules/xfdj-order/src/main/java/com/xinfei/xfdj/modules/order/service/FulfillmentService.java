@@ -23,7 +23,7 @@ import com.xinfei.xfdj.modules.order.dto.TrackPointResp;
  * <p>M1 简化决策：
  * <ul>
  *   <li>到达 GPS≤300m 校验：M1 后置（无腾讯地图 SDK），仅记录坐标；M2 补距离计算</li>
- *   <li>验收超时 24h 默认通过（CONFIRM_TIMEOUT）：M1 无定时基建，M2 @Scheduled/XXL-Job 补</li>
+ *   <li>验收超时：M1 由 @Scheduled 巡检，按 order.seconds_to_auto_complete 配置窗口（默认 86400s、0 禁用）触发 CONFIRM_TIMEOUT</li>
  * </ul>
  *
  * @author xfdj
@@ -86,6 +86,17 @@ public interface FulfillmentService {
     void confirmEnd(Long userId, String orderNo);
 
     /**
+     * 确认服务完成（6→6 确认自环·仅留痕，08 §2.5 / 25 §2.1 行126）。
+     *
+     * <p>与 confirm-start/confirm-end 语义区分：本接口不迁移状态、不动 confirm_status，
+     * 仅经状态机 CONFIRM_COMPLETE 自环写 order_status_log 留痕；前置状态非 6 返回 20007。
+     *
+     * @param userId  当前用户 ID
+     * @param orderNo 订单编号
+     */
+    void confirmComplete(Long userId, String orderNo);
+
+    /**
      * 技师端代用户完成验收确认（G9 透传，08 §3.5 `POST /therapist/order/{orderNo}/user-confirm-end`）。
      *
      * <p>场景：用户在现场由技师手机完成「服务完成」确认。归属校验走技师侧，
@@ -145,8 +156,8 @@ public interface FulfillmentService {
     /**
      * 验收超时兜底（25 §2.1 CONFIRM_TIMEOUT：6→7 默认通过）。
      *
-     * <p>巡检 status=6 且服务结束时间（fulfill_time）超过 24h 的订单，
-     * 逐单 fire CONFIRM_TIMEOUT + confirm_status=3 + complete_time=now。
+     * <p>巡检 status=6 且 fulfill_time 超过 order.seconds_to_auto_complete 配置窗口的订单，
+     * 逐单在同一事务内 fire CONFIRM_TIMEOUT + confirm_status=3 + complete_time=now。
      * 单单失败不阻断批量（CAS 冲突=用户已确认，属正常）。
      *
      * @return 本轮超时通过订单数

@@ -13,11 +13,14 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.xinfei.xfdj.common.error.BusinessException;
 import com.xinfei.xfdj.common.error.ParamException;
+import com.xinfei.xfdj.infrastructure.config.ConfigService;
 import com.xinfei.xfdj.modules.order.dto.ArriveReq;
 import com.xinfei.xfdj.modules.order.dto.ExtendReq;
 import com.xinfei.xfdj.modules.order.dto.ExtendResp;
@@ -67,8 +70,11 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     /** 标准时长折扣系数（25 §4：实际时长 ≥ 标准×0.8）。 */
     private static final double DURATION_DISCOUNT = 0.8;
 
-    /** 验收超时阈值（小时，25 §2.1：服务结束 24h 未确认默认通过）。 */
-    private static final int CONFIRM_TIMEOUT_HOURS = 24;
+    /** G9 自动完成配置键（35 §3 #3，单位秒；0 表示不自动完成）。 */
+    private static final String AUTO_COMPLETE_SECONDS_KEY = "order.seconds_to_auto_complete";
+
+    /** G9 自动完成默认超时（秒，86400 = 24h）。 */
+    private static final int DEFAULT_AUTO_COMPLETE_SECONDS = 86_400;
 
     /** 加钟补差价单 pay_no 前缀（与主支付单区分，便于按前缀检索待支付加钟）。 */
     private static final String EXTEND_PAY_NO_PREFIX = "EX";
@@ -80,6 +86,8 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     private final OrderStateMachine stateMachine;
     private final TherapistApi therapistApi;
     private final TherapistContext therapistContext;
+    private final ConfigService configService;
+    private final TransactionTemplate transactionTemplate;
 
     public FulfillmentServiceImpl(OrderMapper orderMapper,
                                   OrderItemMapper orderItemMapper,
@@ -87,7 +95,9 @@ public class FulfillmentServiceImpl implements FulfillmentService {
                                   PayRecordMapper payRecordMapper,
                                   OrderStateMachine stateMachine,
                                   TherapistApi therapistApi,
-                                  TherapistContext therapistContext) {
+                                  TherapistContext therapistContext,
+                                  ConfigService configService,
+                                  PlatformTransactionManager transactionManager) {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.trackMapper = trackMapper;
@@ -95,6 +105,8 @@ public class FulfillmentServiceImpl implements FulfillmentService {
         this.stateMachine = stateMachine;
         this.therapistApi = therapistApi;
         this.therapistContext = therapistContext;
+        this.configService = configService;
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
     @Override
@@ -161,6 +173,14 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     public void confirmEnd(Long userId, String orderNo) {
         Order order = requireUserOrder(userId, orderNo);
         applyConfirmEnd(order, OperatorType.USER, userId, "用户完成验收确认");
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void confirmComplete(Long userId, String orderNo) {
+        requireUserOrder(userId, orderNo);
+        // 主状态 6→6 确认自环（仅写 order_status_log 留痕，08 §2.5：不迁移状态、不动 confirm_status）
+        stateMachine.fire(orderNo, OrderEvent.CONFIRM_COMPLETE, OperatorType.USER, userId, "用户确认服务完成（仅留痕）");
     }
 
     @Override
@@ -298,20 +318,29 @@ public class FulfillmentServiceImpl implements FulfillmentService {
 
     @Override
     public int autoConfirmTimeout() {
-        LocalDateTime threshold = LocalDateTime.now().minusHours(CONFIRM_TIMEOUT_HOURS);
+        int timeoutSeconds = configService.getInt(AUTO_COMPLETE_SECONDS_KEY, DEFAULT_AUTO_COMPLETE_SECONDS);
+        if (timeoutSeconds == 0) {
+            return 0;
+        }
+        LocalDateTime threshold = LocalDateTime.now().minusSeconds(timeoutSeconds);
         List<Order> pending = orderMapper.selectList(new LambdaQueryWrapper<Order>()
                 .eq(Order::getStatus, 6)
+                .in(Order::getConfirmStatus, 0, 1)
                 .lt(Order::getFulfillTime, threshold));
         int count = 0;
         for (Order order : pending) {
             try {
-                stateMachine.fire(order.getOrderNo(), OrderEvent.CONFIRM_TIMEOUT,
-                        OperatorType.SYSTEM, 0L, "验收超时" + CONFIRM_TIMEOUT_HOURS + "h默认通过");
-                Order update = new Order();
-                update.setId(order.getId());
-                update.setConfirmStatus(3);
-                update.setCompleteTime(LocalDateTime.now());
-                orderMapper.updateById(update);
+                transactionTemplate.executeWithoutResult(status -> {
+                    stateMachine.fire(order.getOrderNo(), OrderEvent.CONFIRM_TIMEOUT,
+                            OperatorType.SYSTEM, 0L, "验收超时" + timeoutSeconds + "s默认通过");
+                    Order update = new Order();
+                    update.setId(order.getId());
+                    update.setConfirmStatus(3);
+                    update.setCompleteTime(LocalDateTime.now());
+                    if (orderMapper.updateById(update) != 1) {
+                        throw new IllegalStateException("验收超时子态回写失败");
+                    }
+                });
                 count++;
             } catch (Exception e) {
                 // CAS 冲突=用户已确认，属正常；其余异常单单兜底不阻断批量

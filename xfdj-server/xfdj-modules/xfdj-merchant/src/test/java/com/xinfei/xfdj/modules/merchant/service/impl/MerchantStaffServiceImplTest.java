@@ -74,7 +74,9 @@ class MerchantStaffServiceImplTest {
         s.setName("店长");
         s.setMobile("13900139000");
         s.setRole(role);
-        s.setPasswordHash("123456");
+        // O-113：样本行与实现口径一致（BCrypt round=10）
+        s.setPasswordHash(org.springframework.security.crypto.bcrypt.BCrypt
+                .hashpw("123456", org.springframework.security.crypto.bcrypt.BCrypt.gensalt(10)));
         s.setStatus(1);
         s.setCreatedAt(LocalDateTime.now());
         return s;
@@ -141,7 +143,10 @@ class MerchantStaffServiceImplTest {
         verify(staffMapper).insert(captor.capture());
         MerchantStaff saved = captor.getValue();
         assertThat(saved.getMerchantId()).isEqualTo(MERCHANT_A);
-        assertThat(saved.getPasswordHash()).isEqualTo("654321");
+        // O-113：新增密码经 BCrypt 哈希落库
+        assertThat(saved.getPasswordHash()).isNotEqualTo("654321");
+        assertThat(org.springframework.security.crypto.bcrypt.BCrypt
+                .checkpw("654321", saved.getPasswordHash())).isTrue();
         assertThat(saved.getStatus()).isEqualTo(1);
     }
 
@@ -188,7 +193,8 @@ class MerchantStaffServiceImplTest {
                 new StaffSaveReq("新店长", "13900139000", 1, null, 1));
 
         assertThat(staff.getName()).isEqualTo("新店长");
-        assertThat(staff.getPasswordHash()).isEqualTo("123456");
+        assertThat(org.springframework.security.crypto.bcrypt.BCrypt
+                .checkpw("123456", staff.getPasswordHash())).isTrue();
         verify(staffMapper).updateById(staff);
     }
 
@@ -202,7 +208,8 @@ class MerchantStaffServiceImplTest {
         service.update(MERCHANT_A, STAFF_A,
                 new StaffSaveReq("新店长", "13900139000", 1, "newpass", null));
 
-        assertThat(staff.getPasswordHash()).isEqualTo("newpass");
+        assertThat(org.springframework.security.crypto.bcrypt.BCrypt
+                .checkpw("newpass", staff.getPasswordHash())).isTrue();
         assertThat(staff.getStatus()).isEqualTo(1);
     }
 

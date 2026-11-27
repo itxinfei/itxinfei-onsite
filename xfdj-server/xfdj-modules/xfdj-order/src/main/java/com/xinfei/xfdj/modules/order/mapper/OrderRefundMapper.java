@@ -33,4 +33,8 @@ public interface OrderRefundMapper extends BaseMapper<OrderRefund> {
     @Select("SELECT COUNT(*) FROM order_refund r INNER JOIN `order` o ON r.order_id = o.id "
             + "WHERE o.user_id = #{userId} AND r.status IN (0, 1, 2)")
     long countProcessingByUserId(@Param("userId") Long userId);
+
+    @Select("SELECT COALESCE(SUM(refund_amount), 0) FROM order_refund "
+            + "WHERE order_id = #{orderId} AND status = 3")
+    long sumSucceededAmount(@Param("orderId") Long orderId);
 }

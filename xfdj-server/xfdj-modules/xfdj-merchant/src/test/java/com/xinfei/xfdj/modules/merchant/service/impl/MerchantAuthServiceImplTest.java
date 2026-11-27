@@ -26,6 +26,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
+import org.springframework.security.crypto.bcrypt.BCrypt;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -133,7 +134,9 @@ class MerchantAuthServiceImplTest {
         assertThat(s.getMerchantId()).isEqualTo(MERCHANT_A);
         assertThat(s.getName()).isEqualTo("店长");
         assertThat(s.getRole()).isEqualTo(1);
-        assertThat(s.getPasswordHash()).isEqualTo("123456");
+        // O-113：初始密码 admin123 经 BCrypt 哈希落库（非明文）
+        assertThat(s.getPasswordHash()).isNotEqualTo("admin123");
+        assertThat(BCrypt.checkpw("admin123", s.getPasswordHash())).isTrue();
         assertThat(s.getStatus()).isEqualTo(1);
 
         verify(qualificationMapper, never()).insert(any(MerchantQualification.class));
@@ -171,7 +174,7 @@ class MerchantAuthServiceImplTest {
         staff.setName("店长");
         staff.setMobile("13900139000");
         staff.setRole(1);
-        staff.setPasswordHash("123456");
+        staff.setPasswordHash(BCrypt.hashpw("admin123", BCrypt.gensalt(10)));
         staff.setStatus(1);
         return staff;
     }
@@ -187,7 +190,7 @@ class MerchantAuthServiceImplTest {
     @Test
     void loginRejectsUnknownMobile() {
         when(staffMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(null);
-        assertThatThrownBy(() -> service.login(new MerchantLoginReq("13900139000", "123456")))
+        assertThatThrownBy(() -> service.login(new MerchantLoginReq("13900139000", "admin123")))
                 .isInstanceOf(BusinessException.class)
                 .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
                         .isEqualTo(SystemErrorCode.PARAM_INVALID));
@@ -198,7 +201,7 @@ class MerchantAuthServiceImplTest {
         MerchantStaff staff = sampleStaff();
         staff.setStatus(0);
         when(staffMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(staff);
-        assertThatThrownBy(() -> service.login(new MerchantLoginReq("13900139000", "123456")))
+        assertThatThrownBy(() -> service.login(new MerchantLoginReq("13900139000", "admin123")))
                 .isInstanceOf(BusinessException.class)
                 .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
                         .isEqualTo(MerchantErrorCode.STAFF_PERMISSION_DENIED));
@@ -217,7 +220,7 @@ class MerchantAuthServiceImplTest {
     void loginRejectsMissingMerchant() {
         when(staffMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(sampleStaff());
         when(merchantMapper.selectById(MERCHANT_A)).thenReturn(null);
-        assertThatThrownBy(() -> service.login(new MerchantLoginReq("13900139000", "123456")))
+        assertThatThrownBy(() -> service.login(new MerchantLoginReq("13900139000", "admin123")))
                 .isInstanceOf(BusinessException.class)
                 .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
                         .isEqualTo(MerchantErrorCode.NOT_REGISTERED));
@@ -229,7 +232,7 @@ class MerchantAuthServiceImplTest {
         Merchant m = sampleMerchant();
         m.setStatus(2);
         when(merchantMapper.selectById(MERCHANT_A)).thenReturn(m);
-        assertThatThrownBy(() -> service.login(new MerchantLoginReq("13900139000", "123456")))
+        assertThatThrownBy(() -> service.login(new MerchantLoginReq("13900139000", "admin123")))
                 .isInstanceOf(BusinessException.class)
                 .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
                         .isEqualTo(MerchantErrorCode.FROZEN));
@@ -245,7 +248,7 @@ class MerchantAuthServiceImplTest {
             stp.when(StpMerchantUtil::getTokenTimeout).thenReturn(3600L);
 
             MerchantLoginResp resp = service.login(
-                    new MerchantLoginReq("13900139000", "123456"));
+                    new MerchantLoginReq("13900139000", "admin123"));
 
             stp.verify(() -> StpMerchantUtil.login(STAFF_A));
             stp.verify(() -> StpMerchantUtil.setMerchantId(MERCHANT_A));
@@ -257,5 +260,41 @@ class MerchantAuthServiceImplTest {
             assertThat(resp.role()).isEqualTo(1);
         }
         verify(staffMapper).update(isNull(), any(LambdaUpdateWrapper.class));
+    }
+
+    @Test
+    void loginUpgradesLegacyPlaintextPasswordOnce() {
+        // O-113：历史明文行（hash 非 $2 开头）在比对通过后透明升级为 BCrypt
+        MerchantStaff staff = sampleStaff();
+        staff.setPasswordHash("admin123");
+        when(staffMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(staff);
+        when(merchantMapper.selectById(MERCHANT_A)).thenReturn(sampleMerchant());
+
+        try (MockedStatic<StpMerchantUtil> stp = mockStatic(StpMerchantUtil.class)) {
+            stp.when(StpMerchantUtil::getTokenValue).thenReturn("tok-abc");
+            stp.when(StpMerchantUtil::getTokenTimeout).thenReturn(3600L);
+
+            service.login(new MerchantLoginReq("13900139000", "admin123"));
+        }
+
+        ArgumentCaptor<LambdaUpdateWrapper> wrapperCaptor =
+                ArgumentCaptor.forClass(LambdaUpdateWrapper.class);
+        verify(staffMapper, org.mockito.Mockito.atLeastOnce())
+                .update(isNull(), wrapperCaptor.capture());
+        // set 值以参数占位符落 SQL，真实哈希在 paramNameValuePairs
+        assertThat(wrapperCaptor.getAllValues())
+                .anySatisfy(w -> assertThat(w.getParamNameValuePairs().values())
+                        .anyMatch(v -> String.valueOf(v).startsWith("$2a$")));
+    }
+
+    @Test
+    void loginRejectsWrongPasswordWithoutUpgrade() {
+        // BCrypt 行密码错误：不得触发任何升级写入
+        when(staffMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(sampleStaff());
+        assertThatThrownBy(() -> service.login(new MerchantLoginReq("13900139000", "wrong")))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
+                        .isEqualTo(SystemErrorCode.PARAM_INVALID));
+        verify(staffMapper, never()).update(isNull(), any(LambdaUpdateWrapper.class));
     }
 }

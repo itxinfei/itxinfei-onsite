@@ -65,6 +65,15 @@ public interface OrderMapper extends BaseMapper<Order> {
     @Select("SELECT COUNT(*) FROM `order` WHERE therapist_id = #{therapistId} AND status IN (2, 3, 4, 5, 6)")
     long countPending(@Param("therapistId") Long therapistId);
 
+    /**
+     * 技师自然月佣金基数累计（分，29 §4.1 档位口径：服务费+加项+加钟，不含出行费；
+     * status IN 7/8/13 已完成域，complete_time >= since）。
+     */
+    @Select("SELECT COALESCE(SUM(pay_amount - COALESCE(travel_fee, 0)), 0) FROM `order` "
+            + "WHERE therapist_id = #{therapistId} AND status IN (7, 8, 13) AND complete_time >= #{since}")
+    long sumTherapistCommissionBase(@Param("therapistId") Long therapistId,
+                                    @Param("since") java.time.LocalDateTime since);
+
     /** 累计已完成订单实付金额合计（分，status IN 7/8/13，收入概览 totalIncome）。 */
     @Select("SELECT COALESCE(SUM(pay_amount), 0) FROM `order` WHERE therapist_id = #{therapistId} "
             + "AND status IN (7, 8, 13)")

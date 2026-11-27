@@ -62,6 +62,10 @@ public class ServiceItemServiceImpl implements ServiceItemService {
     // status：0 删除 / 1 上架 / 2 下架
     private static final int STATUS_ON_SALE = 1;
 
+    /** 归属模式（07 service.merchant_mode）：1 PLATFORM 平台自营 / 2 MERCHANT 商户自营。 */
+    private static final int MERCHANT_MODE_PLATFORM = 1;
+    private static final int MERCHANT_MODE_SELF = 2;
+
     private final ServiceItemMapper serviceItemMapper;
     private final ServiceChangeLogMapper changeLogMapper;
     private final CategoryMapper categoryMapper;
@@ -118,6 +122,8 @@ public class ServiceItemServiceImpl implements ServiceItemService {
         item.setCategoryId(req.categoryId());
         item.setCityId(req.cityId() != null ? req.cityId() : 0);
         item.setMerchantId(merchantId);
+        // O-111 乙案：商户发布即「商户自营」，显式语义不再依赖 merchant_id 是否为空推断
+        item.setMerchantMode(MERCHANT_MODE_SELF);
         item.setName(req.name());
         item.setDescription(req.description());
         item.setCoverImage(req.coverImage());

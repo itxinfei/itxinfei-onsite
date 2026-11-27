@@ -8,11 +8,10 @@ import { computed, ref } from 'vue'
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { getDispatchList } from '@/api/therapist/order'
 import { reportLocation } from '@/api/therapist/location'
-import { sosAlert } from '@/api/safety'
 import { getProfile } from '@/api/therapist/profile'
 import { getWorkbench, goOffline, goOnline } from '@/api/therapist/workbench'
+import { useSos } from '@/hooks/useSos'
 import { formatHm, formatMd, formatPrice } from '@/utils'
-import { errorMessage, getGps } from '@/utils/safety'
 import TechAvatar from '@/components/tech-avatar.vue'
 
 defineOptions({ name: 'Workbench' })
@@ -176,39 +175,11 @@ function goIncome() {
   uni.switchTab({ url: '/pages/income/income' })
 }
 
-/** 浮动 SOS（08 §5.28 therapist/safety/sos-alert）：二次确认 → GPS 上报 + P0 工单 + 短信通知默认联系人 */
-const sosing = ref(false)
-
-function onSos() {
-  if (sosing.value)
-    return
-  uni.showModal({
-    title: '一键呼救',
-    content: '确认发送报警？将上报实时位置并通知平台运营与默认紧急联系人（服务中订单才会创建 P0 工单）。',
-    confirmText: '立即报警',
-    success: async (res) => {
-      if (!res.confirm)
-        return
-      sosing.value = true
-      try {
-        const resp = await sosAlert(await getGps())
-        uni.showModal({
-          title: '报警已发送',
-          content: `${resp.message}（工单号 ${resp.ticketNo}）`,
-          showCancel: false,
-          confirmText: '知道了',
-        })
-      }
-      catch (e) {
-        console.error('提交一键报警失败:', e)
-        uni.showToast({ icon: 'none', title: errorMessage(e, '报警提交失败，请稍后重试') })
-      }
-      finally {
-        sosing.value = false
-      }
-    },
-  })
-}
+/**
+ * 浮动 SOS —— 与「我的 · 安全中心」共用 `hooks/useSos`（08 §5.28 therapist/safety/sos-alert：
+ * 二次确认 → GPS 上报 + P0 工单 + 短信通知默认联系人），避免同一链路两处各写一遍。
+ */
+const { onSos } = useSos()
 
 function callCustomer() {
   uni.showToast({ icon: 'none', title: '虚拟号通话暂未开放' })

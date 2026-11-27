@@ -20,6 +20,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param payAmount   实付金额（分，String）
  * @param appointTime 预约时间
  * @param createdAt    创建时间
+ * @param reviewed     是否已提交评价（v1.30 新增，O-114；查 review.order_id 批量判定，无 N+1）
  * @author xfdj
  * @since 1.0.0
  */
@@ -37,6 +38,8 @@ public record OrderListResp(
 
         @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime appointTime,
 
-        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime createdAt
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime createdAt,
+
+        Boolean reviewed
 ) {
 }
