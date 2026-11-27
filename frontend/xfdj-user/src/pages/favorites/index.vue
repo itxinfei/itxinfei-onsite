@@ -1,6 +1,12 @@
 <script lang="ts" setup>
+import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+import { getFavoriteList, getTherapistDetail, levelLabel } from '@/api/therapist'
 import DemoBadge from '@/components/demo-badge.vue'
+import EmptyState from '@/components/empty-state.vue'
+import SkeletonList from '@/components/skeleton-list.vue'
+import { useTokenStore } from '@/stores/token'
+import { allowGuest } from '@/utils/guest'
 
 defineOptions({ name: 'FavoritesPage' })
 
@@ -16,6 +22,10 @@ definePage({
  * 1:1 复刻 docs/prototypes/c-favorites.html（结构 / 文案 / 素材）
  * 样式来源：c-favorites.html <style>（仅 body 底色）+ app.css 共享类
  * 图标：#i-heart 无同名文件 → i-heart-ink2.svg
+ *
+ * 数据：技师范组接 08 §2.9 `GET /api/v1/user/favorite/list`（真实收藏），
+ * 技师详情（姓名 / 品类 / 评分）按 therapistId 逐条取技师域（后端不跨模块关联）；
+ * 商户 / 服务两组后端无收藏接口（45 台账 O-87 口径），保留原型示例数据并标角标。
  * ============================================================ */
 
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
@@ -23,6 +33,10 @@ const toastRef = ref<{ show: (text: string) => void } | null>(null)
 function say(msg: string) {
   toastRef.value?.show(msg)
 }
+
+const tokenStore = useTokenStore()
+
+/* ============ 商户 / 服务分组：原型示例数据（无接口） ============ */
 
 interface FavoriteRow {
   label: string
@@ -37,15 +51,76 @@ const merchants: FavoriteRow[] = [
   { label: '安馨家政 · 武昌店', value: '5.0 · 6.8km', page: 'c-merchant-detail.html' },
 ]
 
-const therapists: FavoriteRow[] = [
-  { label: '李师傅 · 推拿', value: '4.9', page: 'c-therapist-detail.html' },
-  { label: '王阿姨 · 保洁', value: '5.0', page: 'c-therapist-detail.html' },
-]
-
 const services: FavoriteRow[] = [
   { label: '肩颈舒缓 60 分钟', value: '¥158', valueClass: 'num', page: 'c-service-detail.html' },
   { label: '深度保洁 3 小时', value: '¥269', valueClass: 'num', page: 'c-service-detail.html' },
 ]
+
+/* ============ 技师分组：真实收藏（08 §2.9） ============ */
+
+interface TherapistFavoriteRow {
+  id: string
+  label: string
+  value: string
+}
+
+/** 未登录 / 接口不可用时的原型示例技师（与 order/list 同口径：演示态不阻断页面） */
+const DEMO_THERAPISTS: TherapistFavoriteRow[] = [
+  { id: 'T20260001', label: '李师傅 · 推拿', value: '4.9' },
+  { id: 'T20260002', label: '王阿姨 · 保洁', value: '5.0' },
+]
+
+const favRows = ref<TherapistFavoriteRow[]>(DEMO_THERAPISTS)
+const favLoading = ref(false)
+/** true = 技师分组当前渲染的是原型示例数据 */
+const favDemo = ref(true)
+
+async function loadFavorites() {
+  if (favLoading.value)
+    return
+  // 未登录直接展示示例数据，不等接口超时
+  if (!tokenStore.hasLogin && !allowGuest()) {
+    favDemo.value = true
+    return
+  }
+  favLoading.value = true
+  try {
+    const list = (await getFavoriteList({ hideErrorToast: true })) ?? []
+    const details = await Promise.all(
+      list.map(f => getTherapistDetail(f.therapistId).catch(() => null)),
+    )
+    favRows.value = list.map((f, i) => {
+      const d = details[i]
+      const kind = d?.tags?.[0] || levelLabel(d?.level) || '技师'
+      return {
+        id: f.therapistId,
+        label: d?.name ? `${d.name} · ${kind}` : `技师 #${f.therapistId}`,
+        value: d?.rating != null ? Number(d.rating).toFixed(1) : '',
+      }
+    })
+    favDemo.value = false
+  }
+  catch (e) {
+    console.error('加载收藏技师失败：', e)
+    favRows.value = DEMO_THERAPISTS
+    favDemo.value = true
+    say('收藏加载失败，已显示示例技师')
+  }
+  finally {
+    favLoading.value = false
+  }
+}
+
+onLoad(() => loadFavorites())
+
+function goTherapist(id: string) {
+  if (!/^\d+$/.test(id)) {
+    // 演示数据不是真实技师 ID，避免详情页 404
+    say('示例技师，接入真实收藏后可进详情')
+    return
+  }
+  uni.navigateTo({ url: `/pages/therapist/detail?id=${id}` })
+}
 
 // data-page 目标页 → 已存在 src/pages/ 的路由；其余按原型占位提示
 const PAGE_MAP: Record<string, string> = {
@@ -77,10 +152,10 @@ function go(page: string) {
       </template>
     </app-page-head>
 
-    <!-- 演示数据角标（56 计划 §5-Q3 甲：M1 无接口，展示原型示例数据） -->
+    <!-- 示例数据角标：技师分组未接真实收藏（或接口不可用）时提示，商户/服务分组始终为示例 -->
     <view class="demo-bar">
       <DemoBadge />
-      <text class="demo-bar__tip">当前展示原型示例数据，后续版本接入真实接口</text>
+      <text class="demo-bar__tip">{{ favDemo ? '技师收藏展示原型示例数据，登录后可看真实收藏' : '商户 / 服务分组暂无收藏接口，展示原型示例数据' }}</text>
     </view>
 
     <view class="page-body" aria-label="我的收藏">
@@ -102,13 +177,20 @@ function go(page: string) {
       </view>
 
       <text class="sec-title">技师</text>
-      <view class="list-group" aria-label="收藏的技师">
+      <SkeletonList v-if="favLoading" :rows="2" :cover="false" />
+      <EmptyState
+        v-else-if="!favDemo && !favRows.length"
+        icon="no-result"
+        compact
+        text="还没有收藏的技师"
+        subtext="在技师详情页点收藏，就会出现在这里"
+      />
+      <view v-else class="list-group" aria-label="收藏的技师">
         <view
-          v-for="row in therapists"
-          :key="row.label"
+          v-for="row in favRows"
+          :key="row.id"
           class="list-row"
-          :data-page="row.page"
-          @tap="go(row.page)"
+          @tap="goTherapist(row.id)"
           hover-class="press-hover"
           :hover-stay-time="80"
         >

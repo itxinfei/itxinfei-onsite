@@ -66,6 +66,14 @@ export interface IScheduleDay {
   slots: IScheduleSlot[]
 }
 
+/** 我的收藏技师（UserFavoriteResp，08 §2.9 GET /api/v1/user/favorite/list）
+ *  仅收藏记录本体，技师详情由前端按需取技师域（后端不跨模块关联）。 */
+export interface IUserFavorite {
+  id: string
+  therapistId: string
+  createdAt: string
+}
+
 /** 技师列表查询参数 */
 export interface ITherapistListQuery {
   cityId?: number

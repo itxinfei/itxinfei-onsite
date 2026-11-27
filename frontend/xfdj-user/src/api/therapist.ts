@@ -1,10 +1,10 @@
 import type { IPageResult } from './types/common'
-import type { IScheduleDay, ITherapistDetail, ITherapistListItem, ITherapistListQuery, ITherapistService } from './types/therapist'
+import type { IScheduleDay, ITherapistDetail, ITherapistListItem, ITherapistListQuery, ITherapistService, IUserFavorite } from './types/therapist'
 import type { CustomRequestOptions } from '@/utils/http/types'
 import { http } from '@/utils/request'
 
 // 类型再导出：页面从 api 层统一引入（13 §16.2 单一请求入口口径）
-export type { IScheduleDay, IScheduleSlot, ITherapistDetail, ITherapistListItem, ITherapistListQuery, ITherapistService } from './types/therapist'
+export type { IScheduleDay, IScheduleSlot, ITherapistDetail, ITherapistListItem, ITherapistListQuery, ITherapistService, IUserFavorite } from './types/therapist'
 
 /** LBS 技师列表（08 §2.3 GET /api/v1/user/therapist/list） */
 export function getTherapistList(query: ITherapistListQuery, options?: Partial<CustomRequestOptions>) {
@@ -34,6 +34,11 @@ export function searchTherapists(keyword: string, cityId?: number, pageNum = 1, 
 /** 收藏/取消收藏技师（08 §2.9 POST /api/v1/user/favorite/toggle） */
 export function toggleFavorite(therapistId: string) {
   return http.post<{ therapistId: string, favorited: boolean }>('/api/v1/user/favorite/toggle', { therapistId })
+}
+
+/** 我的收藏技师列表（08 §2.9 GET /api/v1/user/favorite/list） */
+export function getFavoriteList(options?: Partial<CustomRequestOptions>) {
+  return http.get<IUserFavorite[]>('/api/v1/user/favorite/list', undefined, undefined, options)
 }
 
 /** 等级字典（08 §2.3：1 新人 / 2 资深 / 3 专家 / 4 金牌） */
