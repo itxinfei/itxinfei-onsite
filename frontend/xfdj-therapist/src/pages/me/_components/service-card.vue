@@ -8,14 +8,14 @@
  */
 import type { ITherapistProfile, ITherapistService } from '@/api/therapist/types'
 import { computed } from 'vue'
-import { formatPrice } from '@/utils'
+import { asArray, formatPrice } from '@/utils'
 
 const props = defineProps<{
   profile: ITherapistProfile | null
   services: ITherapistService[]
 }>()
 
-const visibleServices = computed(() => (props.services ?? []).filter(s => s.isVisible === 1))
+const visibleServices = computed(() => asArray<ITherapistService>(props.services).filter(s => s.isVisible === 1))
 
 /** 服务名本身已带时长（如「中式推拿 60 分钟」）时不再重复展示 durationMin */
 function nameHasDuration(name?: string) {

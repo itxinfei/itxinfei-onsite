@@ -85,7 +85,9 @@ async function loadFavorites() {
   }
   favLoading.value = true
   try {
-    const list = (await getFavoriteList({ hideErrorToast: true })) ?? []
+    // 后端可能返回 null / 非数组（异常兜底），非数组一律按空列表处理
+    const raw = await getFavoriteList({ hideErrorToast: true })
+    const list = Array.isArray(raw) ? raw : []
     const details = await Promise.all(
       list.map(f => getTherapistDetail(f.therapistId).catch(() => null)),
     )

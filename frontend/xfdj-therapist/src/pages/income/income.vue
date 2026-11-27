@@ -16,6 +16,7 @@ import { computed, ref } from 'vue'
 import { onPullDownRefresh, onReachBottom, onShow } from '@dcloudio/uni-app'
 import { getIncomeEntries, getIncomeSummary } from '@/api/therapist/income'
 import TechEmpty from '@/components/tech-empty.vue'
+import { asArray } from '@/utils'
 import TechPageHead from '@/components/tech-page-head.vue'
 import EntryDayGroup from './_components/entry-day-group.vue'
 import FilterSheet from './_components/filter-sheet.vue'
@@ -102,8 +103,9 @@ async function loadEntries(reset = false) {
   loading.value = true
   try {
     const res = await getIncomeEntries(page.value, PAGE_SIZE)
-    entries.value = reset ? res.list : [...entries.value, ...res.list]
-    if (entries.value.length >= res.total || res.list.length < PAGE_SIZE)
+    const rows = asArray<IIncomeEntry>(res?.list)
+    entries.value = reset ? rows : [...entries.value, ...rows]
+    if (entries.value.length >= (res?.total ?? 0) || rows.length < PAGE_SIZE)
       finished.value = true
     else
       page.value += 1

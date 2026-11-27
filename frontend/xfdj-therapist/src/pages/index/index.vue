@@ -12,7 +12,7 @@ import { reportLocation } from '@/api/therapist/location'
 import { getProfile } from '@/api/therapist/profile'
 import { getWorkbench, goOffline, goOnline } from '@/api/therapist/workbench'
 import { useSos } from '@/hooks/useSos'
-import { formatHm, formatMd, formatPrice } from '@/utils'
+import { asArray, formatHm, formatMd, formatPrice } from '@/utils'
 import TechAvatar from '@/components/tech-avatar.vue'
 
 defineOptions({ name: 'Workbench' })
@@ -108,7 +108,7 @@ async function loadAll() {
       workbenchLoaded.value = true
     }
     if (dispatchRes.status === 'fulfilled') {
-      dispatchList.value = dispatchRes.value ?? []
+      dispatchList.value = asArray<IDispatchOrder>(dispatchRes.value)
       dispatchLoaded.value = true
     }
   }
@@ -140,7 +140,7 @@ async function reportOnce() {
   }
   catch (error) {
     const message = (error as { errMsg?: string })?.errMsg || ''
-    locationError.value = /auth|permission|deny/i.test(message)
+    locationError.value = /auth|permission|deny|geolocation|getLocation/i.test(message)
       ? '定位权限未开启，请重试或前往设置'
       : '位置上报失败，请检查网络后重试'
   }
@@ -383,7 +383,7 @@ function callCustomer() {
             <text class="card-title">待处理</text>
             <text class="card-extra">{{ workbenchLoaded ? `${pendingOrdersText} 单进行中` : '进行中订单 —' }}</text>
           </view>
-          <view v-if="workbenchLoaded && workbench && workbench.notifications.length" class="notice-list">
+          <view v-if="workbenchLoaded && workbench && workbench.notifications?.length" class="notice-list">
             <view v-for="(item, idx) in workbench.notifications" :key="idx" class="notice-item">
               {{ item }}
             </view>
@@ -534,6 +534,7 @@ button:disabled {
 }
 
 .hero-loc__action {
+  min-width: var(--control-h-touch);
   min-height: var(--control-h-touch);
   padding: 0 var(--space-xs);
   color: var(--color-alert-strong);
@@ -591,6 +592,7 @@ button:disabled {
 /* ③ 收入卡 */
 .income-card {
   width: 100%;
+  min-height: var(--control-h-touch);
   display: flex;
   align-items: center;
   gap: var(--space-xs);

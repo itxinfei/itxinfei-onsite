@@ -17,6 +17,7 @@ import { getOnboardingStatus } from '@/api/therapist/onboarding'
 import { getProfile, getServices } from '@/api/therapist/profile'
 import { useSos } from '@/hooks/useSos'
 import { useUserStore } from '@/stores/user'
+import { asArray } from '@/utils'
 import TechPageHead from '@/components/tech-page-head.vue'
 import NotifyCard from './_components/notify-card.vue'
 import ProfileCard from './_components/profile-card.vue'
@@ -76,7 +77,7 @@ const qualifications = computed(() => [
 ])
 
 /** 入驻资质审核（onboarding.qualifications，auditStatus 0 待审 / 1 通过 / 2 驳回） */
-const onboardingQuals = computed(() => onboarding.value?.qualifications ?? [])
+const onboardingQuals = computed(() => asArray<IOnboardingStatus['qualifications'][number]>(onboarding.value?.qualifications))
 
 async function load() {
   const [profileRes, onboardingRes, servicesRes] = await Promise.allSettled([
@@ -89,7 +90,7 @@ async function load() {
   if (onboardingRes.status === 'fulfilled')
     onboarding.value = onboardingRes.value
   if (servicesRes.status === 'fulfilled')
-    services.value = servicesRes.value
+    services.value = asArray<ITherapistService>(servicesRes.value)
 }
 
 onShow(() => {

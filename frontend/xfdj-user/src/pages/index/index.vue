@@ -65,10 +65,12 @@ async function loadHomeData() {
     if (recommendRes.status === 'fulfilled')
       recommendTherapists.value = recommendRes.value?.therapists ?? []
     if (serviceRes.status === 'fulfilled') {
-      deals.value = serviceRes.value.map(item => ({
+      // 后端可能返回 null / 空对象（限额或异常兜底），非数组时按空处理，避免整页崩
+      const list = Array.isArray(serviceRes.value) ? serviceRes.value : []
+      deals.value = list.map(item => ({
         id: item.id,
         name: item.name,
-        tag: item.tags[0],
+        tag: item.tags?.[0],
         price: fenToYuan(item.price),
         orig: item.originalPrice ? fenToYuan(item.originalPrice) : undefined,
         dur: item.durationMin,

@@ -151,6 +151,19 @@ export const isDoubleTokenMode = import.meta.env.VITE_AUTH_MODE === 'double'
 export const HOME_PAGE = `/${(pages as PageMetaDatum[]).find(page => page.type === 'home')?.path || (pages as PageMetaDatum[])[0].path}`
 
 /**
+ * 接口列表字段兜底：非数组（null / 空对象 / 字符串）一律按空数组处理
+ *
+ * 后端在异常兜底、限额或 mock 场景可能返回 {} 而不是 []，直接 `?? []` 拦不住，
+ * 后续 .map / .filter / .forEach 会整页崩。
+ *
+ * @param v 接口返回值
+ * @returns 数组（原地返回，不复制）
+ */
+export function asArray<T>(v: unknown): T[] {
+  return Array.isArray(v) ? (v as T[]) : []
+}
+
+/**
  * 分转元展示（金额唯一口径：后端分制 String，10 §1）
  *
  * @param cents 分（string 或 number）

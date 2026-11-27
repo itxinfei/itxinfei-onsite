@@ -91,7 +91,8 @@ export default defineConfig(({ command, mode }) => {
         resolvers: [WotResolver()],
       }),
       UniPages({
-        exclude: ['**/components/**/**.*', '**/sections/**/**.*'],
+        // _components/** 是页面私有子组件，不是页面：不加这条会生成 8 条空路由页
+        exclude: ['**/components/**/**.*', '**/sections/**/**.*', '**/_components/**/**.*'],
         // pages 目录为 src/pages，分包目录不能配置在pages目录下！！
         // 是个数组，可以配置多个，但是不能为pages里面的目录！！
         // "src/pages-demo" 是unibest demo 预留的，方便后续插入demo示例
@@ -108,7 +109,7 @@ export default defineConfig(({ command, mode }) => {
       }),
       // 若存在改变 pages.json 的插件，请将 UniKuRoot 放置其后
       UniKuRoot({
-        excludePages: ['**/components/**/**.*', '**/sections/**/**.*'],
+        excludePages: ['**/components/**/**.*', '**/sections/**/**.*', '**/_components/**/**.*'],
       }),
       Uni(),
       {

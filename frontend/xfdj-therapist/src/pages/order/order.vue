@@ -23,7 +23,7 @@ import {
   userConfirmEnd,
 } from '@/api/therapist/order'
 import { ORDER_STATUS } from '@/api/therapist/types'
-import { formatHm, formatMd, formatPrice } from '@/utils'
+import { asArray, formatHm, formatMd, formatPrice } from '@/utils'
 
 defineOptions({ name: 'OrderCenter' })
 
@@ -88,11 +88,11 @@ async function loadAll() {
     getMyOrders(undefined, 1, 50),
   ])
   if (poolRes.status === 'fulfilled')
-    newPool.value = poolRes.value ?? []
+    newPool.value = asArray<IDispatchOrder>(poolRes.value)
   if (dispatchRes.status === 'fulfilled')
-    dispatchList.value = dispatchRes.value ?? []
+    dispatchList.value = asArray<IDispatchOrder>(dispatchRes.value)
   if (listRes.status === 'fulfilled')
-    myOrders.value = listRes.value?.list ?? []
+    myOrders.value = asArray<IDispatchOrder>(listRes.value?.list)
 }
 
 onShow(() => {
