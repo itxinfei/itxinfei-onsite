@@ -153,10 +153,14 @@ onPullDownRefresh(async () => {
     <!-- 新人专享大礼包（子组件 gift-pack） -->
     <GiftPack @coupon="handleCoupon" />
 
-    <view v-if="loading" class="home-status" role="status" aria-live="polite">正在更新首页内容…</view>
+    <view v-if="loading" class="home-status" role="status" aria-live="polite">
+      正在更新首页内容…
+    </view>
     <view v-else-if="loadError" class="home-status" role="alert">
       <text>部分内容加载失败，请重试。</text>
-      <button class="link-more" @click="loadHomeData">重新加载</button>
+      <button class="link-more" @click="loadHomeData">
+        重新加载
+      </button>
     </view>
 
     <!-- 推荐项目：全宽横卡列表 -->

@@ -12,16 +12,26 @@ const router = useRouter()
 const dashboard = ref<IAdminFinanceDashboardResp | null>(null)
 const ticketStats = ref<Record<string, number>>({})
 const loading = ref(false)
+const loadError = ref(false)
+const ticketError = ref(false)
 
 async function loadData() {
+  if (loading.value)
+    return
   loading.value = true
+  loadError.value = false
+  ticketError.value = false
   try {
-    const [dash, stats] = await Promise.all([
+    const [dash, stats] = await Promise.allSettled([
       getFinanceDashboard(),
-      getTicketStats().catch(() => ({})),
+      getTicketStats(),
     ])
-    dashboard.value = dash
-    ticketStats.value = stats
+    loadError.value = dash.status === 'rejected'
+    ticketError.value = stats.status === 'rejected'
+    if (dash.status === 'fulfilled')
+      dashboard.value = dash.value
+    if (stats.status === 'fulfilled')
+      ticketStats.value = stats.value
   }
   finally {
     loading.value = false
@@ -51,14 +61,35 @@ onMounted(loadData)
   <PageHead title="经营看板">
     平台经营总览 · GMV / 订单 / 退款 / 工单核心指标
     <template #actions>
-      <el-button size="small" @click="loadData">
-      刷新
-      </el-button>
+      <el-button size="small" :loading="loading" @click="loadData">刷新</el-button>
     </template>
   </PageHead>
   <div v-loading="loading" class="dashboard">
+    <div v-if="loading && !dashboard" class="dashboard__loading" role="status" aria-live="polite">
+      正在加载经营数据…
+    </div>
+    <template v-else>
+    <el-alert
+      v-if="loadError"
+      class="dashboard__alert"
+      type="error"
+      show-icon
+      :closable="false"
+      title="经营数据加载失败"
+      description="请检查网络后刷新，当前不展示未经确认的指标。"
+    />
+    <el-alert
+      v-else-if="ticketError"
+      class="dashboard__alert"
+      type="warning"
+      show-icon
+      :closable="false"
+      title="工单统计加载失败"
+      description="经营指标已更新，工单数据请刷新重试。"
+    />
+
     <!-- 指标带（.kpi-tape 共享组件，样式见 styles/index.css；口径与原型 operator.html 同构） -->
-    <section class="kpi-tape" aria-label="平台关键指标">
+    <section v-if="!loadError" class="kpi-tape" aria-label="平台关键指标">
       <div class="kpi">
         <p class="kpi__k">GMV</p>
         <p class="kpi__v">¥{{ yuan(dashboard?.gmv) }}</p>
@@ -67,10 +98,10 @@ onMounted(loadData)
         <p class="kpi__k">订单总数</p>
         <p class="kpi__v">{{ dashboard?.orderCount ?? 0 }}<small> 单</small></p>
       </div>
-      <div class="kpi kpi--alert dashboard__kpi--refund" @click="goRefund">
-        <p class="kpi__k">待审核退款</p>
-        <p class="kpi__v">{{ dashboard?.pendingRefundCount ?? 0 }}<small> 件</small></p>
-      </div>
+      <button class="kpi kpi--alert dashboard__kpi--refund" type="button" @click="goRefund">
+        <span class="kpi__k">待审核退款</span>
+        <span class="kpi__v">{{ dashboard?.pendingRefundCount ?? 0 }}<small> 件</small></span>
+      </button>
       <div class="kpi">
         <p class="kpi__k">平台收入</p>
         <p class="kpi__v">¥{{ yuan(dashboard?.platformIncome) }}</p>
@@ -78,7 +109,7 @@ onMounted(loadData)
     </section>
 
     <!-- 工单统计 -->
-    <el-card shadow="hover" class="dashboard__section">
+    <el-card shadow="never" class="dashboard__section">
       <template #header>
         <div class="dashboard__section-header">
           <span>工单状态分布</span>
@@ -87,9 +118,10 @@ onMounted(loadData)
           </el-link>
         </div>
       </template>
-      <el-empty v-if="Object.keys(ticketStats).length === 0" description="暂无工单数据" />
+      <el-alert v-if="ticketError" type="error" show-icon :closable="false" title="工单统计加载失败" />
+      <el-empty v-else-if="Object.keys(ticketStats).length === 0" description="暂无工单数据" />
       <el-row v-else :gutter="16">
-        <el-col v-for="(count, status) in ticketStats" :key="status" :span="4">
+        <el-col v-for="(count, status) in ticketStats" :key="status" :xs="24" :sm="12" :md="8" :lg="6">
           <el-statistic
             :title="TICKET_STATUS_MAP[Number(status)] ?? `状态${status}`"
             :value="count"
@@ -99,7 +131,7 @@ onMounted(loadData)
     </el-card>
 
     <!-- 快捷入口 -->
-    <el-card shadow="hover" class="dashboard__section">
+    <el-card shadow="never" class="dashboard__section">
       <template #header>
         <span>快捷操作</span>
       </template>
@@ -130,17 +162,45 @@ onMounted(loadData)
         </el-button>
       </el-space>
     </el-card>
+    </template>
   </div>
 </template>
 
 <style scoped>
 /* 待审核退款指标可点进退款审核（语义色由 .kpi--alert 承担） */
+.dashboard__alert {
+  margin-bottom: var(--space-md);
+}
+
+.dashboard__loading {
+  padding: var(--space-3xl) 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
 .dashboard__kpi--refund {
+  width: 100%;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
+.dashboard__kpi--refund .kpi__v {
+  display: block;
+}
+
+.dashboard__kpi--refund:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
 .dashboard__section {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-md);
 }
 
 .dashboard__section-header {

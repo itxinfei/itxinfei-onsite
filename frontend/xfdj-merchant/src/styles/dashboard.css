@@ -1,10 +1,14 @@
 /* Dashboard 专属（39 §2；移植自 docs/prototypes/merchant.html 页面 <style>，与原型同源）
  * 共享壳层/KPI 带/图表容器见 pc.css；此处只放本页特有：流转带、待处理、在岗、实时动态。 */
 
+.dashboard__alert { margin-top: var(--space-md); }
+.dashboard__loading { padding: var(--space-3xl) 0; color: var(--color-muted); text-align: center; }
+.link-more { min-height: var(--space-lg); }
+
 /* signature: 订单流转带 */
 .chart-panel { margin-top: var(--space-md); padding: var(--space-md) var(--space-lg) var(--space-lg); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); }
-.flow__rail { display: flex; gap: var(--space-2xs); height: 8px; margin-top: var(--space-sm); border-radius: var(--radius-pill); overflow: hidden; }
-.flow__rail span { display: block; height: 100%; }
+.flow__rail { display: block; width: 100%; height: var(--space-xs); margin-top: var(--space-sm); border-radius: var(--radius-pill); overflow: hidden; }
+.flow__rail rect { height: 8px; }
 .flow__rail .r1 { background: var(--color-warn); }
 .flow__rail .r2 { background: var(--color-accent); }
 .flow__rail .r3 { background: var(--color-accent-deep); }

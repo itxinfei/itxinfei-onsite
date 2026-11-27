@@ -27,6 +27,13 @@ definePage({
 const profile = ref<ITherapistProfile | null>(null)
 const workbench = ref<IWorkbench | null>(null)
 const dispatchList = ref<IDispatchOrder[]>([])
+const loading = ref(false)
+const loadError = ref(false)
+const partialError = ref(false)
+const workbenchLoaded = ref(false)
+const dispatchLoaded = ref(false)
+const submitting = ref(false)
+const initialLoading = computed(() => loading.value && !profile.value && !workbench.value && dispatchList.value.length === 0)
 
 /** 位置上报定时器（08 §7.1：在线技师每 30s 上报一次） */
 const locTimer = ref<ReturnType<typeof setInterval> | null>(null)
@@ -45,9 +52,10 @@ const onlineLabel = computed(() => {
   }
 })
 const nameInitial = computed(() => (profile.value?.name || '技').slice(0, 1))
+const totalOrdersText = computed(() => profile.value ? `${profile.value.totalOrders}` : '—')
 const ratingText = computed(() => {
   const score = profile.value?.gradeScore
-  return score === null || score === undefined ? '暂无评分' : Number(score).toFixed(1)
+  return score === null || score === undefined ? (profile.value ? '暂无评分' : '—') : Number(score).toFixed(1)
 })
 const levelLabel = computed(() => {
   switch (profile.value?.level) {
@@ -59,11 +67,10 @@ const levelLabel = computed(() => {
   }
 })
 const nextOrder = computed(() => dispatchList.value[0] || null)
-const todayOrdersText = computed(() => {
-  if (!workbench.value)
-    return '0'
-  return `${workbench.value.todayOrders}`
-})
+const todayIncomeText = computed(() => workbench.value ? formatPrice(workbench.value.todayIncome, true) : '—')
+const todayOrdersText = computed(() => workbench.value ? `${workbench.value.todayOrders}` : '—')
+const monthOrdersText = computed(() => workbench.value ? `${workbench.value.monthOrders}` : '—')
+const pendingOrdersText = computed(() => workbench.value ? `${workbench.value.pendingOrders}` : '—')
 
 /** 位置上报状态文案（真实反映是否已上报，不做虚假承诺） */
 const locText = computed(() => {
@@ -73,17 +80,34 @@ const locText = computed(() => {
 })
 
 async function loadAll() {
-  const [profileRes, workbenchRes, dispatchRes] = await Promise.allSettled([
-    getProfile(),
-    getWorkbench(),
-    getDispatchList(),
-  ])
-  if (profileRes.status === 'fulfilled')
-    profile.value = profileRes.value
-  if (workbenchRes.status === 'fulfilled')
-    workbench.value = workbenchRes.value
-  if (dispatchRes.status === 'fulfilled')
-    dispatchList.value = dispatchRes.value
+  if (loading.value)
+    return
+  loading.value = true
+  loadError.value = false
+  partialError.value = false
+  try {
+    const [profileRes, workbenchRes, dispatchRes] = await Promise.allSettled([
+      getProfile(),
+      getWorkbench(),
+      getDispatchList(),
+    ])
+    const results = [profileRes, workbenchRes, dispatchRes]
+    loadError.value = results.every(r => r.status === 'rejected')
+    partialError.value = !loadError.value && results.some(r => r.status === 'rejected')
+    if (profileRes.status === 'fulfilled')
+      profile.value = profileRes.value
+    if (workbenchRes.status === 'fulfilled') {
+      workbench.value = workbenchRes.value
+      workbenchLoaded.value = true
+    }
+    if (dispatchRes.status === 'fulfilled') {
+      dispatchList.value = dispatchRes.value
+      dispatchLoaded.value = true
+    }
+  }
+  finally {
+    loading.value = false
+  }
 }
 
 function getLocation(): Promise<{ longitude: number, latitude: number }> {
@@ -134,6 +158,8 @@ onHide(() => stopLocReport())
 onUnload(() => stopLocReport())
 
 async function toggleOnline() {
+  if (submitting.value)
+    return
   if (!profile.value) {
     uni.showToast({ icon: 'none', title: '资料加载中，请稍后再试' })
     return
@@ -145,18 +171,36 @@ async function toggleOnline() {
       success: async (res) => {
         if (!res.confirm)
           return
-        await goOffline()
-        profile.value = { ...profile.value!, onlineStatus: 0 }
-        stopLocReport()
-        uni.showToast({ icon: 'none', title: '已切换为休息' })
+        submitting.value = true
+        try {
+          await goOffline()
+          profile.value = { ...profile.value!, onlineStatus: 0 }
+          stopLocReport()
+          uni.showToast({ icon: 'none', title: '已切换为休息' })
+        }
+        catch {
+          uni.showToast({ icon: 'none', title: '切换失败，请稍后重试' })
+        }
+        finally {
+          submitting.value = false
+        }
       },
     })
     return
   }
-  await goOnline()
-  profile.value = { ...profile.value!, onlineStatus: 1 }
-  startLocReport()
-  uni.showToast({ icon: 'none', title: '已开始接单' })
+  submitting.value = true
+  try {
+    await goOnline()
+    profile.value = { ...profile.value!, onlineStatus: 1 }
+    startLocReport()
+    uni.showToast({ icon: 'none', title: '已开始接单' })
+  }
+  catch {
+    uni.showToast({ icon: 'none', title: '切换失败，请稍后重试' })
+  }
+  finally {
+    submitting.value = false
+  }
 }
 
 function goMe() {
@@ -179,7 +223,7 @@ function goIncome() {
  * 浮动 SOS —— 与「我的 · 安全中心」共用 `hooks/useSos`（08 §5.28 therapist/safety/sos-alert：
  * 二次确认 → GPS 上报 + P0 工单 + 短信通知默认联系人），避免同一链路两处各写一遍。
  */
-const { onSos } = useSos()
+const { sosing, onSos } = useSos()
 
 function callCustomer() {
   uni.showToast({ icon: 'none', title: '虚拟号通话暂未开放' })
@@ -208,7 +252,7 @@ function rejectDispatch() {
     <!-- ① 状态顶栏 -->
     <view class="hero">
       <view class="hero-row">
-        <view class="identity" @click="goMe" hover-class="press-hover" :hover-stay-time="80">
+        <button class="identity" @click="goMe" hover-class="press-hover" :hover-stay-time="80">
           <TechAvatar :src="profile?.avatar" :text="nameInitial" size="md" />
           <view class="identity-text">
             <view class="name">
@@ -216,115 +260,139 @@ function rejectDispatch() {
             </view>
             <view class="meta">
               <wd-icon name="star-fill" class="meta__star" size="12" />
-              <text>{{ ratingText }}</text> · {{ levelLabel }} · 累计 {{ profile?.totalOrders ?? 0 }} 单
+              <text>{{ ratingText }}</text> · {{ levelLabel }} · 累计 {{ totalOrdersText }} 单
             </view>
           </view>
-        </view>
-        <view class="status-pill" :class="online ? 'status-pill--on' : 'status-pill--off'" @click="toggleOnline" hover-class="press-hover" :hover-stay-time="80">
-          {{ onlineLabel }}
-        </view>
+        </button>
+        <button class="status-pill" :class="online ? 'status-pill--on' : 'status-pill--off'" :disabled="submitting" @click="toggleOnline" hover-class="press-hover" :hover-stay-time="80">
+          {{ submitting ? '切换中…' : onlineLabel }}
+        </button>
       </view>
       <view class="hero-loc">
-        📍 {{ locText }}
+        <wd-icon name="location" class="hero-loc__icon" size="12" aria-hidden="true" />
+        {{ locText }}
       </view>
     </view>
 
     <view class="body">
-      <!-- ② 下一单 -->
-      <view class="card next-card">
-        <view class="card-head">
-          <text class="card-title">下一单</text>
-          <text class="card-extra">{{ nextOrder ? formatMd(nextOrder.appointTime) : '暂无指派' }}</text>
-        </view>
-        <template v-if="nextOrder">
-          <view class="next-line">
-            <text class="next-time">{{ formatHm(nextOrder.appointTime) }}</text>
-            <text class="next-service">{{ nextOrder.serviceName || '上门服务' }}</text>
+      <view v-if="loading" class="load-state" role="status" aria-live="polite">
+        正在更新工作台…
+      </view>
+      <view v-else-if="loadError" class="load-state load-state--error" role="alert">
+        <text>工作台数据加载失败，请检查网络。</text>
+        <button class="link-more" @click="loadAll">
+          重新加载
+        </button>
+      </view>
+      <view v-else-if="partialError" class="load-state" role="alert">
+        部分数据加载失败，已保留可用内容。
+      </view>
+
+      <template v-if="!loadError && !initialLoading">
+        <!-- ② 下一单 -->
+        <view class="card next-card">
+          <view class="card-head">
+            <text class="card-title">下一单</text>
+            <text class="card-extra">{{ dispatchLoaded ? (nextOrder ? formatMd(nextOrder.appointTime) : '暂无指派') : '加载失败' }}</text>
           </view>
-          <view class="next-addr">
-            {{ nextOrder.address || '地址待同步' }}
-          </view>
-          <view class="next-actions">
-            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" :hover-stay-time="80">
-              联系用户
+          <template v-if="dispatchLoaded">
+            <template v-if="nextOrder">
+              <view class="next-line">
+                <text class="next-time">{{ formatHm(nextOrder.appointTime) }}</text>
+                <text class="next-service">{{ nextOrder.serviceName || '上门服务' }}</text>
+              </view>
+              <view class="next-addr">
+                {{ nextOrder.address || '地址待同步' }}
+              </view>
+              <view class="next-actions">
+                <button class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" :hover-stay-time="80">
+                  联系用户
+                </button>
+                <button class="btn btn--primary" @click="goOrder" hover-class="press-hover" :hover-stay-time="80">
+                  去履约
+                </button>
+              </view>
+            </template>
+            <view v-else class="empty-line">
+              当前没有待履约订单，保持在线即可接收派单
             </view>
-            <view class="btn btn--primary" @click="goOrder" hover-class="press-hover" :hover-stay-time="80">
-              去履约
+          </template>
+          <view v-else class="empty-line" role="alert">
+            下一单加载失败，请刷新重试
+          </view>
+        </view>
+
+        <!-- ③ 实时收入 -->
+        <button class="card income-card" @click="goIncome" hover-class="press-hover" :hover-stay-time="80">
+          <view class="stat">
+            <text class="stat-num">{{ todayIncomeText }}</text>
+            <text class="stat-label">今日收入</text>
+          </view>
+          <view class="stat-divider" />
+          <view class="stat">
+            <text class="stat-num">{{ todayOrdersText }}</text>
+            <text class="stat-label">今日完成单量</text>
+          </view>
+          <view class="stat-divider" />
+          <view class="stat">
+            <text class="stat-num">{{ monthOrdersText }}</text>
+            <text class="stat-label">本月接单</text>
+          </view>
+        </button>
+
+        <!-- ④ 快捷操作 -->
+        <view class="quick-grid">
+          <button class="quick-item" :disabled="loading" @click="loadAll" hover-class="press-hover" :hover-stay-time="80">
+            <view class="quick-icon i-carbon-renew" aria-hidden="true" />
+            <text class="quick-text">刷新数据</text>
+          </button>
+          <button class="quick-item" @click="goSchedule" hover-class="press-hover" :hover-stay-time="80">
+            <view class="quick-icon i-carbon-calendar" aria-hidden="true" />
+            <text class="quick-text">查看排班</text>
+          </button>
+          <button class="quick-item" @click="goIncome" hover-class="press-hover" :hover-stay-time="80">
+            <view class="quick-icon i-carbon-wallet" aria-hidden="true" />
+            <text class="quick-text">收入明细</text>
+          </button>
+          <button class="quick-item" :disabled="submitting" @click="toggleOnline" hover-class="press-hover" :hover-stay-time="80">
+            <view class="quick-icon i-carbon-power" aria-hidden="true" />
+            <text class="quick-text">{{ online ? '临时关闭' : '开始接单' }}</text>
+          </button>
+        </view>
+
+        <!-- ⑤ 待处理消息 -->
+        <view class="card notice-card">
+          <view class="card-head">
+            <text class="card-title">待处理</text>
+            <text class="card-extra">{{ workbenchLoaded ? `${pendingOrdersText} 单进行中` : '进行中订单 —' }}</text>
+          </view>
+          <view v-if="workbenchLoaded && workbench && workbench.notifications.length" class="notice-list">
+            <view v-for="(item, idx) in workbench.notifications" :key="idx" class="notice-item">
+              {{ item }}
             </view>
           </view>
-        </template>
-        <view v-else class="empty-line">
-          当前没有待履约订单，保持在线即可接收派单
-        </view>
-      </view>
-
-      <!-- ③ 实时收入 -->
-      <view class="card income-card" @click="goIncome" hover-class="press-hover" :hover-stay-time="80">
-        <view class="stat">
-          <text class="stat-num">{{ formatPrice(workbench?.todayIncome, true) }}</text>
-          <text class="stat-label">今日收入</text>
-        </view>
-        <view class="stat-divider" />
-        <view class="stat">
-          <text class="stat-num">{{ todayOrdersText }}</text>
-          <text class="stat-label">今日完成单量</text>
-        </view>
-        <view class="stat-divider" />
-        <view class="stat">
-          <text class="stat-num">{{ workbench?.monthOrders ?? 0 }}</text>
-          <text class="stat-label">本月接单</text>
-        </view>
-      </view>
-
-      <!-- ④ 快捷操作 -->
-      <view class="quick-grid">
-        <view class="quick-item" @click="loadAll" hover-class="press-hover" :hover-stay-time="80">
-          <view class="quick-icon i-carbon-renew" />
-          <text class="quick-text">刷新数据</text>
-        </view>
-        <view class="quick-item" @click="goSchedule" hover-class="press-hover" :hover-stay-time="80">
-          <view class="quick-icon i-carbon-calendar" />
-          <text class="quick-text">查看排班</text>
-        </view>
-        <view class="quick-item" @click="goIncome" hover-class="press-hover" :hover-stay-time="80">
-          <view class="quick-icon i-carbon-wallet" />
-          <text class="quick-text">收入明细</text>
-        </view>
-        <view class="quick-item" @click="toggleOnline" hover-class="press-hover" :hover-stay-time="80">
-          <view class="quick-icon i-carbon-power" />
-          <text class="quick-text">{{ online ? '临时关闭' : '开始接单' }}</text>
-        </view>
-      </view>
-
-      <!-- ⑤ 待处理消息 -->
-      <view class="card notice-card">
-        <view class="card-head">
-          <text class="card-title">待处理</text>
-          <text class="card-extra">{{ workbench?.pendingOrders ?? 0 }} 单进行中</text>
-        </view>
-        <view v-if="workbench && workbench.notifications.length" class="notice-list">
-          <view v-for="(item, idx) in workbench.notifications" :key="idx" class="notice-item">
-            {{ item }}
+          <view v-else-if="workbenchLoaded" class="empty-line">
+            暂无待处理消息
+          </view>
+          <view v-else class="empty-line" role="alert">
+            待处理消息加载失败，请刷新重试
           </view>
         </view>
-        <view v-else class="empty-line">
-          暂无待处理消息
-        </view>
-      </view>
 
-      <!-- 演示触发：38 §7.2 派单推送弹层（评审辅助，默认隐藏） -->
-      <view class="demo-switch">
-        <text class="demo-switch__label">演示</text>
-        <view class="demo-btn" @click="openDispatchPop" hover-class="press-hover" :hover-stay-time="80">
-          模拟派单推送
+        <!-- 演示触发：38 §7.2 派单推送弹层（评审辅助，默认隐藏） -->
+        <view class="demo-switch">
+          <text class="demo-switch__label">演示</text>
+          <button class="demo-btn" @click="openDispatchPop" hover-class="press-hover" :hover-stay-time="80">
+            模拟派单推送
+          </button>
         </view>
-      </view>
+      </template>
     </view>
 
     <!-- 浮动 SOS -->
-    <view class="sos" @click="onSos" hover-class="press-hover" :hover-stay-time="80">
-      SOS
-    </view>
+    <button class="sos" :disabled="sosing" :aria-label="sosing ? '报警提交中' : '一键呼救'" @click="onSos" hover-class="press-hover" :hover-stay-time="80">
+      {{ sosing ? '提交中' : 'SOS' }}
+    </button>
 
     <!-- 派单推送弹层（38 §7.2 · 31 §3.1：无应答窗、不设倒计时、无超时自动转派） -->
     <view v-if="dispatchPopVisible" class="dispatch-pop" @click="closeDispatchPop" hover-class="press-hover" :hover-stay-time="80">
@@ -339,12 +407,12 @@ function rejectDispatch() {
           <text class="dispatch-pop__meta">张先生 · 11-15 14:00 · 武汉市洪山区珞喻路 18 号 · 距您 0.8km</text>
         </view>
         <view class="dispatch-pop__acts">
-          <view class="dispatch-pop__reject" @click="rejectDispatch" hover-class="press-hover" :hover-stay-time="80">
+          <button class="dispatch-pop__reject" @click="rejectDispatch" hover-class="press-hover" :hover-stay-time="80">
             拒绝
-          </view>
-          <view class="dispatch-pop__accept" @click="acceptDispatch" hover-class="press-hover" :hover-stay-time="80">
+          </button>
+          <button class="dispatch-pop__accept" @click="acceptDispatch" hover-class="press-hover" :hover-stay-time="80">
             立即接单
-          </view>
+          </button>
         </view>
         <text class="dispatch-pop__rule">接单/拒绝均由技师主动触发；订单超过 10 分钟未被接单将自动取消，拒单后订单回池并通知商户重新指派。</text>
       </view>
@@ -354,6 +422,48 @@ function rejectDispatch() {
 
 <style lang="scss" scoped>
 /* 页面骨架 .page--scroll 由 app-shell 提供 */
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+}
+
+button::after {
+  border: 0;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+.load-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.load-state--error {
+  color: var(--color-alert-text);
+}
+
+.load-state button {
+  min-height: var(--control-h-lg);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
 
 /* ① 深墨绿状态顶栏（38 §2.4 视觉稿口径） */
 .hero {
@@ -373,6 +483,7 @@ function rejectDispatch() {
   align-items: center;
   gap: var(--space-snug);
   min-width: 0;
+  text-align: left;
 }
 .identity-text {
   min-width: 0;
@@ -399,6 +510,7 @@ function rejectDispatch() {
 }
 .status-pill {
   flex: none;
+  min-height: var(--control-h-lg);
   padding: var(--space-tight) var(--space-sm);
   border-radius: var(--radius-pill);
   font-size: var(--text-xs);
@@ -414,9 +526,16 @@ function rejectDispatch() {
   color: var(--color-ink-inverse);
 }
 .hero-loc {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
   margin-top: var(--space-snug);
   color: var(--color-accent-mid);
   font-size: var(--text-2xs);
+}
+
+.hero-loc__icon {
+  flex: none;
 }
 
 .body {
@@ -460,8 +579,13 @@ function rejectDispatch() {
 }
 /* .btn / .btn--ghost / .btn--primary 外观由 app-shell 提供 */
 
+.next-actions .btn {
+  min-height: var(--control-h-lg);
+}
+
 /* ③ 收入卡 */
 .income-card {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: var(--space-xs);
@@ -492,11 +616,13 @@ function rejectDispatch() {
 
 /* ④ 快捷操作 */
 .quick-grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-snug);
 }
 .quick-item {
-  flex: 1;
+  min-width: 0;
+  min-height: var(--control-h-lg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -535,8 +661,8 @@ function rejectDispatch() {
   position: fixed;
   right: var(--space-md);
   bottom: calc(var(--tabbar-h) + var(--space-lg));
-  width: 52px;
-  height: 52px;
+  width: var(--icon-empty);
+  height: var(--icon-empty);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -563,7 +689,7 @@ function rejectDispatch() {
 .demo-btn {
   display: flex;
   align-items: center;
-  min-height: var(--control-sm);
+  min-height: var(--control-h-lg);
   padding: 0 var(--space-sm);
   border: var(--rule-hair) solid var(--color-rule-strong);
   border-radius: var(--radius-pill);
@@ -640,7 +766,7 @@ function rejectDispatch() {
   gap: var(--space-sm);
   margin-top: var(--space-md);
 }
-.dispatch-pop__acts view {
+.dispatch-pop__acts button {
   flex: 1;
   min-height: var(--control-h);
   display: flex;

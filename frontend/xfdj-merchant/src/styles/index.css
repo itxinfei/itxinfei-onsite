@@ -3,6 +3,38 @@
 @import './tokens.css';
 @import './pc.css';
 
+:root {
+  --el-color-primary: var(--color-accent);
+  --el-color-primary-light-3: color-mix(in oklab, var(--color-accent) 72%, var(--color-paper));
+  --el-color-primary-light-5: color-mix(in oklab, var(--color-accent) 82%, var(--color-paper));
+  --el-color-primary-light-7: color-mix(in oklab, var(--color-accent) 90%, var(--color-paper));
+  --el-color-primary-light-8: color-mix(in oklab, var(--color-accent) 94%, var(--color-paper));
+  --el-color-primary-light-9: var(--color-accent-mid);
+  --el-color-primary-dark-2: var(--color-accent-ink);
+  --el-text-color-primary: var(--color-accent-ink);
+  --el-border-radius-base: var(--radius-xs);
+}
+
+/* 品牌翠底使用深色文字，避免组件库默认白字对比度不足 */
+.el-button--primary {
+  --el-button-text-color: var(--color-on-accent);
+  --el-button-hover-text-color: var(--color-on-accent);
+  --el-button-disabled-text-color: var(--color-on-accent);
+}
+
+.el-button--primary.is-plain,
+.el-button--primary.is-text,
+.el-button--primary.is-link {
+  --el-button-text-color: var(--color-accent-ink);
+  --el-button-hover-text-color: var(--color-on-accent);
+  --el-button-active-text-color: var(--color-on-accent);
+}
+
+.el-link.el-link--primary {
+  --el-link-text-color: var(--color-accent-ink);
+  --el-link-hover-text-color: var(--color-accent-ink);
+}
+
 * {
   box-sizing: border-box;
 }
