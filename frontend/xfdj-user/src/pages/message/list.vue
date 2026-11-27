@@ -8,6 +8,8 @@ import { computed, reactive, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getNotificationList, readAllNotifications } from '@/api/notification'
 import type { INotificationItem } from '@/api/notification'
+import { useUnreadNotice } from '@/hooks/useUnreadNotice'
+import { aggregateCatBadges } from '@/utils/notice-badge'
 import MsgCard from './_components/msg-card.vue'
 import MsgCatGrid from './_components/msg-cat-grid.vue'
 
@@ -32,7 +34,8 @@ interface Msg {
   unread: boolean
 }
 
-type CatKey = 'order' | 'activity' | 'system' | 'service'
+/** 分类键由聚合函数返回值推导，保证与 utils/notice-badge 单一来源 */
+type CatKey = keyof ReturnType<typeof aggregateCatBadges>
 
 /** 订单服务含交易/售后三类（order/ticket/refund），保留 09 §6.2.7 五类数据口径 */
 const CAT_TYPES: Record<CatKey, MsgType[]> = {
@@ -101,6 +104,15 @@ function toMsg(n: INotificationItem): Msg {
 const remote = ref<Msg[]>([])
 const usingRemote = ref(false)
 
+/* 未读角标：接口未读数 → tabbar 总数 + 分类角标（30 §9.9） */
+const { unreadByType, refresh: refreshUnread } = useUnreadNotice()
+
+/**
+ * 分类未读数（30 §9.9）：订单服务=售后+工单+退款，活动/系统各计本类，客服不计。
+ * 聚合口径集中在 utils/notice-badge（与 CAT_TYPES 同源），页面只做绑定。
+ */
+const catBadges = computed(() => aggregateCatBadges(unreadByType.value))
+
 onLoad(async () => {
   try {
     const res = await getNotificationList({ pageNum: 1, pageSize: 50 })
@@ -112,6 +124,8 @@ onLoad(async () => {
   catch (e) {
     console.error('加载消息通知失败:', e)
   }
+  // 角标与列表同源刷新；未登录不发请求（http 层 401 会自动登出，不在此重复处理）
+  void refreshUnread()
 })
 
 /** 示例消息（口径 14-初始化数据.sql id120-124） */
@@ -176,6 +190,8 @@ function handleCard(m: Msg) {
     return
   m.unread = false
   say('已标记为已读')
+  // 角标以后端未读数为准，重新拉一次（避免本地减数与后端不同步）
+  void refreshUnread()
 }
 
 /** 全部已读（08 §2.9 PUT notification/read-all） */
@@ -197,6 +213,8 @@ async function handleClear() {
     m.unread = false
   })
   say(`已清除 ${n} 条未读消息`)
+  // 清除未读后同步 tabbar 与分类角标
+  void refreshUnread()
 }
 
 function handleManage() {
@@ -221,8 +239,8 @@ function handleManage() {
       </template>
     </app-page-head>
 
-    <!-- 分类入口宫格 -->
-    <MsgCatGrid class="rise" :active="activeCat" @pick="handleCat" />
+    <!-- 分类入口宫格（角标口径 30 §9.9：订单服务=售后+工单+退款，活动/系统各计本类） -->
+    <MsgCatGrid class="rise" :active="activeCat" :badges="catBadges" @pick="handleCat" />
 
     <!-- 主体：默认空态；点分类后展示分组消息列表 -->
     <view class="msg-area rise rise--d1" :class="{ 'is-empty': isEmpty }">

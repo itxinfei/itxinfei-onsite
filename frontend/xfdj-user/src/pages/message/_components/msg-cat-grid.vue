@@ -2,11 +2,22 @@
 /**
  * 消息中心 · 四分类入口宫格（原型 c-message.html `.msg-cat-panel` / `.quick-grid` / `.cat`）。
  *
- * props: modelValue —— 当前选中分类（null = 未选）；active —— 内部用
+ * props: modelValue —— 当前选中分类（null = 未选）；active —— 内部用；
+ *       badges —— 分类未读数（key=CatKey，值>0 时右上角显示数字角标，口径 30 §9.9）
  * emits: update:modelValue、pick(key) —— 点某一格（在线客服由页面给「后续版本」提示）
  * 依赖：共享 `.icon`；`.msg-cat-panel` / `.cat*` 为组件私有。
  */
 defineOptions({ name: 'MsgCatGrid' })
+
+withDefaults(defineProps<{ active?: string | null, badges?: Record<string, number> }>(), {
+  active: null,
+  badges: () => ({}),
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [key: string | null]
+  'pick': [key: ICat['key']]
+}>()
 
 interface ICat {
   key: 'order' | 'activity' | 'system' | 'service'
@@ -21,12 +32,6 @@ const CATS: ICat[] = [
   { key: 'system', label: '系统通知', icon: '/static/proto/icons/msg-cat-system-accent.svg' },
   { key: 'service', label: '在线客服', icon: '/static/proto/icons/msg-cat-service-accent.svg' },
 ]
-
-defineProps<{ active?: string | null }>()
-const emit = defineEmits<{
-  'update:modelValue': [key: string | null]
-  pick: [key: ICat['key']]
-}>()
 
 function tap(key: ICat['key']) {
   emit('pick', key)
@@ -47,6 +52,7 @@ function tap(key: ICat['key']) {
       >
         <view class="cat__disc">
           <image class="cat__icon" :src="c.icon" mode="aspectFit" />
+          <text v-if="(badges[c.key] || 0) > 0" class="cat__badge">{{ badges[c.key] }}</text>
         </view>
         <text class="cat__label">{{ c.label }}</text>
       </view>
@@ -77,6 +83,7 @@ function tap(key: ICat['key']) {
 }
 
 .cat__disc {
+  position: relative;
   display: grid;
   place-items: center;
   width: 54px;
@@ -85,6 +92,24 @@ function tap(key: ICat['key']) {
   /* 四宫格统一翠绿体系（§1.4.7）；2026-11-21 取消渐变：圆底浅绿纯色 */
   background: var(--color-icon-green-bg);
   border-radius: 50%;
+}
+
+/* 分类未读角标（30 §9.9）：颜色与 tabbar badge 同源 --color-alert-text */
+.cat__badge {
+  position: absolute;
+  top: calc(-1 * var(--space-3xs));
+  right: calc(-1 * var(--space-3xs));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--icon-sm);
+  height: var(--icon-sm);
+  padding: 0 var(--space-3xs);
+  font-size: var(--text-2xs);
+  line-height: 1;
+  color: var(--color-paper);
+  background: var(--color-alert-text);
+  border-radius: var(--radius-pill);
 }
 
 .cat--on .cat__disc {

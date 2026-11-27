@@ -1,5 +1,7 @@
 <script setup lang="ts">
 // 自定义 tabbar：1:1 复刻 docs/prototypes/app.css 的 .tabbar / .tab / .tab__cta
+import { onShow } from '@dcloudio/uni-app'
+import { useUnreadNotice } from '@/hooks/useUnreadNotice'
 import { customTabbarEnable, needHideNativeTabbar, tabbarCacheEnable } from './config'
 import { tabbarList, tabbarStore } from './store'
 
@@ -81,6 +83,10 @@ onMounted(() => {
   tabbarStore.syncCurIdxByCurrentPage()
 })
 
+// 切回任意 tab（含消息页）时刷新「消息」未读角标，口径见 useUnreadNotice
+const { refresh: refreshUnreadNotice } = useUnreadNotice()
+onShow(refreshUnreadNotice)
+
 // #ifdef H5
 // H5 侧 custom:true 仍会渲染原生 uni-tabbar（只有文字、无图标），与自绘 tabbar 上下叠在一起，
 // 原生条白底会盖掉自绘图标的下一半。组件内 onLoad 无效，必须在 mounted 后显式隐藏。
@@ -113,9 +119,9 @@ onMounted(() => {
       v-for="(item, index) in tabbarList"
       :key="index"
       :class="item.isBulge ? 'tab__cta' : ['tab', { 'tab--active': tabbarStore.curIdx === index }]"
-      @click="handleClick(index)"
       hover-class="press-hover"
       :hover-stay-time="80"
+      @click="handleClick(index)"
     >
       <!-- 鼓包项：原型 .tab__cta .cta-disc（56px 翠绿圆盘 + 深墨字「预约」） -->
       <view v-if="item.isBulge" class="cta-disc">
