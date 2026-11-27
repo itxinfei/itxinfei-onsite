@@ -10,6 +10,7 @@
  * 组件：概览卡 / 结算说明 / 按日流水卡 / 筛选面板各自独立成 SFC（13 §19.2 单页 ≤400 行）；
  * 本页只保留取数分页、本地筛选口径与页面级说明块。
  */
+import FgTabbar from '@/tabbar/index.vue'
 import type { IIncomeEntry, IIncomeSummary } from '@/api/therapist/types'
 import { computed, ref } from 'vue'
 import { onPullDownRefresh, onReachBottom, onShow } from '@dcloudio/uni-app'
@@ -135,6 +136,7 @@ onReachBottom(() => {
 
 <template>
   <view class="page page--inset">
+    <FgTabbar />
     <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-earnings.html:180 .tt-header：标题 + 筛选） -->
     <TechPageHead title="收入明细" bleed>
       <view class="tt-header__filter" :class="{ 'is-on': appliedRange !== '全部' }" @click="filterOpen = true" hover-class="press-hover" :hover-stay-time="80">

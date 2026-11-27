@@ -8,6 +8,7 @@
  * 保存时把开启的块还原为区间（晚间收尾用 23:59，后端 LocalTime 不接受 24:00）。
  * 后端拒绝过去日期（SCHEDULE_DATE_EXPIRED），故历史日只读。
  */
+import FgTabbar from '@/tabbar/index.vue'
 import type { IScheduleDay, IScheduleSlot } from '@/api/therapist/types'
 import { computed, ref } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
@@ -206,6 +207,7 @@ function clearWeek() {
 
 <template>
   <view class="page page--inset">
+    <FgTabbar />
     <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-schedule.html:180 .tt-header） -->
     <TechPageHead title="排班日历" bleed />
 

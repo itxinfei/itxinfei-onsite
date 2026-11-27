@@ -4,6 +4,7 @@
  * 数据：08 §3.4 new-pool + dispatch-list + order/list（第 154 批补录）
  * 状态映射（25 §1.1）：待处理 1·2 / 进行中 3·4·5·6 / 已完成 7·8·13 / 已取消 9·10·11·12
  */
+import FgTabbar from '@/tabbar/index.vue'
 import type { IDispatchOrder } from '@/api/therapist/types'
 import { computed, ref } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
@@ -87,11 +88,11 @@ async function loadAll() {
     getMyOrders(undefined, 1, 50),
   ])
   if (poolRes.status === 'fulfilled')
-    newPool.value = poolRes.value
+    newPool.value = poolRes.value ?? []
   if (dispatchRes.status === 'fulfilled')
-    dispatchList.value = dispatchRes.value
+    dispatchList.value = dispatchRes.value ?? []
   if (listRes.status === 'fulfilled')
-    myOrders.value = listRes.value.list
+    myOrders.value = listRes.value?.list ?? []
 }
 
 onShow(() => {
@@ -251,6 +252,7 @@ function onSearch() {
 
 <template>
   <view class="page page--scroll">
+    <FgTabbar />
     <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-orders.html:140 .tt-header：标题 + 搜索） -->
     <TechPageHead title="订单中心">
       <view class="tt-search" aria-label="搜索用户" @click="onSearch" hover-class="press-hover" :hover-stay-time="80">

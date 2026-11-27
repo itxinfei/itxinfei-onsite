@@ -88,6 +88,11 @@ onMounted(() => {
   })
 })
 // #endif
+onMounted(() => {
+  // 本组件现在由「tab 页自己渲染一份」（见 App.ku.vue 注释）：挂载即说明当前页就是 tab 页，
+  // 高亮按当前路由纠正，避免 storage 里是上一次停留的 tab 导致首屏高亮错位。
+  tabbarStore.syncCurIdxByCurrentPage()
+})
 // 54 T-P0-1：选中色统一品牌墨绿（原 fallback 蓝 --color-icon-blue 违规）
 const activeColor = 'var(--color-accent-ink)'
 const inactiveColor = 'var(--color-muted)'
@@ -97,7 +102,11 @@ function getColorByIndex(index: number) {
 </script>
 
 <template>
-  <view v-if="customTabbarEnable" class="h-50px pb-safe">
+  <!-- 根节点只做 v-if 容器，不占流高度：tabbar 本体是 fixed，页面底部让位由
+       .page--inset / .page--scroll 的 padding-bottom（--tabbar-h）负责。
+       原先根节点带 h-50px pb-safe，会把 tabbar 所在位置撑出 50px 空白——
+       放在页面首行时表现为顶部一块灰条。 -->
+  <view v-if="customTabbarEnable">
     <view class="border-and-fixed bg-white" @touchmove.stop.prevent>
       <view class="h-50px flex items-center">
         <view

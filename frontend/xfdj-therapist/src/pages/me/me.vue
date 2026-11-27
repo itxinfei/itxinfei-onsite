@@ -9,6 +9,7 @@
  * 组件：资料卡 / 资质审核卡 / 服务设置卡 / 消息通知中心各自独立成 SFC（13 §19.2 单页 ≤400 行），
  * 本页只保留取数与页面级动作（占位提示、清缓存、退出登录、安全中心行）。
  */
+import FgTabbar from '@/tabbar/index.vue'
 import type { IOnboardingStatus, ITherapistProfile, ITherapistService } from '@/api/therapist/types'
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
@@ -147,6 +148,7 @@ function logout() {
 
 <template>
   <view class="page page--inset">
+    <FgTabbar />
     <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-mine.html:162 .tt-header：标题 + 评级） -->
     <TechPageHead title="我的" bleed>
       <view class="tt-header__rate">

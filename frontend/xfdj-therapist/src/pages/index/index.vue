@@ -3,6 +3,7 @@
  * 工作台 —— 38 §2 首页（状态顶栏 / 下一单 / 实时收入 / 快捷操作 / 待处理消息 / 浮动 SOS）
  * 数据：08 §3.3 workbench + §3.4 dispatch-list + §3.8 profile
  */
+import FgTabbar from '@/tabbar/index.vue'
 import type { IDispatchOrder, ITherapistProfile, IWorkbench } from '@/api/therapist/types'
 import { computed, ref } from 'vue'
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
@@ -38,6 +39,8 @@ const initialLoading = computed(() => loading.value && !profile.value && !workbe
 /** 位置上报定时器（08 §7.1：在线技师每 30s 上报一次） */
 const locTimer = ref<ReturnType<typeof setInterval> | null>(null)
 const lastLocAt = ref<number | null>(null)
+const locationError = ref<string | null>(null)
+const locationReporting = ref(false)
 
 /** 在线接单中：online_status 1 空闲 / 2 服务中 均视为在线 */
 const online = computed(() => profile.value?.onlineStatus === 1 || profile.value?.onlineStatus === 2)
@@ -76,7 +79,11 @@ const pendingOrdersText = computed(() => workbench.value ? `${workbench.value.pe
 const locText = computed(() => {
   if (!online.value)
     return '上线后自动上报位置'
-  return lastLocAt.value ? '位置已上报 · 每 30s 更新' : '位置上报中…'
+  if (locationError.value)
+    return locationError.value
+  if (locationReporting.value && !lastLocAt.value)
+    return '位置上报中…'
+  return lastLocAt.value ? '位置已上报 · 每 30s 更新' : '等待位置上报'
 })
 
 async function loadAll() {
@@ -101,7 +108,7 @@ async function loadAll() {
       workbenchLoaded.value = true
     }
     if (dispatchRes.status === 'fulfilled') {
-      dispatchList.value = dispatchRes.value
+      dispatchList.value = dispatchRes.value ?? []
       dispatchLoaded.value = true
     }
   }
@@ -120,16 +127,38 @@ function getLocation(): Promise<{ longitude: number, latitude: number }> {
   })
 }
 
-/** 单次上报：定位失败或网络异常均静默，等下一轮 30s 重试 */
+/** 单次上报：失败时展示具体原因，保留自动重试，同时允许技师手动重试/打开设置。 */
 async function reportOnce() {
+  if (locationReporting.value)
+    return
+  locationReporting.value = true
   try {
     const loc = await getLocation()
     await reportLocation({ longitude: loc.longitude, latitude: loc.latitude })
     lastLocAt.value = Date.now()
+    locationError.value = null
   }
-  catch {
-    // 定位权限未开 / 网络异常：静默，下轮重试
+  catch (error) {
+    const message = (error as { errMsg?: string })?.errMsg || ''
+    locationError.value = /auth|permission|deny/i.test(message)
+      ? '定位权限未开启，请重试或前往设置'
+      : '位置上报失败，请检查网络后重试'
   }
+  finally {
+    locationReporting.value = false
+  }
+}
+
+function openLocationSettings() {
+  uni.openSetting({
+    success: () => {
+      locationError.value = null
+      void reportOnce()
+    },
+    fail: () => {
+      uni.showToast({ icon: 'none', title: '请在系统设置中开启定位权限' })
+    },
+  })
 }
 
 function startLocReport() {
@@ -228,27 +257,11 @@ const { sosing, onSos } = useSos()
 function callCustomer() {
   uni.showToast({ icon: 'none', title: '虚拟号通话暂未开放' })
 }
-
-/** 38 §7.2 派单推送弹层（评审演示：点「模拟派单推送」触发，默认隐藏） */
-const dispatchPopVisible = ref(false)
-function openDispatchPop() {
-  dispatchPopVisible.value = true
-}
-function closeDispatchPop() {
-  dispatchPopVisible.value = false
-}
-function acceptDispatch() {
-  dispatchPopVisible.value = false
-  uni.showToast({ icon: 'none', title: '接单成功！请在出发截止时间前出发' })
-}
-function rejectDispatch() {
-  dispatchPopVisible.value = false
-  uni.showToast({ icon: 'none', title: '已拒单，订单将回待接单池并通知商户重新指派' })
-}
 </script>
 
 <template>
   <view class="page page--scroll">
+    <FgTabbar />
     <!-- ① 状态顶栏 -->
     <view class="hero">
       <view class="hero-row">
@@ -268,9 +281,13 @@ function rejectDispatch() {
           {{ submitting ? '切换中…' : onlineLabel }}
         </button>
       </view>
-      <view class="hero-loc">
+      <view class="hero-loc" :class="{ 'hero-loc--error': locationError }" role="status" aria-live="polite">
         <wd-icon name="location" class="hero-loc__icon" size="12" aria-hidden="true" />
-        {{ locText }}
+        <text class="hero-loc__text">{{ locText }}</text>
+        <template v-if="locationError && online">
+          <button class="hero-loc__action" @click="reportOnce">重试</button>
+          <button class="hero-loc__action" @click="openLocationSettings">设置</button>
+        </template>
       </view>
     </view>
 
@@ -378,14 +395,6 @@ function rejectDispatch() {
             待处理消息加载失败，请刷新重试
           </view>
         </view>
-
-        <!-- 演示触发：38 §7.2 派单推送弹层（评审辅助，默认隐藏） -->
-        <view class="demo-switch">
-          <text class="demo-switch__label">演示</text>
-          <button class="demo-btn" @click="openDispatchPop" hover-class="press-hover" :hover-stay-time="80">
-            模拟派单推送
-          </button>
-        </view>
       </template>
     </view>
 
@@ -393,30 +402,6 @@ function rejectDispatch() {
     <button class="sos" :disabled="sosing" :aria-label="sosing ? '报警提交中' : '一键呼救'" @click="onSos" hover-class="press-hover" :hover-stay-time="80">
       {{ sosing ? '提交中' : 'SOS' }}
     </button>
-
-    <!-- 派单推送弹层（38 §7.2 · 31 §3.1：无应答窗、不设倒计时、无超时自动转派） -->
-    <view v-if="dispatchPopVisible" class="dispatch-pop" @click="closeDispatchPop" hover-class="press-hover" :hover-stay-time="80">
-      <view class="dispatch-pop__card" @click.stop>
-        <view class="dispatch-pop__head">
-          <text class="dispatch-pop__bell" aria-hidden="true" />
-          <text class="dispatch-pop__title">新订单 · 待接单</text>
-        </view>
-        <text class="dispatch-pop__tts">TTS 语音播报：「新订单，中式全身推拿，14:00，0.8 公里」+ 震动（高亮脉冲提醒，不做倒计时动画）</text>
-        <view class="dispatch-pop__body">
-          <text class="dispatch-pop__proj">中式全身推拿 90 min · <text class="dispatch-pop__price">¥218</text></text>
-          <text class="dispatch-pop__meta">张先生 · 11-15 14:00 · 武汉市洪山区珞喻路 18 号 · 距您 0.8km</text>
-        </view>
-        <view class="dispatch-pop__acts">
-          <button class="dispatch-pop__reject" @click="rejectDispatch" hover-class="press-hover" :hover-stay-time="80">
-            拒绝
-          </button>
-          <button class="dispatch-pop__accept" @click="acceptDispatch" hover-class="press-hover" :hover-stay-time="80">
-            立即接单
-          </button>
-        </view>
-        <text class="dispatch-pop__rule">接单/拒绝均由技师主动触发；订单超过 10 分钟未被接单将自动取消，拒单后订单回池并通知商户重新指派。</text>
-      </view>
-    </view>
   </view>
 </template>
 
@@ -527,15 +512,35 @@ button:disabled {
 }
 .hero-loc {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2xs);
-  margin-top: var(--space-snug);
+  min-height: var(--control-h-touch);
+  margin-top: var(--space-2xs);
   color: var(--color-accent-mid);
   font-size: var(--text-2xs);
+
+  &--error {
+    color: var(--color-ink-inverse);
+  }
 }
 
 .hero-loc__icon {
   flex: none;
+}
+
+.hero-loc__text {
+  min-width: 0;
+}
+
+.hero-loc__action {
+  min-height: var(--control-h-touch);
+  padding: 0 var(--space-xs);
+  color: var(--color-alert-strong);
+  background: var(--color-paper);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
 }
 
 .body {
@@ -673,123 +678,5 @@ button:disabled {
   font-weight: 700;
   box-shadow: var(--shadow-lift);
   z-index: var(--z-raised);
-}
-
-/* 演示触发（38 §7.2 评审辅助） */
-.demo-switch {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-xs);
-}
-.demo-switch__label {
-  color: var(--color-muted);
-  font-size: var(--text-2xs);
-}
-.demo-btn {
-  display: flex;
-  align-items: center;
-  min-height: var(--control-h-lg);
-  padding: 0 var(--space-sm);
-  border: var(--rule-hair) solid var(--color-rule-strong);
-  border-radius: var(--radius-pill);
-  background: var(--color-paper);
-  color: var(--color-ink-2);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
-/* 派单推送弹层（38 §7.2：高亮脉冲、不做倒计时动画、无超时自动转派） */
-.dispatch-pop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-tooltip);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: var(--space-md);
-  background: oklch(20% 0.02 155 / 0.45);
-}
-.dispatch-pop__card {
-  width: 100%;
-  max-width: var(--mobile);
-  padding: var(--space-md);
-  border-radius: var(--radius-lg);
-  background: var(--color-paper);
-  box-shadow: var(--shadow-lift);
-}
-.dispatch-pop__head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-size: var(--text-md);
-  font-weight: 700;
-  color: var(--color-ink);
-}
-.dispatch-pop__bell {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-}
-.dispatch-pop__tts {
-  display: block;
-  margin-top: var(--space-2xs);
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-  line-height: var(--leading-body);
-}
-.dispatch-pop__body {
-  margin-top: var(--space-sm);
-  padding: var(--space-sm);
-  border-radius: var(--radius-sm);
-  background: var(--color-paper-2);
-}
-.dispatch-pop__proj {
-  display: block;
-  font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--color-ink);
-}
-.dispatch-pop__price {
-  color: var(--color-alert-text);
-}
-.dispatch-pop__meta {
-  display: block;
-  margin-top: var(--space-2xs);
-  font-size: var(--text-sm);
-  color: var(--color-ink-2);
-}
-.dispatch-pop__acts {
-  display: flex;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
-}
-.dispatch-pop__acts button {
-  flex: 1;
-  min-height: var(--control-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-base);
-  font-weight: 700;
-}
-.dispatch-pop__reject {
-  background: var(--color-paper-2);
-  color: var(--color-ink-2);
-  border: var(--rule-hair) solid var(--color-rule-strong);
-}
-.dispatch-pop__accept {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-.dispatch-pop__rule {
-  display: block;
-  margin-top: var(--space-sm);
-  font-size: var(--text-2xs);
-  color: var(--color-muted);
-  line-height: var(--leading-body);
 }
 </style>

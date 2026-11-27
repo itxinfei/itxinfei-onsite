@@ -15,7 +15,12 @@ const props = defineProps<{
   services: ITherapistService[]
 }>()
 
-const visibleServices = computed(() => props.services.filter(s => s.isVisible === 1))
+const visibleServices = computed(() => (props.services ?? []).filter(s => s.isVisible === 1))
+
+/** 服务名本身已带时长（如「中式推拿 60 分钟」）时不再重复展示 durationMin */
+function nameHasDuration(name?: string) {
+  return /\d+\s*分钟/.test(name || '')
+}
 </script>
 
 <template>
@@ -35,7 +40,7 @@ const visibleServices = computed(() => props.services.filter(s => s.isVisible ==
     <view class="service-list">
       <view v-for="svc in visibleServices" :key="svc.serviceId" class="service-item">
         <text class="service-name">{{ svc.name }}</text>
-        <text class="service-meta">{{ svc.durationMin }} 分钟</text>
+        <text v-if="!nameHasDuration(svc.name)" class="service-meta">{{ svc.durationMin }} 分钟</text>
         <text class="service-price">{{ formatPrice(svc.effectivePrice, true) }}</text>
       </view>
       <view v-if="!visibleServices.length" class="empty-line">
