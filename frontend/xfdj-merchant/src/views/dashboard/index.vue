@@ -328,10 +328,14 @@ function go(to: string) {
             </div>
             <svg v-if="trendLoaded" viewBox="0 0 520 180" role="img" aria-label="近 7 日营收折线">
               <g stroke="var(--color-rule)" stroke-width="1">
-                <line x1="36" y1="30" x2="500" y2="30" />
-                <line x1="36" y1="80" x2="500" y2="80" />
-                <line x1="36" y1="130" x2="500" y2="130" />
-                <line x1="36" y1="150" x2="500" y2="150" />
+                <line
+                  v-for="(t, i) in lineChart.ticks"
+                  :key="i"
+                  x1="36"
+                  :x2="CHART_W - PAD.r"
+                  :y1="t.y"
+                  :y2="t.y"
+                />
               </g>
               <g class="chart__axis" text-anchor="end">
                 <text v-for="(t, i) in lineChart.ticks" :key="i" :x="PAD.l - 6" :y="t.y + 4">{{ t.label }}</text>
@@ -356,10 +360,14 @@ function go(to: string) {
             </div>
             <svg v-if="trendLoaded" viewBox="0 0 520 180" role="img" aria-label="近 7 日订单柱状">
               <g stroke="var(--color-rule)" stroke-width="1">
-                <line x1="36" y1="30" x2="500" y2="30" />
-                <line x1="36" y1="80" x2="500" y2="80" />
-                <line x1="36" y1="130" x2="500" y2="130" />
-                <line x1="36" y1="150" x2="500" y2="150" />
+                <line
+                  v-for="(t, i) in barChart.ticks"
+                  :key="i"
+                  x1="36"
+                  :x2="CHART_W - PAD.r"
+                  :y1="t.y"
+                  :y2="t.y"
+                />
               </g>
               <g class="chart__axis" text-anchor="end">
                 <text v-for="(t, i) in barChart.ticks" :key="i" :x="PAD.l - 6" :y="t.y + 4">{{ t.label }}</text>
@@ -377,7 +385,7 @@ function go(to: string) {
                 />
               </g>
               <g class="chart__axis" text-anchor="middle">
-                <text v-for="(l, i) in barChart.labels" :key="i" :x="PAD.l + (CHART_W - PAD.l - PAD.r) / barChart.bars.length * i + (CHART_W - PAD.l - PAD.r) / barChart.bars.length / 2" y="170">{{ l }}</text>
+                <text v-for="(b, i) in barChart.bars" :key="i" :x="b.x + b.w / 2" y="170">{{ barChart.labels[i] }}</text>
               </g>
             </svg>
             <p v-if="!trendLoaded" class="chart__legend" role="alert">订单趋势加载失败，请刷新重试</p>

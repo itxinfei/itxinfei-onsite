@@ -194,9 +194,10 @@
   --page-gutter: 12px;            /* 页面内容左右边距 · 全站唯一值（2026-11-17 定版：12px，禁止再改） */
   --space-tight: 6px;             /* 8 与 4 之间的补充档：图标与文字、标签内间隙 */
   --space-snug: 10px;             /* 12 与 8 之间的补充档：卡片内边距、按钮组间隙 */
-  --control-h-sm: 34px;           /* 小号按钮高度（卡内 CTA，如 72×34） */
-  --control-h: 40px;              /* 标准按钮高度（表单 / 次级操作） */
-  --control-h-lg: 46px;           /* 主操作高度（submit-bar / action-bar） */
+  --control-h-sm: 34px;           /* 小号按钮视觉高度（卡内 CTA） */
+  --control-h: 40px;              /* 标准按钮视觉高度（表单 / 次级操作） */
+  --control-h-lg: 46px;           /* 主操作视觉高度（submit-bar / action-bar） */
+  --control-h-touch: 44px;        /* 可点击控件最小触控高度 */
   --icon-sm: 16px;                /* 正文内嵌图标 */
   --icon-md: 20px;                /* 次级图标（列表项、输入框前） */
   --icon-lg: 24px;                /* 主导图标（TabBar、空态） */

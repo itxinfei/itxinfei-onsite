@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineOptions({ name: 'DashboardIndex' })
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getFinanceDashboard, getTicketStats } from '@/api/admin'
 import type { IAdminFinanceDashboardResp } from '@/api/admin'
@@ -14,6 +14,9 @@ const ticketStats = ref<Record<string, number>>({})
 const loading = ref(false)
 const loadError = ref(false)
 const ticketError = ref(false)
+const pendingTicketCount = computed(() =>
+  [90, 91, 92].reduce((total, status) => total + (ticketStats.value[String(status)] ?? 0), 0),
+)
 
 async function loadData() {
   if (loading.value)
@@ -108,12 +111,25 @@ onMounted(loadData)
       </div>
     </section>
 
+    <section v-if="!loadError" class="dashboard__priorities" aria-label="优先处理事项">
+      <button class="dashboard__priority" type="button" @click="goRefund">
+        <span class="dashboard__priority-title">待审核退款</span>
+        <strong class="dashboard__priority-count">{{ dashboard?.pendingRefundCount ?? 0 }}<small> 件</small></strong>
+        <span class="dashboard__priority-action">去审核</span>
+      </button>
+      <button class="dashboard__priority" type="button" @click="goTicket">
+        <span class="dashboard__priority-title">待处理工单</span>
+        <strong class="dashboard__priority-count">{{ ticketError ? '—' : pendingTicketCount }}<small v-if="!ticketError"> 件</small></strong>
+        <span class="dashboard__priority-action">{{ ticketError ? '查看列表' : '去处理' }}</span>
+      </button>
+    </section>
+
     <!-- 工单统计 -->
     <el-card shadow="never" class="dashboard__section">
       <template #header>
         <div class="dashboard__section-header">
           <span>工单状态分布</span>
-          <el-link type="primary" @click="goTicket">
+          <el-link class="dashboard__ticket-link" type="primary" @click="goTicket">
             查看工单列表
           </el-link>
         </div>
@@ -135,32 +151,30 @@ onMounted(loadData)
       <template #header>
         <span>快捷操作</span>
       </template>
-      <el-space wrap>
-        <el-button @click="router.push('/order/list')">
-          订单监控
-        </el-button>
-        <el-button @click="router.push('/refund/list')">
-          退款审核
-        </el-button>
-        <el-button @click="router.push('/dispatch')">
-          强制派单
-        </el-button>
-        <el-button @click="router.push('/finance/payments')">
-          支付流水
-        </el-button>
-        <el-button @click="router.push('/coupon/list')">
-          优惠券管理
-        </el-button>
-        <el-button @click="router.push('/ticket/list')">
-          客服工单
-        </el-button>
-        <el-button @click="router.push('/alert')">
-          预警中心
-        </el-button>
-        <el-button @click="router.push('/sys/user')">
-          运营账号
-        </el-button>
-      </el-space>
+      <el-collapse>
+        <el-collapse-item title="全部功能入口" name="actions">
+          <el-space wrap>
+            <el-button @click="router.push('/order/list')">
+              订单监控
+            </el-button>
+            <el-button @click="router.push('/dispatch')">
+              强制派单
+            </el-button>
+            <el-button @click="router.push('/finance/payments')">
+              支付流水
+            </el-button>
+            <el-button @click="router.push('/coupon/list')">
+              优惠券管理
+            </el-button>
+            <el-button @click="router.push('/alert')">
+              预警中心
+            </el-button>
+            <el-button @click="router.push('/sys/user')">
+              运营账号
+            </el-button>
+          </el-space>
+        </el-collapse-item>
+      </el-collapse>
     </el-card>
     </template>
   </div>
@@ -170,6 +184,67 @@ onMounted(loadData)
 /* 待审核退款指标可点进退款审核（语义色由 .kpi--alert 承担） */
 .dashboard__alert {
   margin-bottom: var(--space-md);
+}
+
+.dashboard__priorities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.dashboard__priority {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2xs) var(--space-sm);
+  min-width: 0;
+  min-height: var(--control-h-touch);
+  padding: var(--space-md);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dashboard__priority-title {
+  min-width: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.dashboard__priority-count {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  font-family: var(--font-num);
+  font-size: var(--text-2xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard__priority-count small {
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.dashboard__priority-action {
+  color: var(--color-accent-deep);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.dashboard__priority:focus-visible,
+.dashboard__ticket-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.dashboard__ticket-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h-touch);
 }
 
 .dashboard__loading {

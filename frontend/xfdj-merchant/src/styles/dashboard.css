@@ -3,16 +3,16 @@
 
 .dashboard__alert { margin-top: var(--space-md); }
 .dashboard__loading { padding: var(--space-3xl) 0; color: var(--color-muted); text-align: center; }
-.link-more { min-height: var(--space-lg); }
+.link-more { min-height: var(--control-h-touch); }
 
 /* signature: 订单流转带 */
 .chart-panel { margin-top: var(--space-md); padding: var(--space-md) var(--space-lg) var(--space-lg); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); }
 .flow__rail { display: block; width: 100%; height: var(--space-xs); margin-top: var(--space-sm); border-radius: var(--radius-pill); overflow: hidden; }
 .flow__rail rect { height: 8px; }
-.flow__rail .r1 { background: var(--color-warn); }
-.flow__rail .r2 { background: var(--color-accent); }
-.flow__rail .r3 { background: var(--color-accent-deep); }
-.flow__rail .r4 { background: var(--color-rule-strong); }
+.flow__rail .r1 { fill: var(--color-warn); }
+.flow__rail .r2 { fill: var(--color-accent); }
+.flow__rail .r3 { fill: var(--color-accent-deep); }
+.flow__rail .r4 { fill: var(--color-rule-strong); }
 .flow__stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-sm); }
 .phase { position: relative; padding: var(--space-xs) var(--space-md); border-left: 1px solid var(--color-rule); }
 .phase:first-child { padding-left: 0; border-left: 0; }
@@ -22,7 +22,7 @@
 .stage--alert .stage__n { color: var(--color-alert-text); }
 
 /* two-column body */
-.charts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+.charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
 .chart__legend { font-size: var(--text-2xs); color: var(--color-muted); }
 
 /* 待处理 */
