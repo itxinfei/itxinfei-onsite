@@ -26,6 +26,7 @@
 .joycode/
 .atomcode/
 .playwright-mcp/
+.playwright-cli/
 
 # --- docs 只发布 logo/README配图（2026-11-20 用户拍板：需求文档、原型、postman 一律不入库）---
 docs/*
