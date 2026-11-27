@@ -15,6 +15,7 @@ import type { IScheduleDay, IScheduleSlot, ITherapistDetail, ITherapistService }
 import DemoBadge from '@/components/demo-badge.vue'
 import SchedulePicker from '@/components/schedule-picker.vue'
 import { useTokenStore } from '@/stores/token'
+import { useRealNameGuard } from '@/hooks/useRealNameGuard'
 import { buildScheduleDays } from '@/utils/schedule'
 import type { ScheduleDayOption } from '@/utils/schedule'
 import DetailHead from './_components/detail-head.vue'
@@ -28,6 +29,7 @@ import type { ICert, TabKey } from './_components/types'
 defineOptions({ name: 'TherapistDetail' })
 
 const tokenStore = useTokenStore()
+const { ensureRealName } = useRealNameGuard()
 
 definePage({
   style: {
@@ -202,6 +204,13 @@ function handleCert(cert: ICert) {
   say(cert.on ? `${cert.name}已认证` : `${cert.name}未认证`)
 }
 
+/** 下单入口收口：未实名先拦截（30 §1.3.1），认证后再进确认订单页 */
+async function goCreate(params: URLSearchParams) {
+  if (!(await ensureRealName()))
+    return
+  uni.navigateTo({ url: `/pages/order/create?${params.toString()}` })
+}
+
 function handleSlotTap(payload: { date: string, slot: IScheduleSlot }) {
   const { date, slot } = payload
   if (slot.available !== 1)
@@ -214,7 +223,7 @@ function handleSlotTap(payload: { date: string, slot: IScheduleSlot }) {
   const svc = services.value[0]
   if (svc)
     params.set('serviceId', svc.serviceId)
-  uni.navigateTo({ url: `/pages/order/create?${params.toString()}` })
+  void goCreate(params)
 }
 
 function handleServiceTap(svc: ITherapistService) {
@@ -222,7 +231,7 @@ function handleServiceTap(svc: ITherapistService) {
     therapistId: therapistId.value,
     serviceId: svc.serviceId,
   })
-  uni.navigateTo({ url: `/pages/order/create?${params.toString()}` })
+  void goCreate(params)
 }
 
 function handleBook() {
@@ -230,7 +239,7 @@ function handleBook() {
   const svc = services.value[0]
   if (svc)
     params.set('serviceId', svc.serviceId)
-  uni.navigateTo({ url: `/pages/order/create?${params.toString()}` })
+  void goCreate(params)
 }
 
 function handlePhone() {

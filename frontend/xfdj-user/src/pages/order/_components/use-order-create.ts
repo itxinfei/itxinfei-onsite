@@ -16,6 +16,7 @@ import { calcOrder, createOrder } from '@/api/order'
 import { getServiceList } from '@/api/service'
 import { getTherapistDetail, getTherapistSchedule, getTherapistServices } from '@/api/therapist'
 import { useTokenStore } from '@/stores/token'
+import { useRealNameGuard } from '@/hooks/useRealNameGuard'
 import { formatPrice } from '@/utils'
 import { buildScheduleDays } from '@/utils/schedule'
 
@@ -28,6 +29,7 @@ export interface IPrepareResult {
 
 export function useOrderCreate() {
   const tokenStore = useTokenStore()
+  const { ensureRealName } = useRealNameGuard()
 
   const therapistId = ref('')
   /** 平台派单模式：由项目详情进入（无指定技师）——08 §2.5 create 的 therapistId 本就可选 */
@@ -304,6 +306,9 @@ export function useOrderCreate() {
       return
     }
     if (!canSubmit.value)
+      return
+    // 下单前实名强校验（30 §1.3.1）：未实名弹拦截窗并中止建单
+    if (!(await ensureRealName()))
       return
     submitting.value = true
     try {

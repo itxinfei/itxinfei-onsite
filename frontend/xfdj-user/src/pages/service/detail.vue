@@ -10,6 +10,7 @@ import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { fenToYuan, getServiceDetail } from '@/api/service'
 import type { IUserServiceDetail } from '@/api/service'
+import { useRealNameGuard } from '@/hooks/useRealNameGuard'
 import ServiceCostBar from './_components/service-cost-bar.vue'
 import ServiceDesc from './_components/service-desc.vue'
 import ServiceEntrances from './_components/service-entrances.vue'
@@ -46,12 +47,17 @@ const detail = ref<IUserServiceDetail | null>(null)
  * （pages/order/create，平台派单模式——08 §2.5 create 的 therapistId 可选），
  * 时段矩阵在该页内呈现（30 §3.2.2：30min 颗粒度 / 09:00-22:00 / 提前 2h）。
  */
-function goCreate() {
+const { ensureRealName } = useRealNameGuard()
+
+/** 下单入口收口：未实名先拦截（30 §1.3.1），认证后再进确认订单页 */
+async function goCreate() {
   const id = detail.value?.id
   if (!id) {
     say('请先在项目列表选择服务项目')
     return
   }
+  if (!(await ensureRealName()))
+    return
   uni.navigateTo({ url: `/pages/order/create?serviceId=${id}` })
 }
 

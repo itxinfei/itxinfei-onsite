@@ -18,18 +18,19 @@ import { computed, ref } from 'vue'
 import { getTherapistList } from '@/api/therapist'
 import type { ITherapistListItem, ITherapistListQuery } from '@/api/therapist'
 import DemoBadge from '@/components/demo-badge.vue'
+import { useRealNameGuard } from '@/hooks/useRealNameGuard'
 import { useTokenStore } from '@/stores/token'
 import SearchHead from './_components/search-head.vue'
 import SortBar from './_components/sort-bar.vue'
 import FilterChips from './_components/filter-chips.vue'
 import TherapistCard from './_components/therapist-card.vue'
 import FilterSheet from './_components/filter-sheet.vue'
-import type { IChip } from './_components/list-types'
-import type { IFilterDraft } from './_components/list-types'
+import type { IChip, IFilterDraft } from './_components/list-types'
 
 defineOptions({ name: 'TherapistList' })
 
 const tokenStore = useTokenStore()
+const { ensureRealName } = useRealNameGuard()
 
 definePage({
   style: {
@@ -257,11 +258,13 @@ function handleCard(item: ITherapistListItem) {
   uni.navigateTo({ url: `/pages/therapist/detail?id=${item.id}` })
 }
 
-function handleBook(item: ITherapistListItem) {
+async function handleBook(item: ITherapistListItem) {
   if (isDemo.value) {
     say('当前为演示数据，登录后预约真实技师')
     return
   }
+  if (!(await ensureRealName()))
+    return
   uni.navigateTo({ url: `/pages/order/create?therapistId=${item.id}&therapistName=${encodeURIComponent(item.name)}` })
 }
 
@@ -350,4 +353,3 @@ function handleExpand() {
   }
 }
 </style>
-
