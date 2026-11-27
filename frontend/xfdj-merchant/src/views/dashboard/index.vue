@@ -14,7 +14,7 @@ import type {
   IMerchantTherapistResp,
   IDispatchOrderResp,
 } from '@/api/merchant'
-import { fenToYuan } from '@/utils/format'
+import { asArray, fenToYuan } from '@/utils/format'
 import '../../styles/dashboard.css'
 import PageHead from '@/components/page-head.vue'
 
@@ -57,15 +57,15 @@ async function loadData() {
       summaryLoaded.value = true
     }
     if (t.status === 'fulfilled') {
-      trend.value = t.value
+      trend.value = asArray(t.value)
       trendLoaded.value = true
     }
     if (th.status === 'fulfilled') {
-      therapists.value = th.value
+      therapists.value = asArray(th.value)
       therapistsLoaded.value = true
     }
     if (od.status === 'fulfilled') {
-      orders.value = od.value
+      orders.value = asArray(od.value)
       ordersLoaded.value = true
     }
     if (!loadError.value)
@@ -256,7 +256,7 @@ function go(to: string) {
 </script>
 
 <template>
-  <div v-loading="loading">
+  <div v-loading="loading" class="dashboard-page">
     <PageHead title="今日经营">
       {{ nowText }}
       <template #actions>

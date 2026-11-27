@@ -11,7 +11,7 @@ import {
   rejectOrder,
 } from '@/api/merchant'
 import type { IDispatchOrderResp, IMerchantTherapistResp, INearbyTherapistResp } from '@/api/merchant'
-import { enumLabel, fenToYuan, formatTime, NEARBY_LEVEL_MAP, ONLINE_STATUS_MAP, THERAPIST_LEVEL_MAP } from '@/utils/format'
+import { asArray, enumLabel, fenToYuan, formatTime, NEARBY_LEVEL_MAP, ONLINE_STATUS_MAP, THERAPIST_LEVEL_MAP } from '@/utils/format'
 import { useAuthStore } from '@/store/auth'
 
 const authStore = useAuthStore()
@@ -39,7 +39,7 @@ const rejectReason = ref('')
 async function loadPending() {
   loading.value = true
   try {
-    list.value = await getPendingOrders()
+    list.value = asArray(await getPendingOrders())
   }
   finally {
     loading.value = false
@@ -49,7 +49,7 @@ async function loadPending() {
 /** 拉取我的在岗技师（指派弹窗用） */
 async function loadMyTherapists() {
   try {
-    myTherapists.value = await getMerchantTherapistList()
+    myTherapists.value = asArray(await getMerchantTherapistList())
   }
   catch {
     myTherapists.value = []
@@ -64,7 +64,7 @@ async function loadNearbyTherapists() {
     return
   }
   try {
-    nearbyTherapists.value = await getNearbyTherapists(Number(info.longitude), Number(info.latitude))
+    nearbyTherapists.value = asArray(await getNearbyTherapists(Number(info.longitude), Number(info.latitude)))
   }
   catch {
     nearbyTherapists.value = []

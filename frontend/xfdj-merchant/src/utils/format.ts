@@ -1,5 +1,15 @@
 // 公共格式化工具：金额分制 ↔ 元、时间、通用字典映射
 
+/**
+ * 接口列表字段兜底：非数组（null / 空对象 / 字符串）一律按空数组处理
+ *
+ * 后端异常兜底或空响应时可能返回 {} 而不是 []，直接 `?? []` 拦不住，
+ * 后续 .map / .filter 会整页崩。
+ */
+export function asArray<T>(v: unknown): T[] {
+  return Array.isArray(v) ? (v as T[]) : []
+}
+
 /** 分 → 元（展示用），入参为后端 String 出参 */
 export function fenToYuan(fen: string | number | null | undefined): string {
   if (fen === null || fen === undefined || fen === '')

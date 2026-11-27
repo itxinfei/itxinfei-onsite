@@ -7,7 +7,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { createStaff, deleteStaff, getStaffList, updateStaff } from '@/api/merchant'
 import type { IStaffResp } from '@/api/merchant'
 import PageHead from '@/components/page-head.vue'
-import { enumLabel, formatTime, STAFF_ROLE_MAP } from '@/utils/format'
+import { asArray, enumLabel, formatTime, STAFF_ROLE_MAP } from '@/utils/format'
 
 const loading = ref(false)
 const list = ref<IStaffResp[]>([])
@@ -15,7 +15,7 @@ const list = ref<IStaffResp[]>([])
 async function loadList() {
   loading.value = true
   try {
-    list.value = await getStaffList()
+    list.value = asArray(await getStaffList())
   }
   finally {
     loading.value = false

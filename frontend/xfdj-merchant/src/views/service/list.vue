@@ -12,7 +12,7 @@ import {
 } from '@/api/merchant'
 import type { IMerchantServiceResp } from '@/api/merchant'
 import PageHead from '@/components/page-head.vue'
-import { enumLabel, fenToYuan, formatTime, SERVICE_STATUS_MAP, TRAVEL_FEE_TYPE_MAP, yuanToFen } from '@/utils/format'
+import { asArray, enumLabel, fenToYuan, formatTime, SERVICE_STATUS_MAP, TRAVEL_FEE_TYPE_MAP, yuanToFen } from '@/utils/format'
 
 const loading = ref(false)
 const list = ref<IMerchantServiceResp[]>([])
@@ -20,7 +20,7 @@ const list = ref<IMerchantServiceResp[]>([])
 async function loadList() {
   loading.value = true
   try {
-    list.value = await getMerchantServiceList()
+    list.value = asArray(await getMerchantServiceList())
   }
   finally {
     loading.value = false

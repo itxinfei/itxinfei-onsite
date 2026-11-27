@@ -12,6 +12,7 @@
  * - cancel-order-dialog.vue / refund-audit-dialog.vue  两个 M1 静态终态弹窗
  * - order-utils.ts        状态标签、轨迹文案、地址快照解析、状态 Tab 数据共通口径
  */
+import { asArray } from '@/utils/format'
 defineOptions({ name: 'OrderListPage' })
 
 import { onMounted, ref } from 'vue'
@@ -55,7 +56,7 @@ const activeStatus = ref<number | undefined>(undefined)
 async function loadData() {
   loading.value = true
   try {
-    list.value = await getMerchantOrderList(activeStatus.value)
+    list.value = asArray(await getMerchantOrderList(activeStatus.value))
   }
   finally {
     loading.value = false
@@ -160,7 +161,7 @@ async function loadDispatchOptions() {
   const lat = Number(address?.latitude)
   if (Number.isFinite(lng) && Number.isFinite(lat)) {
     try {
-      const nearby = await getNearbyTherapists(lng, lat)
+      const nearby = asArray<INearbyTherapistResp>(await getNearbyTherapists(lng, lat))
       dispatchOptions.value = nearby.map((t: INearbyTherapistResp) => ({
         id: t.therapistId,
         name: t.name,
@@ -174,7 +175,7 @@ async function loadDispatchOptions() {
     }
   }
   try {
-    const all = await getMerchantTherapistList()
+    const all = asArray<IMerchantTherapistResp>(await getMerchantTherapistList())
     dispatchOptions.value = all.map((t: IMerchantTherapistResp) => ({
       id: t.id,
       name: t.name,
@@ -258,7 +259,7 @@ const myTherapists = ref<IMerchantTherapistResp[]>([])
 
 async function loadMyTherapists() {
   try {
-    myTherapists.value = await getMerchantTherapistList()
+    myTherapists.value = asArray(await getMerchantTherapistList())
   }
   catch {
     myTherapists.value = []

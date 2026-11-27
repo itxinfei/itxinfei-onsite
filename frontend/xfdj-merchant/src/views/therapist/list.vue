@@ -25,6 +25,7 @@ import {
   hireTherapist,
 } from '@/api/merchant'
 import type { IMerchantTherapistResp } from '@/api/merchant'
+import { asArray } from '@/utils/format'
 import AppIcon from '@/components/AppIcon.vue'
 import PageHead from '@/components/page-head.vue'
 import type { ChipKey } from './_components/therapist-utils'
@@ -57,7 +58,7 @@ const pendingCount = computed(() => list.value.filter(t => isPending(t)).length)
 async function loadList() {
   loading.value = true
   try {
-    list.value = await getMerchantTherapistList()
+    list.value = asArray(await getMerchantTherapistList())
   }
   finally {
     loading.value = false
