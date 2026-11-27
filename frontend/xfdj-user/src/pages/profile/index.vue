@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { getUserInfo } from '@/api/login'
+import { getUserInfo, updateProfile } from '@/api/login'
+import { errorMessage } from '@/utils/error'
 
 defineOptions({ name: 'ProfilePage' })
 
@@ -26,9 +27,14 @@ function say(msg: string) {
 
 /** 08 §2.9 用户资料（有数据用真实值，无数据回退原型） */
 const nickname = ref('王先生')
+/** 服务端已保存的昵称：用于「未修改不重复提交」判定 */
+const savedNickname = ref('')
 const genderText = ref('男')
 const mobile = ref('138****0000')
 const realnameText = ref('已认证')
+
+/** 保存中：防连点重复提交 */
+const saving = ref(false)
 
 const GENDER_MAP = ['未知', '男', '女']
 
@@ -39,8 +45,10 @@ onLoad(async () => {
     const info = await getUserInfo()
     if (!info)
       return
-    if (info.nickname)
+    if (info.nickname) {
       nickname.value = info.nickname
+      savedNickname.value = info.nickname
+    }
     if (info.gender != null)
       genderText.value = GENDER_MAP[info.gender] || '未知'
     if (info.mobile)
@@ -53,6 +61,40 @@ onLoad(async () => {
     console.error('加载个人资料失败:', e)
   }
 })
+
+/**
+ * 保存资料（08 §2.9 PUT /user/profile）。
+ *
+ * 仅昵称可自助修改（页面 readonly 行不动）：头像上传、常驻城市切换均无 M1 契约；
+ * 性别字段后端支持但原型未提供编辑入口，维持只读展示。
+ */
+async function onSave() {
+  if (saving.value)
+    return
+  const next = nickname.value.trim()
+  if (next.length < 2 || next.length > 20) {
+    say('昵称需 2–20 个字符')
+    return
+  }
+  if (next === savedNickname.value) {
+    say('昵称未修改')
+    return
+  }
+  saving.value = true
+  try {
+    await updateProfile({ nickname: next })
+    savedNickname.value = next
+    nickname.value = next
+    say('保存成功')
+  }
+  catch (e) {
+    console.error('保存个人资料失败:', e)
+    say(errorMessage(e, '保存失败，请稍后重试'))
+  }
+  finally {
+    saving.value = false
+  }
+}
 
 // data-page 目标页 → 已存在 src/pages/ 的路由
 const PAGE_MAP: Record<string, string> = {
@@ -74,7 +116,7 @@ function go(page: string) {
     <text class="visually-hidden">个人信息</text>
     <app-page-head title="个人信息">
       <template #right>
-        <view class="head-action" @tap="say('资料已保存')" hover-class="press-hover" :hover-stay-time="80">
+        <view class="head-action" @tap="onSave" hover-class="press-hover" :hover-stay-time="80">
           <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
           <text>保存</text>
         </view>
@@ -97,7 +139,7 @@ function go(page: string) {
       <view class="card stack stack--sm">
         <view class="form-row">
           <text class="form-row__label">昵称</text>
-          <input class="input" type="text" :value="nickname" :maxlength="20">
+          <input v-model="nickname" class="input" type="text" :maxlength="20">
           <text class="form-row__hint">2–20 个字符，仅在本人与技师可见姓名处展示</text>
         </view>
         <view class="form-row">
@@ -134,8 +176,8 @@ function go(page: string) {
     </view>
 
     <view class="submit-bar">
-      <view class="btn btn--primary" @tap="say('保存成功')" hover-class="press-hover" :hover-stay-time="80">
-        <text>保存修改</text>
+      <view class="btn btn--primary" @tap="onSave" hover-class="press-hover" :hover-stay-time="80">
+        <text>{{ saving ? '保存中…' : '保存修改' }}</text>
       </view>
     </view>
 

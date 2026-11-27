@@ -39,6 +39,14 @@ export function getUserInfo() {
 }
 
 /**
+ * 修改个人资料（08 §2.9 PUT /api/v1/user/profile，需登录态）
+ * 仅昵称/头像/性别三个字段；手机号与实名信息不经此接口变更（走 PIPL 更正权）
+ */
+export function updateProfile(data: { nickname?: string, avatar?: string, gender?: number }) {
+  return http.put<void>('/api/v1/user/profile', data)
+}
+
+/**
  * 刷新 token（M1 单 token 模式不支持，保留签名兼容 token store）
  */
 export function refreshToken(_refreshToken: string) {
