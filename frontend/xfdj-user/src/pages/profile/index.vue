@@ -53,9 +53,12 @@ onLoad(async () => {
       genderText.value = GENDER_MAP[info.gender] || '未知'
     if (info.mobile)
       mobile.value = info.mobile
-    // faceVerify：0未认证 1已认证（08 UserProfileResp）
-    if (info.faceVerify != null)
-      realnameText.value = info.faceVerify === 1 ? '已认证' : '未认证'
+    // 实名状态以 realName 非空为准（O-121，第 222 批裁决）：
+    // 后端二要素认证只落 real_name，不写 face_verify；face_verify 语义保留给 M2 人脸核身
+    if (info.realName != null && info.realName !== '')
+      realnameText.value = '已认证'
+    else
+      realnameText.value = '未认证'
   }
   catch (e) {
     console.error('加载个人资料失败:', e)

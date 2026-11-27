@@ -32,7 +32,7 @@ export interface IUserInfoRes {
   avatar?: string
   gender?: number // 0未知 1男 2女
   realName?: string
-  faceVerify?: number // 0未认证 1已认证
+  faceVerify?: number // 人脸核身：0未/1已（语义保留给 M2；M1 认证状态以 realName 非空判定）
   registerCityId?: number
   firstLoginAt?: string
   lastLoginAt?: string
@@ -59,6 +59,14 @@ export interface IUploadSuccessInfo {
   fileType: string
   fileBusinessType: string
   fileSize: number
+}
+
+/**
+ * 实名认证响应（对齐后端 RealNameResp：08 §2.1 POST /api/v1/user/auth/real-name）
+ */
+export interface IRealNameRes {
+  isVerified: boolean // 是否通过
+  verifyType: number // 1=待人脸核身补强；2=二要素通过
 }
 
 /**

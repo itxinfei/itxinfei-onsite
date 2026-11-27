@@ -1,4 +1,4 @@
-import type { IAuthLoginRes, IUserInfoRes } from './types/login'
+import type { IAuthLoginRes, IRealNameRes, IUserInfoRes } from './types/login'
 import { http } from '@/utils/request'
 
 /**
@@ -44,6 +44,15 @@ export function getUserInfo() {
  */
 export function updateProfile(data: { nickname?: string, avatar?: string, gender?: number }) {
   return http.put<void>('/api/v1/user/profile', data)
+}
+
+/**
+ * 实名认证（08 §2.1 POST /api/v1/user/auth/real-name，需登录态）。
+ * M1 口径：姓名 + 身份证号二要素校验（后端 Mock 直接通过落库）；
+ * 人脸核身穿析依赖真实通道，随 M2 接入，不在此接口体现。
+ */
+export function realName(data: { realName: string, idCardNo: string }) {
+  return http.post<IRealNameRes>('/api/v1/user/auth/real-name', data)
 }
 
 /**
