@@ -10,12 +10,19 @@ import PageHead from '@/components/page-head.vue'
 import { asArray, enumLabel, formatTime, STAFF_ROLE_MAP } from '@/utils/format'
 
 const loading = ref(false)
+const loadError = ref(false)
 const list = ref<IStaffResp[]>([])
 
 async function loadList() {
   loading.value = true
+  loadError.value = false
   try {
     list.value = asArray(await getStaffList())
+  }
+  catch (error) {
+    console.error('加载子账号失败', error)
+    list.value = []
+    loadError.value = true
   }
   finally {
     loading.value = false
@@ -81,7 +88,12 @@ function openEdit(row: IStaffResp) {
 }
 
 async function submitForm() {
-  await formRef.value?.validate()
+  try {
+    await formRef.value?.validate()
+  }
+  catch {
+    return
+  }
 
   if (!editingId.value && !form.password) {
     ElMessage.warning('新增子账号必须设置密码')
@@ -116,6 +128,11 @@ async function submitForm() {
 
 /* ---------- 启用/禁用 ---------- */
 async function toggleStatus(row: IStaffResp) {
+  if (row.mobile.includes('*')) {
+    openEdit(row)
+    ElMessage.info('列表手机号已脱敏，请补全完整手机号后保存')
+    return
+  }
   const next = row.status === 1 ? 0 : 1
   const action = next === 1 ? '启用' : '禁用'
   await ElMessageBox.confirm(`确认${action}子账号「${row.name}」？`, action, { type: 'warning' })
@@ -157,9 +174,20 @@ onMounted(loadList)
       </template>
     </PageHead>
 
+    <el-alert
+      v-if="loadError"
+      class="list-error"
+      title="子账号加载失败，请检查网络后重试"
+      type="error"
+      show-icon
+      :closable="false"
+    >
+      <el-button link type="primary" @click="loadList">重新加载</el-button>
+    </el-alert>
+
     <!-- 列表 -->
     <el-card shadow="never" class="list-card">
-      <el-table v-loading="loading" :data="list" stripe>
+      <el-table v-loading="loading" :data="list" stripe :empty-text="loadError ? '子账号加载失败' : '暂无子账号'">
         <el-table-column prop="name" label="姓名" min-width="100" />
         <el-table-column prop="mobile" label="手机号" min-width="130" />
         <el-table-column label="角色" width="100">
@@ -209,6 +237,7 @@ onMounted(loadList)
         </el-form-item>
         <el-form-item label="手机号" prop="mobile">
           <el-input v-model="form.mobile" placeholder="登录手机号" maxlength="11" />
+          <div v-if="editingId" class="form-tip">列表手机号已脱敏，请填写完整手机号后保存</div>
         </el-form-item>
         <el-form-item label="角色" prop="role">
           <el-select v-model="form.role" style="width: 100%">
@@ -253,5 +282,15 @@ onMounted(loadList)
 <style scoped>
 .list-card {
   margin-top: var(--space-md);
+}
+
+.list-error {
+  margin-top: var(--space-md);
+}
+
+.form-tip {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
 }
 </style>

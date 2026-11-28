@@ -6,9 +6,9 @@
  * 组件只发事件，接口调用与状态判定留在页面（跨模块只走接口，13 §2）。
  *
  * props
- * - list / loading：数据与加载态
+ * - list / loading / loadError：数据、加载态与首屏错误态
  * emits
- * - detail / reassign / urge / refund：四类行内操作
+ * - retry / detail / reassign / urge / refund：重试与四类行内操作
  */
 import { enumLabel, fenToYuan, formatTime, ORDER_STATUS_MAP } from '@/utils/format'
 import type { IDispatchOrderResp } from '@/api/merchant'
@@ -19,9 +19,11 @@ defineOptions({ name: 'OrderTable' })
 const props = defineProps<{
   list: IDispatchOrderResp[]
   loading: boolean
+  loadError: boolean
 }>()
 
 const emit = defineEmits<{
+  retry: []
   detail: [row: IDispatchOrderResp]
   reassign: [row: IDispatchOrderResp]
   urge: [row: IDispatchOrderResp]
@@ -32,33 +34,31 @@ const emit = defineEmits<{
 <template>
   <el-card shadow="never">
     <el-table v-loading="props.loading" :data="props.list" stripe>
-      <el-table-column prop="orderNo" label="订单号" min-width="190" show-overflow-tooltip />
-      <el-table-column prop="serviceName" label="服务项目" min-width="120">
+      <el-table-column prop="orderNo" label="订单号" min-width="170" show-overflow-tooltip />
+      <el-table-column prop="serviceName" label="服务项目" min-width="110">
         <template #default="{ row }">
           {{ row.serviceName || '-' }}
         </template>
       </el-table-column>
-      <el-table-column prop="status" label="状态" width="120">
+      <el-table-column prop="status" label="状态" width="90">
         <template #default="{ row }">
           <el-tag :type="statusTagType(row.status)">
             {{ row.statusLabel || enumLabel(ORDER_STATUS_MAP, row.status) }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="address" label="服务地址" min-width="180" show-overflow-tooltip />
-      <el-table-column prop="payAmount" label="实付金额" width="110" align="right">
+      <el-table-column prop="address" label="服务地址" min-width="140" show-overflow-tooltip />
+      <el-table-column prop="payAmount" label="实付金额" width="100" align="right">
         <template #default="{ row }">
           ¥{{ fenToYuan(row.payAmount) }}
         </template>
       </el-table-column>
-      <el-table-column prop="appointTime" label="预约时间" width="170">
+      <el-table-column prop="appointTime" label="预约时间" width="150">
         <template #default="{ row }">
           {{ formatTime(row.appointTime) }}
         </template>
       </el-table-column>
-      <!-- 原型 m-orders 只有预约时间，没有下单时间；这一列让 8 列合计 1310 > 卡内 1120，
-           出现横向滚动且 fixed 操作列把「下单时间」压在下面，故按原型删列 -->
-      <el-table-column label="操作" width="200" fixed="right">
+      <el-table-column label="操作" width="180">
         <template #default="{ row }">
           <el-button link type="primary" @click="emit('detail', row)">
             详情
@@ -79,6 +79,8 @@ const emit = defineEmits<{
       </el-table-column>
     </el-table>
 
-    <el-empty v-if="!props.loading && props.list.length === 0" description="暂无订单" />
+    <el-empty v-if="!props.loading && props.list.length === 0" :description="props.loadError ? '订单加载失败' : '暂无订单'">
+      <el-button v-if="props.loadError" type="primary" plain @click="emit('retry')">重新加载</el-button>
+    </el-empty>
   </el-card>
 </template>

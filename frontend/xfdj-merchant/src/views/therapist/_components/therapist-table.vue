@@ -44,7 +44,7 @@ const emit = defineEmits<{
     @row-click="(row: IMerchantTherapistResp) => emit('rowClick', row)"
   >
     <el-table-column type="index" label="序号" width="56" align="center" />
-    <el-table-column label="姓名" min-width="110">
+    <el-table-column label="姓名" min-width="100">
       <template #default="{ row }">
         <span class="therapist-name">
           <span class="therapist-name__avatar" aria-hidden="true">{{ row.name?.slice(0, 1) }}</span>
@@ -52,25 +52,25 @@ const emit = defineEmits<{
         </span>
       </template>
     </el-table-column>
-    <el-table-column label="等级" width="82">
+    <el-table-column label="等级" width="70">
       <template #default="{ row }">
         <span :class="levelTagClass(row.level)">{{ enumLabel(THERAPIST_LEVEL_MAP, row.level) }}</span>
       </template>
     </el-table-column>
-    <el-table-column label="评分" width="72" align="right">
+    <el-table-column label="评分" width="64" align="right">
       <template #default="{ row }">
         {{ row.rating || '—' }}
       </template>
     </el-table-column>
     <el-table-column prop="totalOrders" label="接单数" width="76" align="right" />
-    <el-table-column label="状态" width="96">
+    <el-table-column label="状态" width="86">
       <template #default="{ row }">
         <span class="status-dot" :class="statusOf(row).dot">
           <i aria-hidden="true" />{{ statusOf(row).label }}
         </span>
       </template>
     </el-table-column>
-    <el-table-column label="操作" width="132">
+    <el-table-column label="操作" width="120">
       <template #default="{ row }">
         <el-button type="primary" link @click.stop="emit('detail', row)">
           详情

@@ -17,7 +17,10 @@ import { useAuthStore } from '@/store/auth'
 const authStore = useAuthStore()
 
 const loading = ref(false)
+const loadError = ref(false)
 const list = ref<IDispatchOrderResp[]>([])
+const myTherapistError = ref(false)
+const nearbyTherapistError = ref(false)
 
 // ---- 指派弹窗 ----
 const assignVisible = ref(false)
@@ -38,8 +41,13 @@ const rejectReason = ref('')
 /** 拉取待接单池（08 §4.4 GET /pending，后端已实现） */
 async function loadPending() {
   loading.value = true
+  loadError.value = false
   try {
     list.value = asArray(await getPendingOrders())
+  }
+  catch {
+    list.value = []
+    loadError.value = true
   }
   finally {
     loading.value = false
@@ -48,16 +56,19 @@ async function loadPending() {
 
 /** 拉取我的在岗技师（指派弹窗用） */
 async function loadMyTherapists() {
+  myTherapistError.value = false
   try {
     myTherapists.value = asArray(await getMerchantTherapistList())
   }
   catch {
     myTherapists.value = []
+    myTherapistError.value = true
   }
 }
 
 /** 拉取附近可派技师（Redis GEO，需要商户坐标） */
 async function loadNearbyTherapists() {
+  nearbyTherapistError.value = false
   const info = authStore.merchantInfo
   if (!info?.longitude || !info?.latitude) {
     ElMessage.warning('商户坐标未设置，无法搜索附近技师')
@@ -68,6 +79,7 @@ async function loadNearbyTherapists() {
   }
   catch {
     nearbyTherapists.value = []
+    nearbyTherapistError.value = true
   }
 }
 
@@ -83,6 +95,7 @@ function openAssign(row: IDispatchOrderResp) {
 
 /** 切换弹窗 Tab */
 function handleTabChange(tab: string) {
+  selectedTherapistId.value = null
   if (tab === 'nearby' && nearbyTherapists.value.length === 0)
     loadNearbyTherapists()
 }
@@ -152,30 +165,34 @@ onMounted(loadPending)
         </div>
       </template>
 
-      <el-table v-loading="loading" :data="list" stripe>
-        <el-table-column prop="orderNo" label="订单号" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="serviceName" label="服务项目" min-width="120">
+      <div v-if="loadError" class="load-error" role="alert">
+        <p>待接单订单加载失败，请检查网络后重试。</p>
+        <button class="btn btn--sm" type="button" @click="loadPending">重新加载</button>
+      </div>
+      <el-table v-else v-loading="loading" :data="list" stripe>
+        <el-table-column prop="orderNo" label="订单号" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="serviceName" label="服务项目" min-width="110">
           <template #default="{ row }">
             {{ row.serviceName || '-' }}
           </template>
         </el-table-column>
-        <el-table-column prop="address" label="服务地址" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="appointTime" label="预约时间" width="170">
+        <el-table-column prop="address" label="服务地址" min-width="130" show-overflow-tooltip />
+        <el-table-column prop="appointTime" label="预约时间" width="150">
           <template #default="{ row }">
             {{ formatTime(row.appointTime) }}
           </template>
         </el-table-column>
-        <el-table-column prop="payAmount" label="实付金额" width="110" align="right">
+        <el-table-column prop="payAmount" label="实付金额" width="90" align="right">
           <template #default="{ row }">
             ¥{{ fenToYuan(row.payAmount) }}
           </template>
         </el-table-column>
-        <el-table-column prop="createdAt" label="下单时间" width="170">
+        <el-table-column prop="createdAt" label="下单时间" width="150">
           <template #default="{ row }">
             {{ formatTime(row.createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="180" fixed="right">
+        <el-table-column label="操作" width="150">
           <template #default="{ row }">
             <el-button link type="primary" @click="openAssign(row)">
               指派
@@ -187,7 +204,7 @@ onMounted(loadPending)
         </el-table-column>
       </el-table>
 
-      <el-empty v-if="!loading && list.length === 0" description="暂无待接单订单" />
+      <el-empty v-if="!loadError && !loading && list.length === 0" description="暂无待接单订单" />
     </el-card>
 
     <!-- 指派/改派弹窗 -->
@@ -198,7 +215,12 @@ onMounted(loadPending)
     >
       <el-tabs v-model="assignTab" @tab-change="handleTabChange">
         <el-tab-pane label="我的技师" name="my">
+          <div v-if="myTherapistError" class="load-error" role="alert">
+            <p>我的技师加载失败，请重试。</p>
+            <el-button link type="primary" @click="loadMyTherapists">重试</el-button>
+          </div>
           <el-table
+            v-else
             :data="myTherapists"
             highlight-current-row
             max-height="320"
@@ -224,7 +246,12 @@ onMounted(loadPending)
         </el-tab-pane>
 
         <el-tab-pane label="附近技师" name="nearby">
+          <div v-if="nearbyTherapistError" class="load-error" role="alert">
+            <p>附近技师加载失败，请重试。</p>
+            <el-button link type="primary" @click="loadNearbyTherapists">重试</el-button>
+          </div>
           <el-table
+            v-else
             :data="nearbyTherapists"
             highlight-current-row
             max-height="320"

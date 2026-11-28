@@ -222,3 +222,10 @@ onMounted(loadList)
     />
   </div>
 </template>
+
+<style scoped>
+.filter-bar {
+  padding-block: var(--space-2xs);
+  flex-wrap: nowrap;
+}
+</style>

@@ -19,6 +19,8 @@ import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
 const loadError = ref(false)
+const summaryError = ref(false)
+const summaryLoading = ref(false)
 const summary = ref<IMerchantFinanceSummaryResp | null>(null)
 const settlements = ref<IMerchantSettlementResp[]>([])
 const entries = ref<IMerchantFinanceEntryResp[]>([])
@@ -40,17 +42,22 @@ function handleEntryExport() {
 async function loadData() {
   loading.value = true
   loadError.value = false
+  summaryError.value = false
   try {
     const [s, st, e] = await Promise.allSettled([
       getMerchantFinanceSummary(),
       getMerchantSettlements(),
       getMerchantFinanceEntries(),
     ])
-    // 53 M-P1-11：三项全失败才提示；部分失败静默降级
     if ([s, st, e].every(r => r.status === 'rejected'))
       loadError.value = true
-    if (s.status === 'fulfilled')
+    if (s.status === 'fulfilled') {
       summary.value = s.value
+    }
+    else {
+      summary.value = null
+      summaryError.value = true
+    }
     if (st.status === 'fulfilled')
       settlements.value = st.value
     if (e.status === 'fulfilled')
@@ -58,6 +65,21 @@ async function loadData() {
   }
   finally {
     loading.value = false
+  }
+}
+
+async function loadSummary() {
+  summaryLoading.value = true
+  try {
+    summary.value = await getMerchantFinanceSummary()
+    summaryError.value = false
+  }
+  catch {
+    summary.value = null
+    summaryError.value = true
+  }
+  finally {
+    summaryLoading.value = false
   }
 }
 
@@ -95,7 +117,13 @@ onMounted(loadData)
 
     <template v-else>
     <!-- 营收概览卡片 -->
-    <el-row :gutter="16" class="summary-row">
+    <div v-if="summaryError" class="summary-error" role="alert">
+      <p>营收概览加载失败，下方结算单和收支流水仍可查看。</p>
+      <button class="btn btn--sm" type="button" :disabled="summaryLoading" @click="loadSummary">
+        {{ summaryLoading ? '正在重试…' : '重试营收概览' }}
+      </button>
+    </div>
+    <el-row v-else v-loading="summaryLoading" :gutter="16" class="summary-row">
       <el-col :span="4">
         <el-card shadow="hover" class="kpi-card">
           <div class="kpi-label">
@@ -169,9 +197,15 @@ onMounted(loadData)
         <!-- 结算单 -->
         <el-tab-pane label="结算单" name="settlements">
           <el-table :data="settlements" stripe>
-            <el-table-column prop="settlementId" label="结算单号" min-width="180" />
-            <el-table-column prop="orderNo" label="订单号" min-width="180" />
-            <el-table-column prop="serviceName" label="服务项目" min-width="140" />
+            <el-table-column label="关联信息" min-width="200">
+              <template #default="{ row }">
+                <div class="cell-stack">
+                  <span class="cell-primary">{{ row.settlementId || '-' }}</span>
+                  <span class="cell-secondary">订单 {{ row.orderNo || '-' }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column prop="serviceName" label="服务项目" min-width="120" />
             <el-table-column label="实付金额" width="110" align="right">
               <template #default="{ row }">
                 ¥{{ fenToYuan(row.payAmount) }}
@@ -260,6 +294,24 @@ onMounted(loadData)
 </template>
 
 <style scoped>
+.summary-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid var(--color-alert-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-alert-text);
+  background: var(--color-alert-soft);
+}
+
+.summary-error p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
 .summary-row {
   margin-bottom: var(--space-md);
 }
@@ -300,6 +352,28 @@ onMounted(loadData)
   align-items: center;
   gap: var(--space-sm);
   margin-bottom: var(--space-sm);
+}
+
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  min-width: 0;
+}
+
+.cell-primary,
+.cell-secondary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cell-primary {
+  color: var(--color-ink);
+}
+
+.cell-secondary {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
 }
 
 .amount-in {

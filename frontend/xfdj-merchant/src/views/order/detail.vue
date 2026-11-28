@@ -11,6 +11,8 @@ const route = useRoute()
 
 const loading = ref(false)
 const loadError = ref(false)
+const trackLoading = ref(false)
+const trackError = ref(false)
 const detail = ref<IOrderDetailResp | null>(null)
 const track = ref<ITrackPointResp[]>([])
 
@@ -28,25 +30,38 @@ const addressInfo = computed(() => {
   }
 })
 
+async function loadTrack() {
+  trackLoading.value = true
+  trackError.value = false
+  try {
+    track.value = await getMerchantOrderTrack(orderNo.value)
+  }
+  catch {
+    track.value = []
+    trackError.value = true
+  }
+  finally {
+    trackLoading.value = false
+  }
+}
+
 async function loadData() {
   loading.value = true
   loadError.value = false
+  trackError.value = false
+  track.value = []
   try {
-    const [d, t] = await Promise.allSettled([
-      getMerchantOrderDetail(orderNo.value),
-      getMerchantOrderTrack(orderNo.value),
-    ])
-    // 53 M-P1-11：两项全失败才提示；部分失败降级展示已有数据
-    if (d.status === 'rejected' && t.status === 'rejected')
-      loadError.value = true
-    if (d.status === 'fulfilled')
-      detail.value = d.value
-    if (t.status === 'fulfilled')
-      track.value = t.value
+    detail.value = await getMerchantOrderDetail(orderNo.value)
+  }
+  catch {
+    detail.value = null
+    loadError.value = true
   }
   finally {
     loading.value = false
   }
+  if (!loadError.value)
+    await loadTrack()
 }
 
 function statusTagType(status: number) {
@@ -164,7 +179,12 @@ onMounted(loadData)
         <template #header>
           履约轨迹
         </template>
-        <el-empty v-if="track.length === 0" description="暂无轨迹记录" :image-size="60" />
+        <div v-if="trackError" class="load-error" role="alert">
+          <p>履约轨迹加载失败，请检查网络后重试。</p>
+          <button class="btn btn--sm" type="button" @click="loadTrack">重新加载轨迹</button>
+        </div>
+        <el-empty v-else-if="trackLoading" description="轨迹加载中..." :image-size="60" />
+        <el-empty v-else-if="track.length === 0" description="暂无轨迹记录" :image-size="60" />
         <el-timeline v-else>
           <el-timeline-item
             v-for="(point, idx) in track"

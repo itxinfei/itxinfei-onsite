@@ -49,14 +49,21 @@ import RefundAuditDialog from './_components/refund-audit-dialog.vue'
 
 // ==================== 列表 ====================
 const loading = ref(false)
+const loadError = ref(false)
 const list = ref<IDispatchOrderResp[]>([])
 /** 当前状态 Tab：undefined=全部 */
 const activeStatus = ref<number | undefined>(undefined)
 
 async function loadData() {
   loading.value = true
+  loadError.value = false
   try {
     list.value = asArray(await getMerchantOrderList(activeStatus.value))
+  }
+  catch (error) {
+    console.error('加载商户订单失败', error)
+    list.value = []
+    loadError.value = true
   }
   finally {
     loading.value = false
@@ -122,6 +129,8 @@ const drawerLoading = ref(false)
 const drawerOrderNo = ref('')
 const drawerDetail = ref<IOrderDetailResp | null>(null)
 const drawerTrack = ref<ITrackPointResp[]>([])
+const drawerError = ref(false)
+const drawerTrackError = ref(false)
 /** 派单模式：态=1 待接单时露出「派单操作」区 */
 const dispatchMode = ref(false)
 const dispatchOptions = ref<{ id: string, name: string, onlineStatus: number, distance?: number }[]>([])
@@ -131,6 +140,8 @@ async function openDrawer(row: IDispatchOrderResp) {
   drawerOrderNo.value = row.orderNo
   drawerDetail.value = null
   drawerTrack.value = []
+  drawerError.value = false
+  drawerTrackError.value = false
   dispatchMode.value = row.status === 1
   drawerVisible.value = true
   await loadDrawerDetail()
@@ -139,11 +150,15 @@ async function openDrawer(row: IDispatchOrderResp) {
 
 async function loadDrawerDetail() {
   drawerLoading.value = true
+  drawerError.value = false
+  drawerTrackError.value = false
   try {
     const [d, t] = await Promise.allSettled([
       getMerchantOrderDetail(drawerOrderNo.value),
       getMerchantOrderTrack(drawerOrderNo.value),
     ])
+    drawerError.value = d.status === 'rejected'
+    drawerTrackError.value = t.status === 'rejected'
     if (d.status === 'fulfilled')
       drawerDetail.value = d.value
     if (t.status === 'fulfilled')
@@ -207,7 +222,6 @@ async function confirmAssign(payload: { therapistId: number, notifyWechat: boole
 
 // ==================== 取消订单（39 §3.5 态 1；08 无商户端取消契约 → M1 静态终态，O-100） ====================
 const cancelVisible = ref(false)
-const cancelLoading = ref(false)
 const cancelOrderNo = ref('')
 
 function openCancel(orderNo: string) {
@@ -215,40 +229,13 @@ function openCancel(orderNo: string) {
   cancelVisible.value = true
 }
 
-async function confirmCancel() {
-  // M1 静态终态：08 仅有 C 端 POST /api/v1/user/order/{orderNo}/cancel，无商户端取消契约（45 §8 O-100）
-  cancelLoading.value = true
-  try {
-    ElMessage.info('M1 未开放：商户端无取消订单契约，请引导用户在 C 端自助取消')
-  }
-  finally {
-    cancelLoading.value = false
-    cancelVisible.value = false
-  }
-}
-
-// ==================== 退款审批（39 §3.5 态 9/10；08 仅 admin refund audit → M1 静态终态，O-100） ====================
+// ==================== 退款审批（39 §3.5 态 9/10；08 仅 admin refund audit → 商户端只读） ====================
 const refundVisible = ref(false)
-const refundLoading = ref(false)
 const refundOrder = ref<IDispatchOrderResp | null>(null)
 
 function openRefund(row: IDispatchOrderResp) {
   refundOrder.value = row
   refundVisible.value = true
-}
-
-async function submitRefund(action: 'approve' | 'reject', remark: string) {
-  // M1 静态终态：08 退款审核为 admin POST /api/v1/admin/refund/{id}/audit，商户端无审批契约（45 §8 O-100）
-  refundLoading.value = true
-  try {
-    ElMessage.info(
-      `M1 未开放：退款审批在运营后台（08 §5.4 admin refund audit），商户端仅可查看；本次操作=${action === 'approve' ? '通过' : '驳回'}${remark ? '，意见已记录' : ''}`,
-    )
-    refundVisible.value = false
-  }
-  finally {
-    refundLoading.value = false
-  }
 }
 
 // ==================== 改派（status=2 已派单） ====================
@@ -323,7 +310,7 @@ onMounted(() => {
     </PageHead>
 
     <OrderFilterBar
-      :form="filterForm"
+      v-model:form="filterForm"
       :expanded="filterExpanded"
       :therapists="filterTherapists"
       :services="filterServices"
@@ -338,6 +325,8 @@ onMounted(() => {
     <OrderTable
       :list="list"
       :loading="loading"
+      :load-error="loadError"
+      @retry="loadData"
       @detail="openDrawer"
       @reassign="openReassign"
       @urge="handleUrge"
@@ -350,11 +339,14 @@ onMounted(() => {
       :order-no="drawerOrderNo"
       :detail="drawerDetail"
       :track="drawerTrack"
+      :detail-error="drawerError"
+      :track-error="drawerTrackError"
       :dispatch-mode="dispatchMode"
       :dispatch-options="dispatchOptions"
       :assigning="assigning"
       @assign="confirmAssign"
       @cancel="openCancel"
+      @retry="loadDrawerDetail"
     />
 
     <ReassignDialog
@@ -367,16 +359,12 @@ onMounted(() => {
 
     <CancelOrderDialog
       v-model:model-value="cancelVisible"
-      :loading="cancelLoading"
       :order-no="cancelOrderNo"
-      @confirm="confirmCancel"
     />
 
     <RefundAuditDialog
       v-model:model-value="refundVisible"
-      :loading="refundLoading"
       :order="refundOrder"
-      @submit="submitRefund"
     />
   </div>
 </template>

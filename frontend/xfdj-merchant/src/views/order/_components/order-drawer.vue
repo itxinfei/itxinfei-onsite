@@ -9,6 +9,7 @@
  *
  * props
  * - modelValue / loading / orderNo / detail / track：抽屉开关、加载态与数据
+ * - detailError / trackError：详情与轨迹的独立失败态，避免把请求失败显示成空数据
  * - dispatchMode：态=1 待接单时露出派单区
  * - dispatchOptions：派单候选（08 §4.4 nearby-therapists 优先，页面拉取）
  * - assigning：派单请求进行中
@@ -29,6 +30,8 @@ const props = defineProps<{
   orderNo: string
   detail: IOrderDetailResp | null
   track: ITrackPointResp[]
+  detailError: boolean
+  trackError: boolean
   dispatchMode: boolean
   dispatchOptions: { id: string, name: string, onlineStatus: number, distance?: number }[]
   assigning: boolean
@@ -36,6 +39,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
+  retry: []
   assign: [payload: { therapistId: number, notifyWechat: boolean, notifySms: boolean }]
   cancel: [orderNo: string]
 }>()
@@ -92,7 +96,10 @@ function drawerStatusText(detail: IOrderDetailResp | IDispatchOrderResp) {
     </div>
 
     <div v-loading="props.loading" class="drawer-body">
-      <template v-if="props.detail">
+      <el-empty v-if="props.detailError" description="订单详情加载失败" :image-size="64">
+        <el-button type="primary" plain @click="emit('retry')">重新加载</el-button>
+      </el-empty>
+      <template v-else-if="props.detail">
         <section class="detail-block">
           <h3>服务信息</h3>
           <div class="detail-row">
@@ -159,7 +166,10 @@ function drawerStatusText(detail: IOrderDetailResp | IDispatchOrderResp) {
 
         <section class="detail-block">
           <h3>履约时间轴</h3>
-          <el-empty v-if="props.track.length === 0" description="暂无轨迹记录" :image-size="40" />
+          <el-empty v-if="props.trackError" description="履约轨迹加载失败" :image-size="40">
+            <el-button link type="primary" @click="emit('retry')">重新加载</el-button>
+          </el-empty>
+          <el-empty v-else-if="props.track.length === 0" description="暂无轨迹记录" :image-size="40" />
           <el-timeline v-else>
             <el-timeline-item
               v-for="(point, idx) in props.track"

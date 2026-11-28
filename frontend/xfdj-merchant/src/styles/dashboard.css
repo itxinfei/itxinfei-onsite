@@ -3,7 +3,17 @@
 
 .dashboard__alert { margin-top: var(--space-md); }
 .dashboard__loading { padding: var(--space-3xl) 0; color: var(--color-muted); text-align: center; }
-.link-more { min-height: var(--control-h-touch); }
+.dashboard-page .link-more,
+.dashboard-page .btn--sm,
+.dashboard-page .el-button--small {
+  min-width: var(--control-h-touch);
+  min-height: var(--control-h-touch);
+}
+
+.dashboard-page .icon-btn {
+  width: var(--control-h-touch);
+  height: var(--control-h-touch);
+}
 
 /* signature: 订单流转带 */
 .chart-panel { margin-top: var(--space-md); padding: var(--space-md) var(--space-lg) var(--space-lg); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); }

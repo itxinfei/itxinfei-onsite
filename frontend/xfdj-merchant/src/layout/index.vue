@@ -88,18 +88,17 @@ async function handleLogout() {
 <template>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#" @click.prevent>
+      <RouterLink class="brand" to="/dashboard">
         <img :src="logoMark" alt="心飞到家">
         <span class="brand__name">心飞到家</span>
         <span class="brand__role">商户后台</span>
-      </a>
-      <div class="topbar__search" role="search" title="搜索在后续版本接入">
+      </RouterLink>
+      <div class="topbar__search" title="搜索功能尚未开放">
         <AppIcon name="i-search" :size="14" />
-        <span>搜索订单号、技师或用户</span>
-        <kbd>⌘K</kbd>
+        <span>搜索功能尚未开放</span>
       </div>
       <div class="topbar__actions">
-        <button class="icon-btn" type="button" title="通知中心在后续版本接入">
+        <button class="icon-btn" type="button" title="通知中心尚未开放" aria-label="通知中心尚未开放" disabled>
           <AppIcon name="i-bell" :size="19" />
         </button>
         <button class="topbar__user" type="button" @click="handleLogout">
@@ -123,6 +122,7 @@ async function handleLogout() {
               :key="item.index"
               :to="item.index"
               class="nav__link"
+              :aria-label="item.title"
               :aria-current="route.path === item.index ? 'page' : undefined"
             >
               <AppIcon :name="item.icon" :size="18" />
@@ -182,6 +182,7 @@ async function handleLogout() {
 .sidebar__toggle {
   margin-top: var(--space-sm);
   width: 100%;
+  min-height: var(--control-h-touch);
 }
 
 /* 手动折叠态（39 §1.2 的 64px 档）：复用 pc.css 响应式口径 */

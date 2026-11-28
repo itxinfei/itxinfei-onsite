@@ -193,7 +193,7 @@ onMounted(loadList)
     <!-- 列表 -->
     <el-card shadow="never" class="list-card">
       <el-table v-loading="loading" :data="list" stripe>
-        <el-table-column label="封面" width="80">
+        <el-table-column label="封面" width="64">
           <template #default="{ row }">
             <el-image
               v-if="row.coverImage"
@@ -205,21 +205,19 @@ onMounted(loadList)
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="name" label="服务名称" min-width="130" />
-        <el-table-column label="价格" width="100" align="right">
+        <el-table-column prop="name" label="服务名称" min-width="120" />
+        <el-table-column label="价格" width="90" align="right">
           <template #default="{ row }">
             ¥{{ fenToYuan(row.price) }}
           </template>
         </el-table-column>
-        <el-table-column prop="durationMin" label="时长(分)" width="90" align="right" />
-        <el-table-column label="出行费" width="96">
+        <el-table-column prop="durationMin" label="时长(分)" width="80" align="right" />
+        <el-table-column label="出行费" width="80">
           <template #default="{ row }">
             {{ enumLabel(TRAVEL_FEE_TYPE_MAP, row.travelFeeType) }}
           </template>
         </el-table-column>
-        <!-- 9 列合计原为 1130 > 卡内 1118，出现「更新时间」被 fixed 操作列压住；
-             收紧到 1076 后不再重叠 -->
-        <el-table-column label="标签" min-width="140">
+        <el-table-column label="标签" min-width="110">
           <template #default="{ row }">
             <el-tag v-for="tag in (row.tags || [])" :key="tag" size="small" class="tag-item">
               {{ tag }}
@@ -227,20 +225,19 @@ onMounted(loadList)
             <span v-if="!row.tags?.length">-</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="80">
+        <el-table-column label="状态" width="72">
           <template #default="{ row }">
             <el-tag :type="statusTagType(row.status)" size="small">
               {{ enumLabel(SERVICE_STATUS_MAP, row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <!-- 19 位时间串在 160 时会被折成两行，172 单行放得下；九列合计 1088 < 卡内 1118 -->
-        <el-table-column label="更新时间" width="172">
+        <el-table-column label="更新时间" width="160">
           <template #default="{ row }">
             {{ formatTime(row.updatedAt) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="164">
           <template #default="{ row }">
             <el-button type="primary" link @click="openEdit(row)">
               编辑
