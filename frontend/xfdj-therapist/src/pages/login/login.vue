@@ -138,7 +138,17 @@ function handleJoin() {
 <template>
   <view class="login">
     <view class="login__hero">
-      <view class="login__close" aria-label="关闭" @tap="handleClose" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="login__close"
+        role="button"
+        tabindex="0"
+        aria-label="关闭"
+        @tap="handleClose"
+        @keydown.enter.prevent="handleClose"
+        @keyup.space.prevent="handleClose"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+      >
         ×
       </view>
       <view class="login__wrap">
@@ -165,7 +175,18 @@ function handleJoin() {
           placeholder="请输入手机号"
           aria-label="手机号"
         >
-        <view v-if="mobile" class="field__clear" aria-label="清空" @tap="handleClearMobile" hover-class="press-hover" :hover-stay-time="80">
+        <view
+          v-if="mobile"
+          class="field__clear"
+          role="button"
+          tabindex="0"
+          aria-label="清空"
+          @tap="handleClearMobile"
+          @keydown.enter.prevent="handleClearMobile"
+          @keyup.space.prevent="handleClearMobile"
+          hover-class="press-hover"
+          :hover-stay-time="80"
+        >
           ×
         </view>
       </view>
@@ -180,37 +201,77 @@ function handleJoin() {
           placeholder="请输入验证码"
           aria-label="验证码"
         >
-        <view class="field__resend" @tap="handleResend" hover-class="press-hover" :hover-stay-time="80">
+        <view
+          class="field__resend"
+          role="button"
+          tabindex="0"
+          :aria-disabled="countdown > 0 || sending"
+          @tap="handleResend"
+          @keydown.enter.prevent="handleResend"
+          @keyup.space.prevent="handleResend"
+          hover-class="press-hover"
+          :hover-stay-time="80"
+        >
           {{ countdown > 0 ? `重新发送(${countdown}s)` : sending ? '发送中...' : '重新发送' }}
         </view>
       </view>
 
       <view
         class="login-btn login-btn--primary"
+        role="button"
+        tabindex="0"
+        :aria-disabled="!canLogin"
         :class="{ 'login-btn--disabled': !canLogin }"
         @tap="handleLogin"
+        @keydown.enter.prevent="handleLogin"
+        @keyup.space.prevent="handleLogin"
         hover-class="press-hover"
-        :hover-stay-time="80"      >
+        :hover-stay-time="80"
+      >
         {{ logging ? '登录中...' : '登录' }}
       </view>
 
-      <view class="login-btn login-btn--wechat" @tap="handleWxLogin" hover-class="press-hover" :hover-stay-time="80">
+      <!-- #ifndef H5 -->
+      <view
+        class="login-btn login-btn--wechat"
+        role="button"
+        tabindex="0"
+        @tap="handleWxLogin"
+        @keydown.enter.prevent="handleWxLogin"
+        @keyup.space.prevent="handleWxLogin"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+      >
         微信一键登录
       </view>
+      <!-- #endif -->
 
       <!-- 新技师入驻入口（原型 t-login.html onboard-entry） -->
       <view class="onboard-entry">
-        新技师？<text class="onboard-entry__link" @tap="handleJoin" hover-class="press-hover" :hover-stay-time="80">入驻成为心飞技师</text>
+        新技师？<view
+          class="onboard-entry__link"
+          role="button"
+          tabindex="0"
+          @tap="handleJoin"
+          @keydown.enter.prevent="handleJoin"
+          @keyup.space.prevent="handleJoin"
+          hover-class="press-hover"
+          :hover-stay-time="80"
+        >入驻成为心飞技师</view>
       </view>
 
       <view
         class="agreement"
         :class="{ 'is-on': agreed }"
         role="checkbox"
+        tabindex="0"
         :aria-checked="agreed"
         @tap="agreed = !agreed"
+        @keydown.enter.prevent="agreed = !agreed"
+        @keyup.space.prevent="agreed = !agreed"
         hover-class="press-hover"
-        :hover-stay-time="80"      >
+        :hover-stay-time="80"
+      >
         <view class="agreement__box">
           <wd-icon v-if="agreed" name="check" size="12" />
         </view>
@@ -252,7 +313,16 @@ function handleJoin() {
           </view>
         </view>
       </view>
-      <view class="join__cta" @tap="handleJoin" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="join__cta"
+        role="button"
+        tabindex="0"
+        @tap="handleJoin"
+        @keydown.enter.prevent="handleJoin"
+        @keyup.space.prevent="handleJoin"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+      >
         立即申请入驻
       </view>
       <text class="join__note">入驻审核全程免费，平台不收取任何入驻费用</text>
@@ -261,6 +331,12 @@ function handleJoin() {
 </template>
 
 <style lang="scss" scoped>
+[role="button"]:focus-visible,
+[role="checkbox"]:focus-visible {
+  outline: var(--space-3xs) solid var(--color-focus);
+  outline-offset: var(--space-3xs);
+}
+
 .login {
   min-height: 100vh;
   background: var(--color-login-bg);
@@ -350,6 +426,8 @@ function handleJoin() {
 }
 
 .field__clear {
+  min-width: var(--control-h);
+  min-height: var(--control-h);
   padding: 0 var(--space-tight);
   color: var(--color-muted);
   font-size: var(--text-lg);
@@ -357,6 +435,8 @@ function handleJoin() {
 
 .field__resend {
   flex: none;
+  min-height: var(--control-h);
+  padding: 0 var(--space-tight);
   font-size: var(--text-sm);
   color: var(--color-accent-deep);
   white-space: nowrap;
@@ -387,7 +467,7 @@ function handleJoin() {
 .login-btn--disabled {
   background: var(--color-login-btn);
   color: var(--color-muted);
-  pointer-events: none;
+  opacity: 1;
 }
 
 .login-btn--wechat {
@@ -400,9 +480,12 @@ function handleJoin() {
   display: flex;
   align-items: center;
   gap: var(--space-2xs);
+  width: 100%;
+  min-height: var(--control-h);
   margin-top: var(--space-md);
   font-size: var(--text-sm);
   color: var(--color-muted);
+  text-align: left;
 }
 
 .agreement__box {

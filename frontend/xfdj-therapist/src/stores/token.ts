@@ -69,7 +69,13 @@ export const useTokenStore = defineStore(
     async function _postLogin(res: ITherapistLoginResp) {
       setTokenInfo(res)
       const userStore = useUserStore()
-      await userStore.fetchUserInfo()
+      try {
+        await userStore.fetchUserInfo()
+      }
+      catch (error) {
+        await logout()
+        throw error
+      }
     }
 
     /** 手机号 + 验证码登录（08 §3.1 POST /api/v1/therapist/auth/login） */

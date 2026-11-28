@@ -41,6 +41,8 @@ const entries = ref<IIncomeEntry[]>([])
 const page = ref(1)
 const finished = ref(false)
 const loading = ref(false)
+const summaryError = ref(false)
+const entriesError = ref(false)
 
 /* ============ 筛选（原型 t-earnings.html:186「筛选收入流水（按时间/类型）」） ============ */
 const filterOpen = ref(false)
@@ -84,9 +86,11 @@ const grouped = computed(() => {
 async function loadSummary() {
   try {
     summary.value = await getIncomeSummary()
+    summaryError.value = false
   }
   catch {
-    // 请求层已提示
+    summary.value = null
+    summaryError.value = true
   }
 }
 
@@ -101,6 +105,7 @@ async function loadEntries(reset = false) {
   if (finished.value)
     return
   loading.value = true
+  entriesError.value = false
   try {
     const res = await getIncomeEntries(page.value, PAGE_SIZE)
     const rows = asArray<IIncomeEntry>(res?.list)
@@ -111,7 +116,7 @@ async function loadEntries(reset = false) {
       page.value += 1
   }
   catch {
-    finished.value = true
+    entriesError.value = true
   }
   finally {
     loading.value = false
@@ -150,7 +155,7 @@ onReachBottom(() => {
     <IncomeSummary :summary="summary" />
 
     <!-- ② 结算说明 -->
-    <SettleCard :summary="summary" />
+    <SettleCard :summary="summary" :error="summaryError" />
 
     <!-- ③ 流水瀑布 -->
     <view class="section-title">
@@ -165,8 +170,26 @@ onReachBottom(() => {
       <text class="filter-applied__clear" @click="appliedRange = '全部'" hover-class="press-hover" :hover-stay-time="80">清除</text>
     </view>
 
+    <view v-if="summaryError" class="load-tip" role="alert">
+      收入汇总加载失败
+    </view>
+
+    <view v-if="entriesError" class="load-tip" role="alert">
+      <text>收入流水加载失败</text>
+      <view
+        class="filter-applied__clear"
+        role="button"
+        tabindex="0"
+        @click="reload"
+        @keydown.enter="reload"
+        @keyup.space="reload"
+      >
+        重试
+      </view>
+    </view>
+
     <TechEmpty
-      v-if="!grouped.length && !loading"
+      v-else-if="!grouped.length && !loading"
       icon="i-carbon-wallet"
       text="暂无收入流水"
       sub="完成订单后自动入账"

@@ -140,9 +140,15 @@ async function reportOnce() {
   }
   catch (error) {
     const message = (error as { errMsg?: string })?.errMsg || ''
-    locationError.value = /auth|permission|deny|geolocation|getLocation/i.test(message)
-      ? '定位权限未开启，请重试或前往设置'
-      : '位置上报失败，请检查网络后重试'
+    if (/auth|permission|deny|geolocation/i.test(message)) {
+      locationError.value = '定位权限未开启，请重试或前往设置'
+    }
+    else if (/map provider|coordinate system|not configured|not supported/i.test(message)) {
+      locationError.value = '定位服务暂不可用，请稍后重试'
+    }
+    else {
+      locationError.value = '位置上报失败，请检查网络后重试'
+    }
   }
   finally {
     locationReporting.value = false

@@ -42,6 +42,8 @@ const todayYmd = formatYmd(new Date())
 const grid = ref<Record<string, boolean[]>>({})
 const dirty = ref<Set<string>>(new Set())
 const saving = ref(false)
+const loading = ref(false)
+const loadError = ref(false)
 
 function toMinutes(hhmm: string): number {
   const [h, m] = hhmm.split(':').map(Number)
@@ -87,21 +89,28 @@ function toSlots(states: boolean[]): IScheduleSlot[] {
 async function load() {
   const range = weekDates(weekOffset.value)
   dates.value = range
-  const next: Record<string, boolean[]> = {}
-  range.forEach((d) => {
-    next[d] = BLOCKS.map(() => false)
-  })
+  loading.value = true
+  loadError.value = false
   try {
     const days = await getScheduleRange(range[0], range[6])
+    const next: Record<string, boolean[]> = {}
+    range.forEach((d) => {
+      next[d] = BLOCKS.map(() => false)
+    })
     days.forEach((day) => {
       next[day.date] = toBlocks(day)
     })
+    grid.value = next
+    dirty.value = new Set()
   }
   catch {
-    // 请求层已提示，保留空网格
+    grid.value = {}
+    dirty.value = new Set()
+    loadError.value = true
   }
-  grid.value = next
-  dirty.value = new Set()
+  finally {
+    loading.value = false
+  }
 }
 
 onShow(() => {
@@ -129,6 +138,8 @@ function dayNum(date: string): string {
 }
 
 function toggle(date: string, blockIndex: number) {
+  if (loadError.value || loading.value)
+    return
   if (isPast(date)) {
     uni.showToast({ icon: 'none', title: '历史日期不可修改' })
     return
@@ -156,6 +167,10 @@ const totalHours = computed(() => {
 const dirtyDates = computed(() => dates.value.filter(d => dirty.value.has(d)))
 
 async function save() {
+  if (loadError.value) {
+    uni.showToast({ icon: 'none', title: '排班加载失败，请先重试' })
+    return
+  }
   const targets = dirtyDates.value.filter(d => !isPast(d))
   if (!targets.length) {
     uni.showToast({ icon: 'none', title: '没有需要保存的修改' })
@@ -181,6 +196,10 @@ async function save() {
 }
 
 function clearWeek() {
+  if (loadError.value) {
+    uni.showToast({ icon: 'none', title: '排班加载失败，请先重试' })
+    return
+  }
   const targets = dates.value.filter(d => !isPast(d))
   if (!targets.length) {
     uni.showToast({ icon: 'none', title: '本周无未来日期可清空' })
@@ -225,7 +244,16 @@ function clearWeek() {
     </view>
 
     <!-- 日历网格 -->
-    <view class="card calendar">
+    <view v-if="loading" class="card calendar-state" role="status">
+      <text>排班加载中…</text>
+    </view>
+    <view v-else-if="loadError" class="card calendar-state" role="alert">
+      <text>排班加载失败，请检查网络后重试</text>
+      <view class="btn btn--primary btn--sm" @click="load" hover-class="press-hover" :hover-stay-time="80">
+        重新加载
+      </view>
+    </view>
+    <view v-else class="card calendar">
       <!-- 日期行 -->
       <view class="cal-row cal-row--head">
         <view class="cal-label" />
@@ -275,7 +303,7 @@ function clearWeek() {
     </view>
 
     <!-- 统计 -->
-    <view class="card stat-card">
+    <view v-if="!loading && !loadError" class="card stat-card">
       <view class="stat-row">
         <text class="stat-label">{{ weekOffset === 0 ? '本周' : '下周' }}排班总时长</text>
         <text class="stat-value">{{ totalHours }} h</text>
@@ -290,7 +318,7 @@ function clearWeek() {
     </view>
 
     <!-- 操作栏 -->
-    <view class="action-bar">
+    <view v-if="!loading && !loadError" class="action-bar">
       <view class="btn btn--ghost btn--lg btn--auto" @click="clearWeek" hover-class="press-hover" :hover-stay-time="80">
         清空本周
       </view>
@@ -335,6 +363,16 @@ function clearWeek() {
 /* .card 外观由 app-shell 提供 */
 
 /* 日历 */
+.calendar-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xl) var(--page-gutter);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
 .cal-row {
   display: flex;
   align-items: center;

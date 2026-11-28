@@ -3,7 +3,7 @@
  * 收入 · 概览卡（38 §5.2 ①；原型 t-earnings.html 顶部三格）。
  *
  * 用途：本月收入 / 累计收入 / 待结算三格 + 两条竖分隔。
- * props：summary 收入汇总（可为 null，加载中显示 ¥0.00 占位）。
+ * props：summary 收入汇总（加载中或失败显示 —，不伪装零收入）。
  * 依赖令牌：style/tokens.scss；.card 外观由 style/app-shell.scss 提供，本组件只覆盖背景与排列。
  */
 import type { IIncomeSummary } from '@/api/therapist/types'
@@ -15,17 +15,17 @@ defineProps<{ summary: IIncomeSummary | null }>()
 <template>
   <view class="card summary-card">
     <view class="summary-item">
-      <text class="summary-num">{{ formatPrice(summary?.monthIncome, true) }}</text>
+      <text class="summary-num">{{ summary ? formatPrice(summary.monthIncome, true) : '—' }}</text>
       <text class="summary-label">本月收入</text>
     </view>
     <view class="summary-divider" />
     <view class="summary-item">
-      <text class="summary-num">{{ formatPrice(summary?.totalIncome, true) }}</text>
+      <text class="summary-num">{{ summary ? formatPrice(summary.totalIncome, true) : '—' }}</text>
       <text class="summary-label">累计收入</text>
     </view>
     <view class="summary-divider" />
     <view class="summary-item">
-      <text class="summary-num summary-num--pending">{{ formatPrice(summary?.pendingSettle, true) }}</text>
+      <text class="summary-num summary-num--pending">{{ summary ? formatPrice(summary.pendingSettle, true) : '—' }}</text>
       <text class="summary-label">待结算</text>
     </view>
   </view>

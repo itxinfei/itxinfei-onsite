@@ -73,7 +73,10 @@ onMounted(loadNotifySettings)
         role="switch"
         :aria-checked="item.on"
         :aria-label="`${item.label}开关`"
+        tabindex="0"
         @click="toggleNotify(item)"
+        @keydown.enter="toggleNotify(item)"
+        @keyup.space.prevent="toggleNotify(item)"
         hover-class="press-hover"
         :hover-stay-time="80"
       >

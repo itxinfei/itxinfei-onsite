@@ -14,8 +14,7 @@ interface ToLoginPageOptions {
   queryString?: string
 }
 
-// TODO: 自己增加登录页
-const LOGIN_PAGE = '/pages/login/index'
+const LOGIN_PAGE = '/pages/login/login'
 
 /**
  * 跳转到登录页, 带防抖处理

@@ -40,6 +40,7 @@ const services = ref<ITherapistService[]>([])
 const userStore = useUserStore()
 /** 一键呼救 —— 与工作台浮动 SOS 共用 hooks/useSos（08 §5.28 sos-alert），不各写一遍 */
 const { onSos } = useSos()
+const AUTH_STORAGE_KEYS = new Set(['token', 'accessTokenExpireTime', 'refreshTokenExpireTime'])
 
 const levelLabel = computed(() => {
   switch (profile.value?.level) {
@@ -113,7 +114,11 @@ function clearCache() {
       if (!res.confirm)
         return
       try {
-        uni.clearStorageSync()
+        const { keys } = uni.getStorageInfoSync()
+        keys.forEach((key) => {
+          if (!AUTH_STORAGE_KEYS.has(key))
+            uni.removeStorageSync(key)
+        })
         uni.showToast({ icon: 'none', title: '缓存已清除' })
       }
       catch {

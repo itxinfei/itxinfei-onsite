@@ -49,6 +49,7 @@ const activeTab = ref<TabKey>('pending')
 const newPool = ref<IDispatchOrder[]>([])
 const dispatchList = ref<IDispatchOrder[]>([])
 const myOrders = ref<IDispatchOrder[]>([])
+const loadError = ref(false)
 
 /** 待处理 = 抢单池（status=1）+ 指派给我（status=2），按 orderNo 去重 */
 const pendingList = computed(() => {
@@ -87,12 +88,19 @@ async function loadAll() {
     getDispatchList(),
     getMyOrders(undefined, 1, 50),
   ])
+  loadError.value = poolRes.status === 'rejected' && dispatchRes.status === 'rejected' && listRes.status === 'rejected'
   if (poolRes.status === 'fulfilled')
     newPool.value = asArray<IDispatchOrder>(poolRes.value)
+  else
+    newPool.value = []
   if (dispatchRes.status === 'fulfilled')
     dispatchList.value = asArray<IDispatchOrder>(dispatchRes.value)
+  else
+    dispatchList.value = []
   if (listRes.status === 'fulfilled')
     myOrders.value = asArray<IDispatchOrder>(listRes.value?.list)
+  else
+    myOrders.value = []
 }
 
 onShow(() => {
@@ -106,14 +114,6 @@ onPullDownRefresh(async () => {
 
 function switchTab(key: TabKey) {
   activeTab.value = key
-}
-
-/** 查看详情：按订单归属切到对应 tab（done/closed），修正原固定跳 done 致已取消误跳 */
-function goDetail(item: IDispatchOrder) {
-  if (inTab(item, 'done'))
-    switchTab('done')
-  else if (inTab(item, 'closed'))
-    switchTab('closed')
 }
 
 function statusClass(status: number) {
@@ -276,6 +276,7 @@ function onSearch() {
     </view>
 
     <view class="list">
+      <template v-if="!loadError">
       <view v-for="item in currentList" :key="item.orderNo" class="card">
         <view class="card-head">
           <text :class="statusClass(item.status)">{{ item.statusLabel }}</text>
@@ -347,15 +348,12 @@ function onSearch() {
               代用户确认
             </view>
           </template>
-          <template v-else>
-            <view class="btn btn--ghost" @click="goDetail(item)" hover-class="press-hover" :hover-stay-time="80">
-              查看详情
-            </view>
-          </template>
         </view>
       </view>
+      </template>
 
-      <TechEmpty v-if="!currentList.length" icon="i-carbon-list-boxes" :text="`暂无${tabs.find(t => t.key === activeTab)?.label}订单`" sub="下拉可刷新" />
+      <TechEmpty v-if="loadError" icon="i-carbon-wifi-off" text="订单加载失败" sub="请检查网络后下拉重试" />
+      <TechEmpty v-else-if="!currentList.length" icon="i-carbon-list-boxes" :text="`暂无${tabs.find(t => t.key === activeTab)?.label}订单`" sub="下拉可刷新" />
     </view>
   </view>
 </template>

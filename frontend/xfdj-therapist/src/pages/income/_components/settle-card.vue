@@ -9,7 +9,7 @@
 import type { IIncomeSummary } from '@/api/therapist/types'
 import { formatPrice } from '@/utils'
 
-defineProps<{ summary: IIncomeSummary | null }>()
+defineProps<{ summary: IIncomeSummary | null, error?: boolean }>()
 </script>
 
 <template>
@@ -19,7 +19,7 @@ defineProps<{ summary: IIncomeSummary | null }>()
       <text class="settle-tag">模拟结算</text>
     </view>
     <view class="settle-line">
-      可结算余额：<text class="settle-amount">{{ formatPrice(summary?.pendingSettle, true) }}</text>
+      可结算余额：<text class="settle-amount">{{ error ? '—' : summary ? formatPrice(summary.pendingSettle, true) : '—' }}</text>
     </view>
     <view class="settle-tip">
       实际到账以运营结算单为准，结算周期以平台规则为准。
