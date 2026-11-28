@@ -83,6 +83,7 @@ const pageNum = ref(1)
 /** true = 当前渲染的是原型示例数据 */
 const isDemo = ref(false)
 const clearing = ref(false)
+const loadError = ref(false)
 
 function pad2(n: number) {
   return n < 10 ? `0${n}` : `${n}`
@@ -158,6 +159,7 @@ async function loadFootprints(reset = false) {
     return
   }
   loading.value = true
+  loadError.value = false
   if (reset) {
     pageNum.value = 1
     finished.value = false
@@ -186,10 +188,8 @@ async function loadFootprints(reset = false) {
   }
   catch (e) {
     console.error('加载足迹失败：', e)
-    groups.value = DEMO_GROUPS
-    isDemo.value = true
-    finished.value = true
-    say('足迹加载失败，已显示示例足迹')
+    loadError.value = true
+    say('足迹加载失败，请重试')
   }
   finally {
     loading.value = false
@@ -199,7 +199,7 @@ async function loadFootprints(reset = false) {
 onLoad(() => loadFootprints(true))
 
 onReachBottom(() => {
-  if (!loading.value && !finished.value && !isDemo.value)
+  if (!loading.value && !finished.value && !isDemo.value && !loadError.value)
     loadFootprints()
 })
 
@@ -230,19 +230,26 @@ function goRow(row: FootRow) {
   say('页面开发中')
 }
 
-/** 清空全部足迹：08 只有单条删除，逐条 DELETE（真实数据才生效） */
+/** 清空全部足迹：08 只有单条删除，先取全部分页再逐条 DELETE */
 async function clearAll() {
-  const real = groups.value.flatMap(g => g.rows).filter(r => r.fpId)
-  if (!real.length) {
-    say('示例足迹无需清空')
-    return
-  }
-  if (clearing.value)
+  if (clearing.value || loadError.value || isDemo.value)
     return
   clearing.value = true
   try {
-    await Promise.all(real.map(r => deleteFootprint(r.fpId as string)))
-    say(`已清空 ${real.length} 条足迹`)
+    const ids = new Set<string>()
+    let pageNum = 1
+    let total = 0
+    do {
+      const res = await getFootprintList({ pageNum, pageSize: PAGE_SIZE }, { hideErrorToast: true })
+      const items = res?.list ?? []
+      total = res?.total ?? 0
+      items.forEach(item => ids.add(item.id))
+      pageNum += 1
+      if (!items.length)
+        break
+    } while (ids.size < total)
+    await Promise.all([...ids].map(id => deleteFootprint(id)))
+    say(`已清空 ${ids.size} 条足迹`)
     await loadFootprints(true)
   }
   catch (e) {
@@ -286,7 +293,13 @@ function handleClear() {
     </view>
 
     <view class="page-body" aria-label="浏览足迹">
-      <SkeletonList v-if="loading && !groups.length" :rows="3" :cover="false" />
+      <view v-if="loadError" class="card stack stack--sm" role="alert">
+        <text class="sm">足迹加载失败，请重试</text>
+        <view class="btn btn--sm btn--quiet" role="button" tabindex="0" @tap="loadFootprints(true)" @keydown.enter="loadFootprints(true)" @keyup.space="loadFootprints(true)">
+          <text>{{ loading ? '加载中…' : '重试' }}</text>
+        </view>
+      </view>
+      <SkeletonList v-else-if="loading && !groups.length" :rows="3" :cover="false" />
       <EmptyState
         v-else-if="!groups.length"
         icon="no-result"

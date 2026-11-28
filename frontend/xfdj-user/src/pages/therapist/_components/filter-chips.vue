@@ -17,9 +17,14 @@ const emit = defineEmits<{ toggle: [index: number] }>()
       :key="c.label"
       class="chip chip--sm"
       :class="{ 'is-on': c.on }"
-      @tap="emit('toggle', i)"
+      role="button"
+      tabindex="0"
+      :aria-pressed="c.on"
       hover-class="press-hover"
       :hover-stay-time="80"
+      @tap="emit('toggle', i)"
+      @keydown.enter.prevent="emit('toggle', i)"
+      @keyup.space.prevent="emit('toggle', i)"
     >
       {{ c.label }}
     </view>
@@ -40,6 +45,4 @@ const emit = defineEmits<{ toggle: [index: number] }>()
 .filter-chips::-webkit-scrollbar {
   display: none;
 }
-
-
 </style>

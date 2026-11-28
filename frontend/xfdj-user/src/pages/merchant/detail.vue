@@ -3,7 +3,7 @@
  * 心飞到家 · C 端商户详情
  * 1:1 复刻 docs/prototypes/c-merchant-detail.html
  * 结构：吸顶导航 → 门店封面大图 → 资料主卡（叠压）→ 资料网格 → 简介 → 服务保障
- *       → 项目 Tab → 推荐项目横卡（2 条）+ 查看全部
+ *       → 项目导航 → 推荐项目横卡（2 条）+ 查看全部
  * 数据：M1 先用原型示例数据（婉娜健康），后续版本接 08 接口
  * 拆分：封面（含吸顶）、资料卡、简介+保障各自成组件（13 §19.2 页面 ≤400 行）
  */
@@ -135,20 +135,20 @@ onPageScroll((e) => {
       bio="我是高级技师从事按摩行业多年，擅长法式降压舒缓.推拿精油按摩、欢迎下单。"
     />
 
-    <!-- 项目 Tab -->
-    <nav class="proj-tabs rise rise--d2" role="tablist" aria-label="商户内容">
-      <view class="proj-tab is-on" hover-class="press-hover" :hover-stay-time="80" @tap="say('当前选中：推荐项目')">
+    <!-- 项目导航 -->
+    <nav class="proj-tabs rise rise--d2" aria-label="商户内容">
+      <view class="proj-tab" aria-current="page">
         推荐项目
       </view>
-      <view class="proj-tab" hover-class="press-hover" :hover-stay-time="80" @tap="go('/pages/merchant/projects')">
+      <navigator class="proj-tab" url="/pages/merchant/projects" hover-class="press-hover" :hover-stay-time="80">
         全部项目
-      </view>
-      <view class="proj-tab" hover-class="press-hover" :hover-stay-time="80" @tap="go('/pages/merchant/reviews')">
+      </navigator>
+      <navigator class="proj-tab" url="/pages/merchant/reviews" hover-class="press-hover" :hover-stay-time="80">
         用户评价
-      </view>
-      <view class="proj-tab" hover-class="press-hover" :hover-stay-time="80" @tap="go('/pages/merchant/feed')">
+      </navigator>
+      <navigator class="proj-tab" url="/pages/merchant/feed" hover-class="press-hover" :hover-stay-time="80">
         商户动态
-      </view>
+      </navigator>
     </nav>
 
     <!-- 推荐项目 -->
@@ -158,13 +158,8 @@ onPageScroll((e) => {
         :key="d.name"
         :deal="d"
         lazy
-      >
-        <template #actions>
-          <view class="btn btn--primary btn--sm" hover-class="press-hover" :hover-stay-time="80" @tap="go('/pages/service/detail')">
-            去预约
-          </view>
-        </template>
-      </DealCard>
+        @select="go('/pages/service/detail')"
+      />
 
       <nav class="proj-more" aria-label="查看更多项目">
         <view class="proj-more__link link-more" hover-class="press-hover" :hover-stay-time="80" @tap="go('/pages/merchant/projects')">
@@ -230,7 +225,7 @@ onPageScroll((e) => {
   border-radius: var(--radius-pill);
 }
 
-/* ============ 项目 Tab ============ */
+/* ============ 项目导航 ============ */
 .proj-tabs {
   display: flex;
   margin: var(--geo-tabs-gap) var(--page-gutter) 0;
@@ -238,22 +233,26 @@ onPageScroll((e) => {
 
 .proj-tab {
   flex: 1;
+  min-width: 0;
   padding: var(--space-xs) 0;
   font-family: inherit;
   font-size: var(--text-md);
   font-weight: 500;
   color: var(--color-ink-2);
+  text-align: center;
+  text-decoration: none;
   background: transparent;
   border: 0;
 }
 
-.proj-tab.is-on {
+.proj-tab[aria-current="page"] {
   position: relative;
   font-weight: 800;
   color: var(--color-ink);
 }
 
-.proj-tab.is-on::after {
+/* impeccable-disable-next-line side-tab: 原型固定的导航选中态底纹，不是卡片侧边强调 */
+.proj-tab[aria-current="page"]::after {
   content: '';
   position: absolute;
   right: 0;

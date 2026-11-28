@@ -25,13 +25,15 @@ function say(msg: string) {
   toastRef.value?.show(msg)
 }
 
-/** 08 §2.9 用户资料（有数据用真实值，无数据回退原型） */
-const nickname = ref('王先生')
+/** 08 §2.9 用户资料；加载完成前不展示示例身份 */
+const nickname = ref('')
 /** 服务端已保存的昵称：用于「未修改不重复提交」判定 */
 const savedNickname = ref('')
-const genderText = ref('男')
-const mobile = ref('138****0000')
-const realnameText = ref('已认证')
+const genderText = ref('未知')
+const mobile = ref('')
+const realnameText = ref('—')
+const loading = ref(false)
+const loadError = ref(false)
 
 /** 保存中：防连点重复提交 */
 const saving = ref(false)
@@ -40,30 +42,38 @@ const GENDER_MAP = ['未知', '男', '女']
 
 const avatarText = computed(() => nickname.value.slice(0, 1))
 
-onLoad(async () => {
+async function loadProfile() {
+  if (loading.value)
+    return
+  loading.value = true
+  loadError.value = false
   try {
     const info = await getUserInfo()
     if (!info)
-      return
-    if (info.nickname) {
-      nickname.value = info.nickname
-      savedNickname.value = info.nickname
-    }
-    if (info.gender != null)
-      genderText.value = GENDER_MAP[info.gender] || '未知'
-    if (info.mobile)
-      mobile.value = info.mobile
+      throw new Error('用户资料为空')
+    nickname.value = info.nickname || ''
+    savedNickname.value = info.nickname || ''
+    genderText.value = GENDER_MAP[info.gender ?? 0] || '未知'
+    mobile.value = info.mobile || ''
     // 实名状态以 realName 非空为准（O-121，第 222 批裁决）：
     // 后端二要素认证只落 real_name，不写 face_verify；face_verify 语义保留给 M2 人脸核身
-    if (info.realName != null && info.realName !== '')
-      realnameText.value = '已认证'
-    else
-      realnameText.value = '未认证'
+    realnameText.value = info.realName ? '已认证' : '未认证'
   }
   catch (e) {
     console.error('加载个人资料失败:', e)
+    nickname.value = ''
+    savedNickname.value = ''
+    genderText.value = '未知'
+    mobile.value = ''
+    realnameText.value = '—'
+    loadError.value = true
   }
-})
+  finally {
+    loading.value = false
+  }
+}
+
+onLoad(loadProfile)
 
 /**
  * 保存资料（08 §2.9 PUT /user/profile）。
@@ -72,7 +82,7 @@ onLoad(async () => {
  * 性别字段后端支持但原型未提供编辑入口，维持只读展示。
  */
 async function onSave() {
-  if (saving.value)
+  if (loading.value || loadError.value || saving.value)
     return
   const next = nickname.value.trim()
   if (next.length < 2 || next.length > 20) {
@@ -127,6 +137,14 @@ function go(page: string) {
     </app-page-head>
 
     <view class="page-body" aria-label="个人信息">
+      <view v-if="loadError" class="card stack stack--sm" role="alert">
+        <text class="sm">个人资料加载失败，请重试</text>
+        <view class="btn btn--sm btn--quiet" role="button" tabindex="0" @tap="loadProfile" @keydown.enter="loadProfile" @keyup.space="loadProfile">
+          <text>{{ loading ? '加载中…' : '重试' }}</text>
+        </view>
+      </view>
+      <text v-else-if="loading" class="xs muted">个人资料加载中…</text>
+      <template v-else>
       <view class="card row row--sm">
         <text class="avatar avatar--lg">{{ avatarText }}</text>
         <view class="spacer stack">
@@ -176,9 +194,10 @@ function go(page: string) {
       </view>
 
       <text class="xs muted">关键资料（姓名 / 身份证 / 手机号）修改需走隐私审批；昵称、常驻城市可自助修改。</text>
+      </template>
     </view>
 
-    <view class="submit-bar">
+    <view v-if="!loading && !loadError" class="submit-bar">
       <view class="btn btn--primary" @tap="onSave" hover-class="press-hover" :hover-stay-time="80">
         <text>{{ saving ? '保存中…' : '保存修改' }}</text>
       </view>

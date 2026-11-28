@@ -9,6 +9,8 @@ import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getOrderDetail, getPayStatus } from '@/api/order'
 import { fenToYuan } from '@/api/service'
+import EmptyState from '@/components/empty-state.vue'
+import SkeletonList from '@/components/skeleton-list.vue'
 
 defineOptions({ name: 'PayResultPage' })
 
@@ -26,15 +28,9 @@ interface IPayInfo {
   num?: boolean
 }
 
-/** 示例支付信息（无 orderNo / 接口无数据时回退，保持原型观感） */
-const fallbackInfo: IPayInfo[] = [
-  { label: '订单号', value: 'XF202611170008', num: true },
-  { label: '支付方式', value: '微信支付' },
-  { label: '支付时间', value: '2026-11-17 14:43:21', num: true },
-  { label: '预约上门', value: '11-17 16:30', num: true },
-]
-
 const orderNo = ref('')
+const loading = ref(false)
+const loadError = ref(false)
 const payAmount = ref('')
 const payTime = ref('')
 const appointTime = ref('')
@@ -45,27 +41,26 @@ function shortAppoint(iso: string): string {
   return iso.length >= 16 ? iso.slice(5, 16) : iso
 }
 
-const PAY_INFO = computed<IPayInfo[]>(() => {
-  if (!orderNo.value)
-    return fallbackInfo
-  return [
-    { label: '订单号', value: orderNo.value, num: true },
-    // 原型为「微信支付」；08 订单详情无支付方式字段，保留占位
-    { label: '支付方式', value: '微信支付' },
-    { label: '支付时间', value: payTime.value || '—', num: true },
-    { label: '预约上门', value: shortAppoint(appointTime.value || '—'), num: true },
-  ]
+const PAY_INFO = computed<IPayInfo[]>(() => [
+  { label: '订单号', value: orderNo.value, num: true },
+  { label: '支付方式', value: 'Mock 支付' },
+  { label: '支付时间', value: payTime.value || '—', num: true },
+  { label: '预约上门', value: shortAppoint(appointTime.value || '—'), num: true },
+])
+
+const resultTitle = computed(() => {
+  if (payStatus.value === 'UNPAID')
+    return '待支付'
+  return payStatus.value === 'PAID' ? '支付成功' : '支付结果待确认'
 })
 
-const resultTitle = computed(() => (payStatus.value === 'UNPAID' ? '待支付' : '支付成功'))
-
-onLoad(async (options) => {
-  const no = options?.orderNo
-  if (!no)
+async function loadResult() {
+  if (!orderNo.value || loading.value)
     return
-  orderNo.value = no
+  loading.value = true
+  loadError.value = false
   try {
-    const [detail, status] = await Promise.allSettled([getOrderDetail(no), getPayStatus(no)])
+    const [detail, status] = await Promise.allSettled([getOrderDetail(orderNo.value), getPayStatus(orderNo.value)])
     if (detail.status === 'fulfilled') {
       payAmount.value = detail.value.payAmount
       appointTime.value = detail.value.appointTime
@@ -74,29 +69,37 @@ onLoad(async (options) => {
       payStatus.value = status.value.payStatus
       payTime.value = status.value.payTime || ''
     }
+    if (detail.status === 'rejected' || status.status === 'rejected')
+      throw new Error('支付结果不完整')
   }
   catch (e) {
     console.error('加载支付结果失败:', e)
+    payAmount.value = ''
+    payTime.value = ''
+    appointTime.value = ''
+    payStatus.value = ''
+    loadError.value = true
   }
+  finally {
+    loading.value = false
+  }
+}
+
+onLoad((options) => {
+  orderNo.value = options?.orderNo || ''
+  loadResult()
 })
 
-/* ============ 轻提示 ============ */
-const toastRef = ref<{ show: (text: string) => void } | null>(null)
-
-function say(msg: string) {
-  toastRef.value?.show(msg)
-}
-
-function handleBack() {
-  say('返回上一页')
-}
-
 function goHome() {
-  uni.navigateTo({ url: '/pages/index/index' })
+  uni.switchTab({
+    url: '/pages/index/index',
+    fail: () => uni.reLaunch({ url: '/pages/index/index' }),
+  })
 }
 
 function goOrder() {
-  uni.navigateTo({ url: '/pages/order/detail' })
+  const query = orderNo.value ? `?orderNo=${encodeURIComponent(orderNo.value)}` : ''
+  uni.navigateTo({ url: `/pages/order/detail${query}` })
 }
 </script>
 
@@ -105,22 +108,40 @@ function goOrder() {
     <text class="visually-hidden">支付结果</text>
 
     <!-- 顶栏：返回 + 标题 -->
-    <app-page-head title="支付结果" @back="handleBack" />
+    <app-page-head title="支付结果" />
+
+    <EmptyState
+      v-if="!orderNo"
+      icon="no-result"
+      text="缺少订单号"
+      subtext="请从订单详情页查看支付结果"
+    />
+    <SkeletonList v-else-if="loading && !payAmount" :rows="3" :cover="false" />
+    <EmptyState
+      v-else-if="loadError"
+      icon="no-content"
+      text="支付结果加载失败"
+      subtext="请检查网络后重试"
+    >
+      <template #action>
+        <view class="btn btn--sm btn--quiet" role="button" tabindex="0" @tap="loadResult" @keydown.enter="loadResult" @keyup.space="loadResult">重新加载</view>
+      </template>
+    </EmptyState>
 
     <!-- 结果区 -->
-    <view class="result" role="status">
+    <view v-else class="result" role="status">
       <view class="result__icon" aria-hidden="true">
         <image class="icon" src="/static/proto/icons/i-48.svg" mode="aspectFit" />
       </view>
       <text class="result__title">{{ resultTitle }}</text>
-      <text class="result__desc">订单已提交，技师将在 30 分钟内接单；接单结果以消息通知为准。</text>
+      <text class="result__desc">{{ payStatus === 'UNPAID' ? '订单尚未支付，请前往订单详情完成支付。' : '支付结果以订单记录为准，可在订单详情查看履约进度。' }}</text>
     </view>
 
     <!-- 支付信息 -->
     <section class="page-body page-body--flush page-body--tight" aria-label="支付信息">
       <view class="card stack stack--xs center">
         <text class="xs muted">实付金额</text>
-        <text class="pay-amount">¥{{ payAmount ? Number(fenToYuan(payAmount)).toFixed(2) : '226.00' }}</text>
+        <text class="pay-amount">¥{{ payAmount ? Number(fenToYuan(payAmount)).toFixed(2) : '—' }}</text>
       </view>
 
       <text class="sec-title">支付信息</text>
@@ -135,7 +156,7 @@ function goOrder() {
     </section>
 
     <!-- 底部操作 -->
-    <view class="submit-bar">
+    <view v-if="orderNo && !loadError && !loading" class="submit-bar">
       <view class="btn btn--quiet" hover-class="press-hover" :hover-stay-time="80" @tap="goHome">
         返回首页
       </view>
@@ -144,8 +165,6 @@ function goOrder() {
       </view>
     </view>
 
-    <!-- 轻提示 -->
-    <app-toast ref="toastRef" />
   </view>
 </template>
 

@@ -74,7 +74,7 @@ export function useEmergency(say: (msg: string) => void) {
   async function loadContacts() {
     try {
       const list = await getEmergencyContacts()
-      if (list?.length) {
+      if (Array.isArray(list)) {
         remote.value = list.map(toContact)
         usingRemote.value = true
       }
@@ -120,12 +120,14 @@ export function useEmergency(say: (msg: string) => void) {
       return
     }
     try {
-      await uni.showModal({
+      const res = await uni.showModal({
         title: '删除联系人',
         content: c.isDefault
           ? '该联系人为默认接收人，删除后报警短信将无默认接收人，确认删除？'
           : `确认删除「${c.name}」？`,
       })
+      if (!res.confirm)
+        return
     }
     catch {
       return

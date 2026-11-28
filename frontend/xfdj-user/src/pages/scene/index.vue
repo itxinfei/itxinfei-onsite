@@ -36,13 +36,6 @@ function handleBack() {
 const current = ref('1')
 const desc = ref('')
 
-/** 费用明细（原型示例数据；末行为实付汇总） */
-const feeLines = [
-  { label: '肩颈疏通 60 分钟', value: '¥158' },
-  { label: '出行费（含场景加价）', value: '¥68' },
-  { label: '实付', value: '¥226' },
-]
-
 const sceneLabel = computed(() => ({ '1': '家庭上门', '2': '酒店上门', '3': '写字楼', '4': '医院·康复', '5': '其他' }[current.value] ?? ''))
 
 function handleConfirm() {
@@ -62,7 +55,7 @@ function handleConfirm() {
 
     <SceneGrid v-model="current" class="rise" />
     <SceneForm v-model:desc="desc" :scene="current" class="rise rise--d1" />
-    <SceneFee :lines="feeLines" class="rise rise--d2" />
+    <SceneFee :lines="[]" tip="场景加价将在预约下单时核算" class="rise rise--d2" />
 
     <view class="submit-bar rise rise--d3">
       <view class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="handleConfirm">

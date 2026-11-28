@@ -107,13 +107,8 @@ function go(url: string) {
         :data-cat="d.cat"
         :deal="d"
         lazy
-      >
-        <template #actions>
-          <view class="btn btn--primary btn--sm" @tap="go('/pages/service/detail')" hover-class="press-hover" :hover-stay-time="80">
-            去预约
-          </view>
-        </template>
-      </DealCard>
+        @select="go('/pages/service/detail')"
+      />
 
       <!-- 加载更多 -->
       <view v-show="moreVisible" class="more-loading">

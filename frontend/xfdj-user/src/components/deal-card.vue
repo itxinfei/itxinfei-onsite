@@ -1,20 +1,37 @@
 <!--
   DealCard —— 服务项目横卡（首页推荐 / 商户详情 / 项目列表复用，13 §19.1）
-  用途：封面 + 名称/标签/已售 + 卖点 + 价格/时长 + 操作按钮；整卡点击统一 emit('tap')。
+  用途：封面 + 名称/标签/已售 + 卖点 + 价格/时长 + 操作按钮；整卡点击统一 emit('select')。
   props：deal { name, tag?, tagline?, price, orig?, durText?, cover?, count? }；lazy 封面是否懒加载。
-  emits：tap(deal)；actions 插槽仅替换默认「去预约」视觉，点击仍由整卡统一触发。
+  emits：select(deal)；actions 插槽仅替换默认「去预约」视觉，点击仍由整卡统一触发。
   样式：结构色板全部来自共享层 app-shell.scss / controls.scss；下列仅为 uni-app 编译适配
         （共享层 img/image 元素选择器不匹配 uni-image，b/s/span 不匹配 text.b/.s/.dur）。
 -->
 <script lang="ts" setup>
 defineOptions({ name: 'DealCard' })
 
-defineProps<{
+const props = defineProps<{
   deal: Deal
   lazy?: boolean
 }>()
 
-const emit = defineEmits<{ (e: 'tap', deal: Deal): void }>()
+const emit = defineEmits<{ (e: 'select', deal: Deal): void }>()
+
+function onDealKeydown(event: KeyboardEvent) {
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    emit('select', props.deal)
+  }
+  else if (event.key === ' ' || event.code === 'Space') {
+    event.preventDefault()
+  }
+}
+
+function onDealKeyup(event: KeyboardEvent) {
+  if (event.key === ' ' || event.code === 'Space') {
+    event.preventDefault()
+    emit('select', props.deal)
+  }
+}
 
 interface Deal {
   name: string
@@ -34,9 +51,9 @@ interface Deal {
     role="button"
     tabindex="0"
     :aria-label="`查看${deal.name}详情`"
-    @tap="emit('tap', deal)"
-    @keydown.enter.prevent="emit('tap', deal)"
-    @keydown.space.prevent="emit('tap', deal)"
+    @tap="emit('select', deal)"
+    @keydown="onDealKeydown"
+    @keyup="onDealKeyup"
     hover-class="press-hover"
     :hover-stay-time="80"
   >

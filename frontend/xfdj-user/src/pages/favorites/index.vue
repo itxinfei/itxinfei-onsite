@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
-import { getFavoriteList, getTherapistDetail, levelLabel } from '@/api/therapist'
+import { getFavoriteList, getTherapistDetail, levelLabel, toggleFavorite } from '@/api/therapist'
 import DemoBadge from '@/components/demo-badge.vue'
 import EmptyState from '@/components/empty-state.vue'
 import SkeletonList from '@/components/skeleton-list.vue'
@@ -74,6 +74,8 @@ const favRows = ref<TherapistFavoriteRow[]>(DEMO_THERAPISTS)
 const favLoading = ref(false)
 /** true = 技师分组当前渲染的是原型示例数据 */
 const favDemo = ref(true)
+const favError = ref(false)
+const removingId = ref('')
 
 async function loadFavorites() {
   if (favLoading.value)
@@ -84,6 +86,7 @@ async function loadFavorites() {
     return
   }
   favLoading.value = true
+  favError.value = false
   try {
     // 后端可能返回 null / 非数组（异常兜底），非数组一律按空列表处理
     const raw = await getFavoriteList({ hideErrorToast: true })
@@ -104,9 +107,9 @@ async function loadFavorites() {
   }
   catch (e) {
     console.error('加载收藏技师失败：', e)
-    favRows.value = DEMO_THERAPISTS
-    favDemo.value = true
-    say('收藏加载失败，已显示示例技师')
+    favRows.value = []
+    favDemo.value = false
+    favError.value = true
   }
   finally {
     favLoading.value = false
@@ -122,6 +125,34 @@ function goTherapist(id: string) {
     return
   }
   uni.navigateTo({ url: `/pages/therapist/detail?id=${id}` })
+}
+
+function removeFavorite(row: TherapistFavoriteRow) {
+  if (favDemo.value || removingId.value)
+    return
+  uni.showModal({
+    title: '取消收藏',
+    content: `确认取消收藏「${row.label}」？`,
+    success: async (res) => {
+      if (!res.confirm)
+        return
+      removingId.value = row.id
+      try {
+        const result = await toggleFavorite(row.id)
+        if (result.favorited)
+          throw new Error('取消收藏未生效')
+        favRows.value = favRows.value.filter(item => item.id !== row.id)
+        say('已取消收藏')
+      }
+      catch (e) {
+        console.error('取消收藏失败：', e)
+        say('取消收藏失败，请稍后重试')
+      }
+      finally {
+        removingId.value = ''
+      }
+    },
+  })
 }
 
 // data-page 目标页 → 已存在 src/pages/ 的路由；其余按原型占位提示
@@ -180,6 +211,10 @@ function go(page: string) {
 
       <text class="sec-title">技师</text>
       <SkeletonList v-if="favLoading" :rows="2" :cover="false" />
+      <view v-else-if="favError" class="card stack stack--sm" role="alert">
+        <text class="sm">收藏加载失败，请重试</text>
+        <view class="btn btn--sm btn--quiet" role="button" tabindex="0" @tap="loadFavorites" @keydown.enter="loadFavorites" @keyup.space="loadFavorites">重试</view>
+      </view>
       <EmptyState
         v-else-if="!favDemo && !favRows.length"
         icon="no-result"
@@ -198,6 +233,7 @@ function go(page: string) {
         >
           <text class="list-row__label">{{ row.label }}</text>
           <text class="list-row__value">{{ row.value }}</text>
+          <text v-if="!favDemo" class="list-row__value" role="button" tabindex="0" @tap.stop="removeFavorite(row)" @keydown.enter.stop="removeFavorite(row)" @keyup.space.stop="removeFavorite(row)">{{ removingId === row.id ? '处理中…' : '取消收藏' }}</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
       </view>
@@ -219,7 +255,7 @@ function go(page: string) {
         </view>
       </view>
 
-      <text class="xs muted">左滑或长按可取消收藏；商户下架后自动从列表移除。</text>
+      <text class="xs muted">点「取消收藏」可移除技师收藏；商户 / 服务收藏接口尚未开放。</text>
     </view>
 
     <app-toast ref="toastRef" />

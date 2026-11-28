@@ -145,6 +145,11 @@
   height: var(--icon-md);
 }
 
+.head-action:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 /* 顶栏图标钮（消息「消息管理」）。原型是 <button>，浏览器默认 padding 1px 6px
  * 参与 34 高的构成；vue 用 view 无默认 padding，显式补齐保持 1:1。 */
 .head-icon {
@@ -723,6 +728,11 @@
 
 .list-row + .list-row {
   border-top: 1px solid var(--color-rule);
+}
+
+.list-row:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }
 
 .list-row--static {

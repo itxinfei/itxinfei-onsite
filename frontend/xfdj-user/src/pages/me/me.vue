@@ -97,7 +97,10 @@ const FN_ROUTES: Record<string, string> = {
 function handleFn(page: string) {
   const url = FN_ROUTES[page]
   if (url) {
-    uni.navigateTo({ url })
+    if (page === 'discover')
+      uni.switchTab({ url })
+    else
+      uni.navigateTo({ url })
     return
   }
   toast(`${page}页面开发中`)

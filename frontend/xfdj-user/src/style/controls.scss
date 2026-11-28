@@ -458,6 +458,11 @@
   height: var(--icon-md);
 }
 
+.head-back:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 /* 压在封面大图左上的返回钮（原型 app.css:484 .head-back--hero） */
 .head-back--hero {
   position: absolute;

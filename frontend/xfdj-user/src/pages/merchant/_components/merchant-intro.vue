@@ -65,6 +65,7 @@ withDefaults(defineProps<{ bio: string, items?: string[] }>(), {
 .guarantee__items {
   display: flex;
   flex: 1;
+  min-width: 0;
   gap: var(--space-sm);
   align-items: center;
   justify-content: flex-end;
@@ -91,5 +92,24 @@ withDefaults(defineProps<{ bio: string, items?: string[] }>(), {
   width: 1px;
   height: 16px;
   background: var(--color-rule-strong);
+}
+
+@media (max-width: 360px) {
+  .guarantee {
+    flex-wrap: wrap;
+  }
+
+  .guarantee__items {
+    flex-basis: 100%;
+    gap: var(--space-2xs);
+    justify-content: space-between;
+  }
+
+  .guarantee__item {
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 </style>

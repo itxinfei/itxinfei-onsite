@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import { createTicket } from '@/api/ticket'
+import EmptyState from '@/components/empty-state.vue'
 import LinkedOrderCard from './_components/linked-order-card.vue'
 import TypePicker from './_components/type-picker.vue'
 import DescField from './_components/desc-field.vue'
 import UploadGrid from './_components/upload-grid.vue'
-import ProgressCard from './_components/progress-card.vue'
-import ImCard from './_components/im-card.vue'
 
 defineOptions({ name: 'ComplaintPage' })
 
@@ -18,10 +18,10 @@ definePage({
 })
 
 /* ============================================================
- * 心飞到家 · 我要投诉（投诉工单创建 / 六态进度 / IM 占位）
+ * 心飞到家 · 我要投诉（工单创建 / 关联订单 / IM 占位）
  * 1:1 复刻 docs/prototypes/c-complaint.html（结构 / 文案 / 素材）
- * 关联订单 / 类型单选 / 描述 / 附件 / 进度 / 会话流已拆到 ./_components/，
- * 页面只留校验、提交与工单数据。
+ * 关联订单 / 类型单选 / 描述 / 附件已拆到 ./_components/，
+ * 页面只留校验、提交与工单数据；IM 通道尚未开放。
  * ============================================================ */
 
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
@@ -30,22 +30,26 @@ function say(msg: string) {
   toastRef.value?.show(msg)
 }
 
-function handleBack() {
-  // 原型 data-tip="返回上一页"（无 data-page）
-  say('返回上一页')
-}
-
 const selectedType = ref('')
+const TICKET_TYPES = [
+  { key: '1', name: '投诉工单' },
+  { key: '2', name: '退款工单' },
+  { key: '3', name: '紧急工单（安全/报警关联）' },
+  { key: '4', name: '咨询工单' },
+  { key: '5', name: '建议工单' },
+]
 const desc = ref('')
+const orderNo = ref('')
+const createdTicketNo = ref('')
 const submitDisabled = computed(() => !(selectedType.value && desc.value.trim().length > 0))
 // 防重复提交：工单接口调用期间锁定（54 报告 U-P1-10）
 const submitting = ref(false)
 
-/* 举证附件：初始一张，最多 9 张 */
-const uploads = ref<{ src: string }[]>([{ src: '/static/proto/deals/deal-spine.jpg' }])
+/* 举证附件：08 已定义上传接口，但前端表单字段契约未落地，不预置或伪造附件 */
+const uploads = ref<{ src: string }[]>([])
 
 function handleAddUpload() {
-  say('图片上传（演示流程）')
+  say('附件上传暂未开放')
 }
 
 function removeUpload(index: number) {
@@ -54,7 +58,7 @@ function removeUpload(index: number) {
 }
 
 function handleChangeOrder() {
-  say('更换关联订单')
+  say('请从需要投诉的订单详情进入，以自动关联订单')
 }
 
 async function handleSubmit() {
@@ -67,12 +71,14 @@ async function handleSubmit() {
   const t = TICKET_TYPES.find(x => x.key === selectedType.value)
   submitting.value = true
   try {
-    // 08 §5.27：title 必填，原型无独立标题输入 → 取所选类型名；关联订单为原型占位，不传
-    await createTicket({
+    // 08 §5.27：关联订单由页面入参注入，未选择时不伪造示例订单
+    const ticketNo = await createTicket({
       ticketType: Number(selectedType.value),
       title: t?.name || '投诉工单',
       description: desc.value.trim(),
+      ...(orderNo.value ? { orderNo: orderNo.value } : {}),
     })
+    createdTicketNo.value = ticketNo
     say('投诉工单已提交，客服将尽快受理')
   }
   catch (e) {
@@ -84,43 +90,25 @@ async function handleSubmit() {
   }
 }
 
-function handleSend() {
-  say('IM 会话暂未开放，后续版本接入')
-}
-
-/** 工单类型（提交时按 key 反查名称作为 title） */
-const TICKET_TYPES = [
-  { key: '1', name: '投诉工单' },
-  { key: '2', name: '退款工单' },
-  { key: '3', name: '紧急工单（安全/报警关联）' },
-  { key: '4', name: '咨询工单' },
-  { key: '5', name: '建议工单' },
-]
-
-/** 工单六态进度（演示态固定数据；接工单详情接口后由接口驱动） */
-const progressNodes = [
-  { state: 'done' as const, label: '投诉提交', time: '90 · 10-26 10:12' },
-  { state: 'done' as const, label: '客服受理', time: '91 · 10-26 10:18' },
-  { state: 'now' as const, label: '双方举证', time: '92 · 进行中' },
-  { state: 'pending' as const, label: '运营裁决', time: '93' },
-  { state: 'pending' as const, label: '执行中', time: '94' },
-  { state: 'pending' as const, label: '已关闭', time: '95' },
-]
-
-const imMessages = [
-  { dir: 'in' as const, text: '您好，已收到您的投诉工单，正在核实相关情况，请稍候。' },
-  { dir: 'out' as const, text: '好的，我这边补充几张现场照片，稍等。' },
-  { dir: 'in' as const, text: '收到，证据已记录。取证完成后会进入裁决，结果将通过站内信通知您。' },
-]
+onLoad((options) => {
+  orderNo.value = options?.orderNo || ''
+})
 </script>
 
 <template>
   <view class="app">
     <text class="visually-hidden">我要投诉</text>
 
-    <app-page-head title="我要投诉" @back="handleBack" />
+    <app-page-head title="我要投诉" />
 
-    <LinkedOrderCard @change="handleChangeOrder" />
+    <EmptyState
+      v-if="createdTicketNo"
+      icon="check"
+      text="投诉工单已提交"
+      :subtext="`工单号 ${createdTicketNo}，客服将尽快受理；IM 会话通道尚未开放。`"
+    />
+    <template v-else>
+    <LinkedOrderCard :order-no="orderNo" @change="handleChangeOrder" />
 
     <TypePicker v-model="selectedType" />
 
@@ -134,12 +122,7 @@ const imMessages = [
         <text>{{ submitting ? '提交中...' : '提交投诉' }}</text>
       </view>
     </view>
-
-    <text class="divider">工单进度</text>
-
-    <ProgressCard no="TK202610260001" status="双方举证" :nodes="progressNodes" />
-
-    <ImCard :messages="imMessages" @send="handleSend" />
+    </template>
 
     <app-toast ref="toastRef" />
   </view>

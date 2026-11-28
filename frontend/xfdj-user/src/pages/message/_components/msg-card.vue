@@ -3,7 +3,7 @@
  * 消息中心 · 单条消息行（原型 c-message.html `.msg-card`：语义色圆底图标 + 标题/摘要/时间 + 未读点）。
  *
  * props: type —— 消息类型（决定图标与底色语义类）、title / summary / time / unread
- * emits: read —— 点未读消息标记已读（已读行点不动，由页面判）
+ * emits: open —— 打开通知链接（是否存在链接由页面判断）
  * 依赖：共享 `.icon`；`.msg-card*` 为组件私有。
  */
 defineOptions({ name: 'MsgCard' })
@@ -34,16 +34,21 @@ defineProps<{
   time: string
   unread: boolean
 }>()
-const emit = defineEmits<{ read: [] }>()
+const emit = defineEmits<{ open: [] }>()
 </script>
 
 <template>
   <view
     class="msg-card"
     :class="{ 'is-read': !unread }"
+    role="button"
+    tabindex="0"
+    :aria-label="`${title}，${unread ? '未读' : '已读'}`"
     hover-class="press-hover"
     :hover-stay-time="80"
-    @tap="emit('read')"
+    @tap="emit('open')"
+    @keydown.enter="emit('open')"
+    @keydown.space.prevent="emit('open')"
   >
     <view class="msg-card__icon" :class="`msg-card__icon--${TYPE_COLOR[type]}`">
       <image class="msg-card__icon-img" :src="TYPE_ICON[type]" mode="aspectFit" />

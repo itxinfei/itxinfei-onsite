@@ -28,8 +28,12 @@ interface IFaqItem {
 }
 
 function handleBack() {
-  // 原型 data-page="c-mine.html"：目标页存在 → uni.navigateTo
-  uni.navigateTo({ url: '/pages/me/me' })
+  const pages = getCurrentPages()
+  if (pages.length > 1) {
+    uni.navigateBack()
+    return
+  }
+  uni.switchTab({ url: '/pages/me/me' })
 }
 
 const chips: IFilterChip[] = [

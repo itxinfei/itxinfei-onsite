@@ -21,7 +21,8 @@ withDefaults(defineProps<{
       费用明细
     </view>
     <view class="fee-block">
-      <FeeLines :lines="lines" />
+      <FeeLines v-if="lines.length" :lines="lines" />
+      <text v-else class="fee-tip">费用以预约下单页核算为准</text>
       <view v-if="tip" class="fee-tip">
         <image class="icon" src="/static/proto/icons/i-52.svg" mode="aspectFit" />
         <text>{{ tip }}</text>

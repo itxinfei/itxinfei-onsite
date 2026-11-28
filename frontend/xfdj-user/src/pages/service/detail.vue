@@ -3,7 +3,7 @@
  * 心飞到家 · C 端服务项目详情页
  * 1:1 复刻 docs/prototypes/c-service-detail.html
  * 结构：封面图 + 浮层返回顶栏 → 项目信息卡（叠压封面）→ 服务说明 → 三入口行 → 费用试算卡 + 提交订单
- * 数据：M1 先用原型示例数据（中式全身推拿 ¥218），后续接 08 service/detail
+ * 数据：无 id 展示原型示例；有 id 拉 08 service/detail，失败显示重试，不冒用默认项目
  * 拆分：服务说明 / 三入口行 / 费用试算条各自成组件（13 §19.2 页面 ≤400 行）。
  */
 import { computed, ref } from 'vue'
@@ -11,6 +11,8 @@ import { onLoad } from '@dcloudio/uni-app'
 import { fenToYuan, getServiceDetail } from '@/api/service'
 import type { IUserServiceDetail } from '@/api/service'
 import { useRealNameGuard } from '@/hooks/useRealNameGuard'
+import AppPageHead from '@/components/app-page-head.vue'
+import DemoBadge from '@/components/demo-badge.vue'
 import ServiceCostBar from './_components/service-cost-bar.vue'
 import ServiceDesc from './_components/service-desc.vue'
 import ServiceEntrances from './_components/service-entrances.vue'
@@ -33,13 +35,13 @@ function say(msg: string) {
   toastRef.value?.show(msg)
 }
 
-function handleBack() {
-  say('返回上一页')
-}
-
 /* ============ 真实数据（渐进接入） ============ */
 // 带 id 进入（来自真实服务列表）→ 拉详情；无 id → 保留原型示例数据
 const detail = ref<IUserServiceDetail | null>(null)
+const isDemo = ref(false)
+const loading = ref(false)
+const loadError = ref(false)
+const detailId = ref('')
 
 /**
  * 三入口点击触发（原型 c-service-detail.html:250/261/272：跳转技师列表 / 日历时段矩阵 / 地址簿）。
@@ -82,31 +84,52 @@ function handleSubmit() {
   goCreate()
 }
 
-onLoad(async (options) => {
-  const id = options?.id
-  if (!id)
+async function loadDetail(id: string) {
+  if (loading.value)
     return
+  loading.value = true
+  loadError.value = false
   try {
     detail.value = await getServiceDetail(id)
   }
   catch (e) {
     console.error('加载服务项目详情失败:', e)
+    detail.value = null
+    loadError.value = true
   }
+  finally {
+    loading.value = false
+  }
+}
+
+onLoad((options) => {
+  const id = options?.id
+  if (!id) {
+    isDemo.value = true
+    return
+  }
+  detailId.value = id
+  void loadDetail(id)
 })
 
-const svcName = computed(() => detail.value?.name || '中式全身推拿')
-const svcPrice = computed(() => fenToYuan(detail.value?.price) || '218')
-const svcOrigin = computed(() => (detail.value?.originalPrice ? fenToYuan(detail.value.originalPrice) : '268'))
-const svcDuration = computed(() => detail.value?.durationMin || 60)
-const svcTags = computed(() => (detail.value?.tags?.length ? detail.value.tags : ['保健', '热销中', '爽约包退']))
-const svcDesc = computed(() => detail.value?.description || '标准化 60 分钟全身推拿服务，由认证技师携带专业工具上门，针对肩颈、腰背等易疲劳部位进行系统调理。')
+const svcName = computed(() => isDemo.value ? '中式全身推拿' : detail.value?.name || '')
+const svcPrice = computed(() => isDemo.value ? '218' : detail.value ? fenToYuan(detail.value.price) || '—' : '')
+const svcOrigin = computed(() => isDemo.value ? '268' : detail.value?.originalPrice ? fenToYuan(detail.value.originalPrice) : '')
+const svcDuration = computed(() => isDemo.value ? '60' : detail.value?.durationMin ? String(detail.value.durationMin) : '—')
+const svcTags = computed(() => isDemo.value ? ['保健', '热销中', '爽约包退'] : detail.value?.tags || [])
+const svcDesc = computed(() => isDemo.value
+  ? '标准化 60 分钟全身推拿服务，由认证技师携带专业工具上门，针对肩颈、腰背等易疲劳部位进行系统调理。'
+  : detail.value?.description || '暂无服务说明')
+const svcCover = computed(() => detail.value?.images?.[0] || detail.value?.coverImage || (isDemo.value ? '/static/proto/deals/deal-tuina.jpg' : ''))
 
-const descItems = [
-  '技师上门携带一次性床单、精油等耗材，全程卫生规范',
-  '服务前技师主动确认身体状态与重点部位，按需调整力度',
-  '服务结束可在线验收确认，不满意支持申诉退款',
-  '适用人群：久坐办公、肩颈僵硬、需全身放松调理者',
-]
+const descItems = computed(() => isDemo.value
+  ? [
+      '技师上门携带一次性床单、精油等耗材，全程卫生规范',
+      '服务前技师主动确认身体状态与重点部位，按需调整力度',
+      '服务结束可在线验收确认，不满意支持申诉退款',
+      '适用人群：久坐办公、肩颈僵硬、需全身放松调理者',
+    ]
+  : [])
 
 const entries: ServiceEntry[] = [
   { kind: 'therapist', icon: '/static/proto/icons/i-16.svg', title: '选择技师（可选）', desc: '可指定技师，不选则由平台就近派单' },
@@ -114,43 +137,51 @@ const entries: ServiceEntry[] = [
   { kind: 'address', icon: '/static/proto/icons/i-map-pin-accent.svg', title: '选择服务地址', desc: '从地址簿选择上门地址' },
 ]
 
-/** 费用试算（原型示例价，真实数据接入后按 08 结算口径替换） */
-const costRows = [
-  { label: '项目费', value: '¥218' },
-  { label: '出行费', value: '¥8', action: 'travel' as const },
-  { label: '优惠券', value: '-¥0', discount: true },
-]
+/** 出行费依赖地址与场景，确认订单页计算；此处不伪造固定金额 */
+const costRows = computed(() => [
+  { label: '项目费', value: `¥${svcPrice.value}` },
+  { label: '出行费', value: '确认订单时计算', action: 'travel' as const },
+  { label: '优惠券', value: '确认订单时选择', discount: true },
+])
 </script>
 
 <template>
   <view class="app" aria-label="心飞到家服务项目详情页">
     <text class="visually-hidden">项目详情</text>
 
+    <!-- 顶栏（浮于封面上） -->
+    <AppPageHead mode="bar" :modifier="svcCover ? 'page-head--overlay' : undefined" back-label="返回" />
+
+    <view v-if="loading" class="detail-state" role="status">
+      <text>项目详情加载中…</text>
+    </view>
+    <view v-else-if="loadError" class="detail-state" role="alert">
+      <text>项目详情加载失败，请检查网络后重试</text>
+      <view class="btn btn--primary btn--sm" @click="loadDetail(detailId)" hover-class="press-hover" :hover-stay-time="80">
+        重新加载
+      </view>
+    </view>
+    <view v-else>
+      <DemoBadge v-if="isDemo" />
+
     <!-- 项目封面图 -->
-    <view class="cover">
-      <image class="cover__img" src="/static/proto/deals/deal-tuina.jpg" mode="aspectFill" />
+    <view v-if="svcCover" class="cover">
+      <image class="cover__img" :src="svcCover" mode="aspectFill" />
     </view>
 
-    <!-- 顶栏（浮于封面上） -->
-    <header class="page-head page-head--overlay">
-      <view class="head-back" aria-label="返回" @tap="handleBack" hover-class="press-hover" :hover-stay-time="80">
-        <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
-      </view>
-    </header>
-
     <!-- 项目信息卡（叠压封面底部） -->
-    <section class="info rise">
+    <section class="info rise" :class="{ 'info--no-cover': !svcCover }">
       <text class="info__name">{{ svcName }}</text>
       <view class="info__price-row">
         <text class="info__price"><text class="info__price-unit">¥</text>{{ svcPrice }}</text>
-        <text class="info__origin">¥{{ svcOrigin }}</text>
+        <text v-if="svcOrigin" class="info__origin">¥{{ svcOrigin }}</text>
       </view>
       <view class="info__meta">
         <view class="info__meta-item">
           <image class="icon" src="/static/proto/icons/i-52.svg" mode="aspectFit" />
           <text>{{ svcDuration }} 分钟</text>
         </view>
-        <view class="info__meta-item">
+        <view v-if="isDemo" class="info__meta-item">
           <image class="icon" src="/static/proto/icons/kk-card.svg" mode="aspectFit" />
           <text>肩颈重点</text>
         </view>
@@ -181,11 +212,12 @@ const costRows = [
     <ServiceCostBar
       class="rise rise--d3"
       :rows="costRows"
-      total="¥226"
-      hint="试算，最终以订单为准"
+      :total="`¥${svcPrice}`"
+      hint="项目价，出行费以确认订单为准"
       @travel="handleTravelFee"
       @submit="handleSubmit"
     />
+    </view>
 
     <!-- 轻提示 -->
     <app-toast ref="toastRef" />
@@ -213,6 +245,21 @@ const costRows = [
 }
 
 /* ============ 项目信息卡 ============ */
+.detail-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-3xl) var(--page-gutter);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.info.info--no-cover {
+  margin-top: var(--space-sm);
+}
+
 .info {
   position: relative;
   z-index: 1;

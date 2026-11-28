@@ -9,7 +9,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
-import { cancelOrder, confirmStart, getOrderList } from '@/api/order'
+import { cancelOrder, confirmStart, getOrderDetail, getOrderList } from '@/api/order'
 import { ORDER_STATUS } from '@/api/types/order'
 import { callTherapist } from '@/utils/contact'
 import { allowGuest } from '@/utils/guest'
@@ -24,7 +24,7 @@ export function useOrderList(tip: (msg: string) => void) {
   const allOrders = ref<OrderItem[]>([])
   const loading = ref(false)
   const loadError = ref(false)
-  /** true = 当前渲染的是原型示例数据（未登录，或已登录但接口失败/空） */
+  /** true = 当前渲染的是原型示例数据（未登录，或已登录但接口失败） */
   const isDemo = ref(false)
   // 防重复提交：确认验收接口调用期间锁定该订单（54 报告 U-P1-10）
   const confirmingOrderNo = ref('')
@@ -52,8 +52,6 @@ export function useOrderList(tip: (msg: string) => void) {
     try {
       allOrders.value = await getOrderList(undefined, { hideErrorToast: true })
       isDemo.value = false
-      if (!allOrders.value.length)
-        useDemo('接口返回空列表')
     }
     catch (err) {
       console.error('加载订单列表失败', err)
@@ -120,8 +118,19 @@ export function useOrderList(tip: (msg: string) => void) {
     uni.navigateTo({ url: `/pages/order/pay?orderNo=${orderNo}` })
   }
 
-  function goReview(orderNo: string) {
-    uni.navigateTo({ url: `/pages/review/submit?orderNo=${orderNo}` })
+  async function goReview(orderNo: string) {
+    if (guardDemo())
+      return
+    try {
+      const detail = await getOrderDetail(orderNo)
+      uni.navigateTo({
+        url: `/pages/review/submit?orderId=${encodeURIComponent(detail.orderId)}&orderNo=${encodeURIComponent(orderNo)}`,
+      })
+    }
+    catch (err) {
+      console.error('加载评价订单失败', err)
+      tip('订单信息加载失败，请稍后重试')
+    }
   }
 
   async function handleConfirm(o: OrderItem) {

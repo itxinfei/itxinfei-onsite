@@ -90,8 +90,8 @@ async function loadAddresses() {
   }
   try {
     rows.value = (await getAddressList()) ?? []
-    if (!rows.value.length)
-      isDemo.value = true
+    if (rows.value.length === 0)
+      isDemo.value = false
   }
   catch (e) {
     console.error('加载收货地址失败:', e)
@@ -216,7 +216,9 @@ async function handleDelete(addr: Address) {
     return
   }
   try {
-    await uni.showModal({ title: '删除地址', content: `确认删除「${addr.name}」的地址？` })
+    const res = await uni.showModal({ title: '删除地址', content: `确认删除「${addr.name}」的地址？` })
+    if (!res.confirm)
+      return
   }
   catch {
     return
@@ -237,7 +239,7 @@ async function handleDelete(addr: Address) {
     <text class="visually-hidden">收货地址</text>
     <app-page-head :title="editing ? (editingId ? '编辑地址' : '新增地址') : '收货地址'">
       <template #right>
-        <view v-if="!editing" class="head-action" @tap="openCreate" hover-class="press-hover" :hover-stay-time="80">
+        <view v-if="!editing" class="head-action" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="openCreate" @keydown.enter="openCreate" @keyup.space="openCreate">
           <image class="icon" src="/static/proto/icons/i-plus-ink2.svg" mode="aspectFit" />
           <text>新增</text>
         </view>
@@ -270,13 +272,13 @@ async function handleDelete(addr: Address) {
         </view>
         <view class="rule" />
         <view class="row row--sm">
-          <view class="btn btn--sm btn--quiet" @tap="handleSetDefault(addr)" hover-class="press-hover" :hover-stay-time="80">
+          <view class="btn btn--sm btn--quiet" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleSetDefault(addr)" @keydown.enter="handleSetDefault(addr)" @keyup.space="handleSetDefault(addr)">
             <text>设为默认</text>
           </view>
-          <view class="btn btn--sm btn--quiet" @tap="openEdit(addr)" hover-class="press-hover" :hover-stay-time="80">
+          <view class="btn btn--sm btn--quiet" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="openEdit(addr)" @keydown.enter="openEdit(addr)" @keyup.space="openEdit(addr)">
             <text>编辑</text>
           </view>
-          <view class="btn btn--sm btn--danger" @tap="handleDelete(addr)" hover-class="press-hover" :hover-stay-time="80">
+          <view class="btn btn--sm btn--danger" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleDelete(addr)" @keydown.enter="handleDelete(addr)" @keyup.space="handleDelete(addr)">
             <text>删除</text>
           </view>
         </view>
@@ -322,15 +324,15 @@ async function handleDelete(addr: Address) {
 
     <view class="submit-bar">
       <template v-if="!editing">
-        <view class="btn btn--primary" @tap="openCreate" hover-class="press-hover" :hover-stay-time="80">
+        <view class="btn btn--primary" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="openCreate" @keydown.enter="openCreate" @keyup.space="openCreate">
           <text>新增收货地址</text>
         </view>
       </template>
       <template v-else>
-        <view class="btn btn--quiet" @tap="closeForm" hover-class="press-hover" :hover-stay-time="80">
+        <view class="btn btn--quiet" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="closeForm" @keydown.enter="closeForm" @keyup.space="closeForm">
           <text>取消</text>
         </view>
-        <view class="btn btn--primary" @tap="submitForm" hover-class="press-hover" :hover-stay-time="80">
+        <view class="btn btn--primary" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="submitForm" @keydown.enter="submitForm" @keyup.space="submitForm">
           <text>{{ submitting ? '保存中…' : '保存' }}</text>
         </view>
       </template>

@@ -1,13 +1,15 @@
 <script lang="ts" setup>
 // 消息中心：1:1 复刻 docs/prototypes/c-message.html
 // 结构：浅绿页头（消息通知 + 清除未读 + 消息管理）+ 4 分类宫格 + 空态/分组列表 + toast
-// 数据：优先 08 §2.9 通知接口（有数据用真实值），无数据回退原型示例（保持 1:1 观感）
+// 数据：08 §2.9 通知接口；未登录回落示例，接口失败显示重试，成功空列表保持空态
 // 拆分：分类宫格与消息行各自成组件（13 §19.2 页面 ≤400 行）
 import FgTabbar from '@/tabbar/index.vue'
 import { computed, reactive, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getNotificationList, readAllNotifications } from '@/api/notification'
 import type { INotificationItem } from '@/api/notification'
+import { allowGuest } from '@/utils/guest'
+import { useTokenStore } from '@/stores/token'
 import { useUnreadNotice } from '@/hooks/useUnreadNotice'
 import { aggregateCatBadges } from '@/utils/notice-badge'
 import MsgCard from './_components/msg-card.vue'
@@ -32,6 +34,7 @@ interface Msg {
   time: string
   group: '今天' | '昨天' | '更早'
   unread: boolean
+  link?: string | null
 }
 
 /** 分类键由聚合函数返回值推导，保证与 utils/notice-badge 单一来源 */
@@ -97,12 +100,14 @@ function toMsg(n: INotificationItem): Msg {
     time: formatNotifyTime(n.createdAt),
     group: groupOf(n.createdAt),
     unread: n.isRead === 0,
+    link: n.link,
   }
 }
 
-/** 真实通知（有数据才启用，否则回退原型示例） */
 const remote = ref<Msg[]>([])
 const usingRemote = ref(false)
+const loading = ref(false)
+const loadError = ref(false)
 
 /* 未读角标：接口未读数 → tabbar 总数 + 分类角标（30 §9.9） */
 const { unreadByType, refresh: refreshUnread } = useUnreadNotice()
@@ -113,20 +118,35 @@ const { unreadByType, refresh: refreshUnread } = useUnreadNotice()
  */
 const catBadges = computed(() => aggregateCatBadges(unreadByType.value))
 
-onLoad(async () => {
+async function loadData() {
+  if (loading.value)
+    return
+  const tokenStore = useTokenStore()
+  if (!tokenStore.hasLogin && !allowGuest()) {
+    usingRemote.value = false
+    loadError.value = false
+    return
+  }
+  loading.value = true
+  loadError.value = false
   try {
     const res = await getNotificationList({ pageNum: 1, pageSize: 50 })
-    if (res.records?.length) {
-      remote.value = res.records.map(toMsg)
-      usingRemote.value = true
-    }
+    remote.value = (res.records ?? []).map(toMsg)
+    usingRemote.value = true
   }
   catch (e) {
     console.error('加载消息通知失败:', e)
+    remote.value = []
+    usingRemote.value = false
+    loadError.value = true
   }
-  // 角标与列表同源刷新；未登录不发请求（http 层 401 会自动登出，不在此重复处理）
+  finally {
+    loading.value = false
+  }
   void refreshUnread()
-})
+}
+
+onLoad(loadData)
 
 /** 示例消息（口径 14-初始化数据.sql id120-124） */
 const messages = reactive<Msg[]>([
@@ -186,16 +206,24 @@ function handleCat(key: CatKey) {
 }
 
 function handleCard(m: Msg) {
-  if (!m.unread)
+  if (!m.link) {
+    say('该通知暂无详情')
     return
-  m.unread = false
-  say('已标记为已读')
-  // 角标以后端未读数为准，重新拉一次（避免本地减数与后端不同步）
-  void refreshUnread()
+  }
+  if (!m.link.startsWith('/pages/')) {
+    say('该通知暂不支持在小程序内打开')
+    return
+  }
+  uni.navigateTo({
+    url: m.link,
+    fail: () => say('通知详情暂时无法打开'),
+  })
 }
 
 /** 全部已读（08 §2.9 PUT notification/read-all） */
 async function handleClear() {
+  if (loading.value || loadError.value)
+    return
   const n = source.value.filter(m => m.unread).length
   if (n === 0) {
     say('暂无未读消息可清除')
@@ -207,13 +235,14 @@ async function handleClear() {
     }
     catch (e) {
       console.error('全部已读失败:', e)
+      say('清除未读失败，请稍后重试')
+      return
     }
   }
   source.value.forEach((m) => {
     m.unread = false
   })
-  say(`已清除 ${n} 条未读消息`)
-  // 清除未读后同步 tabbar 与分类角标
+  say(usingRemote.value ? `已清除 ${n} 条未读消息` : `已清除 ${n} 条示例消息的未读标记`)
   void refreshUnread()
 }
 
@@ -243,8 +272,17 @@ function handleManage() {
     <MsgCatGrid class="rise" :active="activeCat" :badges="catBadges" @pick="handleCat" />
 
     <!-- 主体：默认空态；点分类后展示分组消息列表 -->
-    <view class="msg-area rise rise--d1" :class="{ 'is-empty': isEmpty }">
-      <view v-if="!isEmpty" class="msg-list">
+    <view class="msg-area rise rise--d1" :class="{ 'is-empty': isEmpty || loading || loadError }" :aria-busy="loading">
+      <view v-if="loading" class="empty-state" role="status">
+        <text class="empty-state__text">消息加载中…</text>
+      </view>
+      <view v-else-if="loadError" class="empty-state" role="alert">
+        <text class="empty-state__text">消息加载失败，请检查网络后重试</text>
+        <view class="btn btn--primary btn--sm" @click="loadData" hover-class="press-hover" :hover-stay-time="80">
+          重新加载
+        </view>
+      </view>
+      <view v-else-if="!isEmpty" class="msg-list">
         <template v-for="g in groups" :key="g.label">
           <text class="msg-group__label">{{ g.label }}</text>
           <MsgCard
@@ -255,7 +293,7 @@ function handleManage() {
             :summary="m.summary"
             :time="m.time"
             :unread="m.unread"
-            @read="handleCard(m)"
+            @open="handleCard(m)"
           />
         </template>
         <text class="msg-end">没有更多了</text>

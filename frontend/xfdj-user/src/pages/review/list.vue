@@ -90,8 +90,6 @@ async function loadData() {
   try {
     reviews.value = await getMyReviews({ hideErrorToast: true })
     isDemo.value = false
-    if (!reviews.value.length)
-      useDemo('接口返回空列表')
   }
   catch (err) {
     console.error('加载评价列表失败', err)
@@ -174,7 +172,7 @@ function mdTime(s?: string) {
 }
 
 function goSubmit() {
-  uni.navigateTo({ url: '/pages/review/submit' })
+  uni.navigateTo({ url: '/pages/order/list' })
 }
 
 /**
@@ -232,7 +230,7 @@ function handleReply(item: ReviewItem) {
     <app-page-head title="我的评价">
       <template #right>
         <view class="head-action" @tap="goSubmit" hover-class="press-hover" :hover-stay-time="80">
-          <image class="icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />评价
+          <image class="icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />待评价订单
         </view>
       </template>
     </app-page-head>

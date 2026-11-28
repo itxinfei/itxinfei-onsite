@@ -7,7 +7,7 @@ import { allowGuest } from '@/utils/guest'
  * 结构：顶栏 → 排序条 → 筛选 chip 条 → 技师卡列表 + 上拉加载 + 空态 + 筛选面板
  *       （顶栏/排序条/chip 条/技师卡/筛选面板已拆到 ./_components/）
  * 数据：08 §2.3 GET /api/v1/user/therapist/list（真实数据，2026-11-21 接线）；
- * 未登录 / 接口失败 / 返回空时回落原型示例数据（56 计划 §5-Q3 甲，与 order/list 同口径）。
+ * 未登录 / 接口失败时回落原型示例数据；接口成功但返回空时保持真实空态。
  *
  * M1 字段口径（TherapistListItemResp）：仅 id/name/avatar/gender/rating/level/distance/
  * tags[]/services[]（前 3 条摘要）/isFavorite。原型中「从业年限/接单量/好评率/评价摘要/
@@ -48,6 +48,21 @@ const CHIPS = ref<IChip[]>([
   { label: '等级 ▼', on: false },
   { label: '标签 ▼', on: false },
 ])
+
+const ROUTE_TAGS = new Map([
+  ['shoulder', '肩颈推拿'],
+  ['fullbody', '全身中式'],
+  ['foot', '足疗按摩'],
+  ['waist', '腰椎调理'],
+  ['spa', '精油SPA'],
+])
+const routeTag = ref('')
+const routeTagLabel = computed(() => ROUTE_TAGS.get(routeTag.value) ?? '')
+
+function applyRouteTag(tag?: string) {
+  routeTag.value = tag && ROUTE_TAGS.has(tag) ? tag : ''
+  CHIPS.value[5].on = Boolean(routeTag.value)
+}
 
 const activeSort = ref<string>('default')
 
@@ -103,7 +118,7 @@ const pageNum = ref(1)
 const loading = ref(false)
 const finished = ref(false)
 
-/** true = 当前渲染的是原型示例数据（未登录 / 接口失败 / 接口返回空） */
+/** true = 当前渲染的是原型示例数据（未登录 / 接口失败） */
 const isDemo = ref(false)
 
 function useDemo(reason: string) {
@@ -145,12 +160,8 @@ async function loadList(reset = false) {
     total.value = res?.total ?? 0
     finished.value = list.value.length >= total.value
     isDemo.value = false
-    if (!list.value.length) {
-      useDemo('接口返回空列表')
-    }
-    else if (!reset) {
+    if (!reset)
       pageNum.value += 1
-    }
   }
   catch (e) {
     console.error('加载技师列表失败:', e)
@@ -162,7 +173,10 @@ async function loadList(reset = false) {
   }
 }
 
-onLoad(() => loadList(true))
+onLoad((options) => {
+  applyRouteTag(options?.tag)
+  loadList(true)
+})
 
 onReachBottom(() => {
   if (!loading.value && !finished.value)
@@ -280,6 +294,10 @@ function handleExpand() {
 
     <SearchHead @back="handleBack" @search="handleSearch" @filter="openFilter" />
 
+    <view v-if="routeTagLabel" class="filter-hint" role="status" aria-live="polite" aria-atomic="true">
+      <text>已选择「{{ routeTagLabel }}」 · 类目仅作提示，结果未收窄</text>
+    </view>
+
     <!-- 演示数据角标（56 计划 §5-Q3 甲：未登录/接口不可用时展示原型示例数据） -->
     <view v-if="isDemo" class="demo-bar">
       <DemoBadge />
@@ -334,6 +352,14 @@ function handleExpand() {
 <style scoped lang="scss">
 /* 口径：docs/prototypes/c-therapist-list.html <style> + app.css 共享层
  * 顶栏 / 排序条 / chip 条 / 技师卡 / 筛选面板已拆到 ./_components/，页面只留列表容器与空态文案。 */
+
+.filter-hint {
+  padding: var(--space-2xs) var(--page-gutter);
+  color: var(--color-accent-deep);
+  background: var(--color-accent-soft);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
 
 /* ── 动效层 ──
  * 入场：列表加载即一次轻升（仅一次，复用全局 idx-rise）。 */

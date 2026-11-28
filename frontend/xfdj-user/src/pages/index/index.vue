@@ -113,13 +113,13 @@ function handleNotify() {
   uni.switchTab({ url: '/pages/message/list' })
 }
 function handleOrder() {
-  uni.switchTab({ url: '/pages/order/list' })
+  uni.navigateTo({ url: '/pages/order/list' })
 }
 function handleKk() {
   uni.showToast({ title: '功能即将上线', icon: 'none' })
 }
 function handleCatMore() {
-  uni.navigateTo({ url: '/pages/therapist/list' })
+  uni.switchTab({ url: '/pages/therapist/list' })
 }
 function handlePublic() {
   uni.showToast({ title: '心飞公益即将上线', icon: 'none' })
@@ -190,7 +190,7 @@ onPullDownRefresh(async () => {
           v-for="d in deals"
           :key="d.id"
           :deal="d"
-          @tap="openDeal(d)"
+          @select="openDeal(d)"
         />
       </view>
     </view>

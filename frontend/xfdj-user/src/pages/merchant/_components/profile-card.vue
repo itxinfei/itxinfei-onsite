@@ -220,4 +220,20 @@ const emit = defineEmits<{ fav: [] }>()
   font-weight: 700;
   color: var(--color-ink);
 }
+
+@media (max-width: 360px) {
+  .facts__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-sm);
+  }
+
+  .fact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 </style>

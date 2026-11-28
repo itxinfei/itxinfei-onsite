@@ -54,7 +54,11 @@ function handleBack() {
     uni.navigateBack()
     return
   }
-  uni.navigateTo({ url: '/pages/order/list' })
+  uni.redirectTo({ url: `/pages/order/detail?orderNo=${encodeURIComponent(orderNo.value)}` })
+}
+
+function handleResultBack() {
+  uni.redirectTo({ url: `/pages/order/detail?orderNo=${encodeURIComponent(orderNo.value)}` })
 }
 
 /* ============ 订单摘要（08 §2.5 GET /order/{orderNo}） ============ */
@@ -306,7 +310,7 @@ onLoad((options) => {
               {{ submitting ? '提交中…' : '提交申请' }}
             </view>
           </template>
-          <view v-else class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="handleBack">
+          <view v-else class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="handleResultBack">
             返回订单详情
           </view>
         </view>

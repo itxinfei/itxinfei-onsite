@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 /**
- * 投诉 · 关联订单卡（自动带入当前订单，可点右侧箭头更换）。
- * props：无（关联订单为 M1 占位，接 08 后由入参注入）
+ * 投诉 · 关联订单卡。
+ * props：orderNo 从投诉页入参注入；未关联时不展示示例订单。
  * emits：change
  */
+defineProps<{ orderNo?: string }>()
 const emit = defineEmits<{ change: [] }>()
 </script>
 
@@ -13,20 +14,18 @@ const emit = defineEmits<{ change: [] }>()
       <text>关联订单</text>
       <text class="sec-hint">自动带入</text>
     </view>
-    <view class="linked-order">
-      <view class="linked-order__cover">
-        <image class="linked-order__cover-img" src="/static/proto/deals/deal-spine.jpg" mode="aspectFill" />
-      </view>
+    <view v-if="orderNo" class="linked-order">
       <view class="linked-order__body">
-        <text class="linked-order__name">脊柱舒压 · 60 分钟</text>
-        <text class="linked-order__no">XF202610210032</text>
+        <text class="linked-order__name">已关联订单</text>
+        <text class="linked-order__no">{{ orderNo }}</text>
       </view>
-      <view class="icon-btn linked-order__arrow" aria-label="更换关联订单" @tap="emit('change')" hover-class="press-hover" :hover-stay-time="80">
+      <view class="icon-btn linked-order__arrow" role="button" tabindex="0" aria-label="更换关联订单" @tap="emit('change')" @keydown.enter="emit('change')" @keyup.space="emit('change')" hover-class="press-hover" :hover-stay-time="80">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </view>
     </view>
+    <text v-else class="sec-hint">未关联订单；如需关联，请从对应订单详情进入投诉</text>
   </section>
 </template>
 

@@ -26,14 +26,14 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <view class="contact-card" :class="{ 'is-default': contact.isDefault }">
+  <view class="contact-card">
     <view class="contact-card__top">
       <view class="contact-card__avatar">
         <image class="contact-card__img" :src="contact.avatar" mode="aspectFill" />
       </view>
-      <view>
+      <view class="contact-card__identity">
         <view class="contact-card__name">
-          {{ contact.name }} · {{ contact.rel }}
+          <text class="contact-card__name-text">{{ contact.name }} · {{ contact.rel }}</text>
           <view v-if="contact.isDefault" class="contact-card__default">
             <image class="icon" src="/static/proto/icons/i-star.svg" mode="aspectFit" />
             <text>默认</text>
@@ -68,7 +68,7 @@ const emit = defineEmits<{
 </template>
 
 <style scoped lang="scss">
-/* 口径：docs/prototypes/c-emergency-contact.html <style>（组件私有；头像 44、默认条 4px 等按原型） */
+/* 口径：docs/prototypes/c-emergency-contact.html <style>（组件私有；头像 44 按原型） */
 .contact-card {
   position: relative;
   overflow: hidden;
@@ -77,21 +77,6 @@ const emit = defineEmits<{
   border: 1px solid var(--card-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-}
-
-/* 默认联系人左侧 4px 绿条 + 内边距补偿，保持内容不左移 */
-.contact-card.is-default {
-  padding-left: calc(var(--space-md) + 6px);
-}
-
-.contact-card.is-default::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 4px;
-  background: var(--color-accent);
 }
 
 .contact-card__top {
@@ -115,6 +100,11 @@ const emit = defineEmits<{
   height: 100%;
 }
 
+.contact-card__identity {
+  flex: 1;
+  min-width: 0;
+}
+
 .contact-card__name {
   display: flex;
   gap: var(--space-2xs);
@@ -122,6 +112,11 @@ const emit = defineEmits<{
   font-size: var(--text-md);
   font-weight: 700;
   color: var(--color-ink-deep);
+}
+
+.contact-card__name-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .contact-card__rel {
@@ -135,6 +130,7 @@ const emit = defineEmits<{
   flex: none;
   gap: var(--space-2xs);
   align-items: center;
+  margin-left: auto;
   height: 24px;
   padding: 0 var(--space-xs);
   font-size: var(--text-2xs);
@@ -165,7 +161,7 @@ const emit = defineEmits<{
   .btn {
     flex: 1;
     min-width: 0;
-    min-height: 34px;
+    min-height: var(--control-h-touch);
     font-size: var(--text-sm);
   }
 }
