@@ -7,6 +7,7 @@ import type { ISysDictResp, IDictItemReq } from '@/api/admin'
 import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
+const loadError = ref(false)
 const dictType = ref('order_cancel_reason')
 const items = ref<ISysDictResp[]>([])
 
@@ -20,8 +21,14 @@ const DICT_TYPES = [
 
 async function loadData() {
   loading.value = true
+  loadError.value = false
   try {
     items.value = await getSysDictList(dictType.value)
+  }
+  catch {
+    items.value = []
+    editing.value = false
+    loadError.value = true
   }
   finally {
     loading.value = false
@@ -33,6 +40,8 @@ const editing = ref(false)
 const editItems = reactive<{ list: IDictItemReq[] }>({ list: [] })
 
 function startEdit() {
+  if (loadError.value)
+    return
   editItems.list = items.value.map(item => ({
     dictCode: item.dictCode,
     dictValue: item.dictValue,
@@ -56,6 +65,8 @@ function removeItem(index: number) {
 }
 
 async function saveBatch() {
+  if (loadError.value)
+    return
   for (const item of editItems.list) {
     if (!item.dictCode.trim() || !item.dictValue.trim()) {
       ElMessage.warning('字典编码和值不能为空')
@@ -111,11 +122,21 @@ onMounted(loadData)
       <!-- 查看模式 -->
       <template v-if="!editing">
         <div class="dict-toolbar">
-          <el-button type="primary" @click="startEdit">
+          <el-button type="primary" :disabled="loadError" @click="startEdit">
             编辑字典项
           </el-button>
         </div>
-        <el-table v-loading="loading" :data="items" stripe>
+        <el-alert
+          v-if="loadError"
+          type="error"
+          show-icon
+          :closable="false"
+          title="字典项加载失败"
+          description="请检查网络后重试，加载失败时不可编辑。"
+        >
+          <el-button link type="primary" @click="loadData">重试</el-button>
+        </el-alert>
+        <el-table v-else v-loading="loading" :data="items" stripe>
           <el-table-column prop="dictCode" label="字典编码" min-width="160" />
           <el-table-column prop="dictValue" label="字典值" min-width="200" />
           <el-table-column prop="sortOrder" label="排序" width="80" align="right" />
@@ -127,7 +148,7 @@ onMounted(loadData)
             </template>
           </el-table-column>
         </el-table>
-        <el-empty v-if="!loading && items.length === 0" description="该类型暂无字典项" />
+        <el-empty v-if="!loadError && !loading && items.length === 0" description="该类型暂无字典项" />
       </template>
 
       <!-- 编辑模式 -->

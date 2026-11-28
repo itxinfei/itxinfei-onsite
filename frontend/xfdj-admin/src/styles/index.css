@@ -34,6 +34,10 @@
   --el-link-hover-text-color: var(--color-accent-ink);
 }
 
+.layout__user-menu .el-dropdown-menu__item {
+  min-height: var(--control-h-touch);
+}
+
 * {
   box-sizing: border-box;
 }

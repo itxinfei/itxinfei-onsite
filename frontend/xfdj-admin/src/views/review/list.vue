@@ -93,42 +93,47 @@ onMounted(loadData)
 
     <el-card shadow="never">
       <el-table v-loading="loading" :data="list" stripe>
-        <el-table-column prop="orderId" label="订单ID" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="userId" label="用户ID" min-width="140" show-overflow-tooltip />
-        <el-table-column prop="therapistId" label="技师ID" min-width="140" show-overflow-tooltip />
-        <el-table-column label="综合评分" width="90" align="center">
+        <el-table-column label="关联信息" min-width="220">
           <template #default="{ row }">
-            <el-tag :type="ratingType(row.overallRating)">
-              {{ row.overallRating }}
-            </el-tag>
+            <div class="cell-stack">
+              <span class="cell-primary">订单 {{ row.orderId }}</span>
+              <span class="cell-secondary">用户 {{ row.userId }} · 技师 {{ row.therapistId }}</span>
+            </div>
           </template>
         </el-table-column>
-        <el-table-column prop="skillRating" label="技能" width="60" align="center" />
-        <el-table-column prop="serviceRating" label="服务" width="60" align="center" />
-        <el-table-column prop="punctualRating" label="守时" width="60" align="center" />
-        <el-table-column prop="content" label="评价内容" min-width="240" show-overflow-tooltip>
+        <el-table-column label="评分" width="160">
+          <template #default="{ row }">
+            <div class="rating-cell">
+              <el-tag :type="ratingType(row.overallRating)">
+                {{ row.overallRating }}
+              </el-tag>
+              <span class="rating-detail">技能 {{ row.skillRating }} · 服务 {{ row.serviceRating }} · 守时 {{ row.punctualRating }}</span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="content" label="评价内容" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
             {{ row.isAnonymous === 1 ? '[匿名] ' : '' }}{{ row.content }}
           </template>
         </el-table-column>
-        <el-table-column prop="tags" label="标签" width="120" show-overflow-tooltip>
+        <el-table-column prop="tags" label="标签" width="90" show-overflow-tooltip>
           <template #default="{ row }">
             {{ row.tags || '-' }}
           </template>
         </el-table-column>
-        <el-table-column prop="isVisible" label="状态" width="80">
+        <el-table-column prop="isVisible" label="状态" width="70">
           <template #default="{ row }">
             <el-tag :type="row.isVisible === 1 ? 'success' : 'info'">
               {{ row.isVisible === 1 ? '可见' : '隐藏' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createdAt" label="评价时间" width="170">
+        <el-table-column prop="createdAt" label="评价时间" width="140">
           <template #default="{ row }">
             {{ formatTime(row.createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column label="操作" width="80">
           <template #default="{ row }">
             <el-button v-if="row.isVisible === 1" link type="danger" @click="handleAudit(row, false)">
               隐藏
@@ -155,7 +160,7 @@ onMounted(loadData)
 
 <style scoped>
 .filter-bar {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-md);
 }
 
 .filter-bar :deep(.el-form-item) {
@@ -163,7 +168,41 @@ onMounted(loadData)
 }
 
 .page-bar {
-  margin-top: 12px;
+  margin-top: var(--space-md);
   justify-content: flex-end;
+}
+
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  min-width: 0;
+}
+
+.cell-primary,
+.cell-secondary,
+.rating-detail {
+  overflow-wrap: anywhere;
+}
+
+.cell-primary {
+  color: var(--el-text-color-primary);
+}
+
+.cell-secondary,
+.rating-detail {
+  color: var(--el-text-color-secondary);
+  font-size: var(--text-xs);
+}
+
+.rating-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.rating-detail {
+  min-width: 0;
 }
 </style>

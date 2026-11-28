@@ -42,24 +42,48 @@ async function loadData() {
 // ---- 详情抽屉 ----
 const detailVisible = ref(false)
 const detailLoading = ref(false)
+const detailError = ref(false)
 const detail = ref<IAdminUserDetailResp | null>(null)
 const orderLoading = ref(false)
+const orderError = ref(false)
+const orderUserId = ref('')
 const orderList = ref<Record<string, unknown>[]>([])
+
+async function loadOrders() {
+  if (!orderUserId.value)
+    return
+  orderLoading.value = true
+  orderError.value = false
+  try {
+    const orders = await getAdminUserOrders(orderUserId.value)
+    orderList.value = orders.list
+  }
+  catch {
+    orderList.value = []
+    orderError.value = true
+  }
+  finally {
+    orderLoading.value = false
+  }
+}
 
 async function openDetail(id: string) {
   detailVisible.value = true
   detailLoading.value = true
+  detailError.value = false
   detail.value = null
   orderList.value = []
+  orderError.value = false
+  orderUserId.value = id
   try {
     detail.value = await getAdminUserDetail(id)
-    // 订单历史：OrderApi 未就绪，接口返回空页；此处仍调用以便契约就绪后自动生效
-    orderLoading.value = true
-    const orders = await getAdminUserOrders(id)
-    orderList.value = orders.list
+    await loadOrders()
+  }
+  catch {
+    detail.value = null
+    detailError.value = true
   }
   finally {
-    orderLoading.value = false
     detailLoading.value = false
   }
 }
@@ -97,23 +121,22 @@ onMounted(loadData)
   </PageHead>
   <div>
     <el-card shadow="never" class="filter-bar">
-      <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">
+      <el-form class="user-filter" inline @submit.prevent="() => { query.page = 1; loadData() }">
         <el-form-item label="关键词">
           <el-input
             v-model="query.keyword"
             placeholder="手机号 / 昵称 / 实名"
             clearable
-            style="width: 220px"
             @keyup.enter="() => { query.page = 1; loadData() }"
           />
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="query.status" placeholder="全部" clearable style="width: 120px">
+          <el-select v-model="query.status" placeholder="全部" clearable>
             <el-option label="正常" :value="1" />
             <el-option label="禁用" :value="0" />
           </el-select>
         </el-form-item>
-        <el-form-item>
+        <el-form-item class="user-filter__actions">
           <el-button type="primary" @click="() => { query.page = 1; loadData() }">
             查询
           </el-button>
@@ -133,11 +156,6 @@ onMounted(loadData)
         <el-table-column prop="realName" label="实名" width="110">
           <template #default="{ row }">
             {{ row.realName || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="gender" label="性别" width="70">
-          <template #default="{ row }">
-            {{ enumLabel(GENDER_MAP, row.gender) }}
           </template>
         </el-table-column>
         <el-table-column prop="faceVerify" label="人脸核身" width="90">
@@ -166,7 +184,7 @@ onMounted(loadData)
             {{ formatTime(row.createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="180" fixed="right">
+        <el-table-column label="操作" width="150">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDetail(row.id)">
               详情
@@ -201,6 +219,7 @@ onMounted(loadData)
             <el-descriptions-item label="用户ID">{{ detail.id }}</el-descriptions-item>
             <el-descriptions-item label="手机号">{{ detail.mobile }}</el-descriptions-item>
             <el-descriptions-item label="昵称">{{ detail.nickname || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="性别">{{ enumLabel(GENDER_MAP, detail.gender) }}</el-descriptions-item>
             <el-descriptions-item label="实名">
               {{ detail.realNameVerified === 1 ? `已实名（${detail.realName || '-'}）` : '未实名' }}
             </el-descriptions-item>
@@ -214,19 +233,32 @@ onMounted(loadData)
             <el-descriptions-item label="首次登录">{{ formatTime(detail.firstLoginAt) }}</el-descriptions-item>
             <el-descriptions-item label="最近登录">{{ formatTime(detail.lastLoginAt) }}</el-descriptions-item>
             <el-descriptions-item label="注册时间">{{ formatTime(detail.createdAt) }}</el-descriptions-item>
-            <el-descriptions-item label="累计订单">
-              {{ detail.orderCount }}（OrderApi 未就绪，暂占位）
-            </el-descriptions-item>
+            <el-descriptions-item label="累计订单">{{ detail.orderCount }} 单</el-descriptions-item>
           </el-descriptions>
-        </template>
-        <el-empty v-else description="加载中或用户不存在" />
 
-        <div class="order-section">
-          <h4>订单历史</h4>
-          <el-table v-loading="orderLoading" :data="orderList" size="small" empty-text="暂无订单数据">
-            <el-table-column prop="orderNo" label="订单号" />
-          </el-table>
-        </div>
+          <div class="order-section">
+            <h4>订单历史</h4>
+            <el-alert
+              v-if="orderError"
+              type="error"
+              show-icon
+              :closable="false"
+              title="订单历史加载失败"
+              description="用户资料已加载，订单记录请重试。"
+            >
+              <el-button link type="primary" @click="loadOrders">重试</el-button>
+            </el-alert>
+            <el-table v-else v-loading="orderLoading" :data="orderList" size="small" empty-text="暂无订单数据">
+              <el-table-column prop="orderNo" label="订单号" />
+            </el-table>
+          </div>
+        </template>
+        <el-empty v-else-if="detailError" description="用户信息加载失败">
+          <el-button type="primary" @click="openDetail(orderUserId)">
+            重试
+          </el-button>
+        </el-empty>
+        <el-empty v-else description="正在加载用户信息" />
       </div>
     </el-drawer>
   </div>
@@ -234,24 +266,47 @@ onMounted(loadData)
 
 <style scoped>
 .filter-bar {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-sm);
 }
 
-.filter-bar :deep(.el-form-item) {
-  margin-bottom: 0;
+.user-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.user-filter__actions {
+  flex: 0 0 auto;
 }
 
 .page-bar {
-  margin-top: 12px;
+  margin-top: var(--space-sm);
   justify-content: flex-end;
 }
 
 .order-section {
-  margin-top: 20px;
+  margin-top: var(--space-lg);
 }
 
 .order-section h4 {
   margin: 0 0 var(--space-xs);
   font-size: var(--text-md);
+}
+</style>
+
+<style>
+.user-filter .el-form-item {
+  flex: 1 1 calc(var(--space-2xl) * 3);
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.user-filter .el-form-item__content {
+  min-width: 0;
+}
+
+.user-filter .el-input,
+.user-filter .el-select {
+  width: 100%;
 }
 </style>

@@ -64,7 +64,7 @@ onMounted(loadData)
   <PageHead title="经营看板">
     平台经营总览 · GMV / 订单 / 退款 / 工单核心指标
     <template #actions>
-      <el-button size="small" :loading="loading" @click="loadData">刷新</el-button>
+      <el-button class="dashboard__refresh" size="small" :loading="loading" @click="loadData">刷新</el-button>
     </template>
   </PageHead>
   <div v-loading="loading" class="dashboard">
@@ -244,6 +244,10 @@ onMounted(loadData)
 .dashboard__ticket-link {
   display: inline-flex;
   align-items: center;
+  min-height: var(--control-h-touch);
+}
+
+.dashboard__refresh {
   min-height: var(--control-h-touch);
 }
 

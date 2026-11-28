@@ -69,11 +69,11 @@ async function submitAudit() {
 }
 
 function statusTagType(status: number) {
-  if (status === 10)
+  if (status === 3)
     return 'success'
-  if (status === 11)
+  if (status === 4)
     return 'danger'
-  if (status === 9)
+  if (status === 0 || status === 2)
     return 'warning'
   return 'info'
 }
@@ -141,7 +141,7 @@ onMounted(loadData)
         </el-table-column>
         <el-table-column label="操作" width="140" fixed="right">
           <template #default="{ row }">
-            <template v-if="row.status === 9">
+            <template v-if="row.status === 0">
               <el-button link type="success" @click="openAudit(row, true)">
                 通过
               </el-button>

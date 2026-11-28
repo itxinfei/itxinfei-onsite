@@ -10,6 +10,8 @@ import PageHead from '@/components/page-head.vue'
 const loading = ref(false)
 const list = ref<ISysRoleListResp[]>([])
 const permTree = ref<IAdminPermissionResp[]>([])
+const permError = ref(false)
+const hiddenPermissionIds = ref<string[]>([])
 
 async function loadData() {
   loading.value = true
@@ -22,7 +24,14 @@ async function loadData() {
 }
 
 async function loadPermTree() {
-  permTree.value = await getAdminPermissions()
+  permError.value = false
+  try {
+    permTree.value = await getAdminPermissions()
+  }
+  catch {
+    permTree.value = []
+    permError.value = true
+  }
 }
 
 // ---- 分配权限弹窗 ----
@@ -37,17 +46,25 @@ const treeProps = {
 }
 
 function openAssign(row: ISysRoleListResp) {
+  const visibleIds = new Set<string>()
+  const pending = [...permTree.value]
+  while (pending.length) {
+    const node = pending.pop()!
+    visibleIds.add(String(node.id))
+    pending.push(...(node.children || []))
+  }
+  hiddenPermissionIds.value = row.permissionIds.filter(id => !visibleIds.has(id))
   targetRole.value = row
   checkedPermIds.value = [...row.permissionIds]
   dialogVisible.value = true
 }
 
 function handleCheckChange(_data: unknown, { checkedKeys }: { checkedKeys: (string | number)[] }) {
-  checkedPermIds.value = checkedKeys.map(String)
+  checkedPermIds.value = [...new Set([...checkedKeys.map(String), ...hiddenPermissionIds.value])]
 }
 
 async function submitAssign() {
-  if (!targetRole.value)
+  if (!targetRole.value || permError.value || permTree.value.length === 0)
     return
   submitLoading.value = true
   try {
@@ -111,7 +128,7 @@ onMounted(() => {
     <!-- 分配权限弹窗 -->
     <el-dialog v-model="dialogVisible" :title="`分配权限 - ${targetRole?.roleName ?? ''}`" width="560px">
       <el-alert
-        title="全量覆盖语义：勾选的权限集即该角色的完整权限，保存时先清后插。空选＝清空权限。"
+        title="保存时先清后插；当前账号未展示的既有权限会自动保留，树内空选才会移除对应权限。"
         type="warning"
         :closable="false"
         class="assign-alert"
@@ -125,12 +142,16 @@ onMounted(() => {
         :default-checked-keys="checkedPermIds"
         @check="handleCheckChange"
       />
-      <el-empty v-if="permTree.length === 0" description="暂无权限数据" />
+      <div v-if="permError" class="load-error" role="alert">
+        <p>权限目录加载失败，当前不可分配权限。</p>
+        <el-button link type="primary" @click="loadPermTree">重试</el-button>
+      </div>
+      <el-empty v-else-if="permTree.length === 0" description="暂无权限数据" />
       <template #footer>
         <el-button @click="dialogVisible = false">
           取消
         </el-button>
-        <el-button type="primary" :loading="submitLoading" @click="submitAssign">
+        <el-button type="primary" :loading="submitLoading" :disabled="permError || permTree.length === 0" @click="submitAssign">
           确认分配
         </el-button>
       </template>

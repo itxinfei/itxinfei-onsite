@@ -51,6 +51,8 @@ const form = reactive({
   totalCount: 100,
   perUserLimit: 1,
   validDays: 30,
+  validFrom: '',
+  validUntil: '',
   sponsorType: 1,
   status: 1,
 })
@@ -65,6 +67,8 @@ function resetForm() {
   form.totalCount = 100
   form.perUserLimit = 1
   form.validDays = 30
+  form.validFrom = ''
+  form.validUntil = ''
   form.sponsorType = 1
   form.status = 1
 }
@@ -81,13 +85,15 @@ function openEdit(row: ICouponTemplateResp) {
   dialogTitle.value = '编辑优惠券模板'
   form.name = row.name
   form.type = row.type
-  form.valueYuan = fenToYuan(row.value)
+  form.valueYuan = row.type === 2 ? String(row.value) : fenToYuan(row.value)
   form.minAmountYuan = fenToYuan(row.minAmount)
   form.scopeType = row.scopeType
   form.scopeId = row.scopeId || ''
   form.totalCount = row.totalCount
   form.perUserLimit = row.perUserLimit
   form.validDays = row.validDays
+  form.validFrom = row.validFrom || ''
+  form.validUntil = row.validUntil || ''
   form.sponsorType = row.sponsorType
   form.status = row.status
   dialogVisible.value = true
@@ -97,13 +103,15 @@ function buildReq(): ICouponTemplateReq {
   return {
     name: form.name,
     type: form.type,
-    value: yuanToFen(form.valueYuan),
+    value: form.type === 2 ? Number(form.valueYuan) : yuanToFen(form.valueYuan),
     minAmount: yuanToFen(form.minAmountYuan),
     scopeType: form.scopeType,
     scopeId: form.scopeType === 1 ? undefined : form.scopeId || undefined,
     totalCount: form.totalCount,
     perUserLimit: form.perUserLimit,
     validDays: form.validDays,
+    validFrom: form.validFrom || undefined,
+    validUntil: form.validUntil || undefined,
     sponsorType: form.sponsorType,
     status: form.status,
   }

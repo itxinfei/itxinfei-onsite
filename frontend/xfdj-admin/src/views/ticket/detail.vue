@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineOptions({ name: 'TicketDetail' })
 import { computed, onMounted, reactive, ref } from 'vue'
+import type { FormInstance, FormItemRule, FormRules } from 'element-plus'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
@@ -80,20 +81,43 @@ async function submitJudge() {
 // ---- 执行弹窗 ----
 const executeVisible = ref(false)
 const executeLoading = ref(false)
+const executeFormRef = ref<FormInstance>()
 const executeForm = reactive({
   refundYuan: '',
   compensationYuan: '',
   executeNote: '',
 })
 
+const moneyRule: FormItemRule = {
+  required: true,
+  validator: (_rule, value: string, callback) => {
+    const text = String(value ?? '').trim()
+    if (!/^\d+(\.\d{1,2})?$/.test(text) || Number(text) <= 0 || Number(text) > 1_000_000) {
+      callback(new Error('请输入大于 0 且不超过 1,000,000 元的金额，最多两位小数'))
+      return
+    }
+    callback()
+  },
+  trigger: 'blur',
+}
+
+const executeRules = computed<FormRules>(() => ({
+  refundYuan: detail.value?.resolutionType === 1 ? [moneyRule] : [],
+  compensationYuan: detail.value?.resolutionType === 2 ? [moneyRule] : [],
+  executeNote: [{ max: 1024, message: '执行备注不能超过 1024 个字符', trigger: 'blur' }],
+}))
+
 function openExecute() {
   executeForm.refundYuan = ''
   executeForm.compensationYuan = ''
   executeForm.executeNote = ''
+  executeFormRef.value?.clearValidate()
   executeVisible.value = true
 }
 
 async function submitExecute() {
+  if (!await executeFormRef.value?.validate().catch(() => false))
+    return
   executeLoading.value = true
   try {
     await executeTicket(ticketNo, {
@@ -249,18 +273,21 @@ onMounted(loadData)
 
     <!-- 执行弹窗 -->
     <el-dialog v-model="executeVisible" title="执行裁决" width="480px">
-      <el-form label-position="top">
-        <el-form-item v-if="detail?.resolutionType === 1" label="退款金额（元）" required>
-          <el-input v-model="executeForm.refundYuan" placeholder="如 100.00" />
+      <el-form id="ticket-execute-form" ref="executeFormRef" :model="executeForm" :rules="executeRules" label-position="top" @submit.prevent="submitExecute">
+        <el-form-item v-if="detail?.resolutionType === 1" label="退款金额（元）" prop="refundYuan" required>
+          <el-input v-model="executeForm.refundYuan" type="text" inputmode="decimal" placeholder="如 100.00" maxlength="16" />
         </el-form-item>
-        <el-form-item v-if="detail?.resolutionType === 2" label="赔付金额（元）" required>
-          <el-input v-model="executeForm.compensationYuan" placeholder="如 50.00" />
+        <el-form-item v-if="detail?.resolutionType === 2" label="赔付金额（元）" prop="compensationYuan" required>
+          <el-input v-model="executeForm.compensationYuan" type="text" inputmode="decimal" placeholder="如 50.00" maxlength="16" />
         </el-form-item>
-        <el-form-item label="执行备注">
+        <p class="amount-hint">金额必须大于 0，最多两位小数，且不超过 1,000,000 元。</p>
+        <el-form-item label="执行备注" prop="executeNote">
           <el-input
             v-model="executeForm.executeNote"
             type="textarea"
             :rows="3"
+            maxlength="1024"
+            show-word-limit
             placeholder="执行说明（可选）"
           />
         </el-form-item>
@@ -269,7 +296,7 @@ onMounted(loadData)
         <el-button @click="executeVisible = false">
           取消
         </el-button>
-        <el-button type="danger" :loading="executeLoading" @click="submitExecute">
+        <el-button type="danger" native-type="submit" form="ticket-execute-form" :loading="executeLoading">
           确认执行
         </el-button>
       </template>
@@ -278,6 +305,12 @@ onMounted(loadData)
 </template>
 
 <style scoped>
+.amount-hint {
+  margin: 0 0 var(--space-md);
+  color: var(--el-text-color-secondary);
+  font-size: var(--text-xs);
+}
+
 .section {
   margin-top: 12px;
 }

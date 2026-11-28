@@ -12,6 +12,7 @@ const orderNo = route.params.orderNo as string
 const loading = ref(false)
 const detail = ref<IOrderDetailResp | null>(null)
 const track = ref<IAdminFullTrackResp | null>(null)
+const trackError = ref(false)
 
 const address = computed(() => {
   if (!detail.value?.addressSnapshot)
@@ -24,15 +25,25 @@ const address = computed(() => {
   }
 })
 
+async function loadTrack() {
+  trackError.value = false
+  try {
+    track.value = await getAdminOrderFullTrack(orderNo)
+  }
+  catch {
+    track.value = null
+    trackError.value = true
+  }
+}
+
 async function loadData() {
   loading.value = true
   try {
-    const [d, t] = await Promise.all([
+    const [d] = await Promise.all([
       getAdminOrderDetail(orderNo),
-      getAdminOrderFullTrack(orderNo).catch(() => null),
+      loadTrack(),
     ])
     detail.value = d
-    track.value = t
   }
   finally {
     loading.value = false
@@ -98,8 +109,20 @@ onMounted(loadData)
       </el-descriptions>
     </el-card>
 
+    <el-card v-if="trackError" shadow="never" class="section">
+      <el-alert
+        type="error"
+        show-icon
+        :closable="false"
+        title="履约轨迹与状态日志加载失败"
+        description="订单资料已加载，轨迹记录请重试。"
+      >
+        <el-button link type="primary" @click="loadTrack">重试</el-button>
+      </el-alert>
+    </el-card>
+
     <!-- 履约轨迹 -->
-    <el-card v-if="track && track.tracks.length > 0" shadow="never" class="section">
+    <el-card v-else-if="track && track.tracks.length > 0" shadow="never" class="section">
       <template #header>
         履约轨迹
       </template>
@@ -119,7 +142,7 @@ onMounted(loadData)
     </el-card>
 
     <!-- 状态变更日志 -->
-    <el-card v-if="track && track.statusLogs.length > 0" shadow="never" class="section">
+    <el-card v-if="!trackError && track && track.statusLogs.length > 0" shadow="never" class="section">
       <template #header>
         状态变更日志
       </template>

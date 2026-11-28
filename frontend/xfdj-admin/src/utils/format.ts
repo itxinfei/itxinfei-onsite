@@ -39,9 +39,9 @@ export const ORDER_STATUS_MAP: Record<number, string> = {
   10: '退款通过', 11: '退款拒绝', 12: '已结算', 13: '已关闭',
 }
 
-/** 退款状态（07 review_complaint / refund 关联） */
+/** 退款单状态（07 order_refund） */
 export const REFUND_STATUS_MAP: Record<number, string> = {
-  7: '已取消', 9: '退款审核中', 10: '退款通过', 11: '退款拒绝',
+  0: '待审核', 1: '已通过', 2: '打款中', 3: '退款成功', 4: '已驳回',
 }
 
 /** 支付状态 */

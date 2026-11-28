@@ -7,6 +7,7 @@ import { formatTime } from '@/utils/format'
 import PageHead from '@/components/page-head.vue'
 
 const loading = ref(false)
+const loadError = ref(false)
 const list = ref<IAlertItemResp[]>([])
 
 const ALERT_TYPE_MAP: Record<string, string> = {
@@ -17,8 +18,13 @@ const ALERT_TYPE_MAP: Record<string, string> = {
 
 async function loadData() {
   loading.value = true
+  loadError.value = false
   try {
     list.value = await getAlertList()
+  }
+  catch {
+    list.value = []
+    loadError.value = true
   }
   finally {
     loading.value = false
@@ -45,7 +51,17 @@ onMounted(loadData)
         :closable="false"
         class="alert-tip"
       />
-      <el-table v-loading="loading" :data="list" stripe>
+      <el-alert
+        v-if="loadError"
+        type="error"
+        show-icon
+        :closable="false"
+        title="告警加载失败"
+        description="请检查网络后重试，当前不展示未经确认的告警结果。"
+      >
+        <el-button link type="primary" @click="loadData">重试</el-button>
+      </el-alert>
+      <el-table v-else v-loading="loading" :data="list" stripe>
         <el-table-column prop="alertType" label="告警类型" width="140">
           <template #default="{ row }">
             {{ ALERT_TYPE_MAP[row.alertType] ?? row.alertType }}
@@ -68,7 +84,7 @@ onMounted(loadData)
           </template>
         </el-table-column>
       </el-table>
-      <el-empty v-if="!loading && list.length === 0" description="当前无告警" />
+      <el-empty v-if="!loadError && !loading && list.length === 0" description="当前无告警" />
     </el-card>
   </div>
 </template>

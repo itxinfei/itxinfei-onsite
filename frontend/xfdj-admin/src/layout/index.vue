@@ -75,7 +75,7 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
     <el-container>
       <el-header class="layout__header">
         <div class="layout__header-left">
-          <el-button text aria-label="折叠侧栏" @click="toggleCollapse">
+          <el-button class="layout__collapse" text :aria-label="isCollapse ? '展开侧栏' : '折叠侧栏'" @click="toggleCollapse">
             <svg
               class="layout__collapse-icon"
               xmlns="http://www.w3.org/2000/svg"
@@ -102,7 +102,7 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
           </el-breadcrumb>
         </div>
         <div class="layout__header-right">
-          <el-dropdown>
+          <el-dropdown popper-class="layout__user-menu">
             <span class="layout__user">
               {{ profile?.realName || profile?.username || '运营' }}
               <el-tag v-if="profile" size="small" :type="profile.status === 1 ? 'success' : 'danger'">
@@ -193,6 +193,11 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
 }
 
 /* 折叠按钮图标：内联 Lucide menu（无 emoji；图标包未引入，见 13 §15.2 依赖清单） */
+.layout__collapse {
+  min-width: var(--control-h-touch);
+  min-height: var(--control-h-touch);
+}
+
 .layout__collapse-icon {
   width: var(--icon-md);
   height: var(--icon-md);
@@ -207,9 +212,11 @@ authStore.init().catch((e) => console.error('运营后台初始化失败:', e))
 .layout__user {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-xs);
+  min-width: var(--control-h-touch);
+  min-height: var(--control-h-touch);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .layout__main {

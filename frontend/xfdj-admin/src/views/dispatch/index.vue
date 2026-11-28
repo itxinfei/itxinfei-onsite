@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { forceAssign } from '@/api/admin'
 import PageHead from '@/components/page-head.vue'
 
@@ -24,6 +24,16 @@ async function handleSubmit() {
   const valid = await formRef.value?.validate().catch(() => false)
   if (!valid)
     return
+  try {
+    await ElMessageBox.confirm(
+      `订单 ${form.orderNo} 将绕过商户归属，直接指派给技师 ${form.therapistId}（状态 1→2）。确认继续？`,
+      '强制派单确认',
+      { type: 'warning', confirmButtonText: '确认指派', cancelButtonText: '取消' },
+    )
+  }
+  catch {
+    return
+  }
   loading.value = true
   try {
     await forceAssign(form.orderNo, {

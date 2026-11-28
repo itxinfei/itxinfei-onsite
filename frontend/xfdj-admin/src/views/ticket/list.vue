@@ -10,6 +10,7 @@ import PageHead from '@/components/page-head.vue'
 const router = useRouter()
 
 const loading = ref(false)
+const loadError = ref(false)
 const list = ref<ITicketListResp[]>([])
 
 const query = reactive({
@@ -19,8 +20,13 @@ const query = reactive({
 
 async function loadData() {
   loading.value = true
+  loadError.value = false
   try {
     list.value = await getTicketList(query)
+  }
+  catch {
+    list.value = []
+    loadError.value = true
   }
   finally {
     loading.value = false
@@ -88,7 +94,17 @@ onMounted(loadData)
     </el-card>
 
     <el-card shadow="never">
-      <el-table v-loading="loading" :data="list" stripe>
+      <el-alert
+        v-if="loadError"
+        type="error"
+        show-icon
+        :closable="false"
+        title="工单加载失败"
+        description="请检查网络后重试，当前不展示未经确认的工单结果。"
+      >
+        <el-button link type="primary" @click="loadData">重试</el-button>
+      </el-alert>
+      <el-table v-else v-loading="loading" :data="list" stripe>
         <el-table-column prop="ticketNo" label="工单号" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
             <el-link type="primary" @click="goDetail(row.ticketNo)">
@@ -125,7 +141,7 @@ onMounted(loadData)
           </template>
         </el-table-column>
       </el-table>
-      <el-empty v-if="!loading && list.length === 0" description="暂无工单" />
+      <el-empty v-if="!loadError && !loading && list.length === 0" description="暂无工单" />
     </el-card>
   </div>
 </template>
