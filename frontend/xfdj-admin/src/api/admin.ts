@@ -1,6 +1,7 @@
 // 运营后台 API 层（13 §16.2）：只放端点函数 + 类型，一律 import request from '@/utils/request'
 // 金额分制 BIGINT / 雪花 ID Long 出参一律 String（10 §1）；请求体金额为 number（分，安全整数范围内）
 import request from '@/utils/request'
+import type { AdminRequestConfig } from '@/utils/request'
 import type { PageResult } from './types'
 
 // ======================== Auth（08 §5.1） ========================
@@ -136,8 +137,8 @@ export function assignRolePermissions(roleId: string, permissionIds: string[]) {
   return request.put<void>(`/api/v1/admin/sys/role/${roleId}/permissions`, { permissionIds })
 }
 
-export function getSysDictList(type: string) {
-  return request.get<ISysDictResp[]>(`/api/v1/admin/sys/dict/${type}`)
+export function getSysDictList(type: string, config?: AdminRequestConfig) {
+  return request.get<ISysDictResp[]>(`/api/v1/admin/sys/dict/${type}`, undefined, config)
 }
 
 export function batchUpdateSysDict(type: string, items: IDictItemReq[]) {
@@ -251,8 +252,8 @@ export interface IAdminOrderQuery {
   pageSize?: number
 }
 
-export function getAdminOrderList(params: IAdminOrderQuery) {
-  return request.get<PageResult<IAdminOrderListResp>>('/api/v1/admin/order/list', params)
+export function getAdminOrderList(params: IAdminOrderQuery, config?: AdminRequestConfig) {
+  return request.get<PageResult<IAdminOrderListResp>>('/api/v1/admin/order/list', params, config)
 }
 
 export function getAdminOrderDetail(orderNo: string) {

@@ -256,3 +256,21 @@ a:focus-visible,
     color: var(--color-ink-2);
   }
 }
+
+/* 财务列表共用筛选与分页样式；避免页面内联样式和 :deep 穿透。 */
+.finance-filter {
+  margin-bottom: var(--space-sm);
+}
+
+.finance-filter .el-form-item {
+  margin-bottom: 0;
+}
+
+.finance-filter__select {
+  inline-size: calc(var(--space-4xl) + var(--space-2xl));
+}
+
+.finance-page-bar {
+  margin-top: var(--space-sm);
+  justify-content: flex-end;
+}

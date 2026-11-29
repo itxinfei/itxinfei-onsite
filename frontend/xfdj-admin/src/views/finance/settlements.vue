@@ -1,14 +1,20 @@
 <script setup lang="ts">
 defineOptions({ name: 'FinanceSettlements' })
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { getFinanceSettlements } from '@/api/admin'
 import type { IAdminSplitResp } from '@/api/admin'
 import { fenToYuan, formatTime } from '@/utils/format'
+import LoadError from '@/components/load-error.vue'
 import PageHead from '@/components/page-head.vue'
 
-const loading = ref(false)
+type LoadState = 'idle' | 'loading' | 'success' | 'error'
+
+const loadState = ref<LoadState>('idle')
+const loading = computed(() => loadState.value === 'loading')
+const loadError = computed(() => loadState.value === 'error')
 const list = ref<IAdminSplitResp[]>([])
 const total = ref(0)
+let requestSeq = 0
 
 const query = reactive({
   page: 1,
@@ -16,16 +22,30 @@ const query = reactive({
 })
 
 async function loadData() {
-  loading.value = true
+  const currentRequest = ++requestSeq
+  loadState.value = 'loading'
+  list.value = []
+  total.value = 0
   try {
-    const resp = await getFinanceSettlements(query)
+    const resp = await getFinanceSettlements({ ...query })
+    if (currentRequest !== requestSeq)
+      return
     list.value = resp.list
     total.value = Number(resp.total)
+    loadState.value = 'success'
   }
-  finally {
-    loading.value = false
+  catch {
+    if (currentRequest !== requestSeq)
+      return
+    list.value = []
+    total.value = 0
+    loadState.value = 'error'
   }
 }
+
+onUnmounted(() => {
+  requestSeq += 1
+})
 
 onMounted(loadData)
 </script>
@@ -41,7 +61,13 @@ onMounted(loadData)
   </PageHead>
   <div>
     <el-card shadow="never">
-      <el-table v-loading="loading" :data="list" stripe>
+      <LoadError
+        v-if="loadError"
+        title="结算单加载失败"
+        description="请检查网络后重试，当前不展示未经确认的结算单。"
+        @retry="loadData"
+      />
+      <el-table v-else v-loading="loading" :data="list" stripe>
         <el-table-column prop="orderNo" label="订单号" min-width="180" show-overflow-tooltip />
         <el-table-column prop="paidAmount" label="实付金额" width="110" align="right">
           <template #default="{ row }">
@@ -76,6 +102,7 @@ onMounted(loadData)
         </el-table-column>
       </el-table>
       <el-pagination
+        v-if="!loadError"
         v-model:current-page="query.page"
         v-model:page-size="query.pageSize"
         :total="total"

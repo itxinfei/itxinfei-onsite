@@ -42,6 +42,10 @@ function toLogin() {
     router.replace({ path: '/login', query: { redirect: current.fullPath } })
 }
 
+export interface AdminRequestConfig extends AxiosRequestConfig {
+  hideErrorToast?: boolean
+}
+
 const instance = axios.create({
   // 接口路径统一自带 /api/v1 前缀（src/api/*.ts），baseURL 置空避免拼出 /api/api/v1（O-102）
   baseURL: import.meta.env.VITE_API_BASE_URL || '',
@@ -61,7 +65,8 @@ instance.interceptors.response.use(
     if (body.code !== 0) {
       if (UNAUTHORIZED_CODES.includes(body.code))
         toLogin()
-      ElMessage.error(body.message || '请求失败')
+      if (!(response.config as AdminRequestConfig).hideErrorToast)
+        ElMessage.error(body.message || '请求失败')
       return Promise.reject(body)
     }
     // 展示文案一律取 message，不用 HTTP 状态码做业务判断（08 §1.4）
@@ -70,20 +75,21 @@ instance.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401)
       toLogin()
-    ElMessage.error(error.response?.data?.message || error.message || '网络异常')
+    if (!(error.config as AdminRequestConfig | undefined)?.hideErrorToast)
+      ElMessage.error(error.response?.data?.message || error.message || '网络异常')
     return Promise.reject(error)
   },
 )
 
 // money 分制、Long ID 均为 String 出参，原样透传（10 §1）
 const request = {
-  get: <T>(url: string, params?: object, config?: AxiosRequestConfig) =>
+  get: <T>(url: string, params?: object, config?: AdminRequestConfig) =>
     instance.get(url, { params, ...config }) as Promise<T>,
-  post: <T>(url: string, data?: object, config?: AxiosRequestConfig) =>
+  post: <T>(url: string, data?: object, config?: AdminRequestConfig) =>
     instance.post(url, data, config) as Promise<T>,
-  put: <T>(url: string, data?: object, config?: AxiosRequestConfig) =>
+  put: <T>(url: string, data?: object, config?: AdminRequestConfig) =>
     instance.put(url, data, config) as Promise<T>,
-  delete: <T>(url: string, params?: object, config?: AxiosRequestConfig) =>
+  delete: <T>(url: string, params?: object, config?: AdminRequestConfig) =>
     instance.delete(url, { params, ...config }) as Promise<T>,
 }
 

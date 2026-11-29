@@ -1,14 +1,21 @@
 <script setup lang="ts">
 defineOptions({ name: 'FinanceSplits' })
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { getFinanceSplits } from '@/api/admin'
 import type { IAdminSplitResp } from '@/api/admin'
 import { fenToYuan, formatTime } from '@/utils/format'
+import LoadError from '@/components/load-error.vue'
 import PageHead from '@/components/page-head.vue'
+import TableStack from '@/components/table-stack.vue'
 
-const loading = ref(false)
+type LoadState = 'idle' | 'loading' | 'success' | 'error'
+
+const loadState = ref<LoadState>('idle')
+const loading = computed(() => loadState.value === 'loading')
+const loadError = computed(() => loadState.value === 'error')
 const list = ref<IAdminSplitResp[]>([])
 const total = ref(0)
+let requestSeq = 0
 
 const query = reactive({
   isSplitDone: undefined as number | undefined,
@@ -17,16 +24,30 @@ const query = reactive({
 })
 
 async function loadData() {
-  loading.value = true
+  const currentRequest = ++requestSeq
+  loadState.value = 'loading'
+  list.value = []
+  total.value = 0
   try {
-    const resp = await getFinanceSplits(query)
+    const resp = await getFinanceSplits({ ...query })
+    if (currentRequest !== requestSeq)
+      return
     list.value = resp.list
     total.value = Number(resp.total)
+    loadState.value = 'success'
   }
-  finally {
-    loading.value = false
+  catch {
+    if (currentRequest !== requestSeq)
+      return
+    list.value = []
+    total.value = 0
+    loadState.value = 'error'
   }
 }
+
+onUnmounted(() => {
+  requestSeq += 1
+})
 
 onMounted(loadData)
 </script>
@@ -41,10 +62,10 @@ onMounted(loadData)
     </template>
   </PageHead>
   <div>
-    <el-card shadow="never" class="filter-bar">
-      <el-form inline @submit.prevent="() => { query.page = 1; loadData() }">
+    <el-card shadow="never">
+      <el-form class="finance-filter" inline @submit.prevent="() => { query.page = 1; loadData() }">
         <el-form-item label="分账状态">
-          <el-select v-model="query.isSplitDone" placeholder="全部" clearable style="width: 140px">
+          <el-select v-model="query.isSplitDone" class="finance-filter__select" placeholder="全部" clearable>
             <el-option label="已分账" :value="1" />
             <el-option label="未分账" :value="0" />
           </el-select>
@@ -58,83 +79,72 @@ onMounted(loadData)
     </el-card>
 
     <el-card shadow="never">
-      <el-table v-loading="loading" :data="list" stripe>
-        <el-table-column prop="orderNo" label="订单号" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="paidAmount" label="实付金额" width="100" align="right">
+      <LoadError
+        v-if="loadError"
+        title="分账记录加载失败"
+        description="请检查网络后重试，当前不展示未经确认的分账记录。"
+        @retry="loadData"
+      />
+      <el-table v-else v-loading="loading" :data="list" stripe>
+        <el-table-column label="订单/渠道" min-width="190">
           <template #default="{ row }">
-            ¥{{ fenToYuan(row.paidAmount) }}
+            <TableStack
+              :primary="row.orderNo || '-'"
+              :secondary="`渠道 ${row.channelCode || '-'}`"
+            />
           </template>
         </el-table-column>
-        <el-table-column prop="serviceAmount" label="服务费" width="100" align="right">
+        <el-table-column label="实付/费用" width="190" align="right">
           <template #default="{ row }">
-            ¥{{ fenToYuan(row.serviceAmount) }}
+            <TableStack
+              :primary="`¥${fenToYuan(row.paidAmount)}`"
+              :secondary="`服务 ¥${fenToYuan(row.serviceAmount)} · 出行 ¥${fenToYuan(row.travelFeeShare)}`"
+            />
           </template>
         </el-table-column>
-        <el-table-column prop="platformAmount" label="平台抽佣" width="100" align="right">
+        <el-table-column label="平台抽佣" width="130" align="right">
           <template #default="{ row }">
-            ¥{{ fenToYuan(row.platformAmount) }}
+            <TableStack
+              :primary="`¥${fenToYuan(row.platformAmount)}`"
+              :secondary="`比例 ${row.platformRate || '-'}%`"
+            />
           </template>
         </el-table-column>
-        <el-table-column prop="platformRate" label="抽佣比例" width="90" align="right" />
-        <el-table-column prop="merchantAmount" label="商户分账" width="100" align="right">
+        <el-table-column label="分账金额" width="170" align="right">
           <template #default="{ row }">
-            ¥{{ fenToYuan(row.merchantAmount) }}
+            <TableStack
+              :primary="`商户 ¥${fenToYuan(row.merchantAmount)}`"
+              :secondary="`技师 ¥${fenToYuan(row.therapistAmount)}`"
+            />
           </template>
         </el-table-column>
-        <el-table-column prop="therapistAmount" label="技师分账" width="100" align="right">
-          <template #default="{ row }">
-            ¥{{ fenToYuan(row.therapistAmount) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="travelFeeShare" label="出行费分摊" width="100" align="right">
-          <template #default="{ row }">
-            ¥{{ fenToYuan(row.travelFeeShare) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="channelCode" label="渠道" width="90" />
-        <el-table-column prop="isSplitDone" label="分账状态" width="90">
+        <el-table-column prop="isSplitDone" label="分账状态" width="100">
           <template #default="{ row }">
             <el-tag :type="row.isSplitDone === 1 ? 'success' : 'warning'">
               {{ row.isSplitDone === 1 ? '已分账' : '未分账' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="settleTime" label="结算时间" width="170">
+        <el-table-column label="结算/创建时间" width="190">
           <template #default="{ row }">
-            {{ formatTime(row.settleTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="170">
-          <template #default="{ row }">
-            {{ formatTime(row.createdAt) }}
+            <TableStack
+              :primary="formatTime(row.settleTime)"
+              :secondary="`创建 ${formatTime(row.createdAt)}`"
+            />
           </template>
         </el-table-column>
       </el-table>
       <el-pagination
+        v-if="!loadError"
         v-model:current-page="query.page"
         v-model:page-size="query.pageSize"
         :total="total"
         :page-sizes="[10, 20, 50]"
         layout="total, sizes, prev, pager, next, jumper"
-        class="page-bar"
+        class="finance-page-bar"
         @size-change="loadData"
         @current-change="loadData"
       />
     </el-card>
   </div>
 </template>
-
-<style scoped>
-.filter-bar {
-  margin-bottom: 12px;
-}
-
-.filter-bar :deep(.el-form-item) {
-  margin-bottom: 0;
-}
-
-.page-bar {
-  margin-top: 12px;
-  justify-content: flex-end;
-}
-</style>

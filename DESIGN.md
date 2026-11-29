@@ -50,6 +50,6 @@ node scripts/audit-prototype-layout.mjs docs/prototypes   # 原型侧审计（do
 
 ## 7. 已踩过的坑（改之前先看）
 
-- **`pages.json` 是生成物**：`@uni-helper/vite-plugin-uni-pages` 每次构建都会重写 `pages` 数组与 `globalStyle`，手改的 `style`（含 `navigationStyle: custom`）与 `<route>` 块都会被覆盖回默认。目前只有包在 `// #ifdef H5` 条件块里的条目能保住自定义（技师端的订单、收入、我的即靠此；用户端未逐一核实）。技师端排班页因此仍显示 H5 原生标题栏，与其它 tab 页不一致——修法待定生成源归属，见 `pages/schedule/schedule.vue` 顶部注释。
+- **`pages.json` 是生成物**：`@uni-helper/vite-plugin-uni-pages` 每次构建都会重写 `pages` 数组与 `globalStyle`，手改的 `style`（含 `navigationStyle: custom`）与 `<route>` 块都会被覆盖回默认。页面导航配置必须写在 `definePage` 中；技师端排班页已声明 `navigationStyle: 'custom'`，与其它 tab 页一致。条件编译块用于平台差异，不替代页面配置生成源。
 - **组件自动导入**：`UniComponents({ deep: true })` 扫 `src/components`，文件名 kebab-case 即组件名 PascalCase（`tech-page-head.vue` → `<TechPageHead>`），无需 import。
 - **`@import` 弃用警告**：两端 scss 仍用 `@import`（Dart Sass 3.0 将移除），迁移到 `@use` 会改所有页面的变量可见性，未纳入当前批次。
