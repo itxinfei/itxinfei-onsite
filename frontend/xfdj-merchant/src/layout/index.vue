@@ -101,7 +101,7 @@ async function handleLogout() {
         <button class="icon-btn" type="button" title="通知中心尚未开放" aria-label="通知中心尚未开放" disabled>
           <AppIcon name="i-bell" :size="19" />
         </button>
-        <button class="topbar__user" type="button" @click="handleLogout">
+        <button class="topbar__user" type="button" :aria-label="`退出登录：${authStore.session?.name || displayName}`" @click="handleLogout">
           <span class="avatar avatar--sm" aria-hidden="true">{{ userInitial }}</span>
           <span class="topbar__user-text">
             {{ authStore.session?.name || '未登录' }}

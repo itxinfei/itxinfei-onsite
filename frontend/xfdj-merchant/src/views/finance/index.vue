@@ -15,15 +15,24 @@ import type {
 } from '@/api/merchant'
 import { enumLabel, fenToYuan, formatTime, SETTLE_STATUS_MAP } from '@/utils/format'
 import AppIcon from '@/components/AppIcon.vue'
+import LoadError from '@/components/load-error.vue'
 import PageHead from '@/components/page-head.vue'
+import FinanceSummary from './_components/finance-summary.vue'
 
 const loading = ref(false)
-const loadError = ref(false)
+let loadDataRequestSeq = 0
 const summaryError = ref(false)
 const summaryLoading = ref(false)
 const summary = ref<IMerchantFinanceSummaryResp | null>(null)
+const settlementsError = ref(false)
+const settlementsLoading = ref(false)
 const settlements = ref<IMerchantSettlementResp[]>([])
+const entriesError = ref(false)
+const entriesLoading = ref(false)
 const entries = ref<IMerchantFinanceEntryResp[]>([])
+let summaryRequestSeq = 0
+let settlementsRequestSeq = 0
+let entriesRequestSeq = 0
 
 const activeTab = ref<'settlements' | 'entries'>('settlements')
 
@@ -39,48 +48,75 @@ function handleEntryExport() {
   ElMessage.info('M1 未开放：导出无 08 契约（45 §8 O-100）')
 }
 
-async function loadData() {
-  loading.value = true
-  loadError.value = false
+async function loadSummary() {
+  const seq = ++summaryRequestSeq
+  summaryLoading.value = true
   summaryError.value = false
+  summary.value = null
   try {
-    const [s, st, e] = await Promise.allSettled([
-      getMerchantFinanceSummary(),
-      getMerchantSettlements(),
-      getMerchantFinanceEntries(),
-    ])
-    if ([s, st, e].every(r => r.status === 'rejected'))
-      loadError.value = true
-    if (s.status === 'fulfilled') {
-      summary.value = s.value
-    }
-    else {
-      summary.value = null
+    const data = await getMerchantFinanceSummary()
+    if (seq !== summaryRequestSeq)
+      return
+    summary.value = data
+  }
+  catch {
+    if (seq === summaryRequestSeq)
       summaryError.value = true
-    }
-    if (st.status === 'fulfilled')
-      settlements.value = st.value
-    if (e.status === 'fulfilled')
-      entries.value = e.value
   }
   finally {
-    loading.value = false
+    if (seq === summaryRequestSeq)
+      summaryLoading.value = false
   }
 }
 
-async function loadSummary() {
-  summaryLoading.value = true
+async function loadSettlements() {
+  const seq = ++settlementsRequestSeq
+  settlementsLoading.value = true
+  settlementsError.value = false
+  settlements.value = []
   try {
-    summary.value = await getMerchantFinanceSummary()
-    summaryError.value = false
+    const data = await getMerchantSettlements()
+    if (seq !== settlementsRequestSeq)
+      return
+    settlements.value = data
   }
   catch {
-    summary.value = null
-    summaryError.value = true
+    if (seq === settlementsRequestSeq)
+      settlementsError.value = true
   }
   finally {
-    summaryLoading.value = false
+    if (seq === settlementsRequestSeq)
+      settlementsLoading.value = false
   }
+}
+
+async function loadEntries() {
+  const seq = ++entriesRequestSeq
+  entriesLoading.value = true
+  entriesError.value = false
+  entries.value = []
+  try {
+    const data = await getMerchantFinanceEntries()
+    if (seq !== entriesRequestSeq)
+      return
+    entries.value = data
+  }
+  catch {
+    if (seq === entriesRequestSeq)
+      entriesError.value = true
+  }
+  finally {
+    if (seq === entriesRequestSeq)
+      entriesLoading.value = false
+  }
+}
+
+async function loadData() {
+  const seq = ++loadDataRequestSeq
+  loading.value = true
+  await Promise.all([loadSummary(), loadSettlements(), loadEntries()])
+  if (seq === loadDataRequestSeq)
+    loading.value = false
 }
 
 /** 流水金额正负着色 */
@@ -109,94 +145,27 @@ onMounted(loadData)
       </template>
     </PageHead>
 
-    <!-- 53 M-P1-11：接口全失败错误态 + 重试 -->
-    <div v-if="loadError" class="load-error" role="alert">
-      <p>财务数据加载失败，请检查网络后重试。</p>
-      <button class="btn btn--sm" type="button" @click="loadData">重新加载</button>
-    </div>
-
-    <template v-else>
-    <!-- 营收概览卡片 -->
-    <div v-if="summaryError" class="summary-error" role="alert">
-      <p>营收概览加载失败，下方结算单和收支流水仍可查看。</p>
-      <button class="btn btn--sm" type="button" :disabled="summaryLoading" @click="loadSummary">
-        {{ summaryLoading ? '正在重试…' : '重试营收概览' }}
-      </button>
-    </div>
-    <el-row v-else v-loading="summaryLoading" :gutter="16" class="summary-row">
-      <el-col :span="4">
-        <el-card shadow="hover" class="kpi-card">
-          <div class="kpi-label">
-            今日收入
-          </div>
-          <div class="kpi-value">
-            ¥{{ fenToYuan(summary?.todayIncome || '0') }}
-          </div>
-          <div class="kpi-sub">
-            {{ summary?.todayOrders ?? 0 }} 笔订单
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="4">
-        <el-card shadow="hover" class="kpi-card">
-          <div class="kpi-label">
-            本月收入
-          </div>
-          <div class="kpi-value">
-            ¥{{ fenToYuan(summary?.monthIncome || '0') }}
-          </div>
-          <div class="kpi-sub">
-            {{ summary?.monthOrders ?? 0 }} 笔订单
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="4">
-        <el-card shadow="hover" class="kpi-card">
-          <div class="kpi-label">
-            累计收入
-          </div>
-          <div class="kpi-value">
-            ¥{{ fenToYuan(summary?.totalIncome || '0') }}
-          </div>
-          <div class="kpi-sub">
-            含已结算与待结算
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="4">
-        <el-card shadow="hover" class="kpi-card">
-          <div class="kpi-label">
-            待结算
-          </div>
-          <div class="kpi-value kpi-value--warning">
-            ¥{{ fenToYuan(summary?.pendingSettle || '0') }}
-          </div>
-          <div class="kpi-sub">
-            T+1 自动结算
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="4">
-        <el-card shadow="hover" class="kpi-card">
-          <div class="kpi-label">
-            已结算
-          </div>
-          <div class="kpi-value kpi-value--success">
-            ¥{{ fenToYuan(summary?.settledAmount || '0') }}
-          </div>
-          <div class="kpi-sub">
-            已入账商户余额
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <FinanceSummary
+      :summary="summary"
+      :loading="summaryLoading"
+      :error="summaryError"
+      @retry="loadSummary"
+    />
 
     <!-- 结算单 / 流水 明细 -->
     <el-card shadow="never">
       <el-tabs v-model="activeTab">
         <!-- 结算单 -->
         <el-tab-pane label="结算单" name="settlements">
-          <el-table :data="settlements" stripe>
+          <LoadError
+            v-if="settlementsError"
+            message="结算单加载失败，请检查网络后重试。"
+            retry-label="重新加载结算单"
+            :loading="settlementsLoading"
+            @retry="loadSettlements"
+          />
+          <template v-else>
+          <el-table v-loading="settlementsLoading" :data="settlements" stripe>
             <el-table-column label="关联信息" min-width="200">
               <template #default="{ row }">
                 <div class="cell-stack">
@@ -234,11 +203,20 @@ onMounted(loadData)
               </template>
             </el-table-column>
           </el-table>
-          <el-empty v-if="settlements.length === 0" description="暂无结算单" :image-size="60" />
+          <el-empty v-if="!settlementsLoading && settlements.length === 0" description="暂无结算单" :image-size="60" />
+          </template>
         </el-tab-pane>
 
         <!-- 收支流水 -->
         <el-tab-pane label="收支流水" name="entries">
+          <LoadError
+            v-if="entriesError"
+            message="收支流水加载失败，请检查网络后重试。"
+            retry-label="重新加载收支流水"
+            :loading="entriesLoading"
+            @retry="loadEntries"
+          />
+          <template v-else>
           <!-- 筛选行（39 §6.1 ③） -->
           <div class="entry-filter">
             <el-date-picker
@@ -259,7 +237,7 @@ onMounted(loadData)
               导出
             </el-button>
           </div>
-          <el-table :data="entries" stripe>
+          <el-table v-loading="entriesLoading" :data="entries" stripe>
             <el-table-column prop="id" label="流水号" min-width="180" />
             <el-table-column label="类型" width="110">
               <template #default="{ row }">
@@ -285,68 +263,15 @@ onMounted(loadData)
               </template>
             </el-table-column>
           </el-table>
-          <el-empty v-if="entries.length === 0" description="暂无流水记录" :image-size="60" />
+          <el-empty v-if="!entriesLoading && entries.length === 0" description="暂无流水记录" :image-size="60" />
+          </template>
         </el-tab-pane>
       </el-tabs>
     </el-card>
-    </template>
   </div>
 </template>
 
 <style scoped>
-.summary-error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  margin-bottom: var(--space-md);
-  padding: var(--space-md);
-  border: 1px solid var(--color-alert-strong);
-  border-radius: var(--radius-sm);
-  color: var(--color-alert-text);
-  background: var(--color-alert-soft);
-}
-
-.summary-error p {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-}
-
-.summary-row {
-  margin-bottom: var(--space-md);
-}
-
-.kpi-card {
-  text-align: center;
-}
-
-.kpi-label {
-  font-size: var(--text-sm);
-  color: var(--color-ink-2);
-  margin-bottom: var(--space-xs);
-}
-
-.kpi-value {
-  font-size: var(--text-title-xl);
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
-/* 53 M-P0-6：Element 默认色 → 品牌语义令牌（金额红绿走品牌族） */
-.kpi-value--warning {
-  color: var(--color-warn-text);
-}
-
-.kpi-value--success {
-  color: var(--color-success);
-}
-
-.kpi-sub {
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-  margin-top: var(--space-tight);
-}
-
 .entry-filter {
   display: flex;
   align-items: center;

@@ -184,7 +184,7 @@ export interface IDispatchOrderResp {
 }
 
 export interface IAssignReq {
-  therapistId: number
+  therapistId: string
   remark?: string
 }
 

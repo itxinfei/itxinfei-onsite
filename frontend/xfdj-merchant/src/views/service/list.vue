@@ -11,19 +11,33 @@ import {
   updateMerchantService,
 } from '@/api/merchant'
 import type { IMerchantServiceResp } from '@/api/merchant'
+import LoadError from '@/components/load-error.vue'
 import PageHead from '@/components/page-head.vue'
 import { asArray, enumLabel, fenToYuan, formatTime, SERVICE_STATUS_MAP, TRAVEL_FEE_TYPE_MAP, yuanToFen } from '@/utils/format'
 
 const loading = ref(false)
+const loadError = ref(false)
 const list = ref<IMerchantServiceResp[]>([])
+let listRequestSeq = 0
 
 async function loadList() {
+  const seq = ++listRequestSeq
   loading.value = true
+  loadError.value = false
+  list.value = []
   try {
-    list.value = asArray(await getMerchantServiceList())
+    const data = asArray<IMerchantServiceResp>(await getMerchantServiceList())
+    if (seq !== listRequestSeq)
+      return
+    list.value = data
+  }
+  catch {
+    if (seq === listRequestSeq)
+      loadError.value = true
   }
   finally {
-    loading.value = false
+    if (seq === listRequestSeq)
+      loading.value = false
   }
 }
 
@@ -56,11 +70,29 @@ const form = reactive({
   tagsInput: '',
 })
 
+function validatePrice(_rule: unknown, value: string, callback: (error?: Error) => void) {
+  const text = String(value ?? '').trim()
+  const amount = Number(text)
+  if (!text) {
+    callback()
+    return
+  }
+  if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(text)
+    || !Number.isFinite(amount)
+    || amount <= 0
+    || !Number.isSafeInteger(Math.round(amount * 100))) {
+    callback(new Error('请输入大于 0 且最多两位小数的有效金额'))
+    return
+  }
+  callback()
+}
+
 const rules: FormRules = {
   categoryId: [{ required: true, message: '请选择分类', trigger: 'change' }],
   name: [{ required: true, message: '请输入服务名称', trigger: 'blur' }],
   durationMin: [{ required: true, message: '请输入时长', trigger: 'blur' }],
-  price: [{ required: true, message: '请输入价格', trigger: 'blur' }],
+  price: [{ required: true, message: '请输入价格', trigger: 'blur' }, { validator: validatePrice, trigger: 'blur' }],
+  originalPrice: [{ validator: validatePrice, trigger: 'blur' }],
 }
 
 function resetForm() {
@@ -106,9 +138,17 @@ function parseTags(input: string): string[] {
 }
 
 async function submitForm() {
-  await formRef.value?.validate()
+  if (submitting.value)
+    return
+  try {
+    await formRef.value?.validate()
+  }
+  catch {
+    return
+  }
   const tags = parseTags(form.tagsInput)
   const priceFen = yuanToFen(form.price)
+  const originalPriceFen = form.originalPrice ? yuanToFen(form.originalPrice) : undefined
 
   submitting.value = true
   try {
@@ -121,7 +161,7 @@ async function submitForm() {
         coverImage: form.coverImage || undefined,
         durationMin: form.durationMin,
         price: priceFen,
-        originalPrice: form.originalPrice ? yuanToFen(form.originalPrice) : undefined,
+        originalPrice: originalPriceFen,
         travelFeeType: form.travelFeeType,
         travelFeeRule: form.travelFeeRule || undefined,
         tags: tags.length ? tags : undefined,
@@ -137,7 +177,7 @@ async function submitForm() {
         coverImage: form.coverImage || undefined,
         durationMin: form.durationMin,
         price: priceFen,
-        originalPrice: form.originalPrice ? yuanToFen(form.originalPrice) : undefined,
+        originalPrice: originalPriceFen,
         travelFeeType: form.travelFeeType,
         travelFeeRule: form.travelFeeRule || undefined,
         tags: tags.length ? tags : undefined,
@@ -192,7 +232,14 @@ onMounted(loadList)
 
     <!-- 列表 -->
     <el-card shadow="never" class="list-card">
-      <el-table v-loading="loading" :data="list" stripe>
+      <LoadError
+        v-if="loadError"
+        message="服务项目加载失败，请检查网络后重试。"
+        retry-label="重新加载服务项目"
+        :loading="loading"
+        @retry="loadList"
+      />
+      <el-table v-else v-loading="loading" :data="list" stripe>
         <el-table-column label="封面" width="64">
           <template #default="{ row }">
             <el-image

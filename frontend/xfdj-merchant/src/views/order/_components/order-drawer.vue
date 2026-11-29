@@ -40,7 +40,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
   retry: []
-  assign: [payload: { therapistId: number, notifyWechat: boolean, notifySms: boolean }]
+  assign: [payload: { therapistId: string, notifyWechat: boolean, notifySms: boolean }]
   cancel: [orderNo: string]
 }>()
 
@@ -60,8 +60,10 @@ watch(() => props.modelValue, (open) => {
 })
 
 function handleAssign() {
+  if (props.assigning || !selectedTherapistId.value || !props.detail || props.detail.orderNo !== props.orderNo)
+    return
   emit('assign', {
-    therapistId: Number(selectedTherapistId.value),
+    therapistId: selectedTherapistId.value,
     notifyWechat: notifyWechat.value,
     notifySms: notifySms.value,
   })

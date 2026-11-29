@@ -141,7 +141,7 @@ body { background: var(--color-paper-2); }
 
 .filter-bar { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-md); padding: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); flex-wrap: wrap; }
 .filter-bar .actions { margin-left: auto; display: flex; gap: var(--space-xs); }
-.filter-bar .chips { display: flex; gap: var(--space-2xs); }
+.filter-bar .chips { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: var(--space-2xs); min-width: 0; max-width: 100%; }
 
 .filter-field { display: flex; flex-direction: column; gap: var(--space-3xs); }
 .filter-field label { font-size: var(--text-2xs); color: var(--color-muted); }
@@ -266,6 +266,11 @@ body { background: var(--color-paper-2); }
   .page-head { flex-wrap: wrap; }
   .page-head .actions { margin-left: 0; }
   .topbar { padding-inline: var(--space-md); }
+  .brand { min-width: 0; }
+  .brand__role,
+  .topbar__user-text { display: none; }
+  .topbar__actions { flex: none; min-width: 0; }
+  .filters__search { flex: 1 1 100%; width: 100%; min-width: 0; }
 }
 
 /* toast 轻提示 · 后台深壳（对齐 app.css 口径，供 data-tip 点击反馈）

@@ -15,7 +15,7 @@
 import { asArray } from '@/utils/format'
 defineOptions({ name: 'OrderListPage' })
 
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import AppIcon from '@/components/AppIcon.vue'
 import PageHead from '@/components/page-head.vue'
@@ -135,6 +135,16 @@ const drawerTrackError = ref(false)
 const dispatchMode = ref(false)
 const dispatchOptions = ref<{ id: string, name: string, onlineStatus: number, distance?: number }[]>([])
 const assigning = ref(false)
+let drawerRequestSeq = 0
+
+watch(() => drawerVisible.value, (open) => {
+  if (!open)
+    drawerRequestSeq++
+})
+
+onBeforeUnmount(() => {
+  drawerRequestSeq++
+})
 
 async function openDrawer(row: IDispatchOrderResp) {
   drawerOrderNo.value = row.orderNo
@@ -142,41 +152,50 @@ async function openDrawer(row: IDispatchOrderResp) {
   drawerTrack.value = []
   drawerError.value = false
   drawerTrackError.value = false
+  dispatchOptions.value = []
   dispatchMode.value = row.status === 1
   drawerVisible.value = true
   await loadDrawerDetail()
-  await loadDispatchOptions()
 }
 
 async function loadDrawerDetail() {
+  const orderNo = drawerOrderNo.value
+  const requestId = ++drawerRequestSeq
   drawerLoading.value = true
   drawerError.value = false
   drawerTrackError.value = false
   try {
     const [d, t] = await Promise.allSettled([
-      getMerchantOrderDetail(drawerOrderNo.value),
-      getMerchantOrderTrack(drawerOrderNo.value),
+      getMerchantOrderDetail(orderNo),
+      getMerchantOrderTrack(orderNo),
     ])
+    if (requestId !== drawerRequestSeq)
+      return
     drawerError.value = d.status === 'rejected'
     drawerTrackError.value = t.status === 'rejected'
     if (d.status === 'fulfilled')
       drawerDetail.value = d.value
     if (t.status === 'fulfilled')
       drawerTrack.value = t.value
+    if (d.status === 'fulfilled' && dispatchMode.value)
+      await loadDispatchOptions(d.value.addressSnapshot, requestId)
   }
   finally {
-    drawerLoading.value = false
+    if (requestId === drawerRequestSeq)
+      drawerLoading.value = false
   }
 }
 
 /** 派单候选：08 §4.4 nearby-therapists 优先，缺经纬度回退商户技师列表 */
-async function loadDispatchOptions() {
-  const address = parseAddressSnapshot(drawerDetail.value?.addressSnapshot)
+async function loadDispatchOptions(addressSnapshot: string | undefined, requestId: number) {
+  const address = parseAddressSnapshot(addressSnapshot)
   const lng = Number(address?.longitude)
   const lat = Number(address?.latitude)
-  if (Number.isFinite(lng) && Number.isFinite(lat)) {
+  if (address?.longitude && address?.latitude && Number.isFinite(lng) && Number.isFinite(lat)) {
     try {
       const nearby = asArray<INearbyTherapistResp>(await getNearbyTherapists(lng, lat))
+      if (requestId !== drawerRequestSeq)
+        return
       dispatchOptions.value = nearby.map((t: INearbyTherapistResp) => ({
         id: t.therapistId,
         name: t.name,
@@ -191,6 +210,8 @@ async function loadDispatchOptions() {
   }
   try {
     const all = asArray<IMerchantTherapistResp>(await getMerchantTherapistList())
+    if (requestId !== drawerRequestSeq)
+      return
     dispatchOptions.value = all.map((t: IMerchantTherapistResp) => ({
       id: t.id,
       name: t.name,
@@ -198,25 +219,31 @@ async function loadDispatchOptions() {
     }))
   }
   catch {
-    dispatchOptions.value = []
+    if (requestId === drawerRequestSeq)
+      dispatchOptions.value = []
   }
 }
 
-async function confirmAssign(payload: { therapistId: number, notifyWechat: boolean, notifySms: boolean }) {
-  if (!payload.therapistId) {
+async function confirmAssign(payload: { therapistId: string, notifyWechat: boolean, notifySms: boolean }) {
+  if (assigning.value || !payload.therapistId || !drawerDetail.value || drawerDetail.value.orderNo !== drawerOrderNo.value) {
     ElMessage.warning('请选择技师')
     return
   }
+  const orderNo = drawerOrderNo.value
+  const requestId = drawerRequestSeq
   assigning.value = true
   try {
     // 08 只定义 therapistId，通知渠道开关 M1 不落到请求体（待契约补齐）
-    await assignOrder(drawerOrderNo.value, { therapistId: payload.therapistId })
+    await assignOrder(orderNo, { therapistId: payload.therapistId })
+    if (requestId !== drawerRequestSeq)
+      return
     ElMessage.success('派单成功')
     drawerVisible.value = false
     loadData()
   }
   finally {
-    assigning.value = false
+    if (requestId === drawerRequestSeq)
+      assigning.value = false
   }
 }
 
@@ -259,7 +286,9 @@ function openReassign(row: IDispatchOrderResp) {
   loadMyTherapists()
 }
 
-async function confirmReassign(payload: { therapistId: number | null, remark?: string }) {
+async function confirmReassign(payload: { therapistId: string | null, remark?: string }) {
+  if (reassignLoading.value)
+    return
   if (payload.therapistId === null) {
     ElMessage.warning('请选择技师')
     return

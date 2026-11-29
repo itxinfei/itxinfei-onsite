@@ -1,21 +1,33 @@
 <script setup lang="ts">
 defineOptions({ name: 'SettingInfoPage' })
 
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getMerchantInfo, updateMerchantInfo } from '@/api/merchant'
 import type { IMerchantInfoResp } from '@/api/merchant'
+import LoadError from '@/components/load-error.vue'
 import { enumLabel, formatTime, MERCHANT_STATUS_MAP, MERCHANT_TYPE_MAP } from '@/utils/format'
 import { useAuthStore } from '@/store/auth'
 
 const authStore = useAuthStore()
+const compactLayout = window.matchMedia('(max-width: 620px)')
+const descriptionColumns = ref(compactLayout.matches ? 1 : 3)
+
+function syncDescriptionColumns(event: MediaQueryListEvent) {
+  descriptionColumns.value = event.matches ? 1 : 3
+}
+
+compactLayout.addEventListener('change', syncDescriptionColumns)
+onUnmounted(() => compactLayout.removeEventListener('change', syncDescriptionColumns))
 
 const loading = ref(false)
+const loadError = ref(false)
 const editing = ref(false)
 const submitting = ref(false)
 const info = ref<IMerchantInfoResp | null>(null)
 const formRef = ref<FormInstance>()
+let infoRequestSeq = 0
 
 const form = reactive({
   merchantName: '',
@@ -42,13 +54,25 @@ const rules: FormRules = {
 }
 
 async function loadInfo() {
+  const seq = ++infoRequestSeq
   loading.value = true
+  loadError.value = false
+  editing.value = false
+  info.value = null
   try {
-    info.value = await getMerchantInfo()
+    const data = await getMerchantInfo()
+    if (seq !== infoRequestSeq)
+      return
+    info.value = data
     syncForm()
   }
+  catch {
+    if (seq === infoRequestSeq)
+      loadError.value = true
+  }
   finally {
-    loading.value = false
+    if (seq === infoRequestSeq)
+      loading.value = false
   }
 }
 
@@ -78,6 +102,8 @@ function cancelEdit() {
 }
 
 async function saveForm() {
+  if (submitting.value || loading.value || loadError.value || !editing.value || !info.value)
+    return
   await formRef.value?.validate()
   submitting.value = true
   try {
@@ -122,13 +148,13 @@ onMounted(loadInfo)
       <template #header>
         <div class="card-header">
           <span>商户信息</span>
-          <div v-if="!editing">
+          <div v-if="!editing && info">
             <el-button type="primary" @click="startEdit">
               编辑信息
             </el-button>
           </div>
-          <div v-else>
-            <el-button @click="cancelEdit">
+          <div v-else-if="editing && info">
+            <el-button :disabled="submitting" @click="cancelEdit">
               取消
             </el-button>
             <el-button type="primary" :loading="submitting" :disabled="submitting" @click="saveForm">
@@ -138,10 +164,18 @@ onMounted(loadInfo)
         </div>
       </template>
 
-      <template v-if="info">
+      <LoadError
+        v-if="loadError"
+        message="商户资料加载失败，请检查网络后重试。"
+        retry-label="重新加载商户资料"
+        :loading="loading"
+        @retry="loadInfo"
+      />
+
+      <template v-else-if="info">
         <!-- 查看模式 -->
         <template v-if="!editing">
-          <el-descriptions :column="3" border>
+          <el-descriptions :column="descriptionColumns" border class="merchant-descriptions">
             <el-descriptions-item label="商户名称">
               {{ info.merchantName }}
             </el-descriptions-item>
@@ -242,12 +276,12 @@ onMounted(loadInfo)
           <el-row :gutter="16">
             <el-col :span="12">
               <el-form-item label="经度">
-                <el-input-number v-model="form.longitude" :precision="6" :step="0.001" controls-position="right" style="width: 100%" />
+                <el-input-number v-model="form.longitude" :precision="6" :step="0.001" controls-position="right" class="coordinate-input" />
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item label="纬度">
-                <el-input-number v-model="form.latitude" :precision="6" :step="0.001" controls-position="right" style="width: 100%" />
+                <el-input-number v-model="form.latitude" :precision="6" :step="0.001" controls-position="right" class="coordinate-input" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -257,7 +291,7 @@ onMounted(loadInfo)
         </el-form>
       </template>
 
-      <el-empty v-else-if="!loading" description="暂无商户信息" />
+      <el-empty v-else-if="!loading && !loadError" description="暂无商户信息" />
     </el-card>
   </div>
 </template>
@@ -271,5 +305,19 @@ onMounted(loadInfo)
 
 .edit-form {
   max-width: 900px;
+}
+
+.coordinate-input {
+  width: 100%;
+}
+
+.merchant-descriptions {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 620px) {
+  .card-header { align-items: flex-start; gap: var(--space-sm); }
+  .edit-form { max-width: 100%; }
 }
 </style>

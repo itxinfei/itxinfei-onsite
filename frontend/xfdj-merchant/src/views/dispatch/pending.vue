@@ -27,7 +27,7 @@ const assignVisible = ref(false)
 const assignLoading = ref(false)
 const assignOrderNo = ref('')
 const assignRemark = ref('')
-const selectedTherapistId = ref<number | null>(null)
+const selectedTherapistId = ref<string | null>(null)
 const myTherapists = ref<IMerchantTherapistResp[]>([])
 const nearbyTherapists = ref<INearbyTherapistResp[]>([])
 const assignTab = ref<'my' | 'nearby'>('my')
@@ -102,6 +102,8 @@ function handleTabChange(tab: string) {
 
 /** 确认指派/改派 */
 async function confirmAssign() {
+  if (assignLoading.value)
+    return
   if (selectedTherapistId.value === null) {
     ElMessage.warning('请选择技师')
     return
@@ -224,7 +226,7 @@ onMounted(loadPending)
             :data="myTherapists"
             highlight-current-row
             max-height="320"
-            @current-change="(row: IMerchantTherapistResp | null) => (selectedTherapistId = row ? Number(row.id) : null)"
+            @current-change="(row: IMerchantTherapistResp | null) => (selectedTherapistId = row?.id ?? null)"
           >
             <el-table-column prop="name" label="姓名" width="100" />
             <el-table-column prop="mobile" label="手机号" width="130" />
@@ -255,7 +257,7 @@ onMounted(loadPending)
             :data="nearbyTherapists"
             highlight-current-row
             max-height="320"
-            @current-change="(row: INearbyTherapistResp | null) => (selectedTherapistId = row ? Number(row.therapistId) : null)"
+            @current-change="(row: INearbyTherapistResp | null) => (selectedTherapistId = row?.therapistId ?? null)"
           >
             <el-table-column prop="name" label="姓名" width="100" />
             <el-table-column label="距离" width="100">

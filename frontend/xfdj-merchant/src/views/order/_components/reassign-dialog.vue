@@ -27,10 +27,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
-  confirm: [payload: { therapistId: number | null, remark?: string }]
+  confirm: [payload: { therapistId: string | null, remark?: string }]
 }>()
 
-const selectedReassignId = ref<number | null>(null)
+const selectedReassignId = ref<string | null>(null)
 const reassignRemark = ref('')
 
 watch(() => props.modelValue, (open) => {
@@ -41,7 +41,7 @@ watch(() => props.modelValue, (open) => {
 })
 
 function handleCurrentChange(row: IMerchantTherapistResp | null) {
-  selectedReassignId.value = row ? Number(row.id) : null
+  selectedReassignId.value = row?.id ?? null
 }
 
 function handleConfirm() {
@@ -54,13 +54,20 @@ function handleConfirm() {
 </script>
 
 <template>
-  <el-dialog :model-value="props.modelValue" title="改派技师" width="640px" @update:model-value="emit('update:modelValue', $event)">
+  <el-dialog :model-value="props.modelValue" title="改派技师" class="reassign-dialog" @update:model-value="emit('update:modelValue', $event)">
     <el-table
       :data="props.therapists"
       highlight-current-row
       max-height="320"
       @current-change="handleCurrentChange"
     >
+      <el-table-column label="选择" width="70">
+        <template #default="{ row }">
+          <el-radio v-model="selectedReassignId" :value="row.id" :aria-label="`选择技师 ${row.name}`">
+            <span class="visually-hidden">{{ row.name }}</span>
+          </el-radio>
+        </template>
+      </el-table-column>
       <el-table-column prop="name" label="姓名" width="100" />
       <el-table-column prop="mobile" label="手机号" width="130" />
       <el-table-column label="状态" width="90">
@@ -104,6 +111,10 @@ function handleConfirm() {
 </template>
 
 <style scoped>
+.reassign-dialog {
+  width: min(640px, calc(100vw - var(--space-lg) * 2));
+}
+
 .reassign-form {
   margin-top: var(--space-sm);
 }

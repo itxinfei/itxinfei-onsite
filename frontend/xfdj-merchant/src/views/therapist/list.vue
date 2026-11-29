@@ -27,6 +27,7 @@ import {
 import type { IMerchantTherapistResp } from '@/api/merchant'
 import { asArray } from '@/utils/format'
 import AppIcon from '@/components/AppIcon.vue'
+import LoadError from '@/components/load-error.vue'
 import PageHead from '@/components/page-head.vue'
 import type { ChipKey } from './_components/therapist-utils'
 import { isOnline, isPending, matchChip, STATUS_CHIPS } from './_components/therapist-utils'
@@ -36,7 +37,9 @@ import TherapistAuditDialog from './_components/therapist-audit-dialog.vue'
 import TherapistHireDialog from './_components/therapist-hire-dialog.vue'
 
 const loading = ref(false)
+const loadError = ref(false)
 const list = ref<IMerchantTherapistResp[]>([])
+let listRequestSeq = 0
 const statusFilter = ref<ChipKey>('')
 const keyword = ref('')
 
@@ -56,33 +59,62 @@ const onlineCount = computed(() => list.value.filter(t => !isPending(t) && isOnl
 const pendingCount = computed(() => list.value.filter(t => isPending(t)).length)
 
 async function loadList() {
+  const seq = ++listRequestSeq
   loading.value = true
+  loadError.value = false
+  list.value = []
   try {
-    list.value = asArray(await getMerchantTherapistList())
+    const data = asArray<IMerchantTherapistResp>(await getMerchantTherapistList())
+    if (seq !== listRequestSeq)
+      return
+    list.value = data
+  }
+  catch {
+    if (seq === listRequestSeq)
+      loadError.value = true
   }
   finally {
-    loading.value = false
+    if (seq === listRequestSeq)
+      loading.value = false
   }
 }
 
 /* ---------- 右侧详情 ---------- */
 const selectedId = ref<string | null>(null)
 const detailLoading = ref(false)
+const detailError = ref(false)
 const detail = ref<IMerchantTherapistResp | null>(null)
+let detailRequestSeq = 0
+
+async function loadDetail(id: string) {
+  const seq = ++detailRequestSeq
+  detailLoading.value = true
+  detailError.value = false
+  detail.value = null
+  try {
+    const data = await getMerchantTherapistDetail(id)
+    if (seq !== detailRequestSeq)
+      return
+    detail.value = data
+  }
+  catch {
+    if (seq === detailRequestSeq)
+      detailError.value = true
+  }
+  finally {
+    if (seq === detailRequestSeq)
+      detailLoading.value = false
+  }
+}
 
 async function onRowClick(row: IMerchantTherapistResp) {
   selectedId.value = row.id
-  detailLoading.value = true
-  detail.value = null
-  try {
-    detail.value = await getMerchantTherapistDetail(row.id)
-  }
-  catch {
-    detail.value = null
-  }
-  finally {
-    detailLoading.value = false
-  }
+  await loadDetail(row.id)
+}
+
+async function retryDetail() {
+  if (selectedId.value)
+    await loadDetail(selectedId.value)
 }
 
 /* ---------- 审核弹窗 ---------- */
@@ -149,7 +181,7 @@ onMounted(loadList)
   <div>
     <!-- 页头（原型 m-technician：标题 + 技师统计 + 导出/新增技师） -->
     <PageHead title="技师管理">
-      共 {{ list.length }} 位技师 · 在线 {{ onlineCount }} 人 · 待审核 {{ pendingCount }} 人
+      {{ loadError ? '技师列表加载失败，请重试' : `共 ${list.length} 位技师 · 在线 ${onlineCount} 人 · 待审核 ${pendingCount} 人` }}
       <template #actions>
         <button class="btn btn--sm" type="button" disabled title="报表导出在后续版本接入">
           <AppIcon name="i-download" :size="14" />
@@ -186,7 +218,15 @@ onMounted(loadList)
     <el-row :gutter="16">
       <el-col :span="14">
         <div class="panel table-wrap">
+          <LoadError
+            v-if="loadError"
+            message="技师列表加载失败，请检查网络后重试。"
+            retry-label="重新加载技师列表"
+            :loading="loading"
+            @retry="loadList"
+          />
           <TherapistTable
+            v-else
             :list="filteredList"
             :loading="loading"
             :selected-id="selectedId"
@@ -198,8 +238,16 @@ onMounted(loadList)
         </div>
       </el-col>
 
-      <el-col v-if="detail" :span="10">
+      <el-col v-if="selectedId" :span="10">
+        <LoadError
+          v-if="detailError"
+          message="技师详情加载失败，请检查网络后重试。"
+          retry-label="重新加载技师详情"
+          :loading="detailLoading"
+          @retry="retryDetail"
+        />
         <TherapistDetailCard
+          v-else
           :detail="detail"
           :loading="detailLoading"
           @audit="openAudit"
@@ -226,6 +274,5 @@ onMounted(loadList)
 <style scoped>
 .filter-bar {
   padding-block: var(--space-2xs);
-  flex-wrap: nowrap;
 }
 </style>
