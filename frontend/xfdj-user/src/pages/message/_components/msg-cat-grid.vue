@@ -7,6 +7,8 @@
  * emits: update:modelValue、pick(key) —— 点某一格（在线客服由页面给「后续版本」提示）
  * 依赖：共享 `.icon`；`.msg-cat-panel` / `.cat*` 为组件私有。
  */
+import { handleControlKeydown, handleControlKeyup } from '@/composables/use-control-keyboard'
+
 defineOptions({ name: 'MsgCatGrid' })
 
 withDefaults(defineProps<{ active?: string | null, badges?: Record<string, number> }>(), {
@@ -36,6 +38,14 @@ const CATS: ICat[] = [
 function tap(key: ICat['key']) {
   emit('pick', key)
 }
+
+function activate(event: KeyboardEvent, key: ICat['key']) {
+  handleControlKeydown(event, () => tap(key))
+}
+
+function activateOnKeyup(event: KeyboardEvent, key: ICat['key']) {
+  handleControlKeyup(event, () => tap(key))
+}
 </script>
 
 <template>
@@ -46,9 +56,14 @@ function tap(key: ICat['key']) {
         :key="c.key"
         class="cat"
         :class="[`cat--${c.key}`, { 'cat--on': active === c.key }]"
+        role="button"
+        tabindex="0"
+        :aria-pressed="active === c.key"
         hover-class="press-hover"
         :hover-stay-time="80"
         @tap="tap(c.key)"
+        @keydown="activate($event, c.key)"
+        @keyup="activateOnKeyup($event, c.key)"
       >
         <view class="cat__disc">
           <image class="cat__icon" :src="c.icon" mode="aspectFit" />
@@ -80,6 +95,11 @@ function tap(key: ICat['key']) {
   font-size: var(--text-md);
   font-weight: 500;
   color: var(--color-ink);
+}
+
+.cat:focus-visible {
+  outline: var(--space-3xs) solid var(--color-focus);
+  outline-offset: var(--space-3xs);
 }
 
 .cat__disc {

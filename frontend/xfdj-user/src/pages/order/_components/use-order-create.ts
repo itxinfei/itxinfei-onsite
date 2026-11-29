@@ -320,7 +320,8 @@ export function useOrderCreate() {
         userRemark: userRemark.value || undefined,
         durationMinutes: selectedService.value!.durationMin,
       })
-      uni.redirectTo({ url: `/pages/order/pay?orderNo=${res.orderNo}&payAmount=${res.payAmount}` })
+      const query = new URLSearchParams({ orderNo: res.orderNo, payDeadline: res.payDeadline })
+      uni.redirectTo({ url: `/pages/order/pay?${query.toString()}` })
     }
     catch (e) {
       console.error('创建订单失败:', e)

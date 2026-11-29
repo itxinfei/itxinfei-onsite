@@ -9,6 +9,7 @@
 import { reactive, ref, watch } from 'vue'
 import type { EmergencyContactFormPayload } from '@/api/safety'
 import { RELATIONSHIP_MAP } from '@/api/safety'
+import { handleControlKeydown, handleControlKeyup } from '@/composables/use-control-keyboard'
 
 const props = withDefaults(
   defineProps<{
@@ -18,8 +19,9 @@ const props = withDefaults(
     initialName?: string
     /** -1 = 未选择（新增态默认值） */
     initialRelationship?: number
+    locked?: boolean
   }>(),
-  { editingId: '', initialName: '', initialRelationship: -1 },
+  { editingId: '', initialName: '', initialRelationship: -1, locked: false },
 )
 
 const emit = defineEmits<{
@@ -59,6 +61,8 @@ watch(
 
 /** 关系选择：动作面板（工程内无 picker 先例，沿用 uni 原生面板，零新增样式） */
 function pickRelationship() {
+  if (props.locked)
+    return
   uni.showActionSheet({
     itemList: REL_OPTIONS.map(o => o.label),
     success: (res) => {
@@ -80,6 +84,8 @@ function validate(): boolean {
 }
 
 function handleSubmit() {
+  if (props.locked)
+    return
   if (name.value.trim().length > 32) {
     emit('invalid', '姓名最多 32 个字符')
     return
@@ -123,6 +129,7 @@ defineExpose({ submit: handleSubmit })
       <input
         v-model="name"
         class="input"
+        :disabled="locked"
         :maxlength="32"
         placeholder="紧急联系人姓名"
         aria-label="姓名"
@@ -137,11 +144,15 @@ defineExpose({ submit: handleSubmit })
         class="input contact-form__select"
         :class="{ 'is-placeholder': relationship < 0 }"
         role="button"
-        tabindex="0"
+        :tabindex="locked ? -1 : 0"
+        :aria-disabled="locked"
+        :aria-invalid="!!errors.relationship"
         aria-label="选择关系"
-        @tap="pickRelationship"
         hover-class="press-hover"
         :hover-stay-time="80"
+        @tap="pickRelationship"
+        @keydown="handleControlKeydown($event, pickRelationship)"
+        @keyup="handleControlKeyup($event, pickRelationship)"
       >
         <text>{{ relationship < 0 ? '请选择关系' : RELATIONSHIP_MAP[relationship] }}</text>
         <image class="icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" aria-hidden="true" />
@@ -154,6 +165,7 @@ defineExpose({ submit: handleSubmit })
       <input
         v-model="mobile"
         class="input"
+        :disabled="locked"
         type="tel"
         :maxlength="11"
         :placeholder="editingId ? '不填则保留原手机号' : '11 位手机号'"
@@ -186,6 +198,11 @@ defineExpose({ submit: handleSubmit })
     height: var(--icon-sm);
     color: var(--color-muted);
   }
+}
+
+.contact-form__select:focus-visible {
+  outline: var(--space-3xs) solid var(--color-focus);
+  outline-offset: var(--space-3xs);
 }
 
 .contact-form__select.is-placeholder {

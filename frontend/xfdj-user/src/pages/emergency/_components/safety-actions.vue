@@ -1,8 +1,10 @@
 <script lang="ts" setup>
+import { handleControlKeydown, handleControlKeyup } from '@/composables/use-control-keyboard'
 /**
  * 紧急联系人页 · 安全操作区（原型 c-emergency-contact.html `.safe-stack`：一键报警 + 行程分享）。
  *
  * props: enabled —— 是否有进行中行程（status∈[2,5]）；toast —— 透传给 SosButton 的提示函数
+ *         sharePending —— 行程分享请求进行中
  * emits: share —— 点行程分享
  * 依赖：共享组件 SosButton（长按 3s + 后端冷却双防，08 §5.28）；`.safe-stack` / `.share-btn` 组件私有。
  */
@@ -10,10 +12,15 @@ defineOptions({ name: 'SafetyActions' })
 
 withDefaults(defineProps<{
   enabled?: boolean
+  sharePending?: boolean
   toast?: (msg: string) => void
-}>(), { enabled: false, toast: undefined })
+}>(), { enabled: false, sharePending: false, toast: undefined })
 
 const emit = defineEmits<{ share: [] }>()
+
+function share() {
+  emit('share')
+}
 </script>
 
 <template>
@@ -24,13 +31,19 @@ const emit = defineEmits<{ share: [] }>()
     </SosButton>
     <view
       class="share-btn"
-      :class="{ 'is-disabled': !enabled }"
+      :class="{ 'is-disabled': !enabled || sharePending }"
+      role="button"
+      :tabindex="!enabled || sharePending ? -1 : 0"
+      :aria-disabled="!enabled || sharePending"
+      :aria-busy="sharePending"
       hover-class="press-hover"
       :hover-stay-time="80"
-      @tap="emit('share')"
+      @tap="share"
+      @keydown="handleControlKeydown($event, share)"
+      @keyup="handleControlKeyup($event, share)"
     >
       <image class="icon" src="/static/proto/icons/i-share.svg" mode="aspectFit" />
-      行程分享
+      {{ sharePending ? '分享中…' : '行程分享' }}
     </view>
   </view>
 </template>
@@ -88,5 +101,11 @@ const emit = defineEmits<{ share: [] }>()
 /* 无进行中行程（状态域外）置灰，口径同 SosButton */
 .share-btn.is-disabled {
   opacity: 0.5;
+  pointer-events: none;
+}
+
+.share-btn:focus-visible {
+  outline: var(--space-3xs) solid var(--color-focus);
+  outline-offset: var(--space-3xs);
 }
 </style>

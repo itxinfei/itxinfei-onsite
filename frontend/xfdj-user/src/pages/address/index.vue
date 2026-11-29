@@ -19,6 +19,8 @@ import {
 import type { IAddressCreateReq, IUserAddress } from '@/api/address'
 import DemoBadge from '@/components/demo-badge.vue'
 import { useTokenStore } from '@/stores/token'
+import { DEMO_ADDRESSES, maskMobile } from './address-model'
+import type { Address } from './address-model'
 
 defineOptions({ name: 'AddressPage' })
 
@@ -36,33 +38,11 @@ function say(msg: string) {
   toastRef.value?.show(msg)
 }
 
-interface Address {
-  id: number
-  name: string
-  phone: string
-  detail: string
-  isDefault: boolean
-  /** 原型示例标签（如「公司」）；真实接口无该字段，仅演示数据携带 */
-  tag?: string
-}
-
-/** 原型示例地址 —— 逐条对应 docs/prototypes/c-address.html 的 3 张卡（56 §5-Q3 甲） */
-const DEMO_ADDRESSES: Address[] = [
-  { id: 1, name: '王先生', phone: '138****0000', detail: '武汉市江汉区青年路 88 号 · 3 栋 16-2', isDefault: true },
-  { id: 2, name: '李女士', phone: '139****8888', detail: '武汉市武昌区中南路 12 号 · 万商大厦 A 座 2201', isDefault: false },
-  { id: 3, name: '王先生', phone: '138****0000', detail: '武汉市洪山区光谷大道 77 号 · 国际企业中心 5 号楼 9 层', isDefault: false, tag: '公司' },
-]
-
 const isDemo = ref(false)
 
 /** 地址簿原始数据（08 §2.9 UserAddressResp） */
 const rows = ref<IUserAddress[]>([])
 const usingRemote = computed(() => rows.value.length > 0)
-
-/** 手机号脱敏（19 §6 个人信息保护：列表不展示完整号码） */
-function maskMobile(mobile: string): string {
-  return mobile.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
-}
 
 const source = computed<Address[]>(() => {
   if (isDemo.value)
@@ -70,7 +50,7 @@ const source = computed<Address[]>(() => {
   return rows.value.map((a) => {
     const region = [a.province, a.city, a.district, a.street].filter(Boolean).join('')
     return {
-      id: Number(a.id),
+      id: a.id,
       name: a.name,
       phone: maskMobile(a.mobile || ''),
       detail: a.address ? `${region} · ${a.address}` : region,
@@ -148,10 +128,14 @@ function openEdit(addr: Address) {
 }
 
 function closeForm() {
+  if (submitting.value)
+    return
   editing.value = false
 }
 
 async function submitForm() {
+  if (submitting.value)
+    return
   const f = form.value
   if (!f.name.trim()) {
     say('请填写联系人')
@@ -329,10 +313,33 @@ async function handleDelete(addr: Address) {
         </view>
       </template>
       <template v-else>
-        <view class="btn btn--quiet" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="closeForm" @keydown.enter="closeForm" @keyup.space="closeForm">
+        <view
+          class="btn btn--quiet"
+          :class="{ 'is-disabled': submitting }"
+          role="button"
+          :tabindex="submitting ? -1 : 0"
+          :aria-disabled="submitting"
+          hover-class="press-hover"
+          :hover-stay-time="80"
+          @tap="closeForm"
+          @keydown.enter="closeForm"
+          @keyup.space="closeForm"
+        >
           <text>取消</text>
         </view>
-        <view class="btn btn--primary" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="submitForm" @keydown.enter="submitForm" @keyup.space="submitForm">
+        <view
+          class="btn btn--primary"
+          :class="{ 'is-disabled': submitting }"
+          role="button"
+          :tabindex="submitting ? -1 : 0"
+          :aria-disabled="submitting"
+          :aria-busy="submitting"
+          hover-class="press-hover"
+          :hover-stay-time="80"
+          @tap="submitForm"
+          @keydown.enter="submitForm"
+          @keyup.space="submitForm"
+        >
           <text>{{ submitting ? '保存中…' : '保存' }}</text>
         </view>
       </template>
@@ -377,5 +384,10 @@ async function handleDelete(addr: Address) {
 
 .list-row:active {
   background-color: var(--color-paper-2);
+}
+
+.submit-bar .btn.is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
 }
 </style>

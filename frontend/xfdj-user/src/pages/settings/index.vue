@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import type { IProfileEditReq } from '@/api/privacy'
 import {
@@ -13,6 +14,7 @@ import {
 } from '@/api/privacy'
 import { errorMessage } from '@/utils/error'
 import { useTokenStore } from '@/stores/token'
+import AccountSecurity from './_components/account-security.vue'
 import EditRequestForm from './_components/edit-request-form.vue'
 
 defineOptions({ name: 'SettingsPage' })
@@ -24,22 +26,19 @@ definePage({
   },
 })
 
-/* ============================================================
- * 心飞到家 · C 端设置
- * 1:1 复刻 docs/prototypes/c-settings.html（结构 / 文案 / 素材）
- * 样式来源：c-settings.html <style>（仅 body 底色）+ app.css 共享类
- * PIPL 六权利（08 §2.9 / 30 §9.7.5）：原型含导出/撤回/注销三行，
- * 本批按 30 §9.7.5 补「查阅/删除/更正」三行并全部接真接口。
- * ============================================================ */
-
 const tokenStore = useTokenStore()
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
 const cacheSizeText = ref('未统计')
+const accountRef = ref<{ reload: () => void } | null>(null)
 const KEEP_STORAGE_KEYS = new Set(['token', 'user', 'accessTokenExpireTime', 'refreshTokenExpireTime'])
 
 function say(msg: string) {
   toastRef.value?.show(msg)
 }
+
+onShow(() => {
+  accountRef.value?.reload()
+})
 
 /** PIPL 操作前置：未登录直接提示，不产生假成功 */
 function requireLogin(): boolean {
@@ -210,11 +209,6 @@ function handleDeactivate() {
   })
 }
 
-// data-page 目标页 → 已存在 src/pages/ 的路由；其余按原型占位提示
-const PAGE_MAP: Record<string, string> = {
-  'c-realname.html': '/pages/realname/index',
-}
-
 function handleClearCache() {
   const info = uni.getStorageInfoSync()
   const cacheKeys = info.keys.filter(key => !KEEP_STORAGE_KEYS.has(key))
@@ -222,15 +216,6 @@ function handleClearCache() {
   const remaining = uni.getStorageInfoSync()
   cacheSizeText.value = remaining.currentSize > 0 ? `${remaining.currentSize} KB` : '0 KB'
   say('本地缓存已清理，登录状态已保留')
-}
-
-function go(page: string) {
-  const url = PAGE_MAP[page]
-  if (url) {
-    uni.navigateTo({ url })
-    return
-  }
-  say('页面开发中')
 }
 </script>
 
@@ -241,75 +226,52 @@ function go(page: string) {
 
     <view v-if="!editing" class="page-body" aria-label="设置项">
       <text class="sec-title">账号与安全</text>
-      <view class="list-group" aria-label="账号与安全设置">
-        <view class="list-row" hover-class="press-hover" :hover-stay-time="80" @tap="say('更换手机号需原手机号验证（即将开放）')">
-          <text class="list-row__label">手机号</text>
-          <text class="list-row__value num">138****0000</text>
-          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
-        </view>
-        <view class="list-row" data-page="c-realname.html" hover-class="press-hover" :hover-stay-time="80" @tap="go('c-realname.html')">
-          <text class="list-row__label">实名认证</text>
-          <text class="list-row__value">已认证</text>
-          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
-        </view>
-        <view class="list-row" hover-class="press-hover" :hover-stay-time="80" @tap="say('微信已绑定，可用于快捷登录')">
-          <text class="list-row__label">微信绑定</text>
-          <text class="list-row__value">已绑定</text>
-          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
-        </view>
-        <view class="list-row" hover-class="press-hover" :hover-stay-time="80" @tap="say('设置登录密码（即将开放）')">
-          <text class="list-row__label">登录密码</text>
-          <text class="list-row__value">未设置</text>
-          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
-        </view>
-      </view>
+      <AccountSecurity ref="accountRef" />
 
       <text class="sec-title">通知与通用</text>
       <view class="list-group" aria-label="通知与通用设置">
-        <view class="list-row" hover-class="press-hover" :hover-stay-time="80" @tap="say('消息通知已开启（订阅消息通道）')">
+        <view class="list-row is-static">
           <text class="list-row__label">消息通知</text>
-          <text class="list-row__value">已开启</text>
-          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
+          <text class="list-row__value">未接入</text>
         </view>
-        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleClearCache" @keydown.enter="handleClearCache" @keyup.space="handleClearCache">
+        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleClearCache" @keydown.enter="handleClearCache" @keydown.space.prevent @keyup.space="handleClearCache">
           <text class="list-row__label">清除缓存</text>
           <text class="list-row__value num">{{ cacheSizeText }}</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" hover-class="press-hover" :hover-stay-time="80" @tap="say('心飞到家 v1.0.0')">
+        <view class="list-row is-static">
           <text class="list-row__label">关于我们</text>
           <text class="list-row__value">v1.0.0</text>
-          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
       </view>
 
       <text class="sec-title">隐私与数据</text>
       <view class="list-group" aria-label="隐私与数据设置">
-        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleExport" @keydown.enter="handleExport" @keyup.space="handleExport">
+        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleExport" @keydown.enter="handleExport" @keydown.space.prevent @keyup.space="handleExport">
           <text class="list-row__label">个人信息副本</text>
           <text class="list-row__value">导出</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleSummary" @keydown.enter="handleSummary" @keyup.space="handleSummary">
+        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleSummary" @keydown.enter="handleSummary" @keydown.space.prevent @keyup.space="handleSummary">
           <text class="list-row__label">查阅个人信息摘要</text>
           <text class="list-row__value">查阅</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleDeleteData" @keydown.enter="handleDeleteData" @keyup.space="handleDeleteData">
+        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleDeleteData" @keydown.enter="handleDeleteData" @keydown.space.prevent @keyup.space="handleDeleteData">
           <text class="list-row__label">删除指定范围数据</text>
           <text class="list-row__value">浏览 / 地址 / IM</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="openEditForm" @keydown.enter="openEditForm" @keyup.space="openEditForm">
+        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="openEditForm" @keydown.enter="openEditForm" @keydown.space.prevent @keyup.space="openEditForm">
           <text class="list-row__label">资料更正申请</text>
           <text class="list-row__value">人工审核</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleRevokeConsent" @keydown.enter="handleRevokeConsent" @keyup.space="handleRevokeConsent">
+        <view class="list-row" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleRevokeConsent" @keydown.enter="handleRevokeConsent" @keydown.space.prevent @keyup.space="handleRevokeConsent">
           <text class="list-row__label">撤回授权同意</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
-        <view class="list-row list-row--alert" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleDeactivate" @keydown.enter="handleDeactivate" @keyup.space="handleDeactivate">
+        <view class="list-row list-row--alert" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleDeactivate" @keydown.enter="handleDeactivate" @keydown.space.prevent @keyup.space="handleDeactivate">
           <text class="list-row__label">注销账号</text>
           <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
         </view>
@@ -329,10 +291,10 @@ function go(page: string) {
       />
 
       <view class="submit-bar">
-        <view class="btn btn--quiet" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="closeForm" @keydown.enter="closeForm" @keyup.space="closeForm">
+        <view class="btn btn--quiet" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="closeForm" @keydown.enter="closeForm" @keydown.space.prevent @keyup.space="closeForm">
           <text>取消</text>
         </view>
-        <view class="btn btn--primary" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="formRef?.submit()" @keydown.enter="formRef?.submit()" @keyup.space="formRef?.submit()">
+        <view class="btn btn--primary" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="formRef?.submit()" @keydown.enter="formRef?.submit()" @keydown.space.prevent @keyup.space="formRef?.submit()">
           <text>{{ submitting ? '提交中…' : '提交申请' }}</text>
         </view>
       </view>
@@ -367,9 +329,13 @@ function go(page: string) {
     background-color var(--dur-micro) var(--ease-out),
     transform var(--dur-micro) var(--ease-out);
 
-  &:active {
+  &:not(.is-static):active {
     background-color: var(--color-paper-2);
     transform: scale(0.99);
   }
+}
+
+.list-row.is-static {
+  cursor: default;
 }
 </style>

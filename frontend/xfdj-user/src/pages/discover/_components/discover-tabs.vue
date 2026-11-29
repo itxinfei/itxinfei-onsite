@@ -8,6 +8,8 @@
  */
 defineOptions({ name: 'DiscoverTabs' })
 
+const emit = defineEmits<{ pick: [cat: { key: string, tip: string }] }>()
+
 interface ICat {
   key: string
   label: string
@@ -24,27 +26,48 @@ const CATS: ICat[] = [
 ]
 
 const activeCat = defineModel<string>({ default: 'recommend' })
-const emit = defineEmits<{ pick: [cat: { key: string, tip: string }] }>()
 
 function pickCat(cat: ICat) {
-  activeCat.value = cat.key
+  if (cat.key === 'recommend')
+    activeCat.value = cat.key
   emit('pick', { key: cat.key, tip: cat.tip })
+}
+
+function handleKeydown(event: KeyboardEvent, cat: ICat) {
+  if (event.key === 'Enter' && !event.repeat) {
+    event.preventDefault()
+    pickCat(cat)
+  }
+  else if (event.key === ' ' || event.code === 'Space') {
+    event.preventDefault()
+  }
+}
+
+function handleKeyup(event: KeyboardEvent, cat: ICat) {
+  if (event.key === ' ' || event.code === 'Space') {
+    event.preventDefault()
+    if (!event.repeat)
+      pickCat(cat)
+  }
 }
 </script>
 
 <template>
   <view class="page-head page-head--soft">
-    <view class="cat-tabs" role="tablist" aria-label="发现分类">
+    <view class="cat-tabs" role="group" aria-label="发现分类">
       <view
         v-for="c in CATS"
         :key="c.key"
         class="tab-item cat-tab"
         :class="{ 'is-on': activeCat === c.key }"
-        role="tab"
-        :aria-selected="activeCat === c.key"
+        role="button"
+        tabindex="0"
+        :aria-pressed="activeCat === c.key"
         hover-class="press-hover"
         :hover-stay-time="80"
         @tap="pickCat(c)"
+        @keydown="handleKeydown($event, c)"
+        @keyup="handleKeyup($event, c)"
       >
         <text>{{ c.label }}</text>
       </view>

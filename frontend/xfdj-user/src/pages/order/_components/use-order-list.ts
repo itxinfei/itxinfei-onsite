@@ -15,7 +15,8 @@ import { callTherapist } from '@/utils/contact'
 import { allowGuest } from '@/utils/guest'
 import { useTokenStore } from '@/stores/token'
 import { DEMO_ORDERS } from './demo-orders'
-import { type ActionKey, type FootAction, type OrderItem, type TabKey, inGroup } from './order-display'
+import { inGroup } from './order-display'
+import type { ActionKey, FootAction, OrderItem, TabKey } from './order-display'
 
 export function useOrderList(tip: (msg: string) => void) {
   const tokenStore = useTokenStore()
@@ -115,7 +116,7 @@ export function useOrderList(tip: (msg: string) => void) {
   function goPay(orderNo: string) {
     if (guardDemo())
       return
-    uni.navigateTo({ url: `/pages/order/pay?orderNo=${orderNo}` })
+    uni.navigateTo({ url: `/pages/order/pay?orderNo=${encodeURIComponent(orderNo)}` })
   }
 
   async function goReview(orderNo: string) {

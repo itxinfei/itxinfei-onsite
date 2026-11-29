@@ -6,7 +6,17 @@
  * emits: edit / makeDefault / remove —— 三个操作钮各自回给页面
  * 依赖：共享 `.btn` / `.btn--sm` / `.btn--quiet` / `.btn--danger`；`.contact-card*` 为组件私有。
  */
+import { handleControlKeydown, handleControlKeyup } from '@/composables/use-control-keyboard'
+
 defineOptions({ name: 'ContactCard' })
+
+defineProps<{ contact: IContactCard }>()
+
+const emit = defineEmits<{
+  edit: []
+  makeDefault: []
+  remove: []
+}>()
 
 interface IContactCard {
   id: string
@@ -16,13 +26,6 @@ interface IContactCard {
   isDefault: boolean
   avatar: string
 }
-
-defineProps<{ contact: IContactCard }>()
-const emit = defineEmits<{
-  edit: []
-  makeDefault: []
-  remove: []
-}>()
 </script>
 
 <template>
@@ -48,19 +51,42 @@ const emit = defineEmits<{
       {{ contact.phone }}
     </view>
     <view class="contact-card__actions">
-      <view class="btn btn--sm" hover-class="press-hover" :hover-stay-time="80" @tap="emit('edit')">
+      <view
+        class="btn btn--sm"
+        role="button"
+        tabindex="0"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @tap="emit('edit')"
+        @keydown="handleControlKeydown($event, () => emit('edit'))"
+        @keyup="handleControlKeyup($event, () => emit('edit'))"
+      >
         <text>编辑</text>
       </view>
       <view
         class="btn btn--sm"
         :class="{ 'btn--quiet': contact.isDefault }"
+        role="button"
+        :tabindex="contact.isDefault ? -1 : 0"
+        :aria-disabled="contact.isDefault"
         hover-class="press-hover"
         :hover-stay-time="80"
         @tap="emit('makeDefault')"
+        @keydown="handleControlKeydown($event, () => emit('makeDefault'))"
+        @keyup="handleControlKeyup($event, () => emit('makeDefault'))"
       >
         <text>{{ contact.isDefault ? '已是默认' : '设为默认' }}</text>
       </view>
-      <view class="btn btn--sm btn--danger" hover-class="press-hover" :hover-stay-time="80" @tap="emit('remove')">
+      <view
+        class="btn btn--sm btn--danger"
+        role="button"
+        tabindex="0"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @tap="emit('remove')"
+        @keydown="handleControlKeydown($event, () => emit('remove'))"
+        @keyup="handleControlKeyup($event, () => emit('remove'))"
+      >
         <text>删除</text>
       </view>
     </view>
@@ -163,6 +189,16 @@ const emit = defineEmits<{
     min-width: 0;
     min-height: var(--control-h-touch);
     font-size: var(--text-sm);
+  }
+
+  .btn[aria-disabled='true'] {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .btn:focus-visible {
+    outline: var(--space-3xs) solid var(--color-focus);
+    outline-offset: var(--space-3xs);
   }
 }
 </style>

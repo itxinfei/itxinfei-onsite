@@ -1,4 +1,5 @@
 import { http } from '@/utils/request'
+import type { CustomRequestOptions } from '@/utils/http/types'
 
 /**
  * 紧急联系人（08 §5.28 / 07 §2 emergency_contact）
@@ -48,8 +49,8 @@ export type EmergencyContactFormPayload = {
 }
 
 /** 联系人列表（08 §5.28 GET /api/v1/user/safety/emergency-contacts） */
-export function getEmergencyContacts() {
-  return http.get<IEmergencyContact[]>('/api/v1/user/safety/emergency-contacts')
+export function getEmergencyContacts(options?: Partial<CustomRequestOptions>) {
+  return http.get<IEmergencyContact[]>('/api/v1/user/safety/emergency-contacts', undefined, undefined, options)
 }
 
 /** 新增联系人（08 §5.28 POST，超 3 条返回 400） */
@@ -119,6 +120,6 @@ export function shareTrip(data?: ISafetyGps) {
 }
 
 /** 获取当前进行中行程（08 §5.28 GET，行程分享面板用） */
-export function getCurrentTrip() {
-  return http.get<ICurrentTrip | null>('/api/v1/user/safety/current-trip')
+export function getCurrentTrip(options?: Partial<CustomRequestOptions>) {
+  return http.get<ICurrentTrip | null>('/api/v1/user/safety/current-trip', undefined, undefined, options)
 }

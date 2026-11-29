@@ -1,4 +1,5 @@
-import { computed, ref, type Ref } from 'vue'
+import { computed, ref } from 'vue'
+import type { Ref } from 'vue'
 import { cancelOrder, confirmEnd, urgeOrder } from '@/api/order'
 import type { IOrderDetail } from '@/api/types/order'
 import { ORDER_STATUS } from '@/api/types/order'
@@ -26,7 +27,7 @@ export function useOrderActions(deps: OrderActionsDeps) {
   function goPay() {
     if (deps.demoGuard())
       return
-    uni.navigateTo({ url: `/pages/order/pay?orderNo=${deps.orderNo.value}` })
+    uni.navigateTo({ url: `/pages/order/pay?orderNo=${encodeURIComponent(deps.orderNo.value)}` })
   }
 
   function handleBack() {

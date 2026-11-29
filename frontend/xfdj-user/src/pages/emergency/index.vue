@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
+import DemoBadge from '@/components/demo-badge.vue'
+import { handleControlKeydown, handleControlKeyup } from '@/composables/use-control-keyboard'
 import ContactCard from './_components/contact-card.vue'
 import ContactForm from './_components/contact-form.vue'
 import SafetyActions from './_components/safety-actions.vue'
@@ -34,12 +36,17 @@ const {
   source,
   isFull,
   hasTrip,
+  isDemo,
+  loading,
+  loadError,
+  loadContacts,
   formRef,
   editing,
   editingId,
   formName,
   formRel,
   submitting,
+  sharePending,
   setDefault,
   remove,
   openCreate,
@@ -48,6 +55,14 @@ const {
   submit,
   shareCurrentTrip,
 } = useEmergency(say)
+
+function activate(event: KeyboardEvent, action: () => void) {
+  handleControlKeydown(event, action)
+}
+
+function activateOnKeyup(event: KeyboardEvent, action: () => void) {
+  handleControlKeyup(event, action)
+}
 </script>
 
 <template>
@@ -60,8 +75,29 @@ const {
       最多可添加 3 位紧急联系人，其中须有 1 位默认联系人
     </view>
 
+    <view v-if="isDemo && !editing" class="demo-bar">
+      <DemoBadge />
+      <text>未登录开发演示态，当前展示示例联系人</text>
+    </view>
+    <view v-if="loading && !editing" class="contact-state" role="status" aria-live="polite">
+      紧急联系人加载中…
+    </view>
+    <view v-if="loadError && !editing" class="contact-state contact-state--error" role="alert">
+      <text>{{ loadError }}</text>
+      <view
+        class="contact-state__retry"
+        role="button"
+        tabindex="0"
+        @tap="loadContacts"
+        @keydown="activate($event, loadContacts)"
+        @keyup="activateOnKeyup($event, loadContacts)"
+      >
+        重试
+      </view>
+    </view>
+
     <!-- 联系人列表 -->
-    <view v-if="!editing" class="contact-list rise rise--d1">
+    <view v-if="!editing && !loading && !loadError" class="contact-list rise rise--d1">
       <ContactCard
         v-for="c in source"
         :key="c.id"
@@ -74,22 +110,36 @@ const {
 
     <!-- 新增联系人 -->
     <view
-      v-if="!editing"
+      v-if="!editing && !loading && !loadError"
       class="add-btn rise rise--d2"
       :class="{ 'is-disabled': isFull }"
+      role="button"
+      tabindex="0"
+      :aria-disabled="isFull"
       hover-class="press-hover"
       :hover-stay-time="80"
       @tap="openCreate"
+      @keydown="activate($event, openCreate)"
+      @keyup="activateOnKeyup($event, openCreate)"
     >
       <image class="icon" src="/static/proto/icons/i-plus-accent.svg" mode="aspectFit" />
       添加联系人
     </view>
 
     <!-- 空态 -->
-    <view v-if="!editing && source.length === 0" class="empty-state">
+    <view v-if="!editing && !loading && !loadError && source.length === 0" class="empty-state">
       <image src="/static/proto/icons/i-16.svg" mode="aspectFit" />
       <view>添加紧急联系人，关键时刻自动通知</view>
-      <view class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="openCreate">
+      <view
+        class="btn btn--primary"
+        role="button"
+        tabindex="0"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @tap="openCreate"
+        @keydown="activate($event, openCreate)"
+        @keyup="activateOnKeyup($event, openCreate)"
+      >
         <text>添加联系人</text>
       </view>
     </view>
@@ -102,9 +152,10 @@ const {
 
     <!-- 安全操作（一键报警走共享组件：长按 3s + 后端冷却双防，08 §5.28） -->
     <SafetyActions
-      v-if="!editing"
+      v-if="!editing && !loading && !loadError"
       class="rise rise--d4"
       :enabled="hasTrip"
+      :share-pending="sharePending"
       :toast="say"
       @share="shareCurrentTrip"
     />
@@ -117,16 +168,40 @@ const {
       :editing-id="editingId"
       :initial-name="formName"
       :initial-relationship="formRel"
+      :locked="submitting"
       @close="closeForm"
       @submit="submit"
       @invalid="say"
     />
 
     <view v-if="editing" class="submit-bar">
-      <view class="btn btn--quiet" hover-class="press-hover" :hover-stay-time="80" @tap="closeForm">
+      <view
+        class="btn btn--quiet"
+        :class="{ 'is-disabled': submitting }"
+        role="button"
+        :tabindex="submitting ? -1 : 0"
+        :aria-disabled="submitting"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @tap="closeForm"
+        @keydown="activate($event, closeForm)"
+        @keyup="activateOnKeyup($event, closeForm)"
+      >
         <text>取消</text>
       </view>
-      <view class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="formRef?.submit()">
+      <view
+        class="btn btn--primary"
+        :class="{ 'is-disabled': submitting }"
+        role="button"
+        :tabindex="submitting ? -1 : 0"
+        :aria-disabled="submitting"
+        :aria-busy="submitting"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @tap="formRef?.submit()"
+        @keydown="activate($event, () => formRef?.submit())"
+        @keyup="activateOnKeyup($event, () => formRef?.submit())"
+      >
         <text>{{ submitting ? '保存中…' : '保存' }}</text>
       </view>
     </view>
@@ -138,6 +213,46 @@ const {
 <style lang="scss" scoped>
 /* 口径：docs/prototypes/c-emergency-contact.html <style> 逐字（svg → uni image）。
  * 联系人卡与安全操作区的样式已随组件搬走，本页只留提示条 / 新增钮 / 说明条 */
+
+.contact-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin: var(--space-sm) var(--page-gutter) 0;
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+.contact-state--error {
+  background: var(--color-alert-soft);
+  color: var(--color-alert-text);
+}
+.contact-state__retry {
+  flex: none;
+  min-height: var(--control-h-touch);
+  padding: 0 var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-accent-ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.contact-state__retry:focus-visible,
+.add-btn:focus-visible,
+.empty-state .btn:focus-visible,
+.submit-bar .btn:focus-visible {
+  outline: var(--space-3xs) solid var(--color-focus);
+  outline-offset: var(--space-3xs);
+}
+.submit-bar .btn.is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
 
 /* 上限提示条 */
 .limit-note {
@@ -194,6 +309,7 @@ const {
   color: var(--color-muted);
   background: var(--color-paper-2);
   border-color: var(--color-rule);
+  pointer-events: none;
 }
 
 /* 说明条 */

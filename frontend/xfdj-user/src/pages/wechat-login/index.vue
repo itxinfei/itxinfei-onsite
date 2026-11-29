@@ -28,7 +28,6 @@ function toggleAgree() {
 const tokenStore = useTokenStore()
 
 async function handleWechat() {
-  // 原型 disabled 时不响应点击
   if (!agreed.value)
     return
   try {
@@ -37,11 +36,48 @@ async function handleWechat() {
   }
   catch (err: unknown) {
     console.error('微信登录失败:', err)
+    toastRef.value?.show('微信登录失败，请使用手机号登录')
   }
 }
 
 function handlePhoneLogin() {
   uni.navigateTo({ url: '/pages/login/index' })
+}
+
+function handleButtonKeydown(event: KeyboardEvent, action: () => void) {
+  if (event.key === 'Enter' && !event.repeat) {
+    event.preventDefault()
+    action()
+  }
+  else if (event.key === ' ' || event.code === 'Space') {
+    event.preventDefault()
+  }
+}
+
+function handleButtonKeyup(event: KeyboardEvent, action: () => void) {
+  if (event.key === ' ' || event.code === 'Space') {
+    event.preventDefault()
+    if (!event.repeat)
+      action()
+  }
+}
+
+function handleAgreeKeydown(event: KeyboardEvent) {
+  if (event.key === 'Enter' && !event.repeat) {
+    event.preventDefault()
+    toggleAgree()
+  }
+  else if (event.key === ' ' || event.code === 'Space') {
+    event.preventDefault()
+  }
+}
+
+function handleAgreeKeyup(event: KeyboardEvent) {
+  if (event.key === ' ' || event.code === 'Space') {
+    event.preventDefault()
+    if (!event.repeat)
+      toggleAgree()
+  }
 }
 </script>
 
@@ -61,7 +97,18 @@ function handlePhoneLogin() {
     </view>
 
     <view class="wechat-actions">
-      <view class="btn btn--wechat btn--block" @tap="handleWechat" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="btn btn--wechat btn--block"
+        :class="{ 'is-disabled': !agreed }"
+        role="button"
+        :tabindex="agreed ? 0 : -1"
+        :aria-disabled="!agreed"
+        :hover-class="agreed ? 'press-hover' : 'none'"
+        :hover-stay-time="80"
+        @tap="handleWechat"
+        @keydown="handleButtonKeydown($event, handleWechat)"
+        @keyup="handleButtonKeyup($event, handleWechat)"
+      >
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M8.5 4C5.4 4 3 6.2 3 9.2c0 1.7.9 3.2 2.4 4.2L5 16l2.6-1.3c.8.2 1.6.3 2.5.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M21 14.8c0-2.4-2.2-4.3-5-4.3s-5 1.9-5 4.3 2.2 4.3 5 4.3c.7 0 1.4-.1 2-.3l2 1-.5-1.8c1.2-.8 2-2 2-3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
@@ -72,7 +119,16 @@ function handlePhoneLogin() {
         </svg>
         <text>微信一键登录</text>
       </view>
-      <view class="btn btn--ghost btn--block" @tap="handlePhoneLogin" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="btn btn--ghost btn--block"
+        role="button"
+        tabindex="0"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @tap="handlePhoneLogin"
+        @keydown="handleButtonKeydown($event, handlePhoneLogin)"
+        @keyup="handleButtonKeyup($event, handlePhoneLogin)"
+      >
         <text>手机号登录</text>
       </view>
     </view>
@@ -81,10 +137,13 @@ function handlePhoneLogin() {
       class="consent check-line"
       :class="{ 'is-on': agreed }"
       role="checkbox"
+      tabindex="0"
       :aria-checked="agreed"
-      @tap="toggleAgree"
       hover-class="press-hover"
       :hover-stay-time="80"
+      @tap="toggleAgree"
+      @keydown="handleAgreeKeydown"
+      @keyup="handleAgreeKeyup"
     >
       <view class="check-line__box" aria-hidden="true">
         <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
@@ -92,7 +151,7 @@ function handlePhoneLogin() {
       <text class="consent__text">已阅读并同意 <text class="consent__link">《用户协议》</text> 与 <text class="consent__link">《隐私政策》</text>，未勾选时登录按钮不可用</text>
     </view>
 
-    <text class="fallback-tip">微信授权失败时自动降级到手机号登录</text>
+    <text class="fallback-tip">微信授权失败时可使用手机号登录</text>
 
     <app-toast ref="toastRef" />
   </view>
@@ -237,13 +296,24 @@ function handlePhoneLogin() {
     transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out);
-
-  &:active {
-    transform: scale(0.97);
-  }
 }
 
-.btn--wechat:active {
+.btn:not(.is-disabled):active,
+.consent:active {
+  transform: scale(0.97);
+}
+
+.btn.is-disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn--wechat:not(.is-disabled):active {
   box-shadow: var(--shadow-btn-press);
+}
+
+.consent:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 </style>

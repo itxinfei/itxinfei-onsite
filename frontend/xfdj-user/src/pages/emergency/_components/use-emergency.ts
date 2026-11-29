@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import {
   createEmergencyContact,
@@ -12,6 +12,8 @@ import {
 } from '@/api/safety'
 import type { EmergencyContactFormPayload, IEmergencyContact } from '@/api/safety'
 import { errorMessage, getGps } from '@/utils/safety'
+import { allowGuest } from '@/utils/guest'
+import { useTokenStore } from '@/stores/token'
 
 /**
  * 紧急联系人页的数据与接口逻辑（08 §5.28）：列表加载 / 默认切换 / 删除 / 新增编辑 / 行程分享。
@@ -35,7 +37,8 @@ const REL_LABEL_TO_VALUE: Record<string, number> = Object.fromEntries(
 )
 
 export function useEmergency(say: (msg: string) => void) {
-  /* 示例联系人（接口无数据时回退，保持原型观感） */
+  const tokenStore = useTokenStore()
+  /* 仅未登录的开发演示态使用示例联系人；登录态请求失败不得回退 */
   const fallback = ref<Contact[]>([
     { id: '1', name: '王芳', rel: '母亲', phone: '138****1234', isDefault: true, avatar: '/static/proto/avatars/avatar-w1.jpg' },
     { id: '2', name: '李雷', rel: '朋友', phone: '139****5678', isDefault: false, avatar: '/static/proto/avatars/avatar-w2.jpg' },
@@ -44,6 +47,10 @@ export function useEmergency(say: (msg: string) => void) {
   /** 真实联系人（08 §5.28） */
   const remote = ref<Contact[]>([])
   const usingRemote = ref(false)
+  const isDemo = ref(false)
+  const loading = ref(false)
+  const loadError = ref('')
+  let loadSequence = 0
 
   /** 进行中行程（08 §5.28 current-trip）：状态域 status∈[2,5] 内才允许一键报警/行程分享 */
   const hasTrip = ref(false)
@@ -55,8 +62,13 @@ export function useEmergency(say: (msg: string) => void) {
   const formName = ref('')
   const formRel = ref(-1)
   const submitting = ref(false)
+  const sharePending = ref(false)
 
-  const source = computed(() => (usingRemote.value ? remote.value : fallback.value))
+  const source = computed(() => {
+    if (usingRemote.value)
+      return remote.value
+    return isDemo.value ? fallback.value : []
+  })
   const isFull = computed(() => source.value.length >= 3)
 
   function toContact(c: IEmergencyContact, i: number): Contact {
@@ -72,27 +84,53 @@ export function useEmergency(say: (msg: string) => void) {
   }
 
   async function loadContacts() {
+    const requestId = ++loadSequence
+    loading.value = true
+    loadError.value = ''
+    if (!tokenStore.hasLogin) {
+      usingRemote.value = false
+      isDemo.value = allowGuest()
+      if (!isDemo.value)
+        loadError.value = '请先登录后管理紧急联系人'
+      loading.value = false
+      hasTrip.value = false
+      return
+    }
+    isDemo.value = false
     try {
-      const list = await getEmergencyContacts()
-      if (Array.isArray(list)) {
-        remote.value = list.map(toContact)
-        usingRemote.value = true
-      }
+      const list = await getEmergencyContacts({ hideErrorToast: true })
+      if (requestId !== loadSequence)
+        return
+      remote.value = Array.isArray(list) ? list.map(toContact) : []
+      usingRemote.value = true
     }
     catch (e) {
+      if (requestId === loadSequence) {
+        usingRemote.value = false
+        loadError.value = errorMessage(e, '紧急联系人加载失败，请重试')
+      }
       console.error('加载紧急联系人失败:', e)
     }
+    finally {
+      if (requestId === loadSequence)
+        loading.value = false
+    }
     try {
-      hasTrip.value = !!(await getCurrentTrip())
+      const trip = await getCurrentTrip({ hideErrorToast: true })
+      if (requestId === loadSequence)
+        hasTrip.value = !!trip
     }
     catch (e) {
-      // 未登录/无进行中订单均按不可用处理，后端仍会二次校验状态域
-      hasTrip.value = false
+      if (requestId === loadSequence)
+        hasTrip.value = false
       console.error('加载当前行程失败:', e)
     }
   }
 
   onLoad(loadContacts)
+  onBeforeUnmount(() => {
+    loadSequence++
+  })
 
   /* 设为默认（1 条默认，互斥；接口失败回退本地态） */
   async function setDefault(id: string) {
@@ -171,7 +209,8 @@ export function useEmergency(say: (msg: string) => void) {
   }
 
   function closeForm() {
-    submitting.value = false
+    if (submitting.value)
+      return
     editing.value = false
   }
 
@@ -202,10 +241,13 @@ export function useEmergency(say: (msg: string) => void) {
 
   /** 行程分享（08 §5.28 share-trip）：推送当前行程给默认联系人，间隔 300s */
   async function shareCurrentTrip() {
+    if (sharePending.value)
+      return
     if (!hasTrip.value) {
       say('当前无进行中的订单，无可分享的行程')
       return
     }
+    sharePending.value = true
     try {
       const resp = await shareTrip(await getGps())
       say(resp.message)
@@ -214,18 +256,26 @@ export function useEmergency(say: (msg: string) => void) {
       console.error('行程分享失败:', e)
       say(errorMessage(e, '行程分享失败，请稍后重试'))
     }
+    finally {
+      sharePending.value = false
+    }
   }
 
   return {
     source,
     isFull,
     hasTrip,
+    isDemo,
+    loading,
+    loadError,
+    loadContacts,
     formRef,
     editing,
     editingId,
     formName,
     formRel,
     submitting,
+    sharePending,
     setDefault,
     remove,
     openCreate,

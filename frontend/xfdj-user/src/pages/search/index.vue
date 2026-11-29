@@ -8,6 +8,7 @@
  * 口径说明：service/list 无 keyword 入参（08 §2.2），故搜索仅覆盖技师；
  * 原型「猜你想搜」3 条静态推荐无接口来源，按 56 §5-Q3 甲展示原型示例 + 「演示数据」角标（不发明接口）。
  */
+import { onUnload } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { fenToYuan } from '@/api/service'
 import { formatDistance, levelLabel, searchTherapists } from '@/api/therapist'
@@ -43,6 +44,7 @@ const results = ref<ITherapistListItem[]>([])
 const searched = ref(false)
 const searching = ref(false)
 const searchError = ref(false)
+let searchSequence = 0
 
 /* ============ 轻提示 ============ */
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
@@ -65,28 +67,42 @@ function handleCompositionEnd() {
 
 async function doSearch(word?: string) {
   const kw = (word ?? keyword.value).trim()
+  const requestId = ++searchSequence
   if (!kw) {
+    results.value = []
+    searched.value = false
+    searching.value = false
+    searchError.value = false
     say('请输入搜索词')
     return
   }
   keyword.value = kw
+  results.value = []
+  searched.value = true
   searching.value = true
   searchError.value = false
   try {
     const res = await searchTherapists(kw)
+    if (requestId !== searchSequence)
+      return
     results.value = res?.list ?? []
-    searched.value = true
   }
   catch (e) {
+    if (requestId !== searchSequence)
+      return
     console.error('搜索技师失败:', e)
     results.value = []
-    searched.value = true
     searchError.value = true
   }
   finally {
-    searching.value = false
+    if (requestId === searchSequence)
+      searching.value = false
   }
 }
+
+onUnload(() => {
+  searchSequence++
+})
 
 function handleConfirm() {
   if (composing.value) {
@@ -108,7 +124,7 @@ function handleSuggestion(item: { kw: string }) {
 
 /* ============ 结果跳转 ============ */
 function handleResultItem(item: ITherapistListItem) {
-  uni.navigateTo({ url: `/pages/therapist/detail?id=${item.id}` })
+  uni.navigateTo({ url: `/pages/therapist/detail?id=${encodeURIComponent(item.id)}` })
 }
 </script>
 
@@ -137,38 +153,38 @@ function handleResultItem(item: ITherapistListItem) {
 
       <text class="sec-title">最近搜索</text>
       <view class="chips" aria-label="最近搜索">
-        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('肩颈舒缓')" @keydown.enter="handleChip('肩颈舒缓')" @keyup.space="handleChip('肩颈舒缓')">
+        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('肩颈舒缓')" @keydown.enter="handleChip('肩颈舒缓')" @keydown.space.prevent @keyup.space="handleChip('肩颈舒缓')">
           肩颈舒缓
         </view>
-        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('深度保洁')" @keydown.enter="handleChip('深度保洁')" @keyup.space="handleChip('深度保洁')">
+        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('深度保洁')" @keydown.enter="handleChip('深度保洁')" @keydown.space.prevent @keyup.space="handleChip('深度保洁')">
           深度保洁
         </view>
-        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('中式推拿')" @keydown.enter="handleChip('中式推拿')" @keyup.space="handleChip('中式推拿')">
+        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('中式推拿')" @keydown.enter="handleChip('中式推拿')" @keydown.space.prevent @keyup.space="handleChip('中式推拿')">
           中式推拿
         </view>
-        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('李师傅')" @keydown.enter="handleChip('李师傅')" @keyup.space="handleChip('李师傅')">
+        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('李师傅')" @keydown.enter="handleChip('李师傅')" @keydown.space.prevent @keyup.space="handleChip('李师傅')">
           李师傅
         </view>
-        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('汉阳店')" @keydown.enter="handleChip('汉阳店')" @keyup.space="handleChip('汉阳店')">
+        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('汉阳店')" @keydown.enter="handleChip('汉阳店')" @keydown.space.prevent @keyup.space="handleChip('汉阳店')">
           汉阳店
         </view>
       </view>
 
       <text class="sec-title">热门搜索</text>
       <view class="chips" aria-label="热门搜索">
-        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('到家推拿')" @keydown.enter="handleChip('到家推拿')" @keyup.space="handleChip('到家推拿')">
+        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('到家推拿')" @keydown.enter="handleChip('到家推拿')" @keydown.space.prevent @keyup.space="handleChip('到家推拿')">
           到家推拿
         </view>
-        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('开荒保洁')" @keydown.enter="handleChip('开荒保洁')" @keyup.space="handleChip('开荒保洁')">
+        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('开荒保洁')" @keydown.enter="handleChip('开荒保洁')" @keydown.space.prevent @keyup.space="handleChip('开荒保洁')">
           开荒保洁
         </view>
-        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('夜间服务')" @keydown.enter="handleChip('夜间服务')" @keyup.space="handleChip('夜间服务')">
+        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('夜间服务')" @keydown.enter="handleChip('夜间服务')" @keydown.space.prevent @keyup.space="handleChip('夜间服务')">
           夜间服务
         </view>
-        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('男技师')" @keydown.enter="handleChip('男技师')" @keyup.space="handleChip('男技师')">
+        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('男技师')" @keydown.enter="handleChip('男技师')" @keydown.space.prevent @keyup.space="handleChip('男技师')">
           男技师
         </view>
-        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('头疗')" @keydown.enter="handleChip('头疗')" @keyup.space="handleChip('头疗')">
+        <view class="chip" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleChip('头疗')" @keydown.enter="handleChip('头疗')" @keydown.space.prevent @keyup.space="handleChip('头疗')">
           头疗
         </view>
       </view>
@@ -188,7 +204,7 @@ function handleResultItem(item: ITherapistListItem) {
           :hover-stay-time="80"
           @tap="handleSuggestion(item)"
           @keydown.enter="handleSuggestion(item)"
-          @keyup.space="handleSuggestion(item)"
+          @keydown.space.prevent @keyup.space="handleSuggestion(item)"
         >
           <text class="list-row__label">{{ item.label }}</text>
           <text class="list-row__value num">{{ item.value }}</text>
@@ -198,15 +214,18 @@ function handleResultItem(item: ITherapistListItem) {
 
       <template v-if="searched">
         <text class="sec-title">搜索结果</text>
-        <view class="list-group" aria-label="搜索结果" aria-live="polite">
-          <view v-if="searchError" class="stack stack--sm">
+        <view class="list-group" aria-label="搜索结果">
+          <view v-if="searching" class="stack stack--sm" role="status">
+            <text class="sm muted">搜索中…</text>
+          </view>
+          <view v-else-if="searchError" class="stack stack--sm" role="alert">
             <text class="sm muted">搜索失败，请重试</text>
-            <view class="btn btn--sm btn--quiet" role="button" tabindex="0" @tap="doSearch(keyword)" @keydown.enter="doSearch(keyword)" @keyup.space="doSearch(keyword)">
+            <view class="btn btn--sm btn--quiet" role="button" tabindex="0" @tap="doSearch(keyword)" @keydown.enter="doSearch(keyword)" @keydown.space.prevent @keyup.space="doSearch(keyword)">
               <text>重试</text>
             </view>
           </view>
           <template v-else>
-            <view v-for="item in results" :key="item.id" class="t-result" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleResultItem(item)" @keydown.enter="handleResultItem(item)" @keyup.space="handleResultItem(item)">
+            <view v-for="item in results" :key="item.id" class="t-result" role="button" tabindex="0" hover-class="press-hover" :hover-stay-time="80" @tap="handleResultItem(item)" @keydown.enter="handleResultItem(item)" @keydown.space.prevent @keyup.space="handleResultItem(item)">
               <view class="t-result__avatar">
                 <image class="t-result__img" :src="item.avatar || FALLBACK_AVATAR" mode="aspectFill" />
               </view>
@@ -223,8 +242,7 @@ function handleResultItem(item: ITherapistListItem) {
               </view>
               <image class="t-result__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
             </view>
-            <text v-if="searching" class="xs muted">搜索中…</text>
-            <text v-else-if="!searchError && !results.length" class="xs muted">未找到相关技师，换个关键词试试</text>
+            <text v-if="!results.length" class="xs muted">未找到相关技师，换个关键词试试</text>
           </template>
         </view>
       </template>
