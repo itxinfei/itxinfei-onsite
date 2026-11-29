@@ -1,0 +1,20 @@
+{
+  "note": "样式存量基线（7.7）。基线内放行，新增即失败；清一页下调一次，不要用它洗新违规。",
+  "fingerprint": "文件|规则|该行声明文本",
+  "generatedAt": "2026-11-29T12:10:57.653Z",
+  "total": 2,
+  "metrics": {
+    "inlineStyle": {
+      "files": 1,
+      "occurrences": 1
+    },
+    "tableTags": {
+      "files": 0,
+      "occurrences": 0
+    }
+  },
+  "counts": {
+    "src/pages/income/_components/filter-sheet.vue|scale-unlimited/declaration-strict-value|box-shadow: 0 -12px 40px -18px oklch(30% 0.04 160 / 0.5);": 1,
+    "src/tabbar/index.vue|scale-unlimited/declaration-strict-value|box-shadow: inset 0 0 0 1px var(--color-rule);": 1
+  }
+}

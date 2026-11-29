@@ -1,366 +1,164 @@
 <script lang="ts" setup>
 /**
- * 订单中心 —— 38 §3（4 Tab：待处理 / 进行中 / 已完成 / 已取消）
- * 数据：08 §3.4 new-pool + dispatch-list + order/list（第 154 批补录）
- * 状态映射（25 §1.1）：待处理 1·2 / 进行中 3·4·5·6 / 已完成 7·8·13 / 已取消 9·10·11·12
+ * 订单中心 —— 38 §3（4 Tab：待处理 / 进行中 / 已完成 / 已取消）。
+ * 数据与动作收口到 use-order-center；状态映射（25 §1.1）：待处理 1·2 / 进行中 3·4·5·6 / 已完成 7·8·13 / 已取消 9·10·11·12。
  */
 import FgTabbar from '@/tabbar/index.vue'
-import type { IDispatchOrder } from '@/api/therapist/types'
-import { computed, ref } from 'vue'
-import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
-import {
-  acceptOrder,
-  arriveOrder,
-  completeOrder,
-  departOrder,
-  extendOrder,
-  getDispatchList,
-  getMyOrders,
-  getNewPool,
-  grabOrder,
-  rejectOrder,
-  startOrder,
-  userConfirmEnd,
-} from '@/api/therapist/order'
-import { ORDER_STATUS } from '@/api/therapist/types'
-import { asArray, formatHm, formatMd, formatPrice } from '@/utils'
+import TechEmpty from '@/components/tech-empty.vue'
+import TechPageHead from '@/components/tech-page-head.vue'
+import TechSectionState from '@/components/tech-section-state.vue'
+import { formatHm, formatMd, formatPrice } from '@/utils'
+import OrderActions from './_components/order-actions.vue'
+import { useOrderCenter } from './_components/use-order-center'
 
 defineOptions({ name: 'OrderCenter' })
 
 definePage({
   style: {
-    // 自绘顶栏（原型 t-orders.html:140 tt-header，标题 + 搜索入口）
     navigationStyle: 'custom',
     navigationBarTitleText: '订单中心',
     enablePullDownRefresh: true,
   },
 })
 
-type TabKey = 'pending' | 'doing' | 'done' | 'closed'
+const {
+  tabs,
+  activeTab,
+  currentList,
+  loading,
+  hasLoadError,
+  allLoadFailed,
+  actionPending,
+  countOf,
+  loadAll,
+  switchTab,
+  statusClass,
+  onAccept,
+  onGrab,
+  onReject,
+  onDepart,
+  onArrive,
+  onStart,
+  onComplete,
+  onExtend,
+  onUserConfirmEnd,
+  callCustomer,
+  onSearch,
+  handleControlKeydown,
+  handleControlKeyup,
+} = useOrderCenter()
 
-const tabs: { key: TabKey, label: string }[] = [
-  { key: 'pending', label: '待处理' },
-  { key: 'doing', label: '进行中' },
-  { key: 'done', label: '已完成' },
-  { key: 'closed', label: '已取消' },
-]
-
-const activeTab = ref<TabKey>('pending')
-const newPool = ref<IDispatchOrder[]>([])
-const dispatchList = ref<IDispatchOrder[]>([])
-const myOrders = ref<IDispatchOrder[]>([])
-const loadError = ref(false)
-
-/** 待处理 = 抢单池（status=1）+ 指派给我（status=2），按 orderNo 去重 */
-const pendingList = computed(() => {
-  const map = new Map<string, IDispatchOrder>()
-  dispatchList.value.forEach(item => map.set(item.orderNo, item))
-  newPool.value.forEach(item => map.set(item.orderNo, item))
-  return Array.from(map.values())
-})
-
-function inTab(item: IDispatchOrder, key: TabKey): boolean {
-  const s = item.status
-  switch (key) {
-    case 'doing': return s >= ORDER_STATUS.DEPARTED && s <= ORDER_STATUS.PENDING_CONFIRM
-    case 'done': return s === ORDER_STATUS.COMPLETED || s === ORDER_STATUS.SETTLEMENT_PENDING || s === ORDER_STATUS.SETTLED
-    case 'closed': return s >= ORDER_STATUS.AFTER_SALE && s <= ORDER_STATUS.CANCELLED
-    default: return s === ORDER_STATUS.PENDING_ACCEPT || s === ORDER_STATUS.DISPATCHED
-  }
+function activateControl(event: KeyboardEvent, action: () => void) {
+  handleControlKeydown(event, action)
 }
 
-const allOrders = computed(() => {
-  const map = new Map<string, IDispatchOrder>()
-  myOrders.value.forEach(item => map.set(item.orderNo, item))
-  pendingList.value.forEach(item => map.set(item.orderNo, item))
-  return Array.from(map.values())
-})
-
-const currentList = computed(() => allOrders.value.filter(item => inTab(item, activeTab.value)))
-
-function countOf(key: TabKey) {
-  return allOrders.value.filter(item => inTab(item, key)).length
-}
-
-async function loadAll() {
-  const [poolRes, dispatchRes, listRes] = await Promise.allSettled([
-    getNewPool(),
-    getDispatchList(),
-    getMyOrders(undefined, 1, 50),
-  ])
-  loadError.value = poolRes.status === 'rejected' && dispatchRes.status === 'rejected' && listRes.status === 'rejected'
-  if (poolRes.status === 'fulfilled')
-    newPool.value = asArray<IDispatchOrder>(poolRes.value)
-  else
-    newPool.value = []
-  if (dispatchRes.status === 'fulfilled')
-    dispatchList.value = asArray<IDispatchOrder>(dispatchRes.value)
-  else
-    dispatchList.value = []
-  if (listRes.status === 'fulfilled')
-    myOrders.value = asArray<IDispatchOrder>(listRes.value?.list)
-  else
-    myOrders.value = []
-}
-
-onShow(() => {
-  loadAll()
-})
-
-onPullDownRefresh(async () => {
-  await loadAll()
-  uni.stopPullDownRefresh()
-})
-
-function switchTab(key: TabKey) {
-  activeTab.value = key
-}
-
-function statusClass(status: number) {
-  if (status === ORDER_STATUS.PENDING_ACCEPT || status === ORDER_STATUS.DISPATCHED)
-    return 'tag tag--warn'
-  if (status >= ORDER_STATUS.DEPARTED && status <= ORDER_STATUS.PENDING_CONFIRM)
-    return 'tag tag--doing'
-  if (status === ORDER_STATUS.COMPLETED || status === ORDER_STATUS.SETTLEMENT_PENDING || status === ORDER_STATUS.SETTLED)
-    return 'tag tag--done'
-  return 'tag tag--muted'
-}
-
-async function run(action: () => Promise<unknown>, successText: string) {
-  try {
-    await action()
-    uni.showToast({ icon: 'none', title: successText })
-    await loadAll()
-  }
-  catch {
-    // 业务错误已由请求层 toast，这里只兜住 Promise
-  }
-}
-
-function onAccept(item: IDispatchOrder) {
-  uni.showModal({
-    title: '确认接单',
-    content: `确认接单 ${item.orderNo}？`,
-    success: (res) => {
-      if (res.confirm)
-        run(() => acceptOrder(item.orderNo), '接单成功')
-    },
-  })
-}
-
-function onGrab(item: IDispatchOrder) {
-  run(() => grabOrder(item.orderNo), '抢单成功')
-}
-
-function onReject(item: IDispatchOrder) {
-  const reasons = ['路程太远', '时间冲突', '用户要求不合理']
-  uni.showActionSheet({
-    itemList: reasons,
-    success: (res) => {
-      run(() => rejectOrder(item.orderNo, reasons[res.tapIndex]), '已拒单')
-    },
-  })
-}
-
-function onDepart(item: IDispatchOrder) {
-  run(() => departOrder(item.orderNo), '已出发')
-}
-
-function getLocation(): Promise<{ longitude: number, latitude: number }> {
-  return new Promise((resolve, reject) => {
-    uni.getLocation({
-      type: 'gcj02',
-      success: res => resolve({ longitude: res.longitude, latitude: res.latitude }),
-      fail: err => reject(err),
-    })
-  })
-}
-
-async function onArrive(item: IDispatchOrder) {
-  try {
-    const loc = await getLocation()
-    await run(() => arriveOrder(item.orderNo, loc), '到达打卡成功')
-  }
-  catch {
-    uni.showToast({ icon: 'none', title: '请开启定位后再打卡' })
-  }
-}
-
-function onStart(item: IDispatchOrder) {
-  uni.showModal({
-    title: '开始服务',
-    content: '确认已到达并开始服务？',
-    success: (res) => {
-      if (res.confirm)
-        run(() => startOrder(item.orderNo), '服务已开始')
-    },
-  })
-}
-
-function onComplete(item: IDispatchOrder) {
-  uni.showModal({
-    title: '完成服务',
-    content: '确认服务已完成？完成后将等待用户验收确认。',
-    success: (res) => {
-      if (res.confirm)
-        run(() => completeOrder(item.orderNo), '服务已完成')
-    },
-  })
-}
-
-function onExtend(item: IDispatchOrder) {
-  const minutes = [15, 30, 45, 60, 90, 120, 180]
-  uni.showActionSheet({
-    itemList: minutes.map(m => `加钟 ${m} 分钟`),
-    success: async (res) => {
-      const addMinutes = minutes[res.tapIndex]
-      try {
-        const result = await extendOrder(item.orderNo, { addMinutes })
-        uni.showModal({
-          title: '加钟已发起',
-          content: `追加 ${result.addMinutes} 分钟，补差价 ${formatPrice(result.amount, true)}，待用户确认支付后生效。`,
-          showCancel: false,
-        })
-        await loadAll()
-      }
-      catch {
-        // 请求层已提示
-      }
-    },
-  })
-}
-
-function onUserConfirmEnd(item: IDispatchOrder) {
-  uni.showModal({
-    title: '代用户确认验收',
-    content: '确认代用户完成验收？该操作将推进订单至已完成。',
-    success: (res) => {
-      if (res.confirm)
-        run(() => userConfirmEnd(item.orderNo), '验收确认成功')
-    },
-  })
-}
-
-function callCustomer() {
-  uni.showToast({ icon: 'none', title: '虚拟号通话暂未开放' })
-}
-
-function onSearch() {
-  uni.showToast({ icon: 'none', title: '搜索用户暂未开放' })
+function activateControlOnKeyup(event: KeyboardEvent, action: () => void) {
+  handleControlKeyup(event, action)
 }
 </script>
 
 <template>
   <view class="page page--scroll">
     <FgTabbar />
-    <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-orders.html:140 .tt-header：标题 + 搜索） -->
     <TechPageHead title="订单中心">
-      <view class="tt-search" aria-label="搜索用户" @click="onSearch" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="tt-search"
+        role="button"
+        tabindex="0"
+        aria-label="搜索用户"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @click="onSearch"
+        @keydown="activateControl($event, onSearch)"
+        @keyup="activateControlOnKeyup($event, onSearch)"
+      >
         <wd-icon name="search-line" size="20" />
       </view>
     </TechPageHead>
 
-    <!-- 4 Tab -->
-    <view class="tabs">
+    <view class="tabs" role="group" aria-label="订单状态">
       <view
         v-for="tab in tabs"
         :key="tab.key"
         class="tab"
         :class="{ 'tab--active': activeTab === tab.key }"
-        @click="switchTab(tab.key)"
+        role="button"
+        tabindex="0"
+        :aria-pressed="activeTab === tab.key"
         hover-class="press-hover"
-        :hover-stay-time="80"      >
+        :hover-stay-time="80"
+        @click="switchTab(tab.key)"
+        @keydown="activateControl($event, () => switchTab(tab.key))"
+        @keyup="activateControlOnKeyup($event, () => switchTab(tab.key))"
+      >
         <text class="tab-text">{{ tab.label }}</text>
         <text v-if="countOf(tab.key)" class="tab-count">{{ countOf(tab.key) }}</text>
       </view>
     </view>
 
     <view class="list">
-      <template v-if="!loadError">
-      <view v-for="item in currentList" :key="item.orderNo" class="card">
-        <view class="card-head">
-          <text :class="statusClass(item.status)">{{ item.statusLabel }}</text>
-          <text class="amount">{{ formatPrice(item.payAmount, true) }}</text>
+      <TechSectionState
+        v-if="loading && !currentList.length"
+        status="loading"
+        loading-text="订单加载中…"
+      />
+      <TechSectionState
+        v-else-if="allLoadFailed"
+        status="error"
+        error-title="订单加载失败"
+        retry-label="重试加载订单"
+        @retry="loadAll"
+      />
+      <template v-else>
+        <view v-for="item in currentList" :key="item.orderNo" class="card">
+          <view class="card-head">
+            <text :class="statusClass(item.status)">{{ item.statusLabel }}</text>
+            <text class="amount">{{ formatPrice(item.payAmount, true) }}</text>
+          </view>
+          <view class="line-1">
+            <text class="service">{{ item.serviceName || '上门服务' }}</text>
+            <text class="appoint">{{ formatMd(item.appointTime) }} {{ formatHm(item.appointTime) }}</text>
+          </view>
+          <view class="addr">
+            <wd-icon name="location" class="addr__icon" size="14" /> {{ item.address || '地址待同步' }}
+          </view>
+          <view class="order-no">
+            订单号 {{ item.orderNo }}
+          </view>
+          <OrderActions
+            :item="item"
+            :pending="actionPending"
+            :accept="onAccept"
+            :grab="onGrab"
+            :reject="onReject"
+            :depart="onDepart"
+            :arrive="onArrive"
+            :start="onStart"
+            :complete="onComplete"
+            :extend="onExtend"
+            :confirm-end="onUserConfirmEnd"
+            :contact="callCustomer"
+          />
         </view>
-
-        <view class="line-1">
-          <text class="service">{{ item.serviceName || '上门服务' }}</text>
-          <text class="appoint">{{ formatMd(item.appointTime) }} {{ formatHm(item.appointTime) }}</text>
-        </view>
-        <view class="addr">
-          <wd-icon name="location" class="addr__icon" size="14" /> {{ item.address || '地址待同步' }}
-        </view>
-        <view class="order-no">
-          订单号 {{ item.orderNo }}
-        </view>
-
-        <view class="actions">
-          <!-- 待处理：1 抢单 / 2 接单 -->
-          <template v-if="item.status === ORDER_STATUS.PENDING_ACCEPT">
-            <view class="btn btn--ghost" @click="onReject(item)" hover-class="press-hover" :hover-stay-time="80">
-              拒绝
-            </view>
-            <view class="btn btn--primary" @click="onGrab(item)" hover-class="press-hover" :hover-stay-time="80">
-              立即抢单
-            </view>
-          </template>
-          <template v-else-if="item.status === ORDER_STATUS.DISPATCHED">
-            <view class="btn btn--ghost" @click="onReject(item)" hover-class="press-hover" :hover-stay-time="80">
-              拒绝
-            </view>
-            <view class="btn btn--ghost" @click="onAccept(item)" hover-class="press-hover" :hover-stay-time="80">
-              接单确认
-            </view>
-            <view class="btn btn--primary" @click="onDepart(item)" hover-class="press-hover" :hover-stay-time="80">
-              我已出发
-            </view>
-          </template>
-          <!-- 进行中：3 出发后到达 / 4 开始 / 5 完成+加钟 / 6 代用户确认 -->
-          <template v-else-if="item.status === ORDER_STATUS.DEPARTED">
-            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" :hover-stay-time="80">
-              联系用户
-            </view>
-            <view class="btn btn--primary" @click="onArrive(item)" hover-class="press-hover" :hover-stay-time="80">
-              到达打卡
-            </view>
-          </template>
-          <template v-else-if="item.status === ORDER_STATUS.ARRIVED">
-            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" :hover-stay-time="80">
-              联系用户
-            </view>
-            <view class="btn btn--primary" @click="onStart(item)" hover-class="press-hover" :hover-stay-time="80">
-              开始服务
-            </view>
-          </template>
-          <template v-else-if="item.status === ORDER_STATUS.IN_SERVICE">
-            <view class="btn btn--ghost" @click="onExtend(item)" hover-class="press-hover" :hover-stay-time="80">
-              加钟
-            </view>
-            <view class="btn btn--primary" @click="onComplete(item)" hover-class="press-hover" :hover-stay-time="80">
-              服务完成
-            </view>
-          </template>
-          <template v-else-if="item.status === ORDER_STATUS.PENDING_CONFIRM">
-            <view class="btn btn--ghost" @click="callCustomer" hover-class="press-hover" :hover-stay-time="80">
-              联系用户
-            </view>
-            <view class="btn btn--primary" @click="onUserConfirmEnd(item)" hover-class="press-hover" :hover-stay-time="80">
-              代用户确认
-            </view>
-          </template>
-        </view>
-      </view>
+        <TechSectionState
+          v-if="hasLoadError"
+          status="error"
+          error-title="部分订单加载失败"
+          retry-label="重试加载订单"
+          @retry="loadAll"
+        />
+        <TechEmpty
+          v-else-if="!currentList.length"
+          icon="i-carbon-list-boxes"
+          :text="`暂无${tabs.find(t => t.key === activeTab)?.label}订单`"
+          sub="下拉可刷新"
+        />
       </template>
-
-      <TechEmpty v-if="loadError" icon="i-carbon-wifi-off" text="订单加载失败" sub="请检查网络后下拉重试" />
-      <TechEmpty v-else-if="!currentList.length" icon="i-carbon-list-boxes" :text="`暂无${tabs.find(t => t.key === activeTab)?.label}订单`" sub="下拉可刷新" />
     </view>
   </view>
 </template>
 
 <style lang="scss" scoped>
-/* 页面骨架 .page--scroll / 页头 .tt-header* 由 app-shell 提供 */
-/* 原型 .tt-search：36x36 圆底反白 15%（t-orders.html:18） */
 .tt-search {
   display: grid;
   flex: none;
@@ -371,8 +169,12 @@ function onSearch() {
   background: color-mix(in oklab, var(--color-ink-inverse) 15%, transparent);
   color: inherit;
 }
+.tt-search:focus-visible,
+.tab:focus-visible {
+  outline: var(--space-3xs) solid var(--color-focus);
+  outline-offset: var(--space-3xs);
+}
 
-/* 4 Tab */
 .tabs {
   position: sticky;
   top: var(--status-bar-height, 0px);
@@ -385,6 +187,7 @@ function onSearch() {
 }
 .tab {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -422,7 +225,6 @@ function onSearch() {
   gap: var(--space-sm);
 }
 
-/* .card / .card-head 外观由 app-shell 提供 */
 .tag {
   padding: var(--space-3xs) var(--space-xs);
   border-radius: var(--radius-xs);
@@ -457,12 +259,15 @@ function onSearch() {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-xs);
+  min-width: 0;
+  max-width: 100%;
 }
 .service {
   font-size: var(--text-md);
   font-weight: 600;
   color: var(--color-ink);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .appoint {
   flex: none;
@@ -475,27 +280,23 @@ function onSearch() {
   align-items: center;
   gap: var(--space-3xs);
   margin-top: var(--space-tight);
+  min-width: 0;
+  max-width: 100%;
   font-size: var(--text-xs);
   color: var(--color-muted);
   line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
 }
-
 .addr__icon {
   flex: none;
   color: var(--color-muted);
 }
 .order-no {
   margin-top: var(--space-2xs);
+  min-width: 0;
+  max-width: 100%;
   font-size: var(--text-2xs);
   color: var(--color-muted);
+  overflow-wrap: anywhere;
 }
-
-.actions {
-  margin-top: var(--space-sm);
-  padding-top: var(--space-sm);
-  border-top: var(--rule-hair) solid var(--color-rule);
-  display: flex;
-  gap: var(--space-snug);
-}
-/* .btn / .btn--ghost / .btn--primary / .empty* 外观由 app-shell 提供 */
 </style>

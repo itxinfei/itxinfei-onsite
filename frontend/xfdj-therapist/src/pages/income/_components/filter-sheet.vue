@@ -9,6 +9,7 @@
  * 依赖令牌：style/tokens.scss（--z-modal / --page-gutter / --control-h-sm / --control-h）。
  */
 import { ref, watch } from 'vue'
+import { handleControlKeydown, handleControlKeyup } from '@/composables/use-control-keyboard'
 
 const props = defineProps<{
   visible: boolean
@@ -40,6 +41,18 @@ function apply() {
   emit('apply', draftRange.value)
   close()
 }
+
+function activate(event: KeyboardEvent, action: () => void) {
+  handleControlKeydown(event, action)
+}
+
+function activateOnKeyup(event: KeyboardEvent, action: () => void) {
+  handleControlKeyup(event, action)
+}
+
+function choose(range: string) {
+  draftRange.value = range
+}
 </script>
 
 <template>
@@ -48,7 +61,17 @@ function apply() {
     <view class="sheet__grab" />
     <view class="sheet__head">
       <text class="sheet__title">筛选</text>
-      <view class="sheet__close" @click="close" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="sheet__close"
+        role="button"
+        tabindex="0"
+        aria-label="关闭筛选"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @click="close"
+        @keydown="activate($event, close)"
+        @keyup="activateOnKeyup($event, close)"
+      >
         <wd-icon name="close" class="sheet__close-x" size="16" />
       </view>
     </view>
@@ -61,9 +84,14 @@ function apply() {
             :key="r"
             class="sheet__opt"
             :class="{ 'is-on': draftRange === r }"
-            @click="draftRange = r"
+            role="button"
+            tabindex="0"
+            :aria-pressed="draftRange === r"
             hover-class="press-hover"
             :hover-stay-time="80"
+            @click="choose(r)"
+            @keydown="activate($event, () => choose(r))"
+            @keyup="activateOnKeyup($event, () => choose(r))"
           >
             <text>{{ r }}</text>
           </view>
@@ -80,10 +108,28 @@ function apply() {
       </view>
     </view>
     <view class="sheet__foot">
-      <view class="sheet__btn sheet__btn--ghost" @click="reset" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="sheet__btn sheet__btn--ghost"
+        role="button"
+        tabindex="0"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @click="reset"
+        @keydown="activate($event, reset)"
+        @keyup="activateOnKeyup($event, reset)"
+      >
         <text>重置</text>
       </view>
-      <view class="sheet__btn sheet__btn--primary" @click="apply" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="sheet__btn sheet__btn--primary"
+        role="button"
+        tabindex="0"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @click="apply"
+        @keydown="activate($event, apply)"
+        @keyup="activateOnKeyup($event, apply)"
+      >
         <text>确定</text>
       </view>
     </view>
@@ -215,5 +261,12 @@ function apply() {
 .sheet__btn--primary {
   color: var(--color-on-accent);
   background: var(--color-accent);
+}
+
+.sheet__close:focus-visible,
+.sheet__opt:focus-visible,
+.sheet__btn:focus-visible {
+  outline: var(--space-3xs) solid var(--color-focus);
+  outline-offset: var(--space-3xs);
 }
 </style>

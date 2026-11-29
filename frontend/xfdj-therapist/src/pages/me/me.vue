@@ -34,9 +34,20 @@ definePage({
   },
 })
 
+type SectionStatus = 'idle' | 'loading' | 'success' | 'error'
+
 const profile = ref<ITherapistProfile | null>(null)
 const onboarding = ref<IOnboardingStatus | null>(null)
 const services = ref<ITherapistService[]>([])
+const profileStatus = ref<SectionStatus>('loading')
+const onboardingStatus = ref<SectionStatus>('loading')
+const servicesStatus = ref<SectionStatus>('loading')
+const profileError = ref('')
+const onboardingError = ref('')
+const servicesError = ref('')
+let profileRequestSequence = 0
+let onboardingRequestSequence = 0
+let servicesRequestSequence = 0
 const userStore = useUserStore()
 /** 一键呼救 —— 与工作台浮动 SOS 共用 hooks/useSos（08 §5.28 sos-alert），不各写一遍 */
 const { onSos } = useSos()
@@ -64,7 +75,9 @@ const statusLabel = computed(() => {
 })
 
 const ratingText = computed(() => {
-  const score = profile.value?.gradeScore
+  if (!profile.value)
+    return '—'
+  const score = profile.value.gradeScore
   return score === null || score === undefined ? '暂无' : Number(score).toFixed(1)
 })
 
@@ -80,22 +93,83 @@ const qualifications = computed(() => [
 /** 入驻资质审核（onboarding.qualifications，auditStatus 0 待审 / 1 通过 / 2 驳回） */
 const onboardingQuals = computed(() => asArray<IOnboardingStatus['qualifications'][number]>(onboarding.value?.qualifications))
 
-async function load() {
-  const [profileRes, onboardingRes, servicesRes] = await Promise.allSettled([
-    getProfile(),
-    getOnboardingStatus(),
-    getServices(),
-  ])
-  if (profileRes.status === 'fulfilled')
-    profile.value = profileRes.value
-  if (onboardingRes.status === 'fulfilled')
-    onboarding.value = onboardingRes.value
-  if (servicesRes.status === 'fulfilled')
-    services.value = asArray<ITherapistService>(servicesRes.value)
+function getErrorMessage(error: unknown, fallback: string) {
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    const message = (error as { message?: unknown }).message
+    if (typeof message === 'string' && message.trim())
+      return message.trim()
+  }
+  return fallback
+}
+
+async function loadProfile() {
+  const requestSequence = ++profileRequestSequence
+  profileStatus.value = 'loading'
+  profileError.value = ''
+  profile.value = null
+  try {
+    const result = await getProfile({ hideErrorToast: true })
+    if (requestSequence !== profileRequestSequence)
+      return
+    profile.value = result
+    profileStatus.value = 'success'
+  }
+  catch (error) {
+    if (requestSequence !== profileRequestSequence)
+      return
+    profileError.value = getErrorMessage(error, '资料加载失败，请检查网络后重试')
+    profileStatus.value = 'error'
+  }
+}
+
+async function loadOnboarding() {
+  const requestSequence = ++onboardingRequestSequence
+  onboardingStatus.value = 'loading'
+  onboardingError.value = ''
+  onboarding.value = null
+  try {
+    const result = await getOnboardingStatus({ hideErrorToast: true })
+    if (requestSequence !== onboardingRequestSequence)
+      return
+    onboarding.value = result
+    onboardingStatus.value = 'success'
+  }
+  catch (error) {
+    if (requestSequence !== onboardingRequestSequence)
+      return
+    onboardingError.value = getErrorMessage(error, '资质审核加载失败，请检查网络后重试')
+    onboardingStatus.value = 'error'
+  }
+}
+
+async function loadServices() {
+  const requestSequence = ++servicesRequestSequence
+  servicesStatus.value = 'loading'
+  servicesError.value = ''
+  services.value = []
+  try {
+    const result = await getServices({ hideErrorToast: true })
+    if (requestSequence !== servicesRequestSequence)
+      return
+    services.value = asArray<ITherapistService>(result)
+    servicesStatus.value = 'success'
+  }
+  catch (error) {
+    if (requestSequence !== servicesRequestSequence)
+      return
+    servicesError.value = getErrorMessage(error, '服务项目加载失败，请检查网络后重试')
+    servicesStatus.value = 'error'
+  }
+}
+
+function loadAll() {
+  void loadProfile()
+  void loadOnboarding()
+  void loadServices()
 }
 
 onShow(() => {
-  load()
+  loadAll()
 })
 
 function notOpen(name: string) {
@@ -143,9 +217,19 @@ function logout() {
       uni.removeStorageSync('accessTokenExpireTime')
       uni.removeStorageSync('refreshTokenExpireTime')
       userStore.clearUserInfo()
+      // 先使在途请求失效，再清状态，避免退出后旧响应重新写入资料或错误。
+      profileRequestSequence += 1
+      onboardingRequestSequence += 1
+      servicesRequestSequence += 1
       profile.value = null
       onboarding.value = null
       services.value = []
+      profileStatus.value = 'idle'
+      onboardingStatus.value = 'idle'
+      servicesStatus.value = 'idle'
+      profileError.value = ''
+      onboardingError.value = ''
+      servicesError.value = ''
       uni.showToast({ icon: 'none', title: '已退出登录' })
     },
   })
@@ -157,7 +241,7 @@ function logout() {
     <FgTabbar />
     <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-mine.html:162 .tt-header：标题 + 评级） -->
     <TechPageHead title="我的" bleed>
-      <view class="tt-header__rate">
+      <view v-if="profileStatus === 'success'" class="tt-header__rate">
         <wd-icon name="star-fill" size="14" /><text>{{ ratingText }}</text>
       </view>
     </TechPageHead>
@@ -165,17 +249,39 @@ function logout() {
     <!-- ① 资料卡 -->
     <ProfileCard
       :profile="profile"
+      :status="profileStatus"
+      :error="profileError"
       :level-label="levelLabel"
       :status-label="statusLabel"
       :rating-text="ratingText"
       :name-initial="nameInitial"
+      @retry="loadProfile"
     />
 
-    <!-- ② 资质审核状态 -->
-    <QualCard :qualifications="qualifications" :items="onboardingQuals" :status-label="statusLabel" />
+    <!-- ② 资质审核状态：profile 认证态与 onboarding 审核清单分别加载、分别重试 -->
+    <QualCard
+      :qualifications="qualifications"
+      :items="onboardingQuals"
+      :status-label="statusLabel"
+      :profile-status="profileStatus"
+      :profile-error="profileError"
+      :onboarding-status="onboardingStatus"
+      :onboarding-error="onboardingError"
+      @retry-profile="loadProfile"
+      @retry-onboarding="loadOnboarding"
+    />
 
-    <!-- ③ 服务设置 -->
-    <ServiceCard :profile="profile" :services="services" />
+    <!-- ③ 服务设置：profile 设置与 services 清单分别加载、分别重试 -->
+    <ServiceCard
+      :profile="profile"
+      :services="services"
+      :profile-status="profileStatus"
+      :profile-error="profileError"
+      :services-status="servicesStatus"
+      :services-error="servicesError"
+      @retry-profile="loadProfile"
+      @retry-services="loadServices"
+    />
 
     <!-- ④ 消息通知中心（38 §6 ④） -->
     <NotifyCard />
@@ -185,26 +291,26 @@ function logout() {
       <view class="card-head">
         <text class="card-title">安全中心</text>
       </view>
-      <view class="link-row" @click="notOpen('虚拟号码保护')" hover-class="press-hover" :hover-stay-time="80">
+      <view class="link-row" hover-class="press-hover" :hover-stay-time="80" @click="notOpen('虚拟号码保护')">
         <text class="link-label">虚拟号码保护</text>
         <text class="link-value">即将开放</text>
       </view>
-      <view class="link-row" @click="onSos" hover-class="press-hover" :hover-stay-time="80">
+      <view class="link-row" hover-class="press-hover" :hover-stay-time="80" @click="onSos">
         <text class="link-label">一键呼救</text>
         <text class="link-value link-value--action">立即报警 ›</text>
       </view>
-      <view class="link-row" @click="clearCache" hover-class="press-hover" :hover-stay-time="80">
+      <view class="link-row" hover-class="press-hover" :hover-stay-time="80" @click="clearCache">
         <text class="link-label">清除缓存</text>
         <text class="link-value link-value--action">清理 ›</text>
       </view>
-      <view class="link-row" @click="goAbout" hover-class="press-hover" :hover-stay-time="80">
+      <view class="link-row" hover-class="press-hover" :hover-stay-time="80" @click="goAbout">
         <text class="link-label">关于我们</text>
         <text class="link-value link-value--action">›</text>
       </view>
     </view>
 
     <!-- ⑥ 退出登录 -->
-    <view class="logout" @click="logout" hover-class="press-hover" :hover-stay-time="80">
+    <view class="logout" hover-class="press-hover" :hover-stay-time="80" @click="logout">
       退出当前账号
     </view>
 

@@ -12,10 +12,11 @@
  */
 import FgTabbar from '@/tabbar/index.vue'
 import type { IIncomeEntry, IIncomeSummary } from '@/api/therapist/types'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { onPullDownRefresh, onReachBottom, onShow } from '@dcloudio/uni-app'
 import { getIncomeEntries, getIncomeSummary } from '@/api/therapist/income'
 import TechEmpty from '@/components/tech-empty.vue'
+import TechSectionState from '@/components/tech-section-state.vue'
 import { asArray } from '@/utils'
 import TechPageHead from '@/components/tech-page-head.vue'
 import EntryDayGroup from './_components/entry-day-group.vue'
@@ -41,8 +42,29 @@ const entries = ref<IIncomeEntry[]>([])
 const page = ref(1)
 const finished = ref(false)
 const loading = ref(false)
+const summaryLoading = ref(false)
 const summaryError = ref(false)
 const entriesError = ref(false)
+let summarySequence = 0
+let entriesSequence = 0
+
+function handleKeydown(event: KeyboardEvent, action: () => void) {
+  if (event.key === 'Enter' && !event.repeat) {
+    event.preventDefault()
+    action()
+  }
+  else if (event.key === ' ' || event.code === 'Space') {
+    event.preventDefault()
+  }
+}
+
+function handleKeyup(event: KeyboardEvent, action: () => void) {
+  if (event.key === ' ' || event.code === 'Space') {
+    event.preventDefault()
+    if (!event.repeat)
+      action()
+  }
+}
 
 /* ============ 筛选（原型 t-earnings.html:186「筛选收入流水（按时间/类型）」） ============ */
 const filterOpen = ref(false)
@@ -84,30 +106,39 @@ const grouped = computed(() => {
 })
 
 async function loadSummary() {
+  const requestId = ++summarySequence
+  summaryLoading.value = true
+  summaryError.value = false
   try {
-    summary.value = await getIncomeSummary()
-    summaryError.value = false
+    const next = await getIncomeSummary({ hideErrorToast: true })
+    if (requestId !== summarySequence)
+      return
+    summary.value = next
   }
   catch {
-    summary.value = null
-    summaryError.value = true
+    if (requestId === summarySequence)
+      summaryError.value = true
+  }
+  finally {
+    if (requestId === summarySequence)
+      summaryLoading.value = false
   }
 }
 
 async function loadEntries(reset = false) {
-  if (loading.value)
+  if (!reset && (loading.value || finished.value))
     return
+  const requestId = ++entriesSequence
   if (reset) {
     page.value = 1
     finished.value = false
-    entries.value = []
   }
-  if (finished.value)
-    return
   loading.value = true
   entriesError.value = false
   try {
-    const res = await getIncomeEntries(page.value, PAGE_SIZE)
+    const res = await getIncomeEntries(page.value, PAGE_SIZE, { hideErrorToast: true })
+    if (requestId !== entriesSequence)
+      return
     const rows = asArray<IIncomeEntry>(res?.list)
     entries.value = reset ? rows : [...entries.value, ...rows]
     if (entries.value.length >= (res?.total ?? 0) || rows.length < PAGE_SIZE)
@@ -116,10 +147,12 @@ async function loadEntries(reset = false) {
       page.value += 1
   }
   catch {
-    entriesError.value = true
+    if (requestId === entriesSequence)
+      entriesError.value = true
   }
   finally {
-    loading.value = false
+    if (requestId === entriesSequence)
+      loading.value = false
   }
 }
 
@@ -128,7 +161,12 @@ async function reload() {
 }
 
 onShow(() => {
-  reload()
+  void reload()
+})
+
+onBeforeUnmount(() => {
+  summarySequence++
+  entriesSequence++
 })
 
 onPullDownRefresh(async () => {
@@ -146,7 +184,17 @@ onReachBottom(() => {
     <FgTabbar />
     <!-- ① 顶栏（共享组件 TechPageHead；口径 = 原型 t-earnings.html:180 .tt-header：标题 + 筛选） -->
     <TechPageHead title="收入明细" bleed>
-      <view class="tt-header__filter" :class="{ 'is-on': appliedRange !== '全部' }" @click="filterOpen = true" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="tt-header__filter"
+        :class="{ 'is-on': appliedRange !== '全部' }"
+        role="button"
+        tabindex="0"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @click="filterOpen = true"
+        @keydown="handleKeydown($event, () => filterOpen = true)"
+        @keyup="handleKeyup($event, () => filterOpen = true)"
+      >
         <text>筛选</text>
       </view>
     </TechPageHead>
@@ -167,36 +215,54 @@ onReachBottom(() => {
     <!-- 已应用筛选时展示当前条件（点击「筛选」可修改） -->
     <view v-if="appliedRange !== '全部'" class="filter-applied">
       <text class="filter-applied__text">筛选：{{ appliedRange }}</text>
-      <text class="filter-applied__clear" @click="appliedRange = '全部'" hover-class="press-hover" :hover-stay-time="80">清除</text>
-    </view>
-
-    <view v-if="summaryError" class="load-tip" role="alert">
-      收入汇总加载失败
-    </view>
-
-    <view v-if="entriesError" class="load-tip" role="alert">
-      <text>收入流水加载失败</text>
-      <view
+      <text
         class="filter-applied__clear"
         role="button"
         tabindex="0"
-        @click="reload"
-        @keydown.enter="reload"
-        @keyup.space="reload"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @click="appliedRange = '全部'"
+        @keydown="handleKeydown($event, () => appliedRange = '全部')"
+        @keyup="handleKeyup($event, () => appliedRange = '全部')"
       >
-        重试
-      </view>
+        清除
+      </text>
     </view>
 
+    <TechSectionState
+      v-if="summaryError"
+      status="error"
+      error-title="收入汇总加载失败"
+      retry-label="重试加载收入汇总"
+      @retry="loadSummary"
+    />
+    <TechSectionState
+      v-if="summaryLoading && !summary"
+      status="loading"
+      loading-text="收入汇总加载中…"
+    />
+
+    <TechSectionState
+      v-if="entriesError"
+      status="error"
+      error-title="收入流水加载失败"
+      retry-label="重试加载收入流水"
+      @retry="loadEntries(true)"
+    />
+    <TechSectionState
+      v-else-if="loading && !grouped.length"
+      status="loading"
+      loading-text="收入流水加载中…"
+    />
     <TechEmpty
-      v-else-if="!grouped.length && !loading"
+      v-else-if="!grouped.length"
       icon="i-carbon-wallet"
       text="暂无收入流水"
       sub="完成订单后自动入账"
       tight
     />
 
-    <view v-if="loading" class="load-tip">
+    <view v-if="loading && grouped.length" class="load-tip" role="status">
       加载中…
     </view>
     <view v-else-if="finished && grouped.length" class="load-tip">
@@ -231,6 +297,11 @@ onReachBottom(() => {
   background: color-mix(in oklab, var(--color-ink-inverse) 15%, transparent);
   font-size: var(--text-sm);
   color: inherit;
+}
+.tt-header__filter:focus-visible,
+.filter-applied__clear:focus-visible {
+  outline: var(--space-3xs) solid var(--color-focus);
+  outline-offset: var(--space-3xs);
 }
 .tt-header__filter.is-on {
   background: color-mix(in oklab, var(--color-ink-inverse) 28%, transparent);

@@ -1,0 +1,275 @@
+/* 页面骨架 .page--scroll 由 app-shell 提供 */
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+}
+
+button::after {
+  border: 0;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+.load-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.load-state--error {
+  color: var(--color-alert-text);
+}
+
+.load-state button {
+  min-height: var(--control-h-lg);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+
+/* ① 深墨绿状态顶栏（38 §2.4 视觉稿口径） */
+.hero {
+  background: var(--color-accent-ink);
+  padding: calc(var(--space-lg) + env(safe-area-inset-top)) var(--page-gutter) var(--space-xl);
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+}
+.hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-snug);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-snug);
+  min-width: 0;
+  text-align: left;
+}
+.identity-text {
+  min-width: 0;
+}
+.name {
+  color: var(--color-ink-inverse);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+}
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
+  margin-top: var(--space-3xs);
+  color: var(--color-accent-mid);
+  font-size: var(--text-2xs);
+}
+
+.meta__star {
+  flex: none;
+  color: var(--color-accent-mid);
+}
+.status-pill {
+  flex: none;
+  min-height: var(--control-h-lg);
+  padding: var(--space-tight) var(--space-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+.status-pill--on {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.status-pill--off {
+  background: color-mix(in oklab, var(--color-ink-inverse) 16%, transparent);
+  color: var(--color-ink-inverse);
+}
+.hero-loc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: var(--control-h-touch);
+  margin-top: var(--space-2xs);
+  color: var(--color-accent-mid);
+  font-size: var(--text-2xs);
+
+  &--error {
+    color: var(--color-ink-inverse);
+  }
+}
+
+.hero-loc__icon {
+  flex: none;
+}
+
+.hero-loc__text {
+  min-width: 0;
+}
+
+.hero-loc__action {
+  min-width: var(--control-h-touch);
+  min-height: var(--control-h-touch);
+  padding: 0 var(--space-xs);
+  color: var(--color-alert-strong);
+  background: var(--color-paper);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.body {
+  padding: var(--space-sm) var(--page-gutter) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* 通用卡 */
+/* .card / .card-head / .card-title / .card-extra / .empty-line 外观由 app-shell 提供 */
+
+/* ② 下一单 */
+.next-card {
+  margin-top: calc(var(--space-xl) * -1);
+}
+.next-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+.next-time {
+  font-family: var(--font-num);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+}
+.next-service {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+.next-addr {
+  margin-top: var(--space-tight);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.next-actions {
+  margin-top: var(--space-sm);
+  display: flex;
+  gap: var(--space-snug);
+}
+/* .btn / .btn--ghost / .btn--primary 外观由 app-shell 提供 */
+
+.next-actions .btn {
+  min-height: var(--control-h-lg);
+}
+
+/* ③ 收入卡 */
+.income-card {
+  width: 100%;
+  min-height: var(--control-h-touch);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+.stat-num {
+  font-family: var(--font-num);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.stat-label {
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+}
+.stat-divider {
+  width: var(--rule-hair);
+  height: var(--space-lg);
+  background: var(--color-rule);
+}
+
+/* ④ 快捷操作 */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-snug);
+}
+.quick-item {
+  min-width: 0;
+  min-height: var(--control-h-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-snug) var(--space-2xs);
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.quick-icon {
+  font-size: var(--icon-lg);
+  color: var(--color-accent-ink);
+}
+.quick-text {
+  font-size: var(--text-2xs);
+  color: var(--color-ink-2);
+}
+
+/* ⑤ 待处理 */
+.notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+.notice-item {
+  padding: var(--space-tight) var(--space-xs);
+  border-radius: var(--radius-xs);
+  background: var(--color-accent-mid);
+  color: var(--color-accent-ink);
+  font-size: var(--text-xs);
+}
+
+/* 浮动 SOS */
+.sos {
+  position: fixed;
+  right: var(--space-md);
+  bottom: calc(var(--tabbar-h) + var(--space-lg));
+  width: var(--icon-empty);
+  height: var(--icon-empty);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-alert-strong);
+  color: var(--color-ink-inverse);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  box-shadow: var(--shadow-lift);
+  z-index: var(--z-raised);
+}

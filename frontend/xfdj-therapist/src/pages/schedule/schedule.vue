@@ -9,219 +9,19 @@
  * 后端拒绝过去日期（SCHEDULE_DATE_EXPIRED），故历史日只读。
  */
 import FgTabbar from '@/tabbar/index.vue'
-import type { IScheduleDay, IScheduleSlot } from '@/api/therapist/types'
-import { computed, ref } from 'vue'
-import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
-import { batchUpdateSchedule, getScheduleRange, setScheduleRest } from '@/api/therapist/schedule'
-import { formatYmd } from '@/utils'
+import { useSchedule } from './_components/use-schedule'
 
 defineOptions({ name: 'ScheduleCalendar' })
 
 definePage({
   style: {
+    navigationStyle: 'custom',
     navigationBarTitleText: '排班',
     enablePullDownRefresh: true,
   },
 })
 
-/** 4 时段块（38 §4.1，顺序从深夜开始，与日历纵向一致） */
-const BLOCKS = [
-  { key: 'night', label: '深夜', start: '00:00', end: '06:00' },
-  { key: 'morning', label: '上午', start: '06:00', end: '12:00' },
-  { key: 'afternoon', label: '下午', start: '12:00', end: '18:00' },
-  { key: 'evening', label: '晚间', start: '18:00', end: '23:59' },
-] as const
-
-const WEEK_LABELS = ['一', '二', '三', '四', '五', '六', '日']
-
-const weekOffset = ref(0)
-const dates = ref<string[]>([])
-const todayYmd = formatYmd(new Date())
-
-/** date -> 4 个布尔（true = 该时段可约） */
-const grid = ref<Record<string, boolean[]>>({})
-const dirty = ref<Set<string>>(new Set())
-const saving = ref(false)
-const loading = ref(false)
-const loadError = ref(false)
-
-function toMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(':').map(Number)
-  return h * 60 + m
-}
-
-/** 取 offset 周（周一为起点）的 7 个日期 */
-function weekDates(offset: number): string[] {
-  const now = new Date()
-  const weekday = now.getDay() === 0 ? 7 : now.getDay()
-  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (weekday - 1) + offset * 7)
-  return Array.from({ length: 7 }, (_, i) =>
-    formatYmd(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)))
-}
-
-/** 后端时段 → 4 格开关（块内有任意可约时段即视为开启） */
-function toBlocks(day: IScheduleDay | undefined): boolean[] {
-  const result = BLOCKS.map(() => false)
-  if (!day)
-    return result
-  for (const slot of day.slots) {
-    if (slot.available !== 1)
-      continue
-    const s = toMinutes(slot.start)
-    const e = toMinutes(slot.end)
-    BLOCKS.forEach((block, i) => {
-      const bs = toMinutes(block.start)
-      const be = toMinutes(block.end)
-      if (s < be && e > bs)
-        result[i] = true
-    })
-  }
-  return result
-}
-
-/** 4 格开关 → 后端时段列表（只提交开启的块） */
-function toSlots(states: boolean[]): IScheduleSlot[] {
-  return BLOCKS
-    .filter((_, i) => states[i])
-    .map(block => ({ start: block.start, end: block.end, available: 1 }))
-}
-
-async function load() {
-  const range = weekDates(weekOffset.value)
-  dates.value = range
-  loading.value = true
-  loadError.value = false
-  try {
-    const days = await getScheduleRange(range[0], range[6])
-    const next: Record<string, boolean[]> = {}
-    range.forEach((d) => {
-      next[d] = BLOCKS.map(() => false)
-    })
-    days.forEach((day) => {
-      next[day.date] = toBlocks(day)
-    })
-    grid.value = next
-    dirty.value = new Set()
-  }
-  catch {
-    grid.value = {}
-    dirty.value = new Set()
-    loadError.value = true
-  }
-  finally {
-    loading.value = false
-  }
-}
-
-onShow(() => {
-  load()
-})
-
-onPullDownRefresh(async () => {
-  await load()
-  uni.stopPullDownRefresh()
-})
-
-function switchWeek(offset: number) {
-  if (weekOffset.value === offset)
-    return
-  weekOffset.value = offset
-  load()
-}
-
-function isPast(date: string): boolean {
-  return date < todayYmd
-}
-
-function dayNum(date: string): string {
-  return date.slice(8, 10)
-}
-
-function toggle(date: string, blockIndex: number) {
-  if (loadError.value || loading.value)
-    return
-  if (isPast(date)) {
-    uni.showToast({ icon: 'none', title: '历史日期不可修改' })
-    return
-  }
-  const states = grid.value[date]
-  if (!states)
-    return
-  states[blockIndex] = !states[blockIndex]
-  dirty.value = new Set(dirty.value).add(date)
-}
-
-/** 本周/下周已排时长（小时） */
-const totalHours = computed(() => {
-  let hours = 0
-  dates.value.forEach((date) => {
-    const states = grid.value[date] || []
-    states.forEach((on, i) => {
-      if (on)
-        hours += (toMinutes(BLOCKS[i].end) - toMinutes(BLOCKS[i].start)) / 60
-    })
-  })
-  return Math.round(hours)
-})
-
-const dirtyDates = computed(() => dates.value.filter(d => dirty.value.has(d)))
-
-async function save() {
-  if (loadError.value) {
-    uni.showToast({ icon: 'none', title: '排班加载失败，请先重试' })
-    return
-  }
-  const targets = dirtyDates.value.filter(d => !isPast(d))
-  if (!targets.length) {
-    uni.showToast({ icon: 'none', title: '没有需要保存的修改' })
-    return
-  }
-  saving.value = true
-  try {
-    const results = await Promise.allSettled(
-      targets.map(date => batchUpdateSchedule(date, toSlots(grid.value[date] || []))),
-    )
-    const failed = results.filter(r => r.status === 'rejected').length
-    if (failed) {
-      uni.showToast({ icon: 'none', title: `${targets.length - failed} 天保存成功，${failed} 天失败` })
-    }
-    else {
-      uni.showToast({ icon: 'none', title: '排班已保存' })
-    }
-    await load()
-  }
-  finally {
-    saving.value = false
-  }
-}
-
-function clearWeek() {
-  if (loadError.value) {
-    uni.showToast({ icon: 'none', title: '排班加载失败，请先重试' })
-    return
-  }
-  const targets = dates.value.filter(d => !isPast(d))
-  if (!targets.length) {
-    uni.showToast({ icon: 'none', title: '本周无未来日期可清空' })
-    return
-  }
-  uni.showModal({
-    title: '清空排班',
-    content: `将清空本周 ${targets.length} 天的排班，清空后该时段不可被派单。`,
-    success: async (res) => {
-      if (!res.confirm)
-        return
-      try {
-        await setScheduleRest(targets)
-        uni.showToast({ icon: 'none', title: '已清空本周排班' })
-        await load()
-      }
-      catch {
-        // 请求层已提示
-      }
-    },
-  })
-}
+const { BLOCKS, WEEK_LABELS, todayYmd, weekOffset, dates, grid, saving, loading, loadError, totalHours, dirtyDates, load, switchWeek, isPast, dayNum, scheduleCellLabel, toggle, save, clearWeek, handleControlKeydown, handleControlKeyup } = useSchedule()
 </script>
 
 <template>
@@ -231,11 +31,35 @@ function clearWeek() {
     <TechPageHead title="排班日历" bleed />
 
     <!-- 周切换 -->
-    <view class="week-bar">
-      <view class="week-tab" :class="{ 'week-tab--active': weekOffset === 0 }" @click="switchWeek(0)" hover-class="press-hover" :hover-stay-time="80">
+    <view class="week-bar" role="group" aria-label="排班周期">
+      <view
+        class="week-tab"
+        :class="{ 'week-tab--active': weekOffset === 0 }"
+        role="button"
+        tabindex="0"
+        :aria-pressed="weekOffset === 0"
+        :aria-disabled="saving"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @click="switchWeek(0)"
+        @keydown="handleControlKeydown($event, () => switchWeek(0))"
+        @keyup="handleControlKeyup($event, () => switchWeek(0))"
+      >
         本周
       </view>
-      <view class="week-tab" :class="{ 'week-tab--active': weekOffset === 1 }" @click="switchWeek(1)" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="week-tab"
+        :class="{ 'week-tab--active': weekOffset === 1 }"
+        role="button"
+        tabindex="0"
+        :aria-pressed="weekOffset === 1"
+        :aria-disabled="saving"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @click="switchWeek(1)"
+        @keydown="handleControlKeydown($event, () => switchWeek(1))"
+        @keyup="handleControlKeyup($event, () => switchWeek(1))"
+      >
         下周
       </view>
       <view class="week-range">
@@ -249,7 +73,16 @@ function clearWeek() {
     </view>
     <view v-else-if="loadError" class="card calendar-state" role="alert">
       <text>排班加载失败，请检查网络后重试</text>
-      <view class="btn btn--primary btn--sm" @click="load" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="btn btn--primary btn--sm"
+        role="button"
+        tabindex="0"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @click="load"
+        @keydown="handleControlKeydown($event, load)"
+        @keyup="handleControlKeyup($event, load)"
+      >
         重新加载
       </view>
     </view>
@@ -273,9 +106,17 @@ function clearWeek() {
           v-for="date in dates"
           :key="`${date}-${block.key}`"
           class="cal-cell"
-          @click="toggle(date, bi)"
+          role="switch"
+          tabindex="0"
+          :aria-label="scheduleCellLabel(date, block.label, bi)"
+          :aria-checked="Boolean(grid[date]?.[bi])"
+          :aria-disabled="isPast(date) || saving"
           hover-class="press-hover"
-          :hover-stay-time="80"        >
+          :hover-stay-time="80"
+          @click="toggle(date, bi)"
+          @keydown="handleControlKeydown($event, () => toggle(date, bi))"
+          @keyup="handleControlKeyup($event, () => toggle(date, bi))"
+        >
           <view
             class="cell-dot"
             :class="{
@@ -319,10 +160,32 @@ function clearWeek() {
 
     <!-- 操作栏 -->
     <view v-if="!loading && !loadError" class="action-bar">
-      <view class="btn btn--ghost btn--lg btn--auto" @click="clearWeek" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="btn btn--ghost btn--lg btn--auto"
+        :class="{ 'btn--disabled': saving }"
+        role="button"
+        tabindex="0"
+        :aria-disabled="saving"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @click="clearWeek"
+        @keydown="handleControlKeydown($event, clearWeek)"
+        @keyup="handleControlKeyup($event, clearWeek)"
+      >
         清空本周
       </view>
-      <view class="btn btn--primary btn--lg" :class="{ 'btn--disabled': saving }" @click="save" hover-class="press-hover" :hover-stay-time="80">
+      <view
+        class="btn btn--primary btn--lg"
+        :class="{ 'btn--disabled': saving }"
+        role="button"
+        tabindex="0"
+        :aria-disabled="saving"
+        hover-class="press-hover"
+        :hover-stay-time="80"
+        @click="save"
+        @keydown="handleControlKeydown($event, save)"
+        @keyup="handleControlKeyup($event, save)"
+      >
         {{ saving ? '保存中…' : '保存排班' }}
       </view>
     </view>
@@ -339,12 +202,19 @@ function clearWeek() {
   gap: var(--space-2xs);
 }
 .week-tab {
+  min-height: var(--control-h-touch);
+  display: flex;
+  align-items: center;
   padding: var(--space-tight) var(--space-sm);
   border-radius: var(--radius-pill);
   background: var(--color-paper);
   border: var(--rule-hair) solid var(--color-rule);
   font-size: var(--text-sm);
   color: var(--color-ink-2);
+}
+.week-tab:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .week-tab--active {
   background: var(--color-accent);
@@ -403,9 +273,14 @@ function clearWeek() {
 .cal-cell {
   flex: 1;
   min-width: 0;
+  min-height: var(--control-h-touch);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.cal-cell:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }
 .cal-cell--head {
   flex-direction: column;
@@ -427,6 +302,7 @@ function clearWeek() {
 
 /* 时段开关 */
 .cell-dot {
+  position: relative;
   width: var(--icon-lg);
   height: var(--icon-lg);
   border-radius: var(--radius-xs);
@@ -436,6 +312,17 @@ function clearWeek() {
 .cell-dot--on {
   background: var(--color-accent);
   border-color: var(--color-accent);
+}
+.cell-dot--on:not(.cell-dot--past)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: var(--space-tight);
+  height: var(--space-sm);
+  border-left: 2px solid var(--color-on-accent);
+  border-bottom: 2px solid var(--color-on-accent);
+  transform: translate(-50%, -50%) rotate(-45deg);
 }
 .cell-dot--past {
   background: var(--color-paper-2);

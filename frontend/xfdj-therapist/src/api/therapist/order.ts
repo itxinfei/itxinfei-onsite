@@ -1,19 +1,20 @@
 import type { IArriveReq, IDispatchOrder, IExtendReq, IExtendResp, IPageResult, IRejectReq } from './types'
+import type { CustomRequestOptions } from '@/utils/http/types'
 import { http } from '@/utils/request'
 
 /** 指派给我的订单（status=2，08 §3.4 GET /api/v1/therapist/order/dispatch-list） */
-export function getDispatchList() {
-  return http.get<IDispatchOrder[]>('/api/v1/therapist/order/dispatch-list')
+export function getDispatchList(options?: Partial<CustomRequestOptions>) {
+  return http.get<IDispatchOrder[]>('/api/v1/therapist/order/dispatch-list', undefined, undefined, options)
 }
 
 /** 抢单池（status=1，08 §3.4 GET /api/v1/therapist/order/new-pool） */
-export function getNewPool() {
-  return http.get<IDispatchOrder[]>('/api/v1/therapist/order/new-pool')
+export function getNewPool(options?: Partial<CustomRequestOptions>) {
+  return http.get<IDispatchOrder[]>('/api/v1/therapist/order/new-pool', undefined, undefined, options)
 }
 
 /** 我的订单列表（08 §3.4 GET /api/v1/therapist/order/list，status 可空=全部） */
-export function getMyOrders(status?: number, page = 1, pageSize = 20) {
-  return http.get<IPageResult<IDispatchOrder>>('/api/v1/therapist/order/list', { status, page, pageSize })
+export function getMyOrders(status?: number, page = 1, pageSize = 20, options?: Partial<CustomRequestOptions>) {
+  return http.get<IPageResult<IDispatchOrder>>('/api/v1/therapist/order/list', { status, page, pageSize }, undefined, options)
 }
 
 /** 接单确认（2→2 自环，08 §3.4 POST /order/{orderNo}/accept） */
