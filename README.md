@@ -4,7 +4,7 @@
 
 <p><b>上门推拿 · 康养调理</b>　用户、技师、商户三方在一张订单里碰头</p>
 
-<p><code>M1 施工中</code>　Spring Boot 4.1.3 + JDK 25　uni-app / Vue 3 + TypeScript　MySQL 8.0</p>
+<p><code>M1 施工中</code>　Spring Boot 4.0.10 + JDK 25　uni-app / Vue 3 + TypeScript　MySQL 8.0</p>
 
 <p>
   <a href="https://gitee.com/itxinfei/xfdj/stargazers"><img src="https://gitee.com/itxinfei/xfdj/badge/star.svg?theme=gvp" alt="star" /></a>
@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/stage-M1%20in%20progress-yellow" alt="Stage" />
   <img src="https://img.shields.io/badge/business-home%20care-important" alt="Business" />
   <br>
-  <img src="https://img.shields.io/badge/Spring%20Boot-4.1.3-brightgreen?logo=springboot&logoColor=white" alt="Spring Boot" />
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.0.10-brightgreen?logo=springboot&logoColor=white" alt="Spring Boot" />
   <img src="https://img.shields.io/badge/JDK-25%20LTS-orange?logo=openjdk&logoColor=white" alt="JDK" />
   <img src="https://img.shields.io/badge/uni--app-Vue3-2B9939" alt="uni-app" />
   <img src="https://img.shields.io/badge/Vue-3.5-42b883?logo=vue.js&logoColor=white" alt="Vue" />
@@ -128,7 +128,7 @@
 | 技师端 | 独立 App | `frontend/xfdj-therapist` | uni-app + Vue 3 + TS + wot-ui | 已建好，M2 启用；M1 履约由商户端代操作 |
 | 商户端 | PC 后台 | `frontend/xfdj-merchant` | Vue 3 + Element Plus | 登录与骨架就绪，订单 / 技师 / 财务在写 |
 | 运营后台 | PC 后台 | `frontend/xfdj-admin` | Vue 3 + Element Plus | 已建好，独立运营后台随 M2 交付 |
-| 服务端 | 模块化单体 | `xfdj-server` | Spring Boot 4.1.3 + Spring Modulith | 能启动，业务模块逐个挂载 |
+| 服务端 | 模块化单体 | `xfdj-server` | Spring Boot 4.0.10 + Spring Modulith | 能启动，业务模块逐个挂载 |
 
 一期只有 `xfdj-server` 一个部署单元，按业务域分包，边界由 Spring Modulith 强制。等真到了要拆的时候再拆，现在拆只会多一堆运维活儿。
 
@@ -141,7 +141,7 @@
 | 层 | 选型 | 版本 |
 |---|---|---|
 | JDK | Eclipse Temurin（LTS，`maven-enforcer` 锁 `[25,26)`） | 25 |
-| 核心框架 | Spring Boot | 4.1.3 |
+| 核心框架 | Spring Boot | 4.0.10 |
 | 模块治理 | Spring Modulith（模块边界校验进单测） | 2.1.2 |
 | 鉴权 | Sa-Token（Boot 4 starter + Jackson 3 插件） | 1.46.0 |
 | ORM | MyBatis-Plus（`mybatis-plus-spring-boot4-starter`） | 3.5.18.1 |
@@ -194,7 +194,7 @@ xfdj/
 |---|---|---|
 | JDK | Temurin 25.x | `JAVA_HOME` 指向 JDK 25，`maven-enforcer` 会拦低版本 |
 | Maven | 3.9+ | 仓库未带 wrapper，需本机安装 |
-| Node.js | 22.18+（或 24.12+） | PC 端 `engines` 要求 `^22.18.0` 或 `>=24.12.0` |
+| Node.js | 26.13.1 | PC 端 各端已写 `.nvmrc`，`engines` 兼容 26 |
 | pnpm | 10.x | 四工程 `packageManager` 均为 `pnpm@10.10.0` |
 | Docker | Desktop / Engine | 起 MySQL、Redis、RocketMQ、XXL-Job、MinIO |
 
