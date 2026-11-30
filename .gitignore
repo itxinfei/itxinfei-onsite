@@ -161,3 +161,12 @@ scripts/.review-stats.sh
 /docs/**/*.pdf
 /docs/**/*.txt
 /docs/**/*.log
+
+# README 首屏品牌 banner：属于宣传物料，需随仓库分发
+!/docs/
+/docs/*
+!/docs/brand/
+/docs/brand/*
+!/docs/brand/banner.png
+!/docs/brand/banner.html
+!/docs/brand/scene.png
