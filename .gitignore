@@ -178,3 +178,6 @@ _site/
 tmp-verify/
 .impeccable/
 .wrangler/
+
+# 调试截图与布局检查产物
+/output/

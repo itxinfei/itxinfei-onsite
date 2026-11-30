@@ -18,10 +18,12 @@ import com.xinfei.xfdj.common.web.R;
 import com.xinfei.xfdj.modules.catalog.dto.BannerResp;
 import com.xinfei.xfdj.modules.catalog.dto.CategoryNodeResp;
 import com.xinfei.xfdj.modules.catalog.dto.CityResp;
+import com.xinfei.xfdj.modules.catalog.dto.HomeOperationSlotsResp;
 import com.xinfei.xfdj.modules.catalog.dto.UserServiceDetailResp;
 import com.xinfei.xfdj.modules.catalog.dto.UserServiceItemResp;
 import com.xinfei.xfdj.modules.catalog.service.CategoryService;
 import com.xinfei.xfdj.modules.catalog.service.HomeContentService;
+import com.xinfei.xfdj.modules.catalog.service.HomeOperationSlotService;
 import com.xinfei.xfdj.modules.catalog.service.ServiceItemService;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,12 +44,15 @@ public class UserCatalogController {
     private final CategoryService categoryService;
     private final ServiceItemService serviceItemService;
     private final HomeContentService homeContentService;
+    private final HomeOperationSlotService homeOperationSlotService;
 
     public UserCatalogController(CategoryService categoryService, ServiceItemService serviceItemService,
-                                 HomeContentService homeContentService) {
+                                 HomeContentService homeContentService,
+                                 HomeOperationSlotService homeOperationSlotService) {
         this.categoryService = categoryService;
         this.serviceItemService = serviceItemService;
         this.homeContentService = homeContentService;
+        this.homeOperationSlotService = homeOperationSlotService;
     }
 
     /** 服务类目树（08 §2.2 GET /api/v1/user/home/categories）。 */
@@ -66,6 +71,12 @@ public class UserCatalogController {
     @GetMapping("/home/cities")
     public R<List<CityResp>> cities() {
         return R.ok(homeContentService.cities());
+    }
+
+    /** 首页服务入口与场景运营位（08 §2.2，公开配置，匿名可访问）。 */
+    @GetMapping("/home/operation-slots")
+    public R<HomeOperationSlotsResp> operationSlots() {
+        return R.ok(homeOperationSlotService.getPublicSlots());
     }
 
     /** 服务项目列表（08 §2.4 GET /api/v1/user/service/list，按类目/商户/城市筛选）。 */

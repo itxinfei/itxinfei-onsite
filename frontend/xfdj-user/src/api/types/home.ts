@@ -57,6 +57,32 @@ export interface IReviewFeedItem {
   time: string
 }
 
+/** 首页服务入口（KingkongSlotResp） */
+export interface IKingkongSlot {
+  id: number
+  icon: string
+  badge?: string | null
+  title: string
+  subtitle?: string | null
+  route: string
+}
+
+/** 首页场景运营位（SceneSlotResp） */
+export interface ISceneSlot {
+  id: number
+  type: 'solar_term' | 'audience'
+  label: string
+  title: string
+  cta: string
+  route: string
+}
+
+/** 首页运营位公开配置（HomeOperationSlotsResp） */
+export interface IHomeOperationSlotsResp {
+  kingkongSlots: IKingkongSlot[]
+  sceneSlots: ISceneSlot[]
+}
+
 /** 公告/消息（AnnouncementResp） */
 export interface IAnnouncement {
   id: string

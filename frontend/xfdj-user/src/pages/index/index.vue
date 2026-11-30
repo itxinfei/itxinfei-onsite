@@ -3,12 +3,14 @@ import FgTabbar from '@/tabbar/index.vue'
 import DealCard from '@/components/deal-card.vue'
 import HomeHero from './_components/home-hero.vue'
 import IndexCatSplit from './_components/cat-split.vue'
+import SceneSlots from './_components/scene-slots.vue'
 import type { IDeal } from './_components/types'
 import { computed, ref } from 'vue'
 import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
-import { getBanners, getCategories, getCities, getRecommend, getReviewFeed } from '@/api/home'
+import { getBanners, getCategories, getCities, getHomeOperationSlots, getRecommend, getReviewFeed } from '@/api/home'
 import { fenToYuan, getServiceList } from '@/api/service'
-import type { IBanner, ICategoryNode, ICity, IRecommendTherapist, IReviewFeedItem } from '@/api/types/home'
+import { clearPendingTherapistTag, queueTherapistTag, therapistTagFromRoute } from '@/utils/therapist-route'
+import type { IBanner, ICategoryNode, ICity, IKingkongSlot, IRecommendTherapist, IReviewFeedItem, ISceneSlot } from '@/api/types/home'
 
 defineOptions({ name: 'Home' })
 
@@ -37,16 +39,43 @@ const loadError = ref(false)
 const deals = ref<IDeal[]>([])
 const serviceLoaded = ref(false)
 const serviceError = ref(false)
+const kingkongSlots = ref<IKingkongSlot[]>([])
+const sceneSlots = ref<ISceneSlot[]>([])
+const slotsLoading = ref(false)
+const slotsError = ref(false)
+let slotsRequestId = 0
 
 const cityName = computed(() => cities.value[0]?.cityName || '武汉')
 const merchantCount = computed(() => cities.value[0]?.merchantCount)
 const therapistCount = computed(() => cities.value[0]?.therapistCount)
+
+async function loadOperationSlots() {
+  const requestId = ++slotsRequestId
+  slotsLoading.value = true
+  slotsError.value = false
+  try {
+    const result = await getHomeOperationSlots()
+    if (requestId !== slotsRequestId)
+      return
+    kingkongSlots.value = Array.isArray(result?.kingkongSlots) ? result.kingkongSlots : []
+    sceneSlots.value = Array.isArray(result?.sceneSlots) ? result.sceneSlots : []
+  }
+  catch {
+    if (requestId === slotsRequestId)
+      slotsError.value = true
+  }
+  finally {
+    if (requestId === slotsRequestId)
+      slotsLoading.value = false
+  }
+}
 
 async function loadHomeData() {
   if (loading.value)
     return
   loading.value = true
   loadError.value = false
+  loadOperationSlots()
   try {
     const [bannerRes, categoryRes, cityRes, recommendRes, serviceRes] = await Promise.allSettled([
       getBanners(),
@@ -101,7 +130,6 @@ async function loadHomeData() {
   }
 }
 
-
 /* ============ 交互（M1 占位） ============ */
 function handleSearch() {
   uni.navigateTo({ url: '/pages/search/index' })
@@ -115,8 +143,26 @@ function handleNotify() {
 function handleOrder() {
   uni.navigateTo({ url: '/pages/order/list' })
 }
-function handleKk() {
-  uni.showToast({ title: '功能即将上线', icon: 'none' })
+function openOperationSlot(slot: IKingkongSlot | ISceneSlot) {
+  const tag = therapistTagFromRoute(slot.route)
+  if (!tag) {
+    uni.showToast({ title: '该入口暂未开放', icon: 'none' })
+    return
+  }
+  try {
+    queueTherapistTag(tag)
+  }
+  catch {
+    uni.showToast({ title: '入口信息保存失败，请重试', icon: 'none' })
+    return
+  }
+  uni.switchTab({
+    url: '/pages/therapist/list',
+    fail() {
+      clearPendingTherapistTag(tag)
+      uni.showToast({ title: '页面打开失败，请重试', icon: 'none' })
+    },
+  })
 }
 function handleCatMore() {
   uni.switchTab({ url: '/pages/therapist/list' })
@@ -152,11 +198,23 @@ onPullDownRefresh(async () => {
       :city-name="cityName"
       :merchant-count="merchantCount"
       :therapist-count="therapistCount"
+      :kingkong-slots="kingkongSlots"
+      :slots-loading="slotsLoading"
+      :slots-error="slotsError"
       @city="handleCity"
       @notify="handleNotify"
       @order="handleOrder"
       @search="handleSearch"
-      @kk="handleKk"
+      @pick="openOperationSlot"
+      @retry-slots="loadOperationSlots"
+    />
+
+    <SceneSlots
+      :slots="sceneSlots"
+      :loading="slotsLoading"
+      :error="slotsError"
+      @pick="openOperationSlot"
+      @retry="loadOperationSlots"
     />
 
     <!-- 分类双栏：保健调理入口 + 心飞公益（子组件 cat-split） -->
@@ -180,7 +238,9 @@ onPullDownRefresh(async () => {
       </view>
       <view v-if="serviceError && deals.length === 0" class="home-status home-status--stack" role="alert">
         <text>项目加载失败，请重试。</text>
-        <button class="link-more" @click="loadHomeData">重新加载</button>
+        <button class="link-more" @click="loadHomeData">
+          重新加载
+        </button>
       </view>
       <view v-else-if="serviceLoaded && deals.length === 0" class="home-status" role="status">
         暂无可预约项目

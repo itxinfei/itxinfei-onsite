@@ -5,6 +5,7 @@
  * 拆分：数据背书 hero-proof、服务金刚 hero-kk 各自成组件（13 §19.2 单文件 ≤400 行）
  * 样式：原型 c-home.html .hero 段，单位保持 px（H5 1:1）
  */
+import type { IKingkongSlot } from '@/api/types/home'
 import HeroKk from './hero-kk.vue'
 import HeroProof from './hero-proof.vue'
 
@@ -14,65 +15,81 @@ defineProps<{
   cityName: string
   merchantCount?: number
   therapistCount?: number
+  kingkongSlots: IKingkongSlot[]
+  slotsLoading: boolean
+  slotsError: boolean
 }>()
-const emit = defineEmits<{ city: []; notify: []; order: []; search: []; kk: [] }>()
+const emit = defineEmits<{
+  city: []
+  notify: []
+  order: []
+  search: []
+  pick: [IKingkongSlot]
+  retrySlots: []
+}>()
 </script>
 
 <template>
-<header class="hero">
-  <view class="top__bar hero__aux">
-    <view class="city" hover-class="press-hover" :hover-stay-time="80" @tap="emit('city')">
-      <text>{{ cityName }}</text>
-      <image class="icon" src="/static/proto/icons/i-06.svg" mode="aspectFit" />
-    </view>
-    <view class="brand">
-      <image class="brand__logo" src="/static/proto/logo/图形标-白负形.png" mode="aspectFit" />
-      <text class="wordmark">心飞到家</text>
-    </view>
-    <view class="top__actions">
-      <view class="icon-btn" aria-label="消息通知" hover-class="press-hover" :hover-stay-time="80" @tap="emit('notify')">
-        <image class="icon" src="/static/proto/icons/bell.svg" mode="aspectFit" />
+  <header class="hero">
+    <view class="top__bar hero__aux">
+      <view class="city" hover-class="press-hover" :hover-stay-time="80" @tap="emit('city')">
+        <text>{{ cityName }}</text>
+        <image class="icon" src="/static/proto/icons/i-06.svg" mode="aspectFit" />
       </view>
-      <view class="top__order is-live" hover-class="press-hover" :hover-stay-time="80" @tap="emit('order')">
-        <image class="icon" src="/static/proto/icons/order-phone.svg" mode="aspectFit" />
-        <text>我的订单</text>
+      <view class="brand">
+        <image class="brand__logo" src="/static/proto/logo/图形标-白负形.png" mode="aspectFit" />
+        <text class="wordmark">心飞到家</text>
+      </view>
+      <view class="top__actions">
+        <view class="icon-btn" aria-label="消息通知" hover-class="press-hover" :hover-stay-time="80" @tap="emit('notify')">
+          <image class="icon" src="/static/proto/icons/bell.svg" mode="aspectFit" />
+        </view>
+        <view class="top__order is-live" hover-class="press-hover" :hover-stay-time="80" @tap="emit('order')">
+          <image class="icon" src="/static/proto/icons/order-phone.svg" mode="aspectFit" />
+          <text>我的订单</text>
+        </view>
       </view>
     </view>
-  </view>
 
-  <!-- 用 button 承载是为拿到原生可聚焦语义；uni 的 button 没有 HTML 的 type="button"，
+    <!-- 用 button 承载是为拿到原生可聚焦语义；uni 的 button 没有 HTML 的 type="button"，
        取值只有 default/primary/warn，故不写 type 属性 -->
-  <button
-    class="search-entry hero__aux"
-    hover-class="press-hover"
-    :hover-stay-time="80"
-    @tap="emit('search')"
-  >
-    <image class="search-entry__icon" src="/static/proto/icons/search.svg" mode="aspectFit" />
-    <text class="search-entry__text">搜索技师、肩颈推拿或商圈</text>
-    <view class="search-entry__near">
-      <image class="icon" src="/static/proto/icons/i-65.svg" mode="aspectFit" />
-      <text>附近</text>
-    </view>
-  </button>
-
-  <view class="hero__intro">
-    <image class="hero__city" src="/static/proto/icons/city-skyline.svg" mode="aspectFit" />
-    <view class="hero__spokes">
-      <view class="avatar">
-        <image src="/static/proto/avatars/spokesperson.png" mode="aspectFit" />
+    <button
+      class="search-entry hero__aux"
+      hover-class="press-hover"
+      :hover-stay-time="80"
+      @tap="emit('search')"
+    >
+      <image class="search-entry__icon" src="/static/proto/icons/search.svg" mode="aspectFit" />
+      <text class="search-entry__text">搜索技师、肩颈推拿或商圈</text>
+      <view class="search-entry__near">
+        <image class="icon" src="/static/proto/icons/i-65.svg" mode="aspectFit" />
+        <text>附近</text>
       </view>
-      <text class="spokes-text">漂亮姑娘·为自己代言</text>
-    </view>
-    <view class="hero__title">
-      <text class="h1">心飞到家</text>
-      <text class="slogan">专业推拿 · 就在心飞</text>
-    </view>
-    <HeroProof :merchant-count="merchantCount" :therapist-count="therapistCount" />
-  </view>
+    </button>
 
-  <HeroKk @pick="emit('kk')" />
-</header>
+    <view class="hero__intro">
+      <image class="hero__city" src="/static/proto/icons/city-skyline.svg" mode="aspectFit" />
+      <view class="hero__spokes">
+        <view class="avatar">
+          <image src="/static/proto/avatars/spokesperson.png" mode="aspectFit" />
+        </view>
+        <text class="spokes-text">漂亮姑娘·为自己代言</text>
+      </view>
+      <view class="hero__title">
+        <text class="h1">心飞到家</text>
+        <text class="slogan">专业推拿 · 就在心飞</text>
+      </view>
+      <HeroProof :merchant-count="merchantCount" :therapist-count="therapistCount" />
+    </view>
+
+    <HeroKk
+      :slots="kingkongSlots"
+      :loading="slotsLoading"
+      :error="slotsError"
+      @pick="emit('pick', $event)"
+      @retry="emit('retrySlots')"
+    />
+  </header>
 </template>
 
 <style lang="scss" scoped>
