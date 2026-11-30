@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/logo/README配图/品牌横幅.png" width="100%" alt="心飞到家 · 上门推拿与康养调理" />
+<img src="docs/brand/banner.png" width="100%" alt="心飞到家 · XINFEI HOMECARE" />
 
 <p><b>上门推拿 · 康养调理</b>　用户、技师、商户三方在一张订单里碰头</p>
 
