@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心飞到家 · XinFei Homecare — 上门推拿与康养服务平台</title>
+<meta name="description" content="心飞到家 xfdj：用户、技师、商户三方在一张订单里碰头。上门推拿 · 康养调理，M1 最小闭环施工中。">
+<link rel="icon" href="banner.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <div class="nav-logo">心飞到家 <span class="nav-logo-sub">XINFEI HOMECARE</span></div>
+    <nav class="nav-links">
+      <a href="#model">服务模式</a>
+      <a href="#flow">订单链路</a>
+      <a href="#engineering">工程</a>
+      <a href="#status">现状</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfdj">Gitee 仓库</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="badges">
+        <span class="tag">Spring Boot 4.0.10</span>
+        <span class="tag">JDK 25</span>
+        <span class="tag">uni-app / Vue 3</span>
+        <span class="tag">BUSL-1.1</span>
+      </div>
+      <h1>让人在家里，约到一位靠谱的技师</h1>
+      <p class="lead">用户在微信里点开，按位置挑人、约时间；技师上门按节点打卡，到门、开始、结束都留痕；商户在后台招人、派单、对账。三方的动作最后落在同一张订单上。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfdj">查看源码</a>
+        <a class="btn btn-outline" href="#license">开源边界</a>
+      </div>
+      <div class="stats">
+        <div><div class="num">79</div><div class="lab">数据表</div></div>
+        <div><div class="num">595</div><div class="lab">自动化测试</div></div>
+        <div><div class="num">236</div><div class="lab">前端页面</div></div>
+        <div><div class="num">8</div><div class="lab">订单链路节点</div></div>
+      </div>
+    </div>
+    <figure class="hero-shot">
+      <img src="banner.png" alt="心飞到家 banner：预约下单 · 技师派单 · 上门服务 · 结算分账">
+      <figcaption>预约下单 · 技师派单 · 上门服务 · 结算分账，一条链路走到底。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="model">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">MODEL</span>
+      <h2>三方在同一张订单里碰头</h2>
+      <p>不是演示工程：代码都能跑，但离能上线还差一截——差在哪，「现状」一节写得比广告词实在。</p>
+    </div>
+    <div class="card-grid three">
+      <div class="card">
+        <h3>用户</h3>
+        <p>选技师、下单预约、跟踪履约、支付、评价与售后。小程序 / H5 一个入口。</p>
+      </div>
+      <div class="card">
+        <h3>技师</h3>
+        <p>接单、上门服务、履约节点打卡、收入查看。独立 App 随 M2 交付。</p>
+      </div>
+      <div class="card">
+        <h3>商户</h3>
+        <p>招募与审核技师、派单改派、订单管理、对账结算。PC 后台操作。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="flow">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">ORDER FLOW</span>
+      <h2>订单主链路八个节点</h2>
+      <p>定位选人 → 费用试算 → 下单支付 → 商户派单 → 上门履约 → 完成服务 → 结算分账 → 评价售后。</p>
+    </div>
+    <ol class="flow">
+      <li>定位选人</li>
+      <li>费用试算</li>
+      <li>下单支付</li>
+      <li>商户派单</li>
+      <li>上门履约</li>
+      <li>完成服务</li>
+      <li>结算分账</li>
+      <li>评价售后</li>
+    </ol>
+    <div class="card-grid">
+      <div class="card">
+        <h3>状态机说了算</h3>
+        <p>每次迁移写留痕表，非法流转直接拒绝，不做隐式跳转——免得订单卡在半路。</p>
+      </div>
+      <div class="card">
+        <h3>M1 只跑通流程</h3>
+        <p>支付走 Mock，技师端操作由商户后台代行，先让单据流起来，钱的事往后放。</p>
+      </div>
+      <div class="card">
+        <h3>资金落在 M2</h3>
+        <p>真实支付、分账与结算随微信收付通一起接入；平台不自建钱包，也不做提现。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="engineering">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">ENGINEERING</span>
+      <h2>一个部署单元，四端接入</h2>
+      <p>一期只有 xfdj-server 一个服务，按业务域分包，模块边界由 Spring Modulith 在单测里强制校验。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>端</th><th>形态</th><th>技术栈</th><th>状态</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>用户端</td><td>微信小程序 / H5</td><td><code>frontend/xfdj-user</code> · uni-app + Vue 3 + TS</td><td>脚手架就绪，业务页面在建</td></tr>
+          <tr><td>技师端</td><td>独立 App</td><td><code>frontend/xfdj-therapist</code> · uni-app + Vue 3 + TS</td><td>已建好，M2 启用</td></tr>
+          <tr><td>商户端</td><td>PC 后台</td><td><code>frontend/xfdj-merchant</code> · Vue 3 + Element Plus</td><td>登录与骨架就绪</td></tr>
+          <tr><td>运营后台</td><td>PC 后台</td><td><code>frontend/xfdj-admin</code> · Vue 3 + Element Plus</td><td>已建好，随 M2 交付</td></tr>
+          <tr><td>服务端</td><td>模块化单体</td><td><code>xfdj-server</code> · Spring Boot 4.0.10 + Modulith</td><td>能启动，业务模块逐个挂载</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice">
+      工程约定：统一响应体与五段错误码；金额单位一律为分（BIGINT）；日志不出现手机号，写日志前做 PII 脱敏；DDL 唯一入口是 Flyway，阈值类参数全部落 <code>sys_config</code>。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="status">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">STATUS</span>
+      <h2>当前现状，不是规划稿</h2>
+      <p>认证（xfdj-auth）和用户（xfdj-user）两个模块已挂上，商户在写；四个前端工程初始化完毕、依赖钉死、锁文件进库。</p>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <h3>已知限制</h3>
+        <p>M1 全链路按 Mock 跑：支付、短信、实名核身、IM 都是 Mock 或置灰；没有独立技师 App；仓库只含开发环境编排，生产拓扑不在其中。</p>
+      </div>
+      <div class="card" id="license">
+        <h3>许可：BUSL 1.1</h3>
+        <p>源码可见，但<strong>不属于</strong> OSI 认证的开源许可证。个人学习、研究、教学免费；任何商用（含公司内部部署、客户交付、收费服务）须先取得书面授权。Change Date 2030-12-31，届时转 GPL-2.0。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div>
+      仓库：<a href="https://gitee.com/itxinfei/xfdj">gitee.com/itxinfei/xfdj</a>
+      　镜像与文档入口见仓库 README
+    </div>
+    <div>作者：心飞为你飞（itxinfei） · BUSL-1.1</div>
+  </div>
+</footer>
+
+</body>
+</html>
