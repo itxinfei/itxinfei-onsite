@@ -142,3 +142,8 @@ scripts/.review-stats.sh
 # --- 编辑备份（含时间戳后缀，如 AGENTS.md.bak-20261126-101626）---
 *.bak-*
 *.bak.*
+
+# 展示类目录放行（logo / 截图 / 架构图）
+!docs/logo/
+!docs/screenshots/
+!docs/architecture/
