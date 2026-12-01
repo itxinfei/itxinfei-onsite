@@ -1,12 +1,19 @@
 <script lang="ts" setup>
 /**
- * 投诉 · 工单六态进度（提交 → 受理 → 举证 → 裁决 → 执行 → 关闭）。
- * props：no 工单号、status 当前状态文案、nodes 节点数组
- * emits：无（展示态；接入工单详情接口后由页面注入）
+ * 工单六态进度条（25 §8.1 · 90-95）—— C 端唯一来源。
+ *
+ * 用途：投诉创建页的「工单进度示意」与工单详情页的真实进度共用同一套六态节点，
+ *       消除两处各写一遍（13 §19.1 / AGENTS §10）。
+ * props：no 工单号；statusLabel 状态文案（后端下发或本地映射）；nodes 节点数组
+ *       （由 utils/ticket 的 buildTicketSteps 构造，页面不手写）。
+ * emits：无（纯展示）。
+ * 依赖令牌：tokens.scss；无硬编码尺寸/色值。
  */
+defineOptions({ name: 'TicketProgress' })
+
 defineProps<{
   no: string
-  status: string
+  statusLabel: string
   nodes: { state: 'done' | 'now' | 'pending', label: string, time: string }[]
 }>()
 </script>
@@ -15,7 +22,7 @@ defineProps<{
   <section class="progress-card rise rise--d4" aria-label="工单进度">
     <view class="progress-head">
       <text class="progress-head__title">工单 #{{ no }}</text>
-      <text class="tag tag--warn">{{ status }}</text>
+      <text class="tag tag--warn">{{ statusLabel }}</text>
     </view>
     <view class="progress-track">
       <view
@@ -30,7 +37,7 @@ defineProps<{
         </view>
         <view class="pg-body">
           <text class="pg-body__label">{{ node.label }}</text>
-          <text class="pg-body__time">{{ node.time }}</text>
+          <text class="pg-body__time">{{ node.time || '—' }}</text>
         </view>
       </view>
     </view>
@@ -38,6 +45,7 @@ defineProps<{
 </template>
 
 <style lang="scss" scoped>
+/* 形态口径：docs/prototypes/c-complaint.html `.progress-card` / `.pg-*` */
 .progress-card {
   margin: var(--space-sm) var(--page-gutter) 0;
   padding: var(--space-md);

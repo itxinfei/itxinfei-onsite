@@ -1,10 +1,23 @@
 <script lang="ts" setup>
 /**
- * 投诉 · IM 会话流占位（客服头像 + 三条演示会话 + 输入框）。
- * props：messages 会话消息（dir=in/out）
- * emits：send —— M1 置灰，由页面提示未开放
+ * 工单 IM 会话流（占位）—— C 端唯一来源。
+ *
+ * 用途：投诉创建页的会话示意与工单详情页的真实会话位共用；
+ *       M1 IM 通道为 STUB（35 #23 `im.phase1_scope=STUB`），发送置灰，仅展示历史消息。
+ * props：messages 会话消息（dir=in/out）；empty 无消息时的占位文案（默认「暂无会话消息」）
+ * emits：send —— 由页面提示未开放。
+ * 依赖令牌：tokens.scss；形态口径 docs/prototypes/c-complaint.html `.im-card`。
  */
-defineProps<{ messages: { dir: 'in' | 'out', text: string }[] }>()
+defineOptions({ name: 'TicketImCard' })
+
+withDefaults(defineProps<{
+  messages?: { dir: 'in' | 'out', text: string }[]
+  empty?: string
+}>(), {
+  messages: () => [],
+  empty: '暂无会话消息',
+})
+
 const emit = defineEmits<{ send: [] }>()
 </script>
 
@@ -19,7 +32,7 @@ const emit = defineEmits<{ send: [] }>()
         <text class="im-head__meta">首响 SLA 内 · 在线</text>
       </view>
     </view>
-    <view class="im-flow">
+    <view v-if="messages.length" class="im-flow">
       <view
         v-for="(msg, index) in messages"
         :key="index"
@@ -29,9 +42,10 @@ const emit = defineEmits<{ send: [] }>()
         <text>{{ msg.text }}</text>
       </view>
     </view>
+    <text v-else class="im-empty">{{ empty }}</text>
     <view class="im-foot">
       <input class="input" type="text" placeholder="输入消息…" aria-label="会话输入">
-      <view class="btn btn--primary" aria-disabled="true" @tap="emit('send')" hover-class="press-hover" :hover-stay-time="80">
+      <view class="btn btn--primary" aria-disabled="true" hover-class="press-hover" :hover-stay-time="80" @tap="emit('send')">
         <text>发送</text>
       </view>
     </view>
@@ -39,6 +53,7 @@ const emit = defineEmits<{ send: [] }>()
 </template>
 
 <style lang="scss" scoped>
+/* 形态口径：docs/prototypes/c-complaint.html `.im-card` / `.im-*` */
 .im-card {
   margin: var(--space-sm) var(--page-gutter) 0;
   padding: var(--space-md);
@@ -70,6 +85,15 @@ const emit = defineEmits<{ send: [] }>()
   /* 原型为行内 span：行盒高度取父级 strut（body 1.6×16=25.6），非 xs 行高 */
   font-size: var(--text-xs);
   color: var(--color-muted);
+}
+
+.im-empty {
+  display: block;
+  margin-top: var(--space-md);
+  padding: var(--space-lg) 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  text-align: center;
 }
 
 .im-flow {
