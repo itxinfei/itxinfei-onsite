@@ -181,3 +181,44 @@ tmp-verify/
 
 # 调试截图与布局检查产物
 /output/
+
+# --- docs 上传边界（2026-11-30 定版）：只发宣传/公开资料 ---
+/docs/**/*.png
+/docs/**/*.jpg
+/docs/**/*.jpeg
+/docs/**/*.gif
+/docs/**/*.webp
+/docs/**/*.bmp
+/docs/**/*.svg
+/docs/**/*.html
+/docs/**/*.css
+/docs/**/*.js
+/docs/**/*.json
+/docs/**/*.dot
+/docs/**/*.mmd
+/docs/**/*.wav
+!/docs/brand/
+!/docs/brand/**
+!/docs/images/brand/
+!/docs/images/brand/**
+!/docs/images/screens/
+!/docs/images/screens/**
+!/docs/diagrams/
+!/docs/diagrams/**
+!/docs/logo/
+!/docs/logo/**
+!/docs/badges/
+!/docs/badges/**
+!/docs/site/
+!/docs/site/**
+!/docs/screenshots/
+!/docs/screenshots/**
+!/docs/wiki/
+!/docs/wiki/**
+!/docs/index.html
+!/docs/README.md
+!/docs/README.en.md
+# --- 演示站入库放行（2026-12-02）---
+!/docs/
+!/docs/demo/
+!/docs/demo/**
