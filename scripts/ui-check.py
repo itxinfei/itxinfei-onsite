@@ -1140,6 +1140,10 @@ def cmd_dup(staged=False):
         for path, ln, text in staged_added_lines():
             if not path.endswith(".html"):
                 continue
+            # 官网首页（docs/index.html）是独立整站的单页，不属于 docs/prototypes 的
+            # _partials 组件体系；类名与原型撞名属正常（均为通用语义名），不按「复制组件」判定。
+            if path.replace("\\", "/") == "docs/index.html":
+                continue
             s = text.strip()
             m = re.match(r"^\.([A-Za-z][\w-]*)", s)
             if not m or not _is_full_rule(s):
