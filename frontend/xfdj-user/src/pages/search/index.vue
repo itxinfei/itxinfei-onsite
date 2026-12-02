@@ -124,7 +124,8 @@ function handleSuggestion(item: { kw: string }) {
 
 /* ============ 结果跳转 ============ */
 function handleResultItem(item: ITherapistListItem) {
-  uni.navigateTo({ url: `/pages/therapist/detail?id=${encodeURIComponent(item.id)}` })
+  // source=1 搜索（搜索结果进入，G4 足迹来源）
+  uni.navigateTo({ url: `/pages/therapist/detail?id=${encodeURIComponent(item.id)}&source=1` })
 }
 </script>
 

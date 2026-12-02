@@ -16,10 +16,15 @@
 
 /**
  * 上传文件的URL配置
+ *
+ * 08 无独立 `/user/avatar` 契约（30 §9.1.1 第 6 批已明确）：头像与通用图片统一走
+ * `POST /api/v1/common/upload/image`（08 §6.2，后端 xfdj-catalog CommonUploadController）。
+ * 业务页面请用 `@/api/common#uploadImage`（统一请求实例，自动带 baseUrl 与 Authorization），
+ * 本文件仅保留配置项供 unibest 脚手架示例引用。
  */
 export const uploadFileUrl = {
-  /** 用户头像上传地址 */
-  USER_AVATAR: `${import.meta.env.VITE_SERVER_BASEURL}/user/avatar`,
+  /** 图片上传地址（08 §6.2 common/upload/image） */
+  IMAGE: '/api/v1/common/upload/image',
 }
 
 /**

@@ -10,6 +10,7 @@ import EmptyState from '@/components/empty-state.vue'
 import SkeletonList from '@/components/skeleton-list.vue'
 import { useTokenStore } from '@/stores/token'
 import { allowGuest } from '@/utils/guest'
+import { FOOTPRINT_SOURCE_LABEL } from '@/utils/footprint'
 
 defineOptions({ name: 'FootprintPage' })
 
@@ -50,6 +51,8 @@ interface FootRow {
   time: string
   /** 演示态跳转目标（原型 html → 路由） */
   fallbackPage?: string
+  /** 来源标识（30 §10：搜索/运营位/分享/复购） */
+  source?: string
 }
 
 interface FootGroup {
@@ -134,6 +137,7 @@ async function buildGroups(items: IFootprint[]) {
         targetId: fp.targetId,
         label: await resolveLabel(fp.type, fp.targetId),
         time,
+        source: FOOTPRINT_SOURCE_LABEL[fp.source || 0] || '',
       }
       return { day, row }
     }),
@@ -214,11 +218,12 @@ const PAGE_MAP: Record<string, string> = {
 function goRow(row: FootRow) {
   if (row.fpId && row.targetId) {
     if (row.type === 2) {
-      uni.navigateTo({ url: `/pages/therapist/detail?id=${row.targetId}` })
+      // source=4 复购（足迹回访进入，G4 足迹来源）
+      uni.navigateTo({ url: `/pages/therapist/detail?id=${row.targetId}&source=4` })
       return
     }
     if (row.type === 1) {
-      uni.navigateTo({ url: `/pages/service/detail?id=${row.targetId}` })
+      uni.navigateTo({ url: `/pages/service/detail?id=${row.targetId}&source=4` })
       return
     }
   }
@@ -279,7 +284,7 @@ function handleClear() {
     <text class="visually-hidden">我的足迹</text>
     <app-page-head title="我的足迹">
       <template #right>
-        <view class="head-action" @tap="handleClear" hover-class="press-hover" :hover-stay-time="80">
+        <view class="head-action" hover-class="press-hover" :hover-stay-time="80" @tap="handleClear">
           <image class="icon" src="/static/proto/icons/msg-clear-ink2.svg" mode="aspectFit" />
           <text>清空</text>
         </view>
@@ -315,11 +320,12 @@ function handleClear() {
               v-for="row in g.rows"
               :key="row.fpId || row.label"
               class="list-row"
-              @tap="goRow(row)"
               hover-class="press-hover"
               :hover-stay-time="80"
+              @tap="goRow(row)"
             >
               <text class="list-row__label">{{ row.label }}</text>
+              <text v-if="row.source" class="list-row__source">{{ row.source }}</text>
               <text class="list-row__value num">{{ row.time }}</text>
               <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
             </view>
@@ -352,6 +358,15 @@ function handleClear() {
 
 .page-body {
   animation: pf-rise var(--dur-long) var(--ease-out) both;
+}
+
+.list-row__source {
+  flex: none;
+  padding: 0 var(--space-2xs);
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+  background: var(--color-paper-3);
+  border-radius: var(--radius-2xs);
 }
 
 .list-row {

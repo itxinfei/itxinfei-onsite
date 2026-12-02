@@ -15,6 +15,7 @@ import type { IScheduleDay, IScheduleSlot, ITherapistDetail, ITherapistService }
 import DemoBadge from '@/components/demo-badge.vue'
 import SchedulePicker from '@/components/schedule-picker.vue'
 import { useTokenStore } from '@/stores/token'
+import { useFootprintReport } from '@/hooks/useFootprintReport'
 import { useRealNameGuard } from '@/hooks/useRealNameGuard'
 import { buildScheduleDays } from '@/utils/schedule'
 import type { ScheduleDayOption } from '@/utils/schedule'
@@ -30,6 +31,8 @@ defineOptions({ name: 'TherapistDetail' })
 
 const tokenStore = useTokenStore()
 const { ensureRealName } = useRealNameGuard()
+/** 浏览足迹：进页布防（来源仅认路由透传且落在 1-4 枚举），离页由 hook 结算上报 */
+const { arm } = useFootprintReport()
 
 definePage({
   style: {
@@ -258,6 +261,8 @@ onLoad((options) => {
     say('缺少技师 ID')
     return
   }
+  // G4 足迹：技师详情（type=2）；无来源参数时不上报（不发明来源）
+  arm(2, therapistId.value, options?.source)
   loadDetail()
 })
 </script>
@@ -268,10 +273,10 @@ onLoad((options) => {
 
     <!-- 顶栏：返回 + 分享 -->
     <header class="page-head page-head--bar page-head--split">
-      <view class="head-back" @tap="handleBack" hover-class="press-hover" :hover-stay-time="80">
+      <view class="head-back" hover-class="press-hover" :hover-stay-time="80" @tap="handleBack">
         <image class="icon" src="/static/proto/icons/i-chevron-left.svg" mode="aspectFit" />
       </view>
-      <view class="head-share head-icon" @tap="handleShare" hover-class="press-hover" :hover-stay-time="80">
+      <view class="head-share head-icon" hover-class="press-hover" :hover-stay-time="80" @tap="handleShare">
         <image class="icon" src="/static/proto/icons/i-share.svg" mode="aspectFit" />
       </view>
     </header>

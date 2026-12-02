@@ -10,6 +10,7 @@ import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { fenToYuan, getServiceDetail } from '@/api/service'
 import type { IUserServiceDetail } from '@/api/service'
+import { useFootprintReport } from '@/hooks/useFootprintReport'
 import { useRealNameGuard } from '@/hooks/useRealNameGuard'
 import AppPageHead from '@/components/app-page-head.vue'
 import DemoBadge from '@/components/demo-badge.vue'
@@ -50,6 +51,8 @@ const detailId = ref('')
  * 时段矩阵在该页内呈现（30 §3.2.2：30min 颗粒度 / 09:00-22:00 / 提前 2h）。
  */
 const { ensureRealName } = useRealNameGuard()
+/** 浏览足迹：进页布防（来源仅认路由透传且落在 1-4 枚举），离页由 hook 结算上报 */
+const { arm } = useFootprintReport()
 
 /** 下单入口收口：未实名先拦截（30 §1.3.1），认证后再进确认订单页 */
 async function goCreate() {
@@ -109,6 +112,8 @@ onLoad((options) => {
     return
   }
   detailId.value = id
+  // G4 足迹：项目详情（type=1）；无来源参数时不上报（不发明来源）
+  arm(1, id, options?.source)
   void loadDetail(id)
 })
 
@@ -157,66 +162,66 @@ const costRows = computed(() => [
     </view>
     <view v-else-if="loadError" class="detail-state" role="alert">
       <text>项目详情加载失败，请检查网络后重试</text>
-      <view class="btn btn--primary btn--sm" @click="loadDetail(detailId)" hover-class="press-hover" :hover-stay-time="80">
+      <view class="btn btn--primary btn--sm" hover-class="press-hover" :hover-stay-time="80" @click="loadDetail(detailId)">
         重新加载
       </view>
     </view>
     <view v-else>
       <DemoBadge v-if="isDemo" />
 
-    <!-- 项目封面图 -->
-    <view v-if="svcCover" class="cover">
-      <image class="cover__img" :src="svcCover" mode="aspectFill" />
-    </view>
-
-    <!-- 项目信息卡（叠压封面底部） -->
-    <section class="info rise" :class="{ 'info--no-cover': !svcCover }">
-      <text class="info__name">{{ svcName }}</text>
-      <view class="info__price-row">
-        <text class="info__price"><text class="info__price-unit">¥</text>{{ svcPrice }}</text>
-        <text v-if="svcOrigin" class="info__origin">¥{{ svcOrigin }}</text>
+      <!-- 项目封面图 -->
+      <view v-if="svcCover" class="cover">
+        <image class="cover__img" :src="svcCover" mode="aspectFill" />
       </view>
-      <view class="info__meta">
-        <view class="info__meta-item">
-          <image class="icon" src="/static/proto/icons/i-52.svg" mode="aspectFit" />
-          <text>{{ svcDuration }} 分钟</text>
-        </view>
-        <view v-if="isDemo" class="info__meta-item">
-          <image class="icon" src="/static/proto/icons/kk-card.svg" mode="aspectFit" />
-          <text>肩颈重点</text>
-        </view>
-        <view class="info__meta-item">
-          <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
-          <text>到家服务</text>
-        </view>
-      </view>
-      <view class="info__tags">
-        <text
-          v-for="(tag, i) in svcTags"
-          :key="tag"
-          class="tag"
-          :class="{ 'tag--brand': i === 0, 'tag--ok': i === 2 }"
-        >
-          {{ tag }}
-        </text>
-      </view>
-    </section>
 
-    <!-- 服务说明 -->
-    <ServiceDesc class="rise rise--d1" :desc="svcDesc" :items="descItems" />
+      <!-- 项目信息卡（叠压封面底部） -->
+      <section class="info rise" :class="{ 'info--no-cover': !svcCover }">
+        <text class="info__name">{{ svcName }}</text>
+        <view class="info__price-row">
+          <text class="info__price"><text class="info__price-unit">¥</text>{{ svcPrice }}</text>
+          <text v-if="svcOrigin" class="info__origin">¥{{ svcOrigin }}</text>
+        </view>
+        <view class="info__meta">
+          <view class="info__meta-item">
+            <image class="icon" src="/static/proto/icons/i-52.svg" mode="aspectFit" />
+            <text>{{ svcDuration }} 分钟</text>
+          </view>
+          <view v-if="isDemo" class="info__meta-item">
+            <image class="icon" src="/static/proto/icons/kk-card.svg" mode="aspectFit" />
+            <text>肩颈重点</text>
+          </view>
+          <view class="info__meta-item">
+            <image class="icon" src="/static/proto/icons/i-map-pin-accent.svg" mode="aspectFit" />
+            <text>到家服务</text>
+          </view>
+        </view>
+        <view class="info__tags">
+          <text
+            v-for="(tag, i) in svcTags"
+            :key="tag"
+            class="tag"
+            :class="{ 'tag--brand': i === 0, 'tag--ok': i === 2 }"
+          >
+            {{ tag }}
+          </text>
+        </view>
+      </section>
 
-    <!-- 三入口行：选技师 / 选时间 / 选地址 -->
-    <ServiceEntrances class="rise rise--d2" :entries="entries" @pick="handleEntry" />
+      <!-- 服务说明 -->
+      <ServiceDesc class="rise rise--d1" :desc="svcDesc" :items="descItems" />
 
-    <!-- 费用试算卡 + 提交订单 -->
-    <ServiceCostBar
-      class="rise rise--d3"
-      :rows="costRows"
-      :total="`¥${svcPrice}`"
-      hint="项目价，出行费以确认订单为准"
-      @travel="handleTravelFee"
-      @submit="handleSubmit"
-    />
+      <!-- 三入口行：选技师 / 选时间 / 选地址 -->
+      <ServiceEntrances class="rise rise--d2" :entries="entries" @pick="handleEntry" />
+
+      <!-- 费用试算卡 + 提交订单 -->
+      <ServiceCostBar
+        class="rise rise--d3"
+        :rows="costRows"
+        :total="`¥${svcPrice}`"
+        hint="项目价，出行费以确认订单为准"
+        @travel="handleTravelFee"
+        @submit="handleSubmit"
+      />
     </view>
 
     <!-- 轻提示 -->

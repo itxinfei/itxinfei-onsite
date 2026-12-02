@@ -12,7 +12,7 @@
 
 <p>
   <b>Cloudflare</b>　
-  <a href="https://xfdj.pages.dev/"><b>🌐 官网</b></a>
+  <a href="https://itxinfei-xfdj.pages.dev/xfdj/"><b>🌐 官网</b></a>
 </p>
 
 <p>

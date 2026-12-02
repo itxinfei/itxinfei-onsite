@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import { uploadImage } from '@/api/common'
 import { getUserInfo, updateProfile } from '@/api/login'
+import { useUserStore } from '@/stores/user'
 import { errorMessage } from '@/utils/error'
 
 defineOptions({ name: 'ProfilePage' })
@@ -17,6 +19,12 @@ definePage({
  * 心飞到家 · C 端个人信息
  * 1:1 复刻 docs/prototypes/c-profile.html（结构 / 文案 / 素材）
  * 样式来源：c-profile.html <style>（仅 body 底色）+ app.css 共享类
+ *
+ * 数据与交互（08 §2.9 PUT /user/profile）：昵称自助修改 + 头像更换。
+ * 头像链路：选图（30 §9.1.1）→ `POST /api/v1/common/upload/image`（08 §6.2，
+ * 后端 xfdj-catalog CommonUploadController，M1 本地磁盘）→ 随资料一起保存；
+ * 无独立 `/user/avatar` 契约（30 §9.1.1 第 6 批已明确）。
+ * 常驻城市、性别无 08 user 侧更新契约，维持只读展示。
  * ============================================================ */
 
 const toastRef = ref<{ show: (text: string) => void } | null>(null)
@@ -40,7 +48,21 @@ const saving = ref(false)
 
 const GENDER_MAP = ['未知', '男', '女']
 
+const userStore = useUserStore()
+
+/** 当前展示的头像 URL（空串 = 无真实头像，回退文字头像） */
+const avatarUrl = ref('')
+/** 服务端已保存的头像 URL：用于「未修改不重复提交」判定 */
+const savedAvatar = ref('')
+/** 上传中：防连点重复选图 */
+const uploading = ref(false)
+
 const avatarText = computed(() => nickname.value.slice(0, 1))
+
+/** 30 §9.1.1：自动 JPG 压缩、≤2MB（后端技术上限 5MB，见 CommonUploadController） */
+const AVATAR_MAX_BYTES = 2 * 1024 * 1024
+/** 与后端图片扩展名白名单一致（08 §6.2；取不到扩展名时交给后端校验） */
+const AVATAR_EXT_WHITELIST = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif'])
 
 async function loadProfile() {
   if (loading.value)
@@ -53,6 +75,8 @@ async function loadProfile() {
       throw new Error('用户资料为空')
     nickname.value = info.nickname || ''
     savedNickname.value = info.nickname || ''
+    avatarUrl.value = info.avatar || ''
+    savedAvatar.value = info.avatar || ''
     genderText.value = GENDER_MAP[info.gender ?? 0] || '未知'
     mobile.value = info.mobile || ''
     // 实名状态以 realName 非空为准（O-121，第 222 批裁决）：
@@ -63,6 +87,8 @@ async function loadProfile() {
     console.error('加载个人资料失败:', e)
     nickname.value = ''
     savedNickname.value = ''
+    avatarUrl.value = ''
+    savedAvatar.value = ''
     genderText.value = '未知'
     mobile.value = ''
     realnameText.value = '—'
@@ -75,11 +101,17 @@ async function loadProfile() {
 
 onLoad(loadProfile)
 
+/** 资料是否有变化（昵称或头像），无变化不重复提交 */
+function isProfileDirty() {
+  return nickname.value.trim() !== savedNickname.value
+    || (!!avatarUrl.value && avatarUrl.value !== savedAvatar.value)
+}
+
 /**
  * 保存资料（08 §2.9 PUT /user/profile）。
  *
- * 仅昵称可自助修改（页面 readonly 行不动）：头像上传、常驻城市切换均无 M1 契约；
- * 性别字段后端支持但原型未提供编辑入口，维持只读展示。
+ * 昵称与头像随同一次请求整体更新（30 §9.1.1）；常驻城市 / 性别无 user 侧更新契约，
+ * 页面维持只读展示。
  */
 async function onSave() {
   if (loading.value || loadError.value || saving.value)
@@ -89,15 +121,23 @@ async function onSave() {
     say('昵称需 2–20 个字符')
     return
   }
-  if (next === savedNickname.value) {
-    say('昵称未修改')
+  if (!isProfileDirty()) {
+    say('资料未修改')
     return
   }
   saving.value = true
   try {
-    await updateProfile({ nickname: next })
+    await updateProfile({
+      nickname: next,
+      ...(avatarUrl.value && avatarUrl.value !== savedAvatar.value ? { avatar: avatarUrl.value } : {}),
+    })
     savedNickname.value = next
     nickname.value = next
+    if (avatarUrl.value && avatarUrl.value !== savedAvatar.value) {
+      savedAvatar.value = avatarUrl.value
+      // 同步「我的」页头像缓存，避免两处口径不一致
+      userStore.setUserAvatar(avatarUrl.value)
+    }
     say('保存成功')
   }
   catch (e) {
@@ -106,6 +146,69 @@ async function onSave() {
   }
   finally {
     saving.value = false
+  }
+}
+
+/**
+ * 更换头像（30 §9.1.1：入口点击头像区域，选项「从相册选择 / 拍照」，≤2MB）。
+ * 选图后先上传拿 URL，不立即落库——随「保存修改」一并提交。
+ */
+async function onChangeAvatar() {
+  if (loading.value || loadError.value || uploading.value || saving.value)
+    return
+  let tapIndex = -1
+  try {
+    const res = await uni.showActionSheet({ itemList: ['从相册选择', '拍照'], alertText: '更换头像' })
+    tapIndex = res.tapIndex
+  }
+  catch {
+    return // 用户取消
+  }
+  if (tapIndex !== 0 && tapIndex !== 1)
+    return
+  const sourceType: Array<'album' | 'camera'> = tapIndex === 0 ? ['album'] : ['camera']
+  uni.chooseImage({
+    count: 1,
+    sizeType: ['compressed'],
+    sourceType,
+    success: (res) => {
+      // uni 类型为「单对象 | 数组」联合，此处归一化取第一张
+      const picked = res.tempFiles
+      const file = (Array.isArray(picked) ? picked[0] : picked) as unknown as UniApp.ChooseImageSuccessCallbackResultFile | undefined
+      if (!file?.path)
+        return
+      if (file.size > AVATAR_MAX_BYTES) {
+        say('图片需 ≤2MB')
+        return
+      }
+      // H5 临时路径常无扩展名（blob:...），此时跳过本地校验交由后端白名单兜底
+      const ext = file.path.split('.').pop()?.toLowerCase() || ''
+      if (ext && !AVATAR_EXT_WHITELIST.has(ext)) {
+        say('仅支持 JPG / PNG / WEBP / GIF')
+        return
+      }
+      void doUploadAvatar(file.path)
+    },
+    fail: () => {},
+  })
+}
+
+/** 上传头像到 08 §6.2 common/upload/image，成功仅暂存待保存 */
+async function doUploadAvatar(tempFilePath: string) {
+  uploading.value = true
+  try {
+    const resp = await uploadImage(tempFilePath, { hideErrorToast: true })
+    if (!resp?.url)
+      throw new Error('上传成功但未返回地址')
+    avatarUrl.value = resp.url
+    say('头像已更换，点击「保存修改」生效')
+  }
+  catch (e) {
+    console.error('上传头像失败:', e)
+    say('头像上传失败，请稍后重试')
+  }
+  finally {
+    uploading.value = false
   }
 }
 
@@ -129,7 +232,7 @@ function go(page: string) {
     <text class="visually-hidden">个人信息</text>
     <app-page-head title="个人信息">
       <template #right>
-        <view class="head-action" @tap="onSave" hover-class="press-hover" :hover-stay-time="80">
+        <view class="head-action" hover-class="press-hover" :hover-stay-time="80" @tap="onSave">
           <image class="icon" src="/static/proto/icons/i-check.svg" mode="aspectFit" />
           <text>保存</text>
         </view>
@@ -145,60 +248,61 @@ function go(page: string) {
       </view>
       <text v-else-if="loading" class="xs muted">个人资料加载中…</text>
       <template v-else>
-      <view class="card row row--sm">
-        <text class="avatar avatar--lg">{{ avatarText }}</text>
-        <view class="spacer stack">
-          <text class="strong">{{ nickname }}</text>
-          <text class="xs muted">头像上传即将开放</text>
+        <view class="card row row--sm">
+          <image v-if="avatarUrl" class="avatar avatar--lg" :src="avatarUrl" mode="aspectFill" hover-class="press-hover" :hover-stay-time="80" @tap="onChangeAvatar" />
+          <text v-else class="avatar avatar--lg" hover-class="press-hover" :hover-stay-time="80" @tap="onChangeAvatar">{{ avatarText }}</text>
+          <view class="spacer stack">
+            <text class="strong">{{ nickname }}</text>
+            <text class="xs muted">支持 JPG / PNG，≤2MB</text>
+          </view>
+          <view class="btn btn--sm btn--quiet" hover-class="press-hover" :hover-stay-time="80" @tap="onChangeAvatar">
+            <text>{{ uploading ? '上传中…' : '更换头像' }}</text>
+          </view>
         </view>
-        <view class="btn btn--sm btn--quiet" @tap="say('更换头像（即将开放）')" hover-class="press-hover" :hover-stay-time="80">
-          <text>更换头像</text>
-        </view>
-      </view>
 
-      <text class="sec-title">基本资料</text>
-      <view class="card stack stack--sm">
-        <view class="form-row">
-          <text class="form-row__label">昵称</text>
-          <input v-model="nickname" class="input" type="text" :maxlength="20">
-          <text class="form-row__hint">2–20 个字符，仅在本人与技师可见姓名处展示</text>
+        <text class="sec-title">基本资料</text>
+        <view class="card stack stack--sm">
+          <view class="form-row">
+            <text class="form-row__label">昵称</text>
+            <input v-model="nickname" class="input" type="text" :maxlength="20">
+            <text class="form-row__hint">2–20 个字符，仅在本人与技师可见姓名处展示</text>
+          </view>
+          <view class="form-row">
+            <text class="form-row__label">性别</text>
+            <input class="input" type="text" :value="genderText" readonly>
+          </view>
+          <view class="form-row">
+            <text class="form-row__label">手机号</text>
+            <input class="input num" type="tel" :value="mobile" readonly>
+            <text class="form-row__hint">更换手机号需原手机号验证</text>
+          </view>
+          <view class="form-row">
+            <text class="form-row__label">常驻城市</text>
+            <input class="input" type="text" value="武汉市" readonly>
+            <text class="form-row__hint">城市切换即将开放，影响可预约的商户范围</text>
+          </view>
         </view>
-        <view class="form-row">
-          <text class="form-row__label">性别</text>
-          <input class="input" type="text" :value="genderText" readonly>
-        </view>
-        <view class="form-row">
-          <text class="form-row__label">手机号</text>
-          <input class="input num" type="tel" :value="mobile" readonly>
-          <text class="form-row__hint">更换手机号需原手机号验证</text>
-        </view>
-        <view class="form-row">
-          <text class="form-row__label">常驻城市</text>
-          <input class="input" type="text" value="武汉市" readonly>
-          <text class="form-row__hint">城市切换即将开放，影响可预约的商户范围</text>
-        </view>
-      </view>
 
-      <text class="sec-title">账号与认证</text>
-      <view class="list-group" aria-label="账号与认证">
-        <view class="list-row" data-page="c-realname.html" @tap="go('c-realname.html')" hover-class="press-hover" :hover-stay-time="80">
-          <text class="list-row__label">实名认证</text>
-          <text class="list-row__value">{{ realnameText }}</text>
-          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
+        <text class="sec-title">账号与认证</text>
+        <view class="list-group" aria-label="账号与认证">
+          <view class="list-row" data-page="c-realname.html" hover-class="press-hover" :hover-stay-time="80" @tap="go('c-realname.html')">
+            <text class="list-row__label">实名认证</text>
+            <text class="list-row__value">{{ realnameText }}</text>
+            <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
+          </view>
+          <view class="list-row" hover-class="press-hover" :hover-stay-time="80" @tap="say('继续填写非关键字段，需隐私审批')">
+            <text class="list-row__label">关键资料修改</text>
+            <text class="list-row__value">需审批</text>
+            <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
+          </view>
         </view>
-        <view class="list-row" @tap="say('继续填写非关键字段，需隐私审批')" hover-class="press-hover" :hover-stay-time="80">
-          <text class="list-row__label">关键资料修改</text>
-          <text class="list-row__value">需审批</text>
-          <image class="list-row__chevron icon" src="/static/proto/icons/i-chevron-right.svg" mode="aspectFit" />
-        </view>
-      </view>
 
-      <text class="xs muted">关键资料（姓名 / 身份证 / 手机号）修改需走隐私审批；昵称、常驻城市可自助修改。</text>
+        <text class="xs muted">关键资料（姓名 / 身份证 / 手机号）修改需走隐私审批；昵称、常驻城市可自助修改。</text>
       </template>
     </view>
 
     <view v-if="!loading && !loadError" class="submit-bar">
-      <view class="btn btn--primary" @tap="onSave" hover-class="press-hover" :hover-stay-time="80">
+      <view class="btn btn--primary" hover-class="press-hover" :hover-stay-time="80" @tap="onSave">
         <text>{{ saving ? '保存中…' : '保存修改' }}</text>
       </view>
     </view>

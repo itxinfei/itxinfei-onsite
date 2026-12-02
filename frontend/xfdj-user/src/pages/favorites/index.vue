@@ -124,7 +124,8 @@ function goTherapist(id: string) {
     say('示例技师，接入真实收藏后可进详情')
     return
   }
-  uni.navigateTo({ url: `/pages/therapist/detail?id=${id}` })
+  // source=4 复购（收藏回访进入，G4 足迹来源）
+  uni.navigateTo({ url: `/pages/therapist/detail?id=${id}&source=4` })
 }
 
 function removeFavorite(row: TherapistFavoriteRow) {
@@ -178,7 +179,7 @@ function go(page: string) {
     <text class="visually-hidden">我的收藏</text>
     <app-page-head title="我的收藏">
       <template #right>
-        <view class="head-action" @tap="go('c-merchants.html')" hover-class="press-hover" :hover-stay-time="80">
+        <view class="head-action" hover-class="press-hover" :hover-stay-time="80" @tap="go('c-merchants.html')">
           <image class="icon" src="/static/proto/icons/i-heart-ink2.svg" mode="aspectFit" />
           <text>逛逛</text>
         </view>
@@ -199,9 +200,9 @@ function go(page: string) {
           :key="row.label"
           class="list-row"
           :data-page="row.page"
-          @tap="go(row.page)"
           hover-class="press-hover"
           :hover-stay-time="80"
+          @tap="go(row.page)"
         >
           <text class="list-row__label">{{ row.label }}</text>
           <text class="list-row__value">{{ row.value }}</text>
@@ -213,7 +214,9 @@ function go(page: string) {
       <SkeletonList v-if="favLoading" :rows="2" :cover="false" />
       <view v-else-if="favError" class="card stack stack--sm" role="alert">
         <text class="sm">收藏加载失败，请重试</text>
-        <view class="btn btn--sm btn--quiet" role="button" tabindex="0" @tap="loadFavorites" @keydown.enter="loadFavorites" @keyup.space="loadFavorites">重试</view>
+        <view class="btn btn--sm btn--quiet" role="button" tabindex="0" @tap="loadFavorites" @keydown.enter="loadFavorites" @keyup.space="loadFavorites">
+          重试
+        </view>
       </view>
       <EmptyState
         v-else-if="!favDemo && !favRows.length"
@@ -227,9 +230,9 @@ function go(page: string) {
           v-for="row in favRows"
           :key="row.id"
           class="list-row"
-          @tap="goTherapist(row.id)"
           hover-class="press-hover"
           :hover-stay-time="80"
+          @tap="goTherapist(row.id)"
         >
           <text class="list-row__label">{{ row.label }}</text>
           <text class="list-row__value">{{ row.value }}</text>
@@ -245,9 +248,9 @@ function go(page: string) {
           :key="row.label"
           class="list-row"
           :data-page="row.page"
-          @tap="go(row.page)"
           hover-class="press-hover"
           :hover-stay-time="80"
+          @tap="go(row.page)"
         >
           <text class="list-row__label">{{ row.label }}</text>
           <text class="list-row__value" :class="row.valueClass">{{ row.value }}</text>

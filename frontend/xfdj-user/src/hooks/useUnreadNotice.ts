@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { getUnreadCount } from '@/api/notification'
+import { getMessageUnreadCount, getUnreadCount } from '@/api/notification'
 import type { INotificationUnreadCount } from '@/api/notification'
 import { useTokenStore } from '@/stores/token'
 import { tabbarList, tabbarStore } from '@/tabbar/store'
@@ -8,11 +8,12 @@ import { tabbarList, tabbarStore } from '@/tabbar/store'
  * 消息未读角标（30 §9.9；后端 NotificationUnreadCountResp 注释即「G14 Tab 角标」）。
  *
  * 用途：①写 tabbar「消息」项角标 = 未读总数；②给消息中心按类别聚合未读数。
- * 口径：`GET /api/v1/user/notification/unread-count`（@SaCheckLogin）——
- *       未登录一律不发请求（http 层对 401 会自动登出跳登录页，避免误触发），
- *       key=类型 1-5：1 售后 / 2 系统 / 3 活动 / 4 工单 / 5 退款（与消息中心 CAT_TYPES 同源）。
- * 依赖：`@/api/notification` 的 `getUnreadCount`；`@/tabbar/store` 的 `setTabbarItemBadge`
- *       （badge=0 为 falsy 不渲染，天然清零）。
+ * 口径：①分类计数 `GET /api/v1/user/notification/unread-count`（@SaCheckLogin；
+ *       key=类型 1-5：1 售后 / 2 系统 / 3 活动 / 4 工单 / 5 退款，与消息中心 CAT_TYPES 同源）；
+ *       ②Tab 红点 `GET /api/v1/user/message/unread-count`（08 §2.9「消息 Tab 红点」，
+ *       后端与通知未读同源，单取总数）。两者都未登录不发请求（http 层对 401 会自动登出跳登录页）。
+ * 依赖：`@/api/notification` 的 `getUnreadCount` / `getMessageUnreadCount`；
+ *       `@/tabbar/store` 的 `setTabbarItemBadge`（badge=0 为 falsy 不渲染，天然清零）。
  */
 
 /** tabbar 消息页路径（pages.json tabBar 项，无头斜杠） */
@@ -49,9 +50,14 @@ export function useUnreadNotice() {
       return null
     }
     try {
-      const resp = await getUnreadCount()
+      // Tab 红点走 08 §2.9 指定契约；该请求失败不影响分类计数（降级回本对象求和）
+      const [resp, msg] = await Promise.all([
+        getUnreadCount(),
+        getMessageUnreadCount().catch(() => null),
+      ])
       unreadByType.value = resp.unreadByType || {}
-      setTabBadge(Number(resp.total) || 0)
+      const tabTotal = msg ? Number(msg.total) : total.value
+      setTabBadge(tabTotal > 0 ? tabTotal : 0)
       return resp
     }
     catch (e) {

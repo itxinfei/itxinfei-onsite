@@ -50,7 +50,10 @@ function toast(title: string) {
 function handleAvatarTap() {
   if (!isLoggedIn.value) {
     uni.navigateTo({ url: '/pages/login/index' })
+    return
   }
+  // 已登录 → 个人信息页维护头像 / 昵称（30 §9.1.1；本页不做内联上传）
+  uni.navigateTo({ url: '/pages/profile/index' })
 }
 
 function handleService() {

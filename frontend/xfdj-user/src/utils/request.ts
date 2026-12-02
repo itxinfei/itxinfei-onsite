@@ -231,6 +231,105 @@ export function httpDelete<T>(url: string, query?: Record<string, any>, header?:
   })
 }
 
+/**
+ * 文件上传请求（08 §6.2 common/upload/*）。
+ *
+ * 走 `uni.uploadFile` + 与 request 相同的拦截器（自动拼 baseUrl、注入 Authorization），
+ * 响应判定与 http() 对齐：业务码 0/200 视为成功，其余按 business / http / network 分类报错。
+ *
+ * 与 http() 的唯一差异（有意简化）：uploadFile 无「失败重发」语义，401 直接登出跳登录页，
+ * 不做双 token 无感刷新重试；M1 现行 `VITE_AUTH_MODE=single`，该分支与 http() 的 401 处理等价。
+ * 文件字段名固定 `file`（后端 `@RequestParam("file")`）。
+ */
+export function httpUpload<T>(url: string, filePath: string, options: Partial<CustomRequestOptions> = {}) {
+  return new Promise<T>((resolve, reject) => {
+    uni.uploadFile({
+      url,
+      filePath,
+      name: 'file',
+      ...options,
+      success: (res) => {
+        let responseData: Partial<IResponse<T>> | undefined
+        try {
+          responseData = typeof res.data === 'string'
+            ? JSON.parse(res.data)
+            : res.data as Partial<IResponse<T>> | undefined
+        }
+        catch {
+          responseData = undefined
+        }
+        const code = responseData?.code
+
+        if (res.statusCode === 401 || code === ResultEnum.Unauthorized) {
+          const tokenStore = useTokenStore()
+          tokenStore.logout()
+          toLoginPage()
+          return reject(createHttpError({
+            type: HttpErrorType.Auth,
+            code,
+            statusCode: res.statusCode,
+            message: getResponseMessage(responseData, '登录已过期，请重新登录'),
+            data: responseData?.data,
+            raw: res,
+          }))
+        }
+
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          if (!isSuccessResultCode(code as number)) {
+            const httpError = createHttpError({
+              type: HttpErrorType.Business,
+              code,
+              statusCode: res.statusCode,
+              message: getResponseMessage(responseData),
+              data: responseData?.data,
+              raw: responseData,
+            })
+            if (!options.hideErrorToast) {
+              uni.showToast({
+                icon: 'none',
+                title: httpError.message,
+              })
+            }
+            return reject(httpError)
+          }
+          return resolve(responseData?.data as T)
+        }
+
+        const httpError = createHttpError({
+          type: HttpErrorType.Http,
+          code,
+          statusCode: res.statusCode,
+          message: getResponseMessage(responseData, ShowMessage(res.statusCode)),
+          data: responseData?.data,
+          raw: res,
+        })
+        if (!options.hideErrorToast) {
+          uni.showToast({
+            icon: 'none',
+            title: httpError.message,
+          })
+        }
+        reject(httpError)
+      },
+      fail: (err) => {
+        const httpError = createHttpError({
+          type: HttpErrorType.Network,
+          message: '网络错误，换个网络试试',
+          raw: err,
+        } satisfies HttpError)
+
+        if (!options.hideErrorToast) {
+          uni.showToast({
+            icon: 'none',
+            title: httpError.message,
+          })
+        }
+        reject(httpError)
+      },
+    })
+  })
+}
+
 // 支持与 axios 类似的API调用
 http.get = httpGet
 http.post = httpPost

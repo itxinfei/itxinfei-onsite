@@ -176,7 +176,8 @@ function openDeal(deal: IDeal) {
     uni.showToast({ title: '项目信息不完整', icon: 'none' })
     return
   }
-  uni.navigateTo({ url: `/pages/service/detail?id=${deal.id}` })
+  // source=2 运营位（首页推荐位进入，G4 足迹来源）
+  uni.navigateTo({ url: `/pages/service/detail?id=${deal.id}&source=2` })
 }
 
 onLoad(() => {
