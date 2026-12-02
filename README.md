@@ -5,6 +5,15 @@
 <p><b>上门推拿 · 康养调理</b>　用户、技师、商户三方在一张订单里碰头</p>
 
 <p><code>M1 施工中</code>　Spring Boot 4.0.10 + JDK 25　uni-app / Vue 3 + TypeScript　MySQL 8.0</p>
+<p>
+  <b>GitHub Pages</b>　
+  <a href="https://itxinfei.github.io/xfdj/"><b>🌐 官网</b></a>
+</p>
+
+<p>
+  <b>Cloudflare</b>　
+  <a href="https://itxinfei-xfdj.pages.dev/xfdj/"><b>🌐 官网</b></a>
+</p>
 
 <p>
   <a href="https://gitee.com/itxinfei/xfdj/stargazers"><img src="https://gitee.com/itxinfei/xfdj/badge/star.svg?theme=gvp" alt="star" /></a>
