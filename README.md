@@ -18,7 +18,7 @@
 <p>
   <a href="https://gitee.com/itxinfei/xfdj/stargazers"><img src="https://gitee.com/itxinfei/xfdj/badge/star.svg?theme=gvp" alt="star" /></a>
   <a href="https://gitee.com/itxinfei/xfdj/members"><img src="https://gitee.com/itxinfei/xfdj/badge/fork.svg?theme=gvp" alt="fork" /></a>
-  <img src="https://img.shields.io/badge/license-BUSL--1.1-blue" alt="License" />
+  <img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License" />
   <img src="https://img.shields.io/badge/stage-M1%20in%20progress-yellow" alt="Stage" />
   <img src="https://img.shields.io/badge/business-home%20care-important" alt="Business" />
   <br>
@@ -396,28 +396,28 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 - 发布内容限定为：业务代码、工程配置与锁文件、Flyway 结构与脱敏种子、脱敏测试数据、`docs/logo/README配图/` 品牌展示图、`assets/` 下的架构图、链路图与界面预览截图。
 - 架构图、链路图与界面预览只呈现公开的分层、技术、业务流程与脱敏占位数据，不含接口清单、表结构、真实业务参数与资金规则。
 - 凭据只走环境变量或本地 `.env`，`.env` 系列文件不入库；示例口令一律改掉再用。
-- 许可性质：根目录 [`LICENSE`](LICENSE) 采用 Business Source License 1.1（源码可见，非 OSI 开源）；个人学习、研究、教学免费，任何商用须另行取得书面授权。这里说的「开源版」指按发布白名单过滤后对外公开的代码快照，内部需求文档与业务数据不在其中。
+- 许可性质：根目录 [`LICENSE`](LICENSE) 采用 AGPL-3.0（OSI 认证开源协议），可免费使用、修改、分发，包括商业用途；通过网络向用户提供服务时须公开修改后的源码，闭源商用可购买商业许可。这里说的「开源版」指按发布白名单过滤后对外公开的代码快照，内部需求文档与业务数据不在其中。
 
 ## 十五、许可与致谢
 
-本仓库根目录 [`LICENSE`](LICENSE) 采用 **Business Source License 1.1**（SPDX `BUSL-1.1`，源码可见但**不属于** OSI 认证的开源许可证）。Licensor 为 `itxinfei`，Licensed Work 为本仓库代码，Change Date 为 `2030-12-31`，Change License 为 GPL-2.0。条款文本取自 MariaDB 公布的官方模板，仅填写 Parameters 段（Licensor、Licensed Work、Additional Use Grant、Change Date、Change License），Terms 正文未作改动——该模板允许这样做，但禁止其他修改。
+本仓库根目录 [`LICENSE`](LICENSE) 采用 **AGPL-3.0**（OSI 认证的开源协议），并采用双许可：默认按 AGPL-3.0 免费使用，闭源商用可购买商业许可，说明见 [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md)。
 
-| 项 | 内容 | 条款出处 |
-|---|---|---|
-| 许可性质 | 源码可见（source-available），非 OSI 认证开源；到期后自动转为 GPL-2.0 | Parameters、Terms 第 2 段 |
-| 允许用途 | 复制、修改、制作衍生作品、再分发，以及非生产性使用（学习、研究、教学、毕设、个人非商业场景） | Terms 第 1 段、Additional Use Grant |
-| 商用限制 | 生产环境部署、商业运营、对外提供服务（含 SaaS、私有化交付、二次开发转售）、接私活为客户收费，均属商业使用，须先取得 Licensor 书面授权并购买商业许可 | Additional Use Grant |
-| 变更许可 | Change Date（2030-12-31）或该版本首次公开发布满四年，二者较早者生效，届时按 GPL-2.0 授权，上述限制终止 | Terms 第 2 段 |
-| 必须履行 | 每份原始或修改副本须显著展示本许可；收到第三方转交的副本同样受本许可约束 | Terms 第 5、6 段 |
-| 违约后果 | 违规使用将在当前及所有其他版本上自动终止授权 | Terms 第 7 段 |
-| 商标 | 明确不授予商标、商号、Logo 使用权 | Terms 第 8 段 |
-| 担保与责任 | 按「现状」提供，不含担保；不承担使用产生的损失 | Terms 第 9 段 |
+| 项 | 内容 |
+|---|---|
+| 许可性质 | OSI 认证开源协议，Gitee 与 GitHub 均可正常识别 |
+| 允许用途 | 使用、复制、修改、分发，包括商业用途 |
+| 开源义务 | 通过网络向用户提供服务时，须按第 13 条向使用者提供修改后的完整源码，衍生作品继续以 AGPL-3.0 授权 |
+| 必须履行 | 保留版权与许可声明，分发时附带许可全文 |
+| 商业许可 | 闭源商用（私有化交付不公开源码、二次开发转售、闭源 SaaS）需购买商业许可 |
+| 变更说明 | 2026-12-02 起由 BUSL-1.1 改为 AGPL-3.0；此前发布的版本仍按当时的 BUSL-1.1 授权 |
+| 担保与责任 | 按「现状」提供，不含担保；不承担使用产生的损失 |
+| 商标 | 明确不授予商标、商号、Logo 使用权 |
 
 几点说明：
 
-- 未购买商业许可时，本项目不能用于公司内部部署、客户项目交付或任何收费服务；有这类需求请先联系作者谈授权，不要先用起来再补。
+- 不购买商业许可也可以使用：只要满足 AGPL 的开源义务（向使用者提供修改后的源码）。需要闭源部署、交付客户或转售时，再联系作者谈商业许可。
 - `docs/logo/README配图/` 的品牌展示图、`assets/diagrams/` 的架构图仅用于说明本仓库；依 Terms，代码授权不附带商标与 Logo 使用权。商标尚未注册，正式商用前需完成检索。
-- 移动端两个工程基于 unibest（MIT）脚手架初始化，其 `LICENSE`（Copyright (c) 2025 菲鸽）与 PC 两个工程的 create-vue 模板许可原样保留。子目录许可只覆盖脚手架原始代码，**本项目自有代码适用根目录的 BUSL 1.1**；BUSL 只是使用范围受限，不对脚手架原始代码附加额外限制。
+- 移动端两个工程基于 unibest（MIT）脚手架初始化，其 `LICENSE`（Copyright (c) 2025 菲鸽）与 PC 两个工程的 create-vue 模板许可原样保留。子目录许可只覆盖脚手架原始代码，**本项目自有代码适用根目录的 AGPL-3.0**；AGPL 的开源义务不改变脚手架原始代码的 MIT 授权。
 - 各第三方依赖的许可以其各自仓库声明为准，本仓库不代为重新授权；后端 Spring Boot、MyBatis-Plus、Sa-Token、Redisson 等主要为 Apache-2.0 系，本项目以依赖方式使用，不受根许可影响。
 - 本仓库不含任何第三方凭据，真实 key 一律通过环境变量注入；发布前由 `scripts/check-secrets.sh` 做内容级扫描。
 - 感谢 Spring、uni-app、wot-ui、Element Plus、MyBatis-Plus、Sa-Token 这些开源项目，省了我们很多年。
