@@ -9,15 +9,15 @@
         一期 BOM 仅 Spring Boot（11 Week1：Cloud/SCA 一期不导，M4 后再评估，02 §4.1）
     -->
     <parent>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.10</version>
+        <groupId>com.itxinfei</groupId>
+        <artifactId>xinfei-parent</artifactId>
+        <version>1.0.0</version>
         <relativePath/>
     </parent>
 
-    <groupId>com.xinfei</groupId>
+    <groupId>com.itxinfei</groupId>
     <artifactId>xfdj-server</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>xfdj-server</name>
     <description>心飞到家 · 模块化单体后端（Spring Boot 4.0.10 / JDK 25）</description>
@@ -50,52 +50,52 @@
         <dependencies>
             <!-- 内部模块统一版本 -->
             <dependency>
-                <groupId>com.xinfei</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfdj-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.xinfei</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfdj-starter</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.xinfei</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfdj-user</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.xinfei</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfdj-auth</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.xinfei</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfdj-merchant</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.xinfei</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfdj-therapist</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.xinfei</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfdj-catalog</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.xinfei</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfdj-order</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.xinfei</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfdj-ticket</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.xinfei</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfdj-admin</artifactId>
                 <version>${project.version}</version>
             </dependency>
