@@ -222,3 +222,8 @@ tmp-verify/
 !/docs/
 !/docs/demo/
 !/docs/demo/**
+
+docs/logo/*.py
+docs/logo/原始母版/
+docs/logo/内容位/
+AGENTS.md
