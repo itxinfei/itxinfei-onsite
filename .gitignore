@@ -227,3 +227,5 @@ docs/logo/*.py
 docs/logo/原始母版/
 docs/logo/内容位/
 AGENTS.md
+docs/logo/*/
+!docs/logo/README配图/
