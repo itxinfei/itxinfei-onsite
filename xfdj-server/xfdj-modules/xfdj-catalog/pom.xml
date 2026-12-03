@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.xinfei</groupId>
+        <groupId>com.itxinfei</groupId>
         <artifactId>xfdj-modules</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>1.0.0</version>
     </parent>
 
     <artifactId>xfdj-catalog</artifactId>
@@ -21,12 +21,12 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>com.xinfei</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfdj-starter</artifactId>
         </dependency>
         <!-- 商户端项目管理接口需 StpMerchantUtil 取商户归属 -->
         <dependency>
-            <groupId>com.xinfei</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfdj-merchant</artifactId>
         </dependency>
         <dependency>

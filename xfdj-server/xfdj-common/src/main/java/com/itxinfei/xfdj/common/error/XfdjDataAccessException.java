@@ -1,0 +1,25 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfdj
+ * 描述：数据库访问异常：持久层失败的业务语义包装（13 §3.1 DataAccessException）。
+ */
+package com.itxinfei.xfdj.common.error;
+
+/**
+ * 数据库访问异常：持久层失败的业务语义包装（13 §3.1 DataAccessException）。
+ * 类名加 Xfdj 前缀以区别 Spring 自带的 {@code org.springframework.dao.DataAccessException}。
+ *
+ * @author xfdj
+ * @since 1.0.0
+ */
+public class XfdjDataAccessException extends BaseException {
+
+    public XfdjDataAccessException(String message, Throwable cause) {
+        super(SystemErrorCode.DB_ERROR, message, cause);
+    }
+
+    public XfdjDataAccessException(ErrorCode errorCode, String message, Throwable cause) {
+        super(errorCode, message, cause);
+    }
+}

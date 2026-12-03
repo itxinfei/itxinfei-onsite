@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.xinfei</groupId>
+        <groupId>com.itxinfei</groupId>
         <artifactId>xfdj-modules</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>1.0.0</version>
     </parent>
 
     <artifactId>xfdj-admin</artifactId>
@@ -21,7 +21,7 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>com.xinfei</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfdj-starter</artifactId>
         </dependency>
         <!-- BCrypt 密码编码器（O-38② 批准，随 Boot BOM 管版，仅 crypto 不引 starter-security；33 §1.1.1 运营登录 bcrypt 校验） -->
