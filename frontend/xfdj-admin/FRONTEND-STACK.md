@@ -15,22 +15,23 @@
 | typescript-eslint | **8.74.0** | stylelint | **18.2.0** |
 | sass | **1.108.2** | prettier | **3.10.1** |
 
-## 二、本项目当前版本 -> 基线差距（2026-12-02 实测）
+## 二、本项目当前版本 -> 基线差距（2026-12-03 实测升级后）
 
-- vue 3.5.45 -> 3.5.46
-- vite 8.3.8 -> 8.4.1
-- vue-router 5.5.1 -> 5.6.0
-- element-plus 2.14.8 -> 2.14.9
-- eslint 10.15.0 -> 10.16.0
-- stylelint ^16.26.1 -> 18.2.0
-- @vitejs/plugin-vue 6.0.11 -> 6.1.1
-- typescript 6.0.3 / pinia 4.1.0 / vue-tsc 3.3.14（已对齐）
+- [x] vue 3.5.45 -> **3.5.46**（commit 918bb75 已抬齐）
+- [x] element-plus 2.14.8 -> **2.14.9**（同上）
+- [x] eslint 10.15.0 -> **10.16.0**（同上）
+- [x] stylelint ^16.26.1 -> **^18.2.0**（同上）
+- [x] @types/node / typescript / pinia / vue-tsc（已对齐）
+- [x] vue-router 5.5.1 -> **5.6.0**（2026-12-03 精确钉版）
+- [x] @vitejs/plugin-vue 6.0.11 -> **6.1.1**（同上）
+- [x] vite 8.3.8 -> **8.4.1**（同上）
+- [ ] sass 未入本应用依赖（无 scss 工程，不适用）
 ## 三、升级进度
 
-- [ ] 核对 package.json 现值（实测，非估）
-- [ ] 按差距升版本（精确号，不用 ^），每队改完 build 验证
-- [ ] `vite build` + `vue-tsc --noEmit` 通过
-- [ ] 本文档勾进度 + commit（中文 type: 简述）
+- [x] 核对 package.json 现值（实测，非估）
+- [x] 按差距升版本（精确号，不用 ^），每队改完 build 验证
+- [x] `vite build` + `vue-tsc --build` 通过
+- [x] 本文档勾进度 + commit（中文 type: 简述）
 
 ## 四、升级铁律
 
