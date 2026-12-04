@@ -163,7 +163,7 @@
 | 对象存储 | MinIO（S3 协议，前端预签名直传） | — |
 | 序列化 | Jackson 3（Boot 4 默认） | — |
 | 移动端 | uni-app 经典版 + Vue 3 + TS strict + Vite + unibest + wot-ui + Pinia | 脚手架 4.4.1 / UI 2.4.0 / Vite 5.2.8 / TS 5.8.3 |
-| PC 端 | Vue 3 + Vite + Element Plus + Pinia + vue-router | 3.5.45 / 8.3.7 / 2.14.8 / TS 6.0.3 |
+| PC 端 | Vue 3 + Vite + Element Plus + Pinia + vue-router | 3.5.46 / 8.4.1 / 2.14.9 / TS 6.0.3 |
 | 部署 | Docker Compose 单体拓扑，镜像构建用 Jib | — |
 
 移动端请求层用 `uni.request` 自封装（`src/utils/request.ts` 是唯一实例），没再引第二个请求库；PC 端以 `axios` 唯一实例收口。依赖这块不打算堆，一期不引 Nacos、Gateway、Seata、Sentinel、ShardingSphere、Elasticsearch，等真需要了再加。
