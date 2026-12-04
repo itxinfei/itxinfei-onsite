@@ -230,3 +230,6 @@ AGENTS.md
 docs/logo/*/
 !docs/logo/README配图/
 docs/logo/README.md
+
+# 站点重定向表需入库（CF 侧路径前缀映射）
+!/docs/_redirects
