@@ -193,6 +193,9 @@
                             </goals>
                             <configuration>
                                 <rules>
+                                    <requireMavenVersion>
+                                        <version>[3.9,)</version>
+                                    </requireMavenVersion>
                                     <requireJavaVersion>
                                         <version>[25,26)</version>
                                         <message>本项目基线为 JDK 25（Temurin），见 02 §4.1</message>
@@ -205,6 +208,22 @@
                 </plugin>
             </plugins>
         </pluginManagement>
+        <!-- 门禁实际启用：pluginManagement 只声明配置，不绑定 execution 就不会执行 -->
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>enforce-baseline</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 
 </project>
