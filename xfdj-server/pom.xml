@@ -100,7 +100,8 @@
                 <version>${project.version}</version>
             </dependency>
 
-            <!-- Spring Modulith BOM（模块边界强制，02 §5.1；2.1.x 为 Boot 4.1 对应稳定线） -->
+            <!-- Spring Modulith BOM（模块边界强制，02 §5.1）。注意：2.1.x 对应 Boot 4.1 线，
+                 本项目基线为 4.0.10，仅使用 spring-modulith-api 注解（provided），版本线归属待用户确认 -->
             <dependency>
                 <groupId>org.springframework.modulith</groupId>
                 <artifactId>spring-modulith-bom</artifactId>
