@@ -34,8 +34,9 @@
     "url-old": "https://github.com/codercup/unibest/issues"
   },
   "engines": {
-    "node": ">=20",
-    "pnpm": ">=9"
+    "node": ">=24.16.0",
+    "pnpm": ">=9",
+    "npm": ">=11.0.0"
   },
   "scripts": {
     "openapi": "openapi-ts",
