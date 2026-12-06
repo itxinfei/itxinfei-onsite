@@ -433,3 +433,12 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 ---
 
 参与开发：提 issue 请附现象与复现路径；提 PR 前先跑通[九、本地运行 · 4. 提交前自检](#4-提交前自检)，描述里写清改的是哪一端、哪个模块。代码写得不算漂亮，问题直说比夸有用。
+
+## 联系
+
+技术问题、bug 反馈、合作与闭源商用授权，都可以直接找我：
+
+- 邮箱：[747011882@qq.com](mailto:747011882@qq.com)
+- QQ：747011882 · QQ 群：[661543188](https://qm.qq.com/cgi-bin/qm/qr?k=gNgch-wCkfUu-QbI7DZSudrax2BN7vY0)
+- 微信公众号：心飞为你飞
+- Gitee：[gitee.com/itxinfei](https://gitee.com/itxinfei) · GitHub：[github.com/itxinfei](https://github.com/itxinfei)
