@@ -31,7 +31,7 @@ v=$(printf '%s\n' "$staged" | grep -E "$non_reader_re" || true)
 # 2b. docs 只发布 logo/README配图（2026-11-20 用户拍板：需求文档、原型、postman 不入库）——
 #     一律拦截，防 git add -f 绕过 .gitignore。
 docs_re='^docs/'
-v=$(printf '%s\n' "$staged" | grep -E "$docs_re" | grep -vE '^docs/logo/README配图/|^docs/index\.html$|^docs/site/|^docs/demo/|^docs/_redirects$|^docs/_headers$' || true)
+v=$(printf '%s\n' "$staged" | grep -E "$docs_re" | grep -vE '^docs/logo/README配图/|^docs/index\.html$|^docs/site/|^docs/demo/|^docs/_redirects$|^docs/_headers$|^docs/_astro/|^docs/404\.html$|^docs/sitemap[^/]*\.xml$|^docs/[^/]+-hero\.jpg$|^docs/favicon\.ico$' || true)
 [ -n "$v" ] && violations+="[docs 仅 logo/README配图 可入库]\n$v\n\n"
 
 # 3. 其他 §8.1 内容——仅拦未被 .gitignore 排除的
