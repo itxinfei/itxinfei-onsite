@@ -1,8 +1,66 @@
 # Cloudflare Pages 路径前缀映射（GitHub Pages 自带 /xfdj/，CF 站点根无前缀）
 # 顺序敏感：以下两条必须在其他规则之前，首条命中即生效。
-/xfdj        /xfdj/        301
-
 /xfdj/       /            200
+
+/xfdj        /xfdj/      301
 /xfdj/*      /:splat       200
 
 
+
+
+# ---- 内部资料（不对外发布，误投时兜底）----
+/00-README.md    /index.html   302
+/01-需求规格说明书.md    /index.html   302
+/02-技术选型与架构设计.md    /index.html   302
+/03-数据库与核心技术方案.md    /index.html   302
+/04-合规与资金专项方案.md    /index.html   302
+/05-项目决策文档.md    /index.html   302
+/06-市场调研与需求分析.md    /index.html   302
+/07-数据库表结构设计.md    /index.html   302
+/08-接口设计(API).md    /index.html   302
+/09-原型与UI规范.md    /index.html   302
+/10-工程规范与开发约定.md    /index.html   302
+/11-开发计划与交付.md    /index.html   302
+/12-文件管理说明.md    /index.html   302
+/13-AI编程规约(大厂级).md    /index.html   302
+/15-第三方对接手册.md    /index.html   302
+/16-部署与运维手册.md    /index.html   302
+/17-测试策略与验收标准.md    /index.html   302
+/18-灰度发布与应急预案.md    /index.html   302
+/19-隐私合规与个人信息保护.md    /index.html   302
+/20-客服运营SOP.md    /index.html   302
+/21-API回调与事件规范.md    /index.html   302
+/22-数据库迁移与版本管理.md    /index.html   302
+/23-消息队列设计.md    /index.html   302
+/24-错误码完整字典.md    /index.html   302
+/25-订单状态机完整转换矩阵.md    /index.html   302
+/26-密码学与密钥管理.md    /index.html   302
+/27-第三方SDK清单与集成序列图.md    /index.html   302
+/28-非功能指标与压测方案.md    /index.html   302
+/29-分账与抽佣资金链路设计.md    /index.html   302
+/30-用户端(C)使用体验细节手册.md    /index.html   302
+/31-技师端使用体验细节手册.md    /index.html   302
+/32-商户端使用体验细节手册.md    /index.html   302
+/33-运营后台使用体验细节手册.md    /index.html   302
+/34-对标东郊到家评审与改进建议.md    /index.html   302
+/35-系统配置参数中心.md    /index.html   302
+/36-C端首页高密度页面布局设计.md    /index.html   302
+/37-C端子页面高密度布局设计.md    /index.html   302
+/38-技师端App高密度页面布局设计.md    /index.html   302
+/39-商户端PC后台高密度页面布局设计.md    /index.html   302
+/40-运营后台PC高密度页面布局设计.md    /index.html   302
+/41-客服系统能力升级与呼叫中心组网设计.md    /index.html   302
+/42-竞品缺口补齐路线图.md    /index.html   302
+/44-核心功能缺口闭环补充设计.md    /index.html   302
+/45-需求实现追踪矩阵.md    /index.html   302
+/46-Week0前端初始化执行手册.md    /index.html   302
+/47-需求文档全面审查报告.md    /index.html   302
+/48-运维部署准备与中间件安装清单.md    /index.html   302
+/49-M1验收清单.md    /index.html   302
+/50-开发测试单机Docker部署与验证手册.md    /index.html   302
+/51-CI-CD流水线建设与端到端验证手册.md    /index.html   302
+/52-C端安全三接口施工前置调研.md    /index.html   302
+/53-商户端PC后台UI审查报告.md    /index.html   302
+/54-四端UI综合审查报告.md    /index.html   302
+/55-需求文档与约束体系审查报告.md    /index.html   302
+/56-C端App与原型差异修复计划.md    /index.html   302
