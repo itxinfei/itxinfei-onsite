@@ -16,11 +16,11 @@
 
 <p>
   <b>Cloudflare</b>　
-  <a href="https://itxinfei-xfdj.pages.dev/itxinfei-onsite/"><b>🌐 官网</b></a> ·
-  <a href="https://itxinfei-xfdj.pages.dev/itxinfei-onsite/demo/admin/"><b>🖥 后台演示</b></a> ·
-  <a href="https://itxinfei-xfdj.pages.dev/itxinfei-onsite/demo/merchant/"><b>🏪 商户端</b></a> ·
-  <a href="https://itxinfei-xfdj.pages.dev/itxinfei-onsite/demo/therapist/"><b>💆 技师端</b></a> ·
-  <a href="https://itxinfei-xfdj.pages.dev/itxinfei-onsite/demo/user/"><b>📱 用户端</b></a>
+  <a href="https://itxinfei-onsite.pages.dev/itxinfei-onsite/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-onsite.pages.dev/itxinfei-onsite/demo/admin/"><b>🖥 后台演示</b></a> ·
+  <a href="https://itxinfei-onsite.pages.dev/itxinfei-onsite/demo/merchant/"><b>🏪 商户端</b></a> ·
+  <a href="https://itxinfei-onsite.pages.dev/itxinfei-onsite/demo/therapist/"><b>💆 技师端</b></a> ·
+  <a href="https://itxinfei-onsite.pages.dev/itxinfei-onsite/demo/user/"><b>📱 用户端</b></a>
 </p>
 
 <p>
