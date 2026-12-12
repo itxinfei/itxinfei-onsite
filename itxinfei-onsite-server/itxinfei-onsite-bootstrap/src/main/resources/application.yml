@@ -20,7 +20,7 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 默认连共用中间件栈（192.168.20.88）IP+端口，容器/本地同口径；prod 由环境变量覆盖
-    url: "${DB_URL:jdbc:mysql://192.168.20.88:3306/itxinfei-onsite?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useLegacyDatetimeCode=false}"
+    url: "${DB_URL:192.168.20.88:3306itxinfei_onsite?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useLegacyDatetimeCode=false}"
     username: ${DB_USER:itxinfei-onsite_app}
     password: ${DB_PASS:}
   data:
