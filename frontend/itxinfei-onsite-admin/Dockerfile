@@ -1,6 +1,6 @@
 # 运营后台 PC（Vue3 + Vite + Element Plus）→ nginx 静态站
 # 构建上下文 = frontend/itxinfei-onsite-admin
-FROM node:24-alpine AS builder
+FROM node:24.16.0-alpine AS builder
 RUN npm config set registry https://registry.npmmirror.com/ \
  && npm i -g corepack pnpm
 WORKDIR /app
@@ -9,7 +9,7 @@ RUN pnpm install --frozen-lockfile
 # build-only = vite build（type-check 由 CI 门禁单独把关）
 RUN pnpm run build-only
 
-FROM nginx:1.27-alpine
+FROM nginx:1.30.8-alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/nginx.conf
 EXPOSE 8080
