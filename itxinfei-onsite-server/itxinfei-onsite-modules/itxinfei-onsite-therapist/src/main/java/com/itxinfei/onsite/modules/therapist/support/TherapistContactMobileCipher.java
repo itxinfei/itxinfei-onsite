@@ -23,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 技师紧急联系人手机号 AES-256-GCM 加密器（08 §5.28，与 itxinfei-onsite-user 的 {@code ContactMobileCipher} 同口径）。
  *
- * <p>M1 口径：密钥来自环境变量 {@code XFDJ_CONTACT_MOBILE_AES_KEY}（Base64 编码 32 字节），
+ * <p>M1 口径：密钥来自环境变量 {@code ITXINFEI_ONSITE_CONTACT_MOBILE_AES_KEY}（Base64 编码 32 字节），
  * 未配置时使用 dev 兜底种子派生密钥（非真实凭据、仅本地开发，启动打 WARN）；
  * KMS 托管 = M2（26 §8 分级密钥体系）。密文格式：{@code Base64(iv[12] || GCM ciphertext)}（tag 128bit 内嵌）。
  *
@@ -38,7 +38,7 @@ import lombok.extern.slf4j.Slf4j;
 public class TherapistContactMobileCipher {
 
     /** 环境变量键名（Base64 32 字节密钥；配置属部署环境，不入仓库）。 */
-    private static final String KEY_ENV = "XFDJ_CONTACT_MOBILE_AES_KEY";
+    private static final String KEY_ENV = "ITXINFEI_ONSITE_CONTACT_MOBILE_AES_KEY";
 
     /** dev 兜底种子（占位非密钥，仅未配置环境变量时使用，M2 接 KMS 移除）。 */
     private static final String DEV_SEED = "itxinfei-onsite-dev-only-contact-mobile-seed(M2-KMS)";
@@ -52,7 +52,7 @@ public class TherapistContactMobileCipher {
     private final byte[] keyBytes;
     private final SecureRandom random = new SecureRandom();
 
-    public TherapistContactMobileCipher(@Value("${XFDJ_CONTACT_MOBILE_AES_KEY:}") String envKey) {
+    public TherapistContactMobileCipher(@Value("${ITXINFEI_ONSITE_CONTACT_MOBILE_AES_KEY:}") String envKey) {
         this.keyBytes = resolveKey(envKey);
     }
 

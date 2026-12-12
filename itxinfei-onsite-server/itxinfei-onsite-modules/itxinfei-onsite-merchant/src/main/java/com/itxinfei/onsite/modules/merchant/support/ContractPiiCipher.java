@@ -24,7 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 合同 PII AES-256-GCM 加密器（07 §2B「party_b_id_card/party_b_phone AES-256 密文」）。
  *
- * <p>M1 口径：密钥来自环境变量 {@code XFDJ_MERCHANT_PII_AES_KEY}（Base64 编码 32 字节），
+ * <p>M1 口径：密钥来自环境变量 {@code ITXINFEI_ONSITE_MERCHANT_PII_AES_KEY}（Base64 编码 32 字节），
  * 未配置时使用 dev 兜底种子派生密钥（非真实凭据、仅本地开发，启动打 WARN）；
  * KMS 托管 = M2（26 §8 分级密钥体系）。密文格式：原始字节 {@code iv[12] || GCM ciphertext}
  * （tag 128bit 内嵌），直接落 VARBINARY 列。SHA-256 索引 hash 供三要素核验/登录匹配
@@ -41,7 +41,7 @@ import lombok.extern.slf4j.Slf4j;
 public class ContractPiiCipher {
 
     /** 环境变量键名（Base64 32 字节密钥；配置属部署环境，不入仓库）。 */
-    private static final String KEY_ENV = "XFDJ_MERCHANT_PII_AES_KEY";
+    private static final String KEY_ENV = "ITXINFEI_ONSITE_MERCHANT_PII_AES_KEY";
 
     /** dev 兜底种子（占位非密钥，仅未配置环境变量时使用，M2 接 KMS 移除）。 */
     private static final String DEV_SEED = "itxinfei-onsite-dev-only-merchant-pii-seed(M2-KMS)";
@@ -55,7 +55,7 @@ public class ContractPiiCipher {
     private final byte[] keyBytes;
     private final SecureRandom random = new SecureRandom();
 
-    public ContractPiiCipher(@Value("${XFDJ_MERCHANT_PII_AES_KEY:}") String envKey) {
+    public ContractPiiCipher(@Value("${ITXINFEI_ONSITE_MERCHANT_PII_AES_KEY:}") String envKey) {
         this.keyBytes = resolveKey(envKey);
     }
 
