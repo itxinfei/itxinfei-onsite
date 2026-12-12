@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.itxinfei</groupId>
+        <artifactId>itxinfei-onsite-modules</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>itxinfei-onsite-catalog</artifactId>
+    <description>服务类目与项目管理模块（category / service / service_change_log）</description>
+
+    <dependencies>
+        <!-- Spring Modulith @ApplicationModule：业务模块边界显式标注（O-77；provided 不向下游传递） -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-starter</artifactId>
+        </dependency>
+        <!-- 商户端项目管理接口需 StpMerchantUtil 取商户归属 -->
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-merchant</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- 修改点：A7 运营接口单测（JUnit5 + Mockito，版本随 Boot BOM，仅 test 域，17 测试策略） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

@@ -7,7 +7,7 @@
 services:
   mysql:
     image: mysql:8.4.13
-    container_name: xfdj-dev-mysql
+    container_name: itxinfei-onsite-dev-mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       TZ: Asia/Shanghai
@@ -21,32 +21,32 @@ services:
     ports:
       - "3306:3306"
     restart: unless-stopped
-    networks: [xfdj-dev-net]
+    networks: [itxinfei-onsite-dev-net]
 
   redis:
     image: redis:8.10.3-alpine
-    container_name: xfdj-dev-redis
-    # dev 也启用口令；应用经 REDIS_PASS 注入（10 §5 Redis key 统一 xfdj: 前缀）
+    container_name: itxinfei-onsite-dev-redis
+    # dev 也启用口令；应用经 REDIS_PASS 注入（10 §5 Redis key 统一 itxinfei-onsite: 前缀）
     command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 512mb
     volumes:
       - redis_data:/data
     ports:
       - "6379:6379"
     restart: unless-stopped
-    networks: [xfdj-dev-net]
+    networks: [itxinfei-onsite-dev-net]
 
   rocketmq-namesrv:
     image: apache/rocketmq:5.5.0
-    container_name: xfdj-dev-namesrv
+    container_name: itxinfei-onsite-dev-namesrv
     command: sh mqnamesrv
     ports:
       - "9876:9876"
     restart: unless-stopped
-    networks: [xfdj-dev-net]
+    networks: [itxinfei-onsite-dev-net]
 
   rocketmq-broker:
     image: apache/rocketmq:5.5.0
-    container_name: xfdj-dev-broker
+    container_name: itxinfei-onsite-dev-broker
     command: sh mqbroker -n rocketmq-namesrv:9876 -c /home/rocketmq/conf/broker.conf
     volumes:
       - rocketmq_data:/home/rocketmq/store
@@ -56,14 +56,14 @@ services:
       - "10911:10911"
       - "10909:10909"
     restart: unless-stopped
-    networks: [xfdj-dev-net]
+    networks: [itxinfei-onsite-dev-net]
 
   # XXL-Job 调度中心（兜底调度，02 §4.1 钉 2.4.1）
   # 首次启动前需向 xxl_job 库导入官方 2.4.1 tag 的 Tables_xxl_job.sql
   # （https://github.com/xuxueli/xxl-job/blob/2.4.1/doc/db/tables_xxl_job.sql），否则 admin 启动报表不存在
   xxl-job-admin:
     image: xuxueli/xxl-job-admin:3.5.0
-    container_name: xfdj-dev-xxljob
+    container_name: itxinfei-onsite-dev-xxljob
     environment:
       PARAMS: >-
         --spring.datasource.url=jdbc:mysql://mysql:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
@@ -73,13 +73,13 @@ services:
     ports:
       - "8088:8080"
     restart: unless-stopped
-    networks: [xfdj-dev-net]
+    networks: [itxinfei-onsite-dev-net]
 
   # 对象存储（S3 协议，前端预签名直传，02 §4.1）
   # 标签不硬编码：Docker Hub 直连受限时由 .env 的 MINIO_TAG 指定实测可拉取的 RELEASE 标签，禁 latest
   minio:
     image: minio/minio:${MINIO_TAG:?请在 .env 中设置实测可拉取的 minio RELEASE 标签}
-    container_name: xfdj-dev-minio
+    container_name: itxinfei-onsite-dev-minio
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
@@ -91,10 +91,10 @@ services:
       - "9000:9000"
       - "9001:9001"
     restart: unless-stopped
-    networks: [xfdj-dev-net]
+    networks: [itxinfei-onsite-dev-net]
 
 networks:
-  xfdj-dev-net:
+  itxinfei-onsite-dev-net:
     driver: bridge
 
 volumes:

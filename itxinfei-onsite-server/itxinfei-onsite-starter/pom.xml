@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.itxinfei</groupId>
+        <artifactId>itxinfei-onsite-server</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>itxinfei-onsite-starter</artifactId>
+    <name>itxinfei-onsite-starter</name>
+    <description>技术组件薄封装：MyBatis-Plus / Redisson / Sa-Token / Flyway / springdoc（13 §16.1）</description>
+
+    <properties>
+        <redisson.version>4.8.0</redisson.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-common</artifactId>
+        </dependency>
+
+        <!-- MyBatis-Plus 官方 Boot4 starter（02 §4.1，≥3.5.17） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+        </dependency>
+        <!-- 3.5.9 起 JSqlParser 相关插件（分页/乐观锁/租户）拆至独立构件，boot4-starter 不传递 -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+            <version>${mybatis-plus.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+        </dependency>
+
+        <!-- Flyway 社区版（版本由 Boot BOM 管理；严禁 H2，02 §4.1） -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
+        <!-- Boot 4 将 Flyway 自动配置拆到独立模块 spring-boot-flyway；仅引 flyway-core/flyway-mysql 不会触发启动期迁移（2026-11-25 定位并修复）。版本由 Boot BOM 管理 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+
+        <!-- Redisson：分布式锁/限流/延迟队列/GEO（02 §4.1，Redisson 4.6.0 起进入 Boot 4 支持线） -->
+        <dependency>
+            <groupId>org.redisson</groupId>
+            <artifactId>redisson-spring-boot-starter</artifactId>
+            <version>${redisson.version}</version>
+        </dependency>
+
+        <!-- Sa-Token 鉴权（Boot4 starter + Jackson3 插件，02 §4.1） -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-boot4-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-jackson3</artifactId>
+        </dependency>
+
+        <!-- springdoc 原生 swagger-ui（/v3/api-docs 供 openapi-typescript，02 §4.1） -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- Spring Modulith @NamedInterface 注解：声明 config 子包为模块公开命名接口（02 §5.1） -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+</project>

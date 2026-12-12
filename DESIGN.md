@@ -1,4 +1,4 @@
-# xfdj 前端视觉规范（入口索引）
+# itxinfei-onsite 前端视觉规范（入口索引）
 
 > 本文件是四端 UI 的**入口索引与硬约束清单**，不是规范正文。
 > 规范正文在 `docs/44-核心功能缺口闭环补充设计.md` 之前的四端布局文档：`docs/09-原型与UI规范.md`、`docs/36`–`docs/40`、审查结论 `docs/54-四端UI综合审查报告.md`（docs 不入库，克隆后本地缺失属正常）。
@@ -8,10 +8,10 @@
 
 | 端 | 令牌文件 | 共享层 |
 |---|---|---|
-| 用户端 | `frontend/xfdj-user/src/style/tokens.scss` | `app-shell.scss`、`controls.scss`、`index.scss` |
-| 技师端 | `frontend/xfdj-therapist/src/style/tokens.scss` | `app-shell.scss`（卡片/按钮/空态/页头骨架）、`index.scss`（基础交互层） |
-| 商户端 | `frontend/xfdj-merchant/src/styles/tokens.css` | `pc.css`、`dashboard.css` |
-| 运营端 | `frontend/xfdj-admin/src/styles/tokens.css` | `index.css`（基础交互层） |
+| 用户端 | `frontend/itxinfei-onsite-user/src/style/tokens.scss` | `app-shell.scss`、`controls.scss`、`index.scss` |
+| 技师端 | `frontend/itxinfei-onsite-therapist/src/style/tokens.scss` | `app-shell.scss`（卡片/按钮/空态/页头骨架）、`index.scss`（基础交互层） |
+| 商户端 | `frontend/itxinfei-onsite-merchant/src/styles/tokens.css` | `pc.css`、`dashboard.css` |
+| 运营端 | `frontend/itxinfei-onsite-admin/src/styles/tokens.css` | `index.css`（基础交互层） |
 
 四端同名令牌取值必须一致：`--dur-micro 120ms`、`--dur-short 220ms`、`--dur-long 420ms`、`--ease-out cubic-bezier(.16,1,.3,1)`、`--glass-blur 12px`、`--page-gutter 12px`、`--color-ink-inverse oklch(99% 0 0)`。新增令牌先加到用户端，再同步另外三端，不允许只在一端存在。
 
@@ -41,9 +41,9 @@
 ## 6. 常用命令
 
 ```bash
-pnpm -C frontend/xfdj-user dev:h5        # 用户端 H5，5181
-pnpm -C frontend/xfdj-admin dev           # 运营端 PC
-pnpm -C frontend/xfdj-therapist build:h5  # 技师端 H5 构建（改 scss 后用它验语法）
+pnpm -C frontend/itxinfei-onsite-user dev:h5        # 用户端 H5，5181
+pnpm -C frontend/itxinfei-onsite-admin dev           # 运营端 PC
+pnpm -C frontend/itxinfei-onsite-therapist build:h5  # 技师端 H5 构建（改 scss 后用它验语法）
 python scripts/ui-check.py assert-dup     # 组件复用闸门
 node scripts/audit-prototype-layout.mjs docs/prototypes   # 原型侧审计（docs 缺失时跳过）
 ```

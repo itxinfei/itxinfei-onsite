@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.itxinfei</groupId>
+        <artifactId>itxinfei-onsite-modules</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>itxinfei-onsite-merchant</artifactId>
+    <name>itxinfei-onsite-merchant</name>
+    <description>商户模块：入驻/登录/子账号/商户信息（02 §5.1 merchant-service；08 §4 商户端）</description>
+
+    <dependencies>
+        <!-- Spring Modulith @ApplicationModule：业务模块边界显式标注（O-77；provided 不向下游传递） -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- 技术组件聚合：MyBatis-Plus / Sa-Token / Redisson / Flyway / springdoc / validation（13 §16.1） -->
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-starter</artifactId>
+        </dependency>
+        <!-- 经 AuditLogApi 审计留痕（B11 合同 draft/sign，08 §5.30 跨模块契约） -->
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-admin</artifactId>
+        </dependency>
+        <!-- BCrypt 密码哈希（O-113 商户登录/子账号落库；O-38② 已审批依赖，随 Boot BOM 管版，仅 crypto 不引 starter-security，26 §1.3） -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+        <!-- Lombok：编译期注解处理器，provided 不向下游传递，业务模块需显式声明（13 §15.2） -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- 单测：Mockito + AssertJ + JUnit5（同 itxinfei-onsite-user / itxinfei-onsite-auth 模式） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+</project>

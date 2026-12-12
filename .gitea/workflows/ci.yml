@@ -1,8 +1,8 @@
-# xfdj CI：push 到 main 或手动触发，在 131 宿主机上跑 /opt/xfdj/ci/ci.sh
+# itxinfei-onsite CI：push 到 main 或手动触发，在 131 宿主机上跑 /opt/itxinfei-onsite/ci/ci.sh
 # runner = vm-host（act_runner v0.6.1，标签 host，直接在 VM 上执行，不是容器里）
 # schedule 每周一 03:00 UTC（北京时间 11:00）只跑清理，不跑编译单测
 # 全流程：后端打包 + 单测 + 四端前端构建 + 镜像 + compose 部署 + 健康检查
-name: xfdj-ci
+name: itxinfei-onsite-ci
 
 on:
   push:
@@ -30,25 +30,25 @@ jobs:
           git --version
           java -version 2>&1 | head -1 || true
           docker version --format 'docker {{.Server.Version}}' || true
-          test -r /opt/xfdj/ci/ci.env && echo "ci.env 可读" || echo "缺 /opt/xfdj/ci/ci.env"
+          test -r /opt/itxinfei-onsite/ci/ci.env && echo "ci.env 可读" || echo "缺 /opt/itxinfei-onsite/ci/ci.env"
 
       - name: 执行 VM CI
         # 走宿主机绝对路径：runner 的工作区 checkout 不保证可用，CI 本身也不需要它
         # （ci.sh 会自己从 Gitea 拉源码，并按 CI_COMMIT_SHA 校验 commit 一致性）
         # 开关经 gitea-actions.sh 覆盖 ci.env（ci.env 只作本机手动跑时的默认值）：
-        #   WITH_TESTS    后端单测门禁（走隔离测试库，不碰 dev 库 xfdj）
+        #   WITH_TESTS    后端单测门禁（走隔离测试库，不碰 dev 库 itxinfei-onsite）
         #   WITH_FRONTEND 四端 lint/type-check/真实构建（uni 端走 mp-weixin + h5 双产物）
         #   WITH_IMAGE    后台 Java + 四端前端 docker 镜像
         #   WITH_DEPLOY   compose 重建 app 与四个 web 容器并做 /health 健康检查
-        run: bash /opt/xfdj/ci/gitea-actions.sh
+        run: bash /opt/itxinfei-onsite/ci/gitea-actions.sh
         env:
           CI_COMMIT_SHA: ${{ github.sha }}
           WITH_TESTS: "1"
           WITH_FRONTEND: "1"
           WITH_IMAGE: "1"
           WITH_DEPLOY: "1"
-          FRONTEND_APPS: "xfdj-user xfdj-therapist xfdj-merchant xfdj-admin"
-          FRONTEND_IMAGE_APPS: "xfdj-user xfdj-therapist xfdj-merchant xfdj-admin"
+          FRONTEND_APPS: "itxinfei-onsite-user itxinfei-onsite-therapist itxinfei-onsite-merchant itxinfei-onsite-admin"
+          FRONTEND_IMAGE_APPS: "itxinfei-onsite-user itxinfei-onsite-therapist itxinfei-onsite-merchant itxinfei-onsite-admin"
 
   weekly-clean:
     name: 每周清理构建缓存

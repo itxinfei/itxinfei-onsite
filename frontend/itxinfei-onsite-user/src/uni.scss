@@ -1,0 +1,131 @@
+/* stylelint-disable comment-empty-line-before */
+/**
+ * 这里是uni-app内置的常用样式变量
+ *
+ * uni-app 官方扩展插件及插件市场（https://ext.dcloud.net.cn）上很多三方插件均使用了这些样式变量
+ * 如果你是插件开发者，建议你使用scss预处理，并在插件代码中直接使用这些变量（无需 import 这个文件），方便用户通过搭积木的方式开发整体风格一致的App
+ *
+ */
+
+/**
+ * 如果你是App开发者（插件使用者），你可以通过修改这些变量来定制自己的插件主题，实现自定义主题功能
+ *
+ * 如果你的项目同样使用了scss预处理，你也可以直接在你的 scss 代码中使用如下变量，同时无需 import 这个文件
+ */
+
+/* 颜色变量 */
+
+/* 行为相关颜色 */
+$uni-color-primary: #007aff;
+$uni-color-success: #4cd964;
+$uni-color-warning: #f0ad4e;
+$uni-color-error: #dd524d;
+
+/* 文字基本颜色 */
+$uni-text-color: #333; // 基本色
+$uni-text-color-inverse: #fff; // 反色
+$uni-text-color-grey: #999; // 辅助灰色，如加载更多的提示信息
+$uni-text-color-placeholder: #808080;
+$uni-text-color-disable: #c0c0c0;
+
+/* 背景颜色 */
+$uni-bg-color: #fff;
+$uni-bg-color-grey: #f8f8f8;
+$uni-bg-color-hover: #f1f1f1; // 点击状态颜色
+$uni-bg-color-mask: rgb(0 0 0 / 40%); // 遮罩颜色
+
+/* 边框颜色 */
+$uni-border-color: #c8c7cc;
+
+/* 尺寸变量 */
+
+/* 文字尺寸 */
+$uni-font-size-sm: 12px;
+$uni-font-size-base: 14px;
+$uni-font-size-lg: 16;
+
+/* 图片尺寸 */
+$uni-img-size-sm: 20px;
+$uni-img-size-base: 26px;
+$uni-img-size-lg: 40px;
+
+/* Border Radius */
+$uni-border-radius-sm: 2px;
+$uni-border-radius-base: 3px;
+$uni-border-radius-lg: 6px;
+$uni-border-radius-circle: 50%;
+
+/* 水平间距 */
+$uni-spacing-row-sm: 5px;
+$uni-spacing-row-base: 10px;
+$uni-spacing-row-lg: 15px;
+
+/* 垂直间距 */
+$uni-spacing-col-sm: 4px;
+$uni-spacing-col-base: 8px;
+$uni-spacing-col-lg: 12px;
+
+/* 透明度 */
+$uni-opacity-disabled: 0.3; // 组件禁用态的透明度
+
+/* 文章场景相关 */
+$uni-color-title: #2c405a; // 文章标题颜色
+$uni-font-size-title: 20px;
+$uni-color-subtitle: #555; // 二级标题颜色
+$uni-font-size-subtitle: 18px;
+$uni-color-paragraph: #3f536e; // 文章段落颜色
+$uni-font-size-paragraph: 15px;
+
+/* ── 项目设计令牌 · rpx 映射层（13 §19.1，第 151 批）─────────────────────
+ * 权威来源：src/style/tokens.scss（CSS 自定义属性，px/rem 口径）
+ * 本层职责：把令牌映射为 rpx（2rpx = 1px，375 设计稿），供页面 <style lang="scss"> 直接引用
+ * 用法：margin: $space-md; font-size: $text-base; border-radius: $radius-card;
+ * 红线：页面禁止裸 rpx（1rpx hairline 除外），必须引用本层变量；改令牌改 tokens.scss + 本层
+ */
+/* 间距（--space-* / --page-gutter 映射） */
+$space-3xs: 4rpx; // 2px
+$space-2xs: 8rpx; // 4px
+$space-xs: 16rpx; // 8px
+$space-sm: 24rpx; // 12px
+$space-md: 32rpx; // 16px
+$space-lg: 48rpx; // 24px
+$space-xl: 64rpx; // 32px
+$space-2xl: 96rpx; // 48px
+$space-3xl: 128rpx; // 64px
+$space-4xl: 192rpx; // 96px
+$space-tight: 12rpx; // 6px（8 与 4 之间补充档）
+$space-snug: 20rpx; // 10px（12 与 8 之间补充档）
+$page-gutter: 24rpx; // 12px 页面左右边距
+
+/* 字号（--text-* 映射，9 级固定步长 + 语义扩展） */
+$text-2xs: 22rpx; // 11px 辅助
+$text-xs: 24rpx; // 12px 辅助
+$text-sm: 26rpx; // 13px 正文
+$text-md: 28rpx; // 14px 正文
+$text-base: 32rpx; // 16px 正文
+$text-lg: 36rpx; // 18px 标题
+$text-xl: 40rpx; // 20px 标题
+$text-2xl: 48rpx; // 24px 标题
+$text-3xl: 56rpx; // 28px 标题
+$text-display-xl: 80rpx; // 40px 大展示数字
+$text-title-xl: 44rpx; // 22px 页面主标题
+$text-control: 30rpx; // 15px 按钮文字
+
+/* 圆角（--radius-* 映射） */
+$radius-2xs: 12rpx; // 6px
+$radius-xs: 16rpx; // 8px
+$radius-sm: 24rpx; // 12px
+$radius-card: 24rpx; // 12px 卡片统一
+$radius-lg: 40rpx; // 20px 大卡
+$radius-xl: 56rpx; // 28px
+$radius-pill: 999rpx; // 胶囊
+
+/* 控件高度（--control-h-* 映射） */
+$control-h-sm: 68rpx; // 34px 小号按钮
+$control-h: 80rpx; // 40px 标准按钮
+$control-h-lg: 92rpx; // 46px 主操作
+
+/* 图标（--icon-* 映射） */
+$icon-sm: 32rpx; // 16px 正文内嵌
+$icon-md: 40rpx; // 20px 次级
+$icon-lg: 48rpx; // 24px 主导

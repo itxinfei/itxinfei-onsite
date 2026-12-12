@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.itxinfei</groupId>
+        <artifactId>itxinfei-onsite-server</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>itxinfei-onsite-bootstrap</artifactId>
+    <name>itxinfei-onsite-bootstrap</name>
+    <description>唯一启动模块：SpringBootApplication 入口与全局配置（13 §16.1）</description>
+
+    <dependencies>
+        <!-- 技术组件薄封装（传递 common/MP/Redisson/Sa-Token/Flyway/springdoc） -->
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-starter</artifactId>
+        </dependency>
+
+        <!-- 业务模块（Week2 起逐模块挂载，13 §16.1） -->
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-auth</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-user</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-merchant</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-therapist</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-catalog</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-order</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-ticket</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.itxinfei</groupId>
+            <artifactId>itxinfei-onsite-admin</artifactId>
+        </dependency>
+
+        <!-- Spring Modulith 运行时模块边界（02 §5.1；不通则退 ArchUnit，先按主线装配） -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-core</artifactId>
+        </dependency>
+
+        <!-- 健康检查与运维探针 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- 测试 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

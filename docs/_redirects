@@ -4,12 +4,12 @@
 
 /itxinfei-onsite        /itxinfei-onsite/      301
 /itxinfei-onsite/*      /:splat       200
-# Cloudflare Pages 路径前缀映射（GitHub Pages 自带 /xfdj/，CF 站点根无前缀）
+# Cloudflare Pages 路径前缀映射（GitHub Pages 自带 /itxinfei-onsite/，CF 站点根无前缀）
 # 顺序敏感：以下两条必须在其他规则之前，首条命中即生效。
-/xfdj/       /            200
+/itxinfei-onsite/       /            200
 
-/xfdj        /xfdj/      301
-/xfdj/*      /:splat       200
+/itxinfei-onsite        /itxinfei-onsite/      301
+/itxinfei-onsite/*      /:splat       200
 
 
 

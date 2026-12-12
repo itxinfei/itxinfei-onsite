@@ -79,7 +79,7 @@ web
 - 需求与业务依据：`docs/01-需求规格说明书.md`、`docs/05-项目决策文档.md`、`docs/08-接口契约.md`、`docs/25-订单状态机.md`。
 - 视觉与交互约束：`DESIGN.md`、`docs/09-原型与UI规范.md`、`docs/36`–`docs/40`。
 - 品牌素材：`docs/logo/README配图/`。
-- 四端实现：`frontend/xfdj-user`、`frontend/xfdj-therapist`、`frontend/xfdj-merchant`、`frontend/xfdj-admin`。
+- 四端实现：`frontend/itxinfei-onsite-user`、`frontend/itxinfei-onsite-therapist`、`frontend/itxinfei-onsite-merchant`、`frontend/itxinfei-onsite-admin`。
 - 当前没有可证明真实运营结果的客户案例、评价或经营数据；后续设计不得虚构这些证据。
 
 ## Product Principles

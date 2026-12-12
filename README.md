@@ -7,25 +7,25 @@
 <p><code>M1 施工中</code>　Spring Boot 4.0.10 + JDK 25　uni-app / Vue 3 + TypeScript　MySQL 8.0</p>
 <p>
   <b>GitHub Pages</b>　
-  <a href="https://itxinfei.github.io/xfdj/"><b>🌐 官网</b></a> ·
-  <a href="https://itxinfei.github.io/xfdj/demo/admin/"><b>🖥 后台演示</b></a> ·
-  <a href="https://itxinfei.github.io/xfdj/demo/merchant/"><b>🏪 商户端</b></a> ·
-  <a href="https://itxinfei.github.io/xfdj/demo/therapist/"><b>💆 技师端</b></a> ·
-  <a href="https://itxinfei.github.io/xfdj/demo/user/"><b>📱 用户端</b></a>
+  <a href="https://itxinfei.github.io/itxinfei-onsite/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-onsite/demo/admin/"><b>🖥 后台演示</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-onsite/demo/merchant/"><b>🏪 商户端</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-onsite/demo/therapist/"><b>💆 技师端</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-onsite/demo/user/"><b>📱 用户端</b></a>
 </p>
 
 <p>
   <b>Cloudflare</b>　
-  <a href="https://itxinfei-xfdj.pages.dev/xfdj/"><b>🌐 官网</b></a> ·
-  <a href="https://itxinfei-xfdj.pages.dev/xfdj/demo/admin/"><b>🖥 后台演示</b></a> ·
-  <a href="https://itxinfei-xfdj.pages.dev/xfdj/demo/merchant/"><b>🏪 商户端</b></a> ·
-  <a href="https://itxinfei-xfdj.pages.dev/xfdj/demo/therapist/"><b>💆 技师端</b></a> ·
-  <a href="https://itxinfei-xfdj.pages.dev/xfdj/demo/user/"><b>📱 用户端</b></a>
+  <a href="https://itxinfei-xfdj.pages.dev/itxinfei-onsite/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-xfdj.pages.dev/itxinfei-onsite/demo/admin/"><b>🖥 后台演示</b></a> ·
+  <a href="https://itxinfei-xfdj.pages.dev/itxinfei-onsite/demo/merchant/"><b>🏪 商户端</b></a> ·
+  <a href="https://itxinfei-xfdj.pages.dev/itxinfei-onsite/demo/therapist/"><b>💆 技师端</b></a> ·
+  <a href="https://itxinfei-xfdj.pages.dev/itxinfei-onsite/demo/user/"><b>📱 用户端</b></a>
 </p>
 
 <p>
-  <a href="https://gitee.com/itxinfei/xfdj/stargazers"><img src="https://gitee.com/itxinfei/xfdj/badge/star.svg?theme=gvp" alt="star" /></a>
-  <a href="https://gitee.com/itxinfei/xfdj/members"><img src="https://gitee.com/itxinfei/xfdj/badge/fork.svg?theme=gvp" alt="fork" /></a>
+  <a href="https://gitee.com/itxinfei/onsite/stargazers"><img src="https://gitee.com/itxinfei/onsite/badge/star.svg?theme=gvp" alt="star" /></a>
+  <a href="https://gitee.com/itxinfei/onsite/members"><img src="https://gitee.com/itxinfei/onsite/badge/fork.svg?theme=gvp" alt="fork" /></a>
   <img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License" />
   <img src="https://img.shields.io/badge/stage-M1%20in%20progress-yellow" alt="Stage" />
   <img src="https://img.shields.io/badge/business-home%20care-important" alt="Business" />
@@ -108,7 +108,7 @@
 
 - **四端接入**：用户端小程序 / H5、技师端 App、商户与运营 PC 后台，共用 `/api/v1/{端}` 前缀，Sa-Token 统一鉴权。
 - **单部署单元**：后端一期就一个服务，按业务域分包；Spring Modulith 在单测里校验模块边界，跨模块只能调对方的 `api` 包。
-- **组件薄封装**：`xfdj-starter` 把 ORM、缓存、消息、存储、调度、接口文档收成一层，业务模块不直接碰第三方细节。
+- **组件薄封装**：`itxinfei-onsite-starter` 把 ORM、缓存、消息、存储、调度、接口文档收成一层，业务模块不直接碰第三方细节。
 - **基础设施**：MySQL、Redis、RocketMQ、MinIO、XXL-Job 由 `deploy/docker-compose.dev.yml` 一键起，端口都错开了本机常见的占用。
 
 图上画的是当下真实状态，不是规划稿：认证、用户两个模块已经挂上，商户在写，订单 / 技师 / 财务 / 内容按周次往后排。网关、注册中心、微服务拆分，一条都没画，因为 M4 之前不做。
@@ -135,25 +135,25 @@
 | **M3** | 增长与内容 | 未开始 | 优惠券、秒杀、发现页、IM |
 | **M4** | 规模化 | 未开始 | 多实例部署、性能与可观测 |
 
-代码层面：后端能起来，认证（`xfdj-auth`）和用户（`xfdj-user`）两个模块挂上了，商户模块在写；四个前端工程初始化完、依赖钉死、锁文件进库。四端的图标、TabBar、启动图也都换成了自己的品牌图，模板默认那套一个没留。
+代码层面：后端能起来，认证（`itxinfei-onsite-auth`）和用户（`itxinfei-onsite-user`）两个模块挂上了，商户模块在写；四个前端工程初始化完、依赖钉死、锁文件进库。四端的图标、TabBar、启动图也都换成了自己的品牌图，模板默认那套一个没留。
 
 ## 六、端与工程
 
 | 端 | 形态 | 工程目录 | 技术栈 | 状态 |
 |---|---|---|---|---|
-| 用户端 | 微信小程序 / H5 | `frontend/xfdj-user` | uni-app + Vue 3 + TS + wot-ui | 脚手架就绪，业务页面在建 |
-| 技师端 | 独立 App | `frontend/xfdj-therapist` | uni-app + Vue 3 + TS + wot-ui | 已建好，M2 启用；M1 履约由商户端代操作 |
-| 商户端 | PC 后台 | `frontend/xfdj-merchant` | Vue 3 + Element Plus | 登录与骨架就绪，订单 / 技师 / 财务在写 |
-| 运营后台 | PC 后台 | `frontend/xfdj-admin` | Vue 3 + Element Plus | 已建好，独立运营后台随 M2 交付 |
-| 服务端 | 模块化单体 | `xfdj-server` | Spring Boot 4.0.10 + Spring Modulith | 能启动，业务模块逐个挂载 |
+| 用户端 | 微信小程序 / H5 | `frontend/itxinfei-onsite-user` | uni-app + Vue 3 + TS + wot-ui | 脚手架就绪，业务页面在建 |
+| 技师端 | 独立 App | `frontend/itxinfei-onsite-therapist` | uni-app + Vue 3 + TS + wot-ui | 已建好，M2 启用；M1 履约由商户端代操作 |
+| 商户端 | PC 后台 | `frontend/itxinfei-onsite-merchant` | Vue 3 + Element Plus | 登录与骨架就绪，订单 / 技师 / 财务在写 |
+| 运营后台 | PC 后台 | `frontend/itxinfei-onsite-admin` | Vue 3 + Element Plus | 已建好，独立运营后台随 M2 交付 |
+| 服务端 | 模块化单体 | `itxinfei-onsite-server` | Spring Boot 4.0.10 + Spring Modulith | 能启动，业务模块逐个挂载 |
 
-一期只有 `xfdj-server` 一个部署单元，按业务域分包，边界由 Spring Modulith 强制。等真到了要拆的时候再拆，现在拆只会多一堆运维活儿。
+一期只有 `itxinfei-onsite-server` 一个部署单元，按业务域分包，边界由 Spring Modulith 强制。等真到了要拆的时候再拆，现在拆只会多一堆运维活儿。
 
 技师端现在建好了却不用：M1 的履约节点全在商户后台点。先建是因为 M2 一开工就要它，占位不算浪费；M1 就让它真跑，反而多一套要维护的通道。
 
 ## 七、技术栈
 
-> 表里是此刻锁定的版本，来源是 `xfdj-server/pom.xml` 和各工程 `package.json`。两边对不上，以文件为准。
+> 表里是此刻锁定的版本，来源是 `itxinfei-onsite-server/pom.xml` 和各工程 `package.json`。两边对不上，以文件为准。
 
 | 层 | 选型 | 版本 |
 |---|---|---|
@@ -179,22 +179,22 @@
 ## 八、仓库结构
 
 ```text
-xfdj/
+itxinfei-onsite/
 ├── frontend/                       # 四端前端工程
-│   ├── xfdj-user/                  #   用户端 uni-app（H5 / 微信小程序）
-│   ├── xfdj-therapist/             #   技师端 uni-app（M2 启用）
-│   ├── xfdj-merchant/              #   商户 PC 后台
-│   └── xfdj-admin/                 #   运营 PC 后台
-├── xfdj-server/                    # 后端 · 一期模块化单体（单部署单元）
-│   ├── xfdj-bootstrap/             #   唯一启动模块：入口类 + 全局配置 + Flyway 脚本
+│   ├── itxinfei-onsite-user/                  #   用户端 uni-app（H5 / 微信小程序）
+│   ├── itxinfei-onsite-therapist/             #   技师端 uni-app（M2 启用）
+│   ├── itxinfei-onsite-merchant/              #   商户 PC 后台
+│   └── itxinfei-onsite-admin/                 #   运营 PC 后台
+├── itxinfei-onsite-server/                    # 后端 · 一期模块化单体（单部署单元）
+│   ├── itxinfei-onsite-bootstrap/             #   唯一启动模块：入口类 + 全局配置 + Flyway 脚本
 │   │   └── src/main/resources/
 │   │       ├── application.yml / application-dev.yml / logback-spring.xml
 │   │       └── db/
 │   │           ├── migration/      #     Flyway 版本化迁移（全量基线 + 基础种子）
 │   │           └── seed-dev/       #     开发库可重复造数（不进生产）
-│   ├── xfdj-common/                #   统一响应体、错误码、异常体系、traceId、分页
-│   ├── xfdj-starter/               #   技术组件薄封装（MyBatis-Plus / Redisson / Sa-Token / springdoc）
-│   └── xfdj-modules/               #   业务模块聚合（auth / user 已挂载，其余按周次推进）
+│   ├── itxinfei-onsite-common/                #   统一响应体、错误码、异常体系、traceId、分页
+│   ├── itxinfei-onsite-starter/               #   技术组件薄封装（MyBatis-Plus / Redisson / Sa-Token / springdoc）
+│   └── itxinfei-onsite-modules/               #   业务模块聚合（auth / user 已挂载，其余按周次推进）
 ├── deploy/                         # 开发环境编排：docker-compose.dev.yml + mysql/ + rocketmq/
 ├── assets/                         # README 配图：架构图、主链路图、界面预览截图与生成脚本
 │   ├── diagrams/                   #   架构图、订单主链路图（SVG + PNG + 生成脚本）
@@ -230,7 +230,7 @@ docker compose -f docker-compose.dev.yml ps
 
 几个踩过的坑，先说在前面：
 
-- MySQL 首次启动跑 `deploy/mysql/init.sql`，建好 `xfdj` 库与应用账号 `xfdj_app`（口令 `xfdj_app_dev_2026`，仅限 dev，生产别照抄）。
+- MySQL 首次启动跑 `deploy/mysql/init.sql`，建好 `itxinfei-onsite` 库与应用账号 `itxinfei-onsite_app`（口令 `itxinfei-onsite_app_dev_2026`，仅限 dev，生产别照抄）。
 - XXL-Job 首次启动前要把官方 2.4.1 的 `tables_xxl_job.sql` 导进 `xxl_job` 库，否则调度中心一起来就喊「表不存在」。
 - MinIO 端口特意设成 `9100`（API）/ `9101`（控制台），给 unibest H5 默认的 9000 让路。
 - 只联调认证和用户接口的话，MySQL + Redis 起来就够；RocketMQ、XXL-Job 是给超时取消、结算这类任务用的。
@@ -238,15 +238,15 @@ docker compose -f docker-compose.dev.yml ps
 ### 2. 启动后端
 
 ```powershell
-cd xfdj-server
+cd itxinfei-onsite-server
 $env:SPRING_PROFILES_ACTIVE = "dev"
-$env:DB_PASS = "xfdj_app_dev_2026"                      # 与 deploy/mysql/init.sql 里的 xfdj_app 口令一致
+$env:DB_PASS = "itxinfei-onsite_app_dev_2026"                      # 与 deploy/mysql/init.sql 里的 itxinfei-onsite_app 口令一致
 $env:REDIS_PASS = "<deploy/.env 里的 REDIS_PASSWORD>"   # dev 的 Redis 也开了口令，漏配会连不上
 mvn -DskipTests package
-java -jar xfdj-bootstrap/target/xfdj-bootstrap-1.0.0-SNAPSHOT.jar
+java -jar itxinfei-onsite-bootstrap/target/itxinfei-onsite-bootstrap-1.0.0-SNAPSHOT.jar
 ```
 
-最后一条的 jar 名带版本号，以 `xfdj-bootstrap/target/` 下实际生成的为准；在 IDE 里直接跑 `XfdjApplication` 一样。
+最后一条的 jar 名带版本号，以 `itxinfei-onsite-bootstrap/target/` 下实际生成的为准；在 IDE 里直接跑 `XfdjApplication` 一样。
 
 启动时 Flyway 自动迁移：全量基线 → 基础种子；`dev` profile 额外加载 `db/seed-dev` 的造数脚本，生产不激活这个 profile，自然不会加载。连接参数走环境变量覆盖（`DB_URL` / `DB_USER` / `DB_PASS` / `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASS`），默认值指向项目共用的开发中间件栈 `192.168.20.88`（MySQL 3306、Redis 6379）；本机另起一套时用环境变量覆盖即可。
 
@@ -260,7 +260,7 @@ java -jar xfdj-bootstrap/target/xfdj-bootstrap-1.0.0-SNAPSHOT.jar
 移动端（H5 联调最快）：
 
 ```powershell
-cd frontend/xfdj-user
+cd frontend/itxinfei-onsite-user
 pnpm install
 pnpm dev:h5        # http://localhost:9000
 ```
@@ -273,7 +273,7 @@ pnpm dev:h5        # http://localhost:9000
 PC 后台：
 
 ```powershell
-cd frontend/xfdj-merchant      # 运营后台把目录换成 xfdj-admin
+cd frontend/itxinfei-onsite-merchant      # 运营后台把目录换成 itxinfei-onsite-admin
 pnpm install
 $env:VITE_API_BASE_URL = "http://127.0.0.1:8080"   # 不设则默认同源 /api
 pnpm dev                       # http://localhost:5173
@@ -282,8 +282,8 @@ pnpm dev                       # http://localhost:5173
 ### 4. 提交前自检
 
 ```powershell
-cd xfdj-server ; mvn -DskipTests package
-cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程各跑一遍
+cd itxinfei-onsite-server ; mvn -DskipTests package
+cd frontend/itxinfei-onsite-user ; pnpm type-check ; pnpm lint        # 四个前端工程各跑一遍
 ```
 
 ## 十、接口与数据约定
@@ -303,7 +303,7 @@ cd frontend/xfdj-user ; pnpm type-check ; pnpm lint        # 四个前端工程�
 1. **模块边界**：Spring Modulith 强制，跨模块只准调对方的 `api` 包；`ApplicationModules.verify()` 在单测里跑（`XfdjModulithTests`），越界即失败。
 2. **DDL 唯一入口**：Flyway（`classpath:db/migration`）。全量基线之后按版本号顺延增量脚本，已执行的不改；开发造数放 `db/seed-dev`，不随生产加载。
 3. **业务参数零硬编码**：阈值、时效、上限一律落 `sys_config`，由 `ConfigService` 读，运营改值即改规则。
-4. **Redis key 统一 `xfdj:` 前缀**；日志统一带 traceId，写日志前做 PII 脱敏，手机号、证件号、住址不进日志。
+4. **Redis key 统一 `itxinfei-onsite:` 前缀**；日志统一带 traceId，写日志前做 PII 脱敏，手机号、证件号、住址不进日志。
 5. **分支与提交**：按 `feat/<模块>-<简述>` 开分支；commit message 用中文 `type: 简述`（feat / fix / refactor / docs / test / chore / perf / ci）；凭据、构建产物、内部资料不入库。
 
 ## 十二、品牌资产
