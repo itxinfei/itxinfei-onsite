@@ -4,7 +4,7 @@
 -- ============================================================
 
 -- 应用库：utf8mb4 / unicode 排序（13 §5.1）
-CREATE DATABASE IF NOT EXISTS `xfdj`
+CREATE DATABASE IF NOT EXISTS `itxinfei_onsite`
     DEFAULT CHARACTER SET utf8mb4
     DEFAULT COLLATE utf8mb4_unicode_ci;
 
