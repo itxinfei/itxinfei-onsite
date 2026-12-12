@@ -1,5 +1,5 @@
 # ============================================================
-# 心飞到家（xfdj）· Gitee 只发布「该公开的内容」
+# 心飞到家（itxinfei-onsite）· Gitee 只发布「该公开的内容」
 # 规则正文见 AGENTS.md §8；本文件是唯一执行点，禁止 git add -f 绕过。
 # 判断标准只有一条：这东西是给读者看的吗？不是 → 不入库。
 # ============================================================
@@ -93,8 +93,8 @@ deploy/prometheus/
 deploy/tempo/
 
 # --- 本机开发启动脚本（含本机 VM 地址与 dev 口令，只在本机用）---
-xfdj-server/run-dev.bat
-xfdj-server/start-dev-bg.bat
+itxinfei-onsite-server/run-dev.bat
+itxinfei-onsite-server/start-dev-bg.bat
 
 # --- UI 验收工具产物（快照 / 截图 / 样式基线，本地验证用）---
 scripts/.ui-check/

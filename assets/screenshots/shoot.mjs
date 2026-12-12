@@ -12,11 +12,11 @@ import { mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { platform, homedir } from 'node:os';
 
-const require = createRequire('D:/MyCode/xfdj/docs/prototypes/');
+const require = createRequire('D:/MyCode/itxinfei-onsite/docs/prototypes/');
 const { chromium } = require('playwright');
 
-const ROOT = 'D:/MyCode/xfdj/docs/prototypes';
-const OUT = 'D:/MyCode/xfdj/assets/screenshots';
+const ROOT = 'D:/MyCode/itxinfei-onsite/docs/prototypes';
+const OUT = 'D:/MyCode/itxinfei-onsite/assets/screenshots';
 
 // 未显式指定 CHROME_PATH 时，自动在本机 ms-playwright 目录下找完整 chrome.exe，
 // 避免缺 chrome-headless-shell 时启动失败；其他机器装好默认内核后可直接跑。
