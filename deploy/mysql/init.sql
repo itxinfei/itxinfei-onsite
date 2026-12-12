@@ -14,7 +14,7 @@ CREATE DATABASE IF NOT EXISTS `xxl_job`
     DEFAULT COLLATE utf8mb4_unicode_ci;
 
 -- 应用账号：dev 按要求使用简单口令 admin123（生产严禁沿用）
-CREATE USER IF NOT EXISTS 'xfdj_app'@'%' IDENTIFIED BY 'admin123';
-GRANT ALL PRIVILEGES ON `xfdj`.* TO 'xfdj_app'@'%';
-GRANT ALL PRIVILEGES ON `xxl_job`.* TO 'xfdj_app'@'%';
+CREATE USER IF NOT EXISTS 'itxinfei_onsite'@'%' IDENTIFIED BY 'admin123';
+GRANT ALL PRIVILEGES ON `itxinfei_onsite`.* TO 'itxinfei_onsite'@'%';
+GRANT ALL PRIVILEGES ON `xxl_job`.* TO 'itxinfei_onsite'@'%';
 FLUSH PRIVILEGES;
