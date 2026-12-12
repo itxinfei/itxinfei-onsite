@@ -22,8 +22,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  */
 @EnableScheduling
 @SpringBootApplication(scanBasePackages = "com.itxinfei.onsite")
-public class XfdjApplication {
+public class OnsiteApplication {
     public static void main(String[] args) {
-        SpringApplication.run(XfdjApplication.class, args);
+        SpringApplication.run(OnsiteApplication.class, args);
     }
 }

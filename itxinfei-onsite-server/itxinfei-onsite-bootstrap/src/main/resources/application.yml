@@ -13,7 +13,7 @@ spring:
   modulith:
     # 显式标注模块：仅识别带 @ApplicationModule 的包（O-77）。
     # 2.1.2 认认 directSubPackage() 只认启动类直接子包，会把 8 个业务模块吞成 modules 一个模块，
-    # 导致 XfdjModulithTests.verify() 无法校验业务模块边界（02 §5 / 13 §16.1）。
+    # 导致 OnsiteModulithTests.verify() 无法校验业务模块边界（02 §5 / 13 §16.1）。
     detection-strategy: explicitly-annotated
   lifecycle:
     timeout-per-shutdown-phase: 30s

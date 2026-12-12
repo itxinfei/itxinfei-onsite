@@ -10,7 +10,7 @@
  * <p>消费方（user）定义端口接口，提供方（order 等上游模块）实现；
  * 解决 itxinfei-onsite-order → itxinfei-onsite-user 已有依赖方向下的反向调用需求（不可循环依赖）。
  * {@code @NamedInterface} 声明本包为模块命名接口，供 order 模块实现端口
- * （Modulith 结构门禁 XfdjModulithTests.verify）。
+ * （Modulith 结构门禁 OnsiteModulithTests.verify）。
  *
  * @author itxinfei-onsite
  * @since 1.0.0

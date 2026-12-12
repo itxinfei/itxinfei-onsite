@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 对类级路由前缀为 {@code /api/v1/admin} 的控制器，强制其每个 {@code @SaCheckLogin}
  * 的 {@code type} 必须为 {@code "admin"}。新增运营端 Controller 若漏指定 type，本测试即失败。
  *
- * <p>与 {@link XfdjModulithTests} 同为静态结构门禁；运行时兜底由
+ * <p>与 {@link OnsiteModulithTests} 同为静态结构门禁；运行时兜底由
  * {@code SaTokenConfig} 的全局 admin 前缀拦截提供（双保险）。
  *
  * @author itxinfei-onsite

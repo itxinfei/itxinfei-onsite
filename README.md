@@ -246,7 +246,7 @@ mvn -DskipTests package
 java -jar itxinfei-onsite-bootstrap/target/itxinfei-onsite-bootstrap-1.0.0-SNAPSHOT.jar
 ```
 
-最后一条的 jar 名带版本号，以 `itxinfei-onsite-bootstrap/target/` 下实际生成的为准；在 IDE 里直接跑 `XfdjApplication` 一样。
+最后一条的 jar 名带版本号，以 `itxinfei-onsite-bootstrap/target/` 下实际生成的为准；在 IDE 里直接跑 `OnsiteApplication` 一样。
 
 启动时 Flyway 自动迁移：全量基线 → 基础种子；`dev` profile 额外加载 `db/seed-dev` 的造数脚本，生产不激活这个 profile，自然不会加载。连接参数走环境变量覆盖（`DB_URL` / `DB_USER` / `DB_PASS` / `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASS`），默认值指向项目共用的开发中间件栈 `192.168.20.88`（MySQL 3306、Redis 6379）；本机另起一套时用环境变量覆盖即可。
 
@@ -300,7 +300,7 @@ cd frontend/itxinfei-onsite-user ; pnpm type-check ; pnpm lint        # 四个�
 
 这些约束对贡献者有效，对我自己一样有效——`verify()` 不过，构建就是红的。
 
-1. **模块边界**：Spring Modulith 强制，跨模块只准调对方的 `api` 包；`ApplicationModules.verify()` 在单测里跑（`XfdjModulithTests`），越界即失败。
+1. **模块边界**：Spring Modulith 强制，跨模块只准调对方的 `api` 包；`ApplicationModules.verify()` 在单测里跑（`OnsiteModulithTests`），越界即失败。
 2. **DDL 唯一入口**：Flyway（`classpath:db/migration`）。全量基线之后按版本号顺延增量脚本，已执行的不改；开发造数放 `db/seed-dev`，不随生产加载。
 3. **业务参数零硬编码**：阈值、时效、上限一律落 `sys_config`，由 `ConfigService` 读，运营改值即改规则。
 4. **Redis key 统一 `itxinfei-onsite:` 前缀**；日志统一带 traceId，写日志前做 PII 脱敏，手机号、证件号、住址不进日志。

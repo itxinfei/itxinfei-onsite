@@ -15,9 +15,9 @@ import org.springframework.modulith.core.ApplicationModules;
  * 校验模块包边界与跨模块仅经 api 包访问的约定（13 §16.1）。
  * Week2 起业务模块挂载后，本测试自动成为结构回归门禁。
  */
-class XfdjModulithTests {
+class OnsiteModulithTests {
 
-    private final ApplicationModules modules = ApplicationModules.of(XfdjApplication.class);
+    private final ApplicationModules modules = ApplicationModules.of(OnsiteApplication.class);
 
     @Test
     void verifiesModularStructure() {
