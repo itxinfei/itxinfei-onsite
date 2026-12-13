@@ -24,8 +24,8 @@
 </p>
 
 <p>
-  <a href="https://gitee.com/itxinfei/onsite/stargazers"><img src="https://gitee.com/itxinfei/onsite/badge/star.svg?theme=gvp" alt="star" /></a>
-  <a href="https://gitee.com/itxinfei/onsite/members"><img src="https://gitee.com/itxinfei/onsite/badge/fork.svg?theme=gvp" alt="fork" /></a>
+  <a href="https://gitee.com/itxinfei/itxinfei-onsite/stargazers"><img src="https://gitee.com/itxinfei/itxinfei-onsite/badge/star.svg?theme=gvp" alt="star" /></a>
+  <a href="https://gitee.com/itxinfei/itxinfei-onsite/members"><img src="https://gitee.com/itxinfei/itxinfei-onsite/badge/fork.svg?theme=gvp" alt="fork" /></a>
   <img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License" />
   <img src="https://img.shields.io/badge/stage-M1%20in%20progress-yellow" alt="Stage" />
   <img src="https://img.shields.io/badge/business-home%20care-important" alt="Business" />
