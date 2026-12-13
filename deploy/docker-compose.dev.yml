@@ -78,15 +78,18 @@ services:
   # 对象存储（S3 协议，前端预签名直传，02 §4.1）
   # 标签不硬编码：Docker Hub 直连受限时由 .env 的 MINIO_TAG 指定实测可拉取的 RELEASE 标签，禁 latest
   minio:
-    image: minio/minio:${MINIO_TAG:?请在 .env 中设置实测可拉取的 minio RELEASE 标签}
+    # 部署手册 §2 统一 RustFS（digest 固定，镜像内 1.0.6）；服务名仍为 minio，应用连接无需改
+    image: docker.1ms.run/rustfs/rustfs@sha256:ee717072290bec9b11abfc0365f8310b00df1cd9b3639943edae47bdef05044a
     container_name: itxinfei-onsite-dev-minio
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-    command: server /data --console-address ":9001"
+      # RustFS 凭据；值沿用 .env 的 MINIO_ROOT_USER/PASSWORD
+      RUSTFS_ACCESS_KEY: ${MINIO_ROOT_USER}
+      RUSTFS_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    command: server /data --address ":9000" --console-enable --console-address ":9001"
     volumes:
       - minio_data:/data
-    # MinIO 统一使用默认端口 9000/9001
+    # RustFS 统一使用默认端口 9000/9001
     ports:
       - "9000:9000"
       - "9001:9001"
