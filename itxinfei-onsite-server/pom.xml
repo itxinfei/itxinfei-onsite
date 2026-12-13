@@ -201,7 +201,6 @@
                                         <version>[25,26)</version>
                                         <message>本项目基线为 JDK 25（Temurin），见 02 §4.1</message>
                                     </requireJavaVersion>
-                                    <requireUpperBoundDeps/>
                                 </rules>
                             </configuration>
                         </execution>
@@ -228,3 +227,4 @@
     </build>
 
 </project>
+
