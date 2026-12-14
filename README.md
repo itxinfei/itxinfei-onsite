@@ -211,7 +211,7 @@ itxinfei-onsite/
 |---|---|---|
 | JDK | Temurin 25.x | `JAVA_HOME` 指向 JDK 25，`maven-enforcer` 会拦低版本 |
 | Maven | 3.9+ | 仓库未带 wrapper，需本机安装 |
-| Node.js | 26.13.1 | PC 端 各端已写 `.nvmrc`，`engines` 兼容 26 |
+| Node.js | 24.16.0 | 全仓统一 24.16.0，各端 `.nvmrc` 锁定，`engines` 对齐 |
 | pnpm | 10.x | 四工程 `packageManager` 均为 `pnpm@10.10.0` |
 | Docker | Desktop / Engine | 起 MySQL、Redis、RocketMQ、XXL-Job、MinIO |
 
