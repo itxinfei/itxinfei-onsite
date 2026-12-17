@@ -17,6 +17,7 @@ import org.redisson.config.Config;
  * 用法：mvn test-compile exec:java -pl :itxinfei-onsite-auth -Dexec.mainClass=... -Dexec.classpathScope=test -Dexec.args="13800138000"
  */
 public class SmsCodeReader {
+private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(SmsCodeReader.class);
     public static void main(String[] args) {
         String mobile = args.length > 0 ? args[0] : "13800138000";
         // VM Redis 开了 requirepass，默认口令与 deploy/.env.example 一致（dev 弱口令，可入库，见 AGENTS §8.1「明确不管」）
@@ -32,10 +33,10 @@ public class SmsCodeReader {
         RedissonClient client = Redisson.create(config);
         try {
             RBucket<String> bucket = client.getBucket("itxinfei-onsite:sms:code:" + mobile);
-            String code = bucket.get();
-            System.out.println("SMS_CODE_RESULT=" + code);
-        } catch (Exception e) {
-            System.err.println("Failed: " + e.getMessage());
+            log.info("SMS_CODE_RESULT={}", code);
+            log.info("SMS_CODE_RESULT={}", code);
+            log.info("Failed: {}", e.getMessage());
+            log.info("Failed: {}", e.getMessage());
             System.exit(1);
         } finally {
             client.shutdown();
