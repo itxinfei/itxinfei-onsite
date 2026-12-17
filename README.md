@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/brand/banner.png" width="100%" alt="心飞到家 · XINFEI HOMECARE" />
+<img src="docs/brand/banner.png" width="100%" alt="心飞到家 · ITXINFEI HOMECARE" />
 
 <p><b>上门推拿 · 康养调理</b>　用户、技师、商户三方在一张订单里碰头</p>
 
@@ -37,6 +37,10 @@
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white" alt="MySQL" />
 </p>
+
+<p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
+
+<p align="center"><sub>演示站为静态 mock 数据，不对接真实后端；入口访问码 <code>itxinfei</code>（Cloudflare 与 GitHub Pages 一致），演示账号 <code>admin / 123456</code> 已预填，各端登录页直接点「登录」即可。完整后端需按「九、本地运行」本地部署。GitHub Pages 为备用镜像。</sub></p>
 
 </div>
 
