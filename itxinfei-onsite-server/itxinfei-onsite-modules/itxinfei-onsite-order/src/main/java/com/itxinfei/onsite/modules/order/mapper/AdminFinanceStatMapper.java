@@ -19,7 +19,7 @@ import org.apache.ibatis.annotations.Select;
  * / merchant_amount / therapist_amount / order_refund.status），不引用 33 叙述性
  * `settlement` 表（07 全库无此表，AGENTS §3.2 禁发明表）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

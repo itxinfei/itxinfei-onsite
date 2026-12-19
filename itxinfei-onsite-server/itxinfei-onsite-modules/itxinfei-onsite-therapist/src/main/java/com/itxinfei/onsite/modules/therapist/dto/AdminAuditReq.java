@@ -14,7 +14,7 @@ import jakarta.validation.constraints.Size;
  *
  * <p>approved=true 通过（主表 status 0→1 上岗），false 驳回（主表维持 0 待重新提交）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminAuditReq(

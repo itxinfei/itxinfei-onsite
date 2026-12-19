@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Controller 薄：参数校验 + 调 Service + 组装返回；身份经 {@link TherapistContext}
  * 从 Sa-Token 会话取（O-78），不挂 RBAC 权限点（08 行1179 注 + 第 209 批用户裁定：留 M2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "技师端安全中心-紧急联系人")

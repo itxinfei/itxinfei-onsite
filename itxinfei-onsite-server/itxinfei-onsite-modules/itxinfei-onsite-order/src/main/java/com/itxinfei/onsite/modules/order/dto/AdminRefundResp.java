@@ -24,7 +24,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param status       状态：0 申请 / 1 审核通过 / 2 打款中 / 3 退款成功 / 4 驳回
  * @param auditUser    审核人
  * @param createdAt    创建时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminRefundResp(

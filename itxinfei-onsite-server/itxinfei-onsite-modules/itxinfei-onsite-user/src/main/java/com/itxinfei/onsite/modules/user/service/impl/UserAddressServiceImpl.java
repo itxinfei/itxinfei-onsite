@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
  * {@code user.address_max_count}），超限抛 20023；设默认走 G5 原子取消原默认 + 本条置默认。
  * 编辑用 {@link LambdaUpdateWrapper} 仅更新业务字段，不覆盖时间列（由 DB ON UPDATE 维护）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

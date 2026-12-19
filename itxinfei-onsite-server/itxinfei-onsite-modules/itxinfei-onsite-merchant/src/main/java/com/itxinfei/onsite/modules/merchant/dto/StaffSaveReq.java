@@ -21,7 +21,7 @@ import jakarta.validation.constraints.Size;
  *
  * <p>密码口径（O-113）：新增/修改经 BCrypt.hashpw（强度 10）落库，与 admin 侧一致（26 §1.2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record StaffSaveReq(

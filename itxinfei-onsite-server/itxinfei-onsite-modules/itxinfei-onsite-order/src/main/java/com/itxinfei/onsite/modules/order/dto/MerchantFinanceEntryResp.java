@@ -18,7 +18,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * <p>M1 数据源=order 表投影：已完成订单→订单收入(+pay_amount)、
  * 已退款订单→退款(-pay_amount)；抽佣/调整 M2 接 ledger_entry 后补。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "商户收支流水明细项")

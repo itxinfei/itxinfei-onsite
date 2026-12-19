@@ -21,7 +21,7 @@ import lombok.Setter;
  * <p>pay_status：0 待支付 / 1 支付中 / 2 成功 / 3 失败 / 4 关闭；
  * third_callback 为 JSON 列，实体侧以 String 承载（M1 简化）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

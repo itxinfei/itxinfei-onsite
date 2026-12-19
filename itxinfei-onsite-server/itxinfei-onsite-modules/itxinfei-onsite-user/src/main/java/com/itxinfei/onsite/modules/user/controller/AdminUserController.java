@@ -31,7 +31,7 @@ import lombok.RequiredArgsConstructor;
  * 鉴权 {@code @SaCheckLogin(type="admin")}，全局 {@code /api/v1/admin/**} 兜底拦截二次保障（O-72）。
  * 按钮级 {@code @SaCheckPermission("system:user")} M2 补（同 AdminSysController 范式）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-用户管理")

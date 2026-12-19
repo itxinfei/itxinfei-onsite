@@ -24,7 +24,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * traceId 过滤器：上游透传则沿用，否则生成；写入 MDC 供日志与统一返回体使用，响应头回写，请求结束清理。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Component

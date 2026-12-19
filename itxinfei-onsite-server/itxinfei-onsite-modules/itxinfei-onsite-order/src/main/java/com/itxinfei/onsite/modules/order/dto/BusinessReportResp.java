@@ -25,7 +25,7 @@ import java.util.List;
  * @param complaintRate     投诉率（低分占比，0-1）
  * @param avgRating         周期平均 overallRating（1-5，无评价为 0）
  * @param ratingTrend       按日评分趋势（仅含评价日，日期升序）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record BusinessReportResp(

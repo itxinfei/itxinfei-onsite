@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>Controller 薄：参数校验 + 调 Service + 组装返回，业务逻辑全在 Service。
  * 均需登录态（@SaCheckLogin）；C 端不在 RBAC 权限点体系内（08 行1104 注，无 safety:* 映射）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "C 端安全中心-紧急联系人")

@@ -35,7 +35,7 @@ import com.itxinfei.onsite.modules.order.statemachine.OrderStateMachine;
  * 回调跳过验签，复用同一幂等/金额比对/状态推进代码路径（08 行 318）。
  * M2 切换真实微信收付通（15 §8），接口签名不变。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

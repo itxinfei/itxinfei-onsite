@@ -15,7 +15,7 @@ import com.itxinfei.onsite.modules.ticket.dto.AlertItemResp;
  *
  * <p>M1 查询型看板（不持久化，07 无告警表）；PagerDuty 对接 M2。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AlertService {

@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  *
  * @param axbNo    临时中转号（X 号码；M1 Mock 生成，M2 运营商 AXB）
  * @param expireAt 失效时间（订单完成+N小时自动解绑；M1 Mock 24h）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record PrivacyCallResp(

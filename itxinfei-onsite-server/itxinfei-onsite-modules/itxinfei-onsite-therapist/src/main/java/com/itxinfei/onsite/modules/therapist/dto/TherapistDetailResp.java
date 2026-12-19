@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * <p>PIPL 露出最小化：mobile / idCardNo 不出参（19 §数据分级），
  * 联系走虚拟号隐私通话（08 §2.5 privacy-call）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "C 端技师详情")

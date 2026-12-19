@@ -18,7 +18,7 @@ import jakarta.validation.constraints.Size;
  * @param contactName  联系人姓名（≤32，可空=不改）
  * @param relationship 关系 0-5（可空=不改）
  * @param contactMobile 联系人手机号（可空=不改；传入则重新加密存储）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record EmergencyContactUpdateReq(

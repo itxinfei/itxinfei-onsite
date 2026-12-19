@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 上限 3 条：24 暂无「联系人已达上限」注册码（C 端同口径），走 {@link ParamException}(10002)
  * + message 覆盖兜底（O-63 登记，补码后切换）；软删行清默认标记避免 uk_therapist_default 冲突。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

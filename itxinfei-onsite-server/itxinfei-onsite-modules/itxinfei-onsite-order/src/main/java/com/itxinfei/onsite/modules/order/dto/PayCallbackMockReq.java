@@ -17,7 +17,7 @@ import jakarta.validation.constraints.NotNull;
  * @param orderNo 订单编号
  * @param payNo   Mock 支付流水号（幂等键，同 MockPayResp.payNo）
  * @param amount  支付金额（分，与订单 payAmount 比对）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record PayCallbackMockReq(

@@ -20,7 +20,7 @@ import lombok.Setter;
  * <p>append-only 审计表（无 deleted 列）；更正权 3 工作日人工审核（19 §7），
  * 数据导出限 7 天/次（19 §7 L293），运营后台审核。归 itxinfei-onsite-user 模块所有。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

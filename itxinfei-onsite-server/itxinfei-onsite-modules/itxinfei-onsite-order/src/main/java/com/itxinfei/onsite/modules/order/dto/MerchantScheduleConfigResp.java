@@ -22,7 +22,7 @@ import java.util.List;
  * @param activeTechnicians 周期内有完成单的技师数
  * @param attendanceRate   排班出勤率 = active/total（无技师为 null）
  * @param technicians      技师绩效明细（完成单降序，上限 50）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record MerchantScheduleConfigResp(

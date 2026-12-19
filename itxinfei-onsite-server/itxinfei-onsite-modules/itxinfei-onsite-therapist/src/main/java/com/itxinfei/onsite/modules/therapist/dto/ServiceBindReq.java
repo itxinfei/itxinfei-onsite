@@ -18,7 +18,7 @@ import jakarta.validation.constraints.Positive;
  * 已绑定记录幂等跳过（30004 仅在显式重复绑定时抛出，
  * 批量场景跳过已存在项以保原子性）。customPrice 为空则沿用项目默认价。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ServiceBindReq(

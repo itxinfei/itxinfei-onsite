@@ -34,7 +34,7 @@ import lombok.extern.slf4j.Slf4j;
  * 审核状态机：待审核(0) → 通过=上岗(1) / 驳回=下线(3)。
  * DDL 无 audit_remark 列，审核备注 M1 仅记日志，M2 视需要加列。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

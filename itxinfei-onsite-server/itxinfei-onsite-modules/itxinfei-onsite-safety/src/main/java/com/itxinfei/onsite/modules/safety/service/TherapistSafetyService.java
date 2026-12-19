@@ -23,7 +23,7 @@ import com.itxinfei.onsite.modules.safety.dto.SosAlertResp;
  *
  * <p>报警状态域 status∈[2,5] 唯一口径（05 ⑰，不扩 6+）；状态 6+ 走客服工单链路。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TherapistSafetyService {

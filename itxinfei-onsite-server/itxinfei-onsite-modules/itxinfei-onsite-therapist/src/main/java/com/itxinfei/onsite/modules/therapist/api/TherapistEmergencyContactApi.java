@@ -17,7 +17,7 @@ import com.itxinfei.onsite.modules.therapist.api.dto.TherapistEmergencyContactDT
  * share-trip 取默认联系人须经本接口，不得直接注入 {@code TherapistEmergencyContactMapper}
  * （AGENTS §6.1 模块所有权）。与 C 端 {@code EmergencyContactApi} 同构。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TherapistEmergencyContactApi {

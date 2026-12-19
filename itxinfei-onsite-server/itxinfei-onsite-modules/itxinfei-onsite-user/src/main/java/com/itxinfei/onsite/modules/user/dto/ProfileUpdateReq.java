@@ -19,7 +19,7 @@ import jakarta.validation.constraints.Size;
  * 「2–20 个字符」冲突）：{@code user.nickname} 物理列仍为 VARCHAR(64)（07），作为存储余量保留，
  * 业务上限由本约束收口；C 端页面 maxlength=20 与此一致。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ProfileUpdateReq(

@@ -20,7 +20,7 @@ import java.util.List;
  * @param points          轨迹点序列（createdAt 升序）
  * @param totalDistanceKm 总里程（km）
  * @param pointCount      点数量
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record GpsTrailResp(

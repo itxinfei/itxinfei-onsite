@@ -18,7 +18,7 @@ import com.itxinfei.onsite.modules.therapist.dto.TherapistEmergencyContactUpdate
  * <p>与 C 端 {@code EmergencyContactService} 同构：每技师最多 3 条、默认唯一、
  * 手机号加密存储、出参仅姓名+关系+尾号脱敏；首条联系人自动设为默认。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TherapistEmergencyContactService {

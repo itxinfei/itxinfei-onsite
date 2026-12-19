@@ -33,7 +33,7 @@ import lombok.RequiredArgsConstructor;
  *
  * <p>契约：Response 204 No Content（08 行536）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "技师端-GPS位置上报")

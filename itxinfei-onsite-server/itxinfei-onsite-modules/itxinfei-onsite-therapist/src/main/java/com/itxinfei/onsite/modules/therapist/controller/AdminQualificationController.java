@@ -29,7 +29,7 @@ import lombok.RequiredArgsConstructor;
  * 豁免期内跳过下线（最长 7 天、一次性、audit_log 留痕）。
  * admin 登录态由 /api/v1/admin 前缀拦截器 + 注解双保险。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-技师资质预警")

@@ -17,7 +17,7 @@ import java.util.List;
  * @param therapist       技师摘要（未派单为 null）
  * @param tracks          轨迹点列表（按时间升序）
  * @param currentLocation 技师当前位置（M1 取轨迹末点非空坐标；M2 实时位置上报后切换）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record OrderTrackResp(

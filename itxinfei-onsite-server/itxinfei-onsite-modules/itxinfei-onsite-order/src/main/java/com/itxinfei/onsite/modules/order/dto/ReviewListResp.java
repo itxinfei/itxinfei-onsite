@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param isAnonymous    是否匿名
  * @param reply          商户/技师回复
  * @param createdAt      评价时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ReviewListResp(

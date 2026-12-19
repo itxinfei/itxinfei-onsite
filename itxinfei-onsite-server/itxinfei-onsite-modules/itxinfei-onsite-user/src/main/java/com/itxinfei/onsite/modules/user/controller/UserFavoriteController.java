@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>Controller 薄：参数校验 + 调 Service + 组装返回，业务逻辑全在 Service。
  * 均需登录态（@SaCheckLogin）；ID 出参转 String（AGENTS §3.8）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "C 端个人中心-技师收藏")

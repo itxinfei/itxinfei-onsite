@@ -21,7 +21,7 @@ import lombok.Setter;
  * {@code type} 区分浏览对象类型，{@code target_id} 统一承载浏览对象 ID（项目/技师）。
  * 30 天 TTL 由应用层按 35 #53 {@code user.footprint_retention_days} 定时清理（O-61 关闭）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

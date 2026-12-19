@@ -34,7 +34,7 @@ import lombok.RequiredArgsConstructor;
  * <p>写入字段全部取自 07 §2.8 可写列；claimed_count 由领取流程累计、不随模板编辑覆盖。
  * 24 暂无「模板/活动不存在」专用码，按项目既有范式 ParamException(10002) 兜底。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

@@ -32,7 +32,7 @@ import jakarta.validation.Valid;
  * <p>M1 Mock 通道（05 §7 终裁）：wechat-jsapi 返回 Mock 收银台跳转参数；
  * M2 切换真实微信 JSAPI 下单，接口签名不变（15 §8）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @RestController

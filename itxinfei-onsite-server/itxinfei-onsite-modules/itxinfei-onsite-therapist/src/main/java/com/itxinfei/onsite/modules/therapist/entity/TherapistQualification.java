@@ -21,7 +21,7 @@ import lombok.Setter;
  * <p>入驻时先上传资质拿记录 ID，再随 submit 一并提交（08 §3.2 qualificationIds）。
  * 健康证（qual_type=1）到期预警走 B12 定时扫表（08 §5.4）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

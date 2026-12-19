@@ -22,7 +22,7 @@ import com.itxinfei.onsite.modules.order.api.dto.TrackPointDTO;
  * <p>O-64 第 68 批裁决：C 端 sos-alert 族 3 接口（08 §5.28）归 itxinfei-onsite-safety 模块，
  * 跨模块取单/写报警轨迹/取轨迹快照一律经本接口。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface OrderApi {

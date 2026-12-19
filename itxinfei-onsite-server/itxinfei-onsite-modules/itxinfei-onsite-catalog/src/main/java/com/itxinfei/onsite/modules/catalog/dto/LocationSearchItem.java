@@ -18,7 +18,7 @@ package com.itxinfei.onsite.modules.catalog.dto;
  * @param parentId    父级区划 ID
  * @param postalCode  邮编
  * @param fullAddress 省市区全路径
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record LocationSearchItem(

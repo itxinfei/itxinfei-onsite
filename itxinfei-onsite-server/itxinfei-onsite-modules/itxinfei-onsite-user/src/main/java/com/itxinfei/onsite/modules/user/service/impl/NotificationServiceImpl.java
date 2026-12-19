@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>范围严格限定 C 端用户视角：recipient_type=1（用户）；type 唯一口径 = G14 五类
  * （07 行900 权威 + 14.sql id120-124），非法类型值查询天然返回空集，不发明第六类。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>分流口径：状态 6+ 报警走安全/客服工单链路，不调本族；报警状态域 status∈[2,5] 唯一（05 ⑰ 不扩）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "技师端-安全中心")

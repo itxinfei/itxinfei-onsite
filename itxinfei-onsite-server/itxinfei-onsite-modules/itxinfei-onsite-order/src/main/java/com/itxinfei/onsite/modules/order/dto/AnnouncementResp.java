@@ -14,7 +14,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * <p>数据源 notification（type IN 2系统/3活动，14 §3 种子 id121/133），
  * 经 UserApi.listAnnouncements 跨模块获取。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "首页公告")

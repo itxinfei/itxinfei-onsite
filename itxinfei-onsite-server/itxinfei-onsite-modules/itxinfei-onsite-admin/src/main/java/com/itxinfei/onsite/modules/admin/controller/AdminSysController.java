@@ -46,7 +46,7 @@ import lombok.RequiredArgsConstructor;
  * {@code @SaCheckPermission}（system:user/role/dict/audit-log）M2 补（同 AdminTicketController 范式）。
  * 写操作（建账号/分配权限/批量字典）异步留痕 audit_log（O-39①），IP/UA 于请求线程采集后传服务层。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-系统管理")

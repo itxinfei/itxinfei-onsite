@@ -23,7 +23,7 @@ import java.util.List;
  * @param churnRate90d        90 天流失率 = 风险数/基数（无老客为 0）
  * @param recallRoi           召回 ROI（M1 恒 null）
  * @param details             流失明细（最近支付时间降序，上限 100）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record CustomerRetentionResp(

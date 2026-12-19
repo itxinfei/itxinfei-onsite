@@ -12,7 +12,7 @@
  * {@code @NamedInterface} 声明本包为模块命名接口，供 order 模块实现端口
  * （Modulith 结构门禁 OnsiteModulithTests.verify）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @NamedInterface("UserPorts")

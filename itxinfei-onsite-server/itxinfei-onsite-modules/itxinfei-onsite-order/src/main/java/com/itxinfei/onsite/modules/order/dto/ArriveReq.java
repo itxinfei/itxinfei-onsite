@@ -18,7 +18,7 @@ import jakarta.validation.constraints.NotNull;
  * @param longitude 经度
  * @param latitude  纬度
  * @param image     到达拍照凭证（URL）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ArriveReq(

@@ -14,7 +14,7 @@ import org.springframework.http.HttpStatus;
  *
  * <p>90xxx 段为 ConfigService 内部校验码，不进 24 §7.4 网关第三方映射矩阵（35 §7）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public enum ConfigErrorCode implements ErrorCode {

@@ -14,7 +14,7 @@ import org.springframework.http.HttpStatus;
  *
  * <p>码值取自 24 已注册码，不发明新码（AGENTS §3.4）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public enum UserAuthErrorCode implements ErrorCode {

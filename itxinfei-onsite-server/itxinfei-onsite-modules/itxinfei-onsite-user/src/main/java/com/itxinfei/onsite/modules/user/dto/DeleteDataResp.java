@@ -15,7 +15,7 @@ import java.util.List;
  *
  * @param requestId     审计请求 ID（雪花，String 传输 10 §2）
  * @param deletedScopes 已删除范围列表：1=浏览记录 / 2=地址 / 3=IM记录（07 v1.24）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record DeleteDataResp(

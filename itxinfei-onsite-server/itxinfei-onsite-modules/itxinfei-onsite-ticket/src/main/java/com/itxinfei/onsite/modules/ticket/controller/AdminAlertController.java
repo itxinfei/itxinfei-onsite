@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p><b>契约状态</b>：已补录 08 v1.25 §5.4「运营预警中心」（原未收录，45 §8 O-82 已关闭）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-预警中心")

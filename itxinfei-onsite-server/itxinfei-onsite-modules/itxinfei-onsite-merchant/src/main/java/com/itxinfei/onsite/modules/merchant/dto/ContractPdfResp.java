@@ -14,7 +14,7 @@ package com.itxinfei.onsite.modules.merchant.dto;
  *
  * @param pdfUrl    合同 PDF URL
  * @param expiresIn 有效期秒数（30min=1800，08 契约）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ContractPdfResp(

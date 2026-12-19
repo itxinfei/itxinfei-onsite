@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Configuration;
  * MyBatis-Plus 配置：分页插件（MySQL 方言）。
  * 雪花 ID、逻辑删除由 {@link BasePO} 注解与 application.yaml 全局配置承载。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Configuration

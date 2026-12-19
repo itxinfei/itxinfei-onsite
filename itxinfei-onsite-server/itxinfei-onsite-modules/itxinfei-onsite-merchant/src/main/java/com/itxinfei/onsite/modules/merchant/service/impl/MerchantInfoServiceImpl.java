@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
  * <p>编辑语义：null 字段不修改（updateById 跳过 null）。
  * 商户名称等强身份字段变更 M1 直接生效，M2 接运营审批流。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

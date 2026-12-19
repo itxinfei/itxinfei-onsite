@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Size;
  * 退款申请请求（08 §2.5 `POST /api/v1/user/order/{orderNo}/refund-apply`）。
  *
  * @param reason 退款原因（必填，售后工单留痕）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record RefundApplyReq(

@@ -11,7 +11,7 @@ package com.itxinfei.onsite.modules.order.dto;
  *
  * <p>M1 简化：每笔已完成订单一条收入记录；M2 接分账流水后补充抽佣扣除等类型。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record IncomeEntryResp(

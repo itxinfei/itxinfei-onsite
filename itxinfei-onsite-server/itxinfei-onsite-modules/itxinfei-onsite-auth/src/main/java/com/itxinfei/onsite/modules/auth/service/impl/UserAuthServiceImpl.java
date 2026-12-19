@@ -39,7 +39,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * <p>用户数据经 {@link UserApi} 跨模块操作（Spring Modulith，User 实体归 itxinfei-onsite-user，13 §16.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

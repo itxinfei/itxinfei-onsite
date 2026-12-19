@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
  * <p>归 itxinfei-onsite-ticket 模块所有，包装本域 {@link TicketService#createByUser}；
  * 类型/优先级按 08 §5.28 契约固定（5=紧急 / 0=P0，SLA 5min 由工单域 SLA 规则承载）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

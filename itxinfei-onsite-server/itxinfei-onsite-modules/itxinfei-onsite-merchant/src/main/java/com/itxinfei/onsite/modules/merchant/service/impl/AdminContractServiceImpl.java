@@ -46,7 +46,7 @@ import cn.dev33.satoken.stp.StpUtil;
  *   <li>合同编号 XF-CT-YYYYMMDD-NNN：Redis 当日原子序列（itxinfei-onsite: 前缀，10 §5）。</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

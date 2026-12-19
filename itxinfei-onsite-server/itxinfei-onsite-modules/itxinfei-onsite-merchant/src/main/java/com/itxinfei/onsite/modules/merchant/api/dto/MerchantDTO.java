@@ -13,7 +13,7 @@ import lombok.Data;
  *
  * <p>PII 字段（mobile/address 等）不入契约（19 数据分级：跨模块只传业务必需字段）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Data

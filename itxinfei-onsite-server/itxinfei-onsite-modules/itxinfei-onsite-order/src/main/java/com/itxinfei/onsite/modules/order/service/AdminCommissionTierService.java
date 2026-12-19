@@ -15,7 +15,7 @@ import com.itxinfei.onsite.modules.order.dto.CommissionTierUpdateReq;
  * <p>调整仅影响后续签约/续签快照（merchant_contract.platform_rate_snapshot，
  * 08 §5.30 快照不可变原则），不改变已生效合同。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AdminCommissionTierService {

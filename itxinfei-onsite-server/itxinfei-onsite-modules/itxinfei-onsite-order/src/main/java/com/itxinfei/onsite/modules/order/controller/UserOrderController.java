@@ -45,7 +45,7 @@ import org.springframework.web.bind.annotation.RestController;
  * M1 Mock 支付入口挂在本控制器 {@code /{orderNo}/pay}（08 行 250 业务入口 + 行 318 Mock 通道合并），
  * M2 拆分为独立 PayController + 通道下单（15 §8）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "C 端-订单")

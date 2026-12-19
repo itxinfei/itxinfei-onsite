@@ -40,7 +40,7 @@ import lombok.RequiredArgsConstructor;
  * <p>create：BCrypt 摘要落 password_hash（33 §1.1.1 禁明文）＋角色绑定；username 撞 uk_username
  * 由全局处理器归 10002「数据已存在」，不做冗余前置查询。审计留痕脱敏（禁含 password/mobile/email）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

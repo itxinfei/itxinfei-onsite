@@ -45,7 +45,7 @@ import lombok.RequiredArgsConstructor;
  * AdminTicketController），操作人取 {@link com.itxinfei.onsite.starter.satoken.StpAdminUtil}；
  * 按钮级 @SaCheckPermission 随 M2 RBAC 统一补齐。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-订单监控")

@@ -22,7 +22,7 @@ import jakarta.validation.constraints.NotNull;
  * @param couponId        优惠券 ID（可选）
  * @param durationMinutes 时长分钟（可选，从 service.durations JSON 档位中选）
  * @param sceneType       服务场景（可选：1 家庭/2 酒店/3 写字楼/4 医院/5 其他，影响出行费加价）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record OrderCalcReq(

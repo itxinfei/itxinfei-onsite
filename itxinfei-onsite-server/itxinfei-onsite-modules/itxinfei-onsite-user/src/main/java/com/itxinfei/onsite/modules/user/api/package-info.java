@@ -11,7 +11,7 @@
  * 经 {@code UserApi} / {@code EmergencyContactApi} 访问（O-64：safety 取联系人契约）；
  * 包内仅放接口与 DTO，禁止承载实体或实现（O-77）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @NamedInterface("UserApi")

@@ -38,7 +38,7 @@ import lombok.RequiredArgsConstructor;
  * <p>入驻流程：upload（建草稿/挂资质）→ submit（补全信息）→ status（查进度）。
  * 草稿记录 status=0、name 占位「待完善」，submit 后仍为 0 待商户/平台审核。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

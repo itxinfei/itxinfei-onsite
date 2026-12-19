@@ -12,7 +12,7 @@ package com.itxinfei.onsite.modules.admin.api;
  * <p>操作人/IP/UA 由实现侧自动取当前 admin 登录态与请求上下文，调用方不传；
  * requestBody 须由调用方脱敏（禁含密码/明文 PII，13 安全红线）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AuditLogApi {

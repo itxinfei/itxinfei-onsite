@@ -54,7 +54,7 @@ import lombok.extern.slf4j.Slf4j;
  * <p>sort=distance：{@link TherapistApi#searchNearby} GEO 召回（M1 固定半径 50km
  * 覆盖单城，坐标池为空时退化为空列表）→ 内存过滤 → 手动分页。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

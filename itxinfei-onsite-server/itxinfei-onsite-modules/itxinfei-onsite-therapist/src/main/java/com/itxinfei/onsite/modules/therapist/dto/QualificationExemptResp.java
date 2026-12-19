@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
  * @param therapistId 技师 ID
  * @param qualType    资质类型
  * @param exemptUntil 豁免截止时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record QualificationExemptResp(

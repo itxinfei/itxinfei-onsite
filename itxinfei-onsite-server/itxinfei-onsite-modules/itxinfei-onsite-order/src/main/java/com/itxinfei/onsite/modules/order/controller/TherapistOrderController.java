@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>鉴权：全局拦截器对 {@code /api/v1/therapist/**} 做双主体登录态兜底（08 §3），
  * 身份经 {@link TherapistContext} 从会话取（不再信任请求头裸值，O-78）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "技师端-接单与履约")

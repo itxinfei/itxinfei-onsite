@@ -26,7 +26,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param images    图片列表
  * @param service   关联服务摘要（name + price）
  * @param time      评价时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ReviewFeedResp(

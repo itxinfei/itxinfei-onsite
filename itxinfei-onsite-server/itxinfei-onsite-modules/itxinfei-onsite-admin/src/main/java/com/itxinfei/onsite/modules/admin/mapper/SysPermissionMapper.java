@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.admin.entity.SysPermission;
 /**
  * 权限点 Mapper（07 §2 {@code sys_permission} 表）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

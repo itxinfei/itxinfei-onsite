@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
  * order → user 已有依赖方向，user 不可反向依赖 order，端口定义在消费方、实现在提供方）。
  * 归 itxinfei-onsite-order 模块所有，直接注入本域 Mapper（AGENTS §6.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

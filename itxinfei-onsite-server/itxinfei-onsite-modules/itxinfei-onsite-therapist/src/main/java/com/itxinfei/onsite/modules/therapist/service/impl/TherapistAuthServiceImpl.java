@@ -44,7 +44,7 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <p>Redis key 与 C 端隔离（10 §5）：{@code itxinfei-onsite:sms:code:therapist:*} 等，避免同号用户/技师互踩。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

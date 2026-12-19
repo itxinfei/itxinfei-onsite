@@ -18,7 +18,7 @@ import jakarta.validation.constraints.Size;
  * @param contactName  联系人姓名（≤32）
  * @param relationship 关系：0其他/1父母/2配偶/3子女/4兄弟姐妹/5朋友
  * @param contactMobile 联系人手机号（明文入参，存储前加密）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TherapistEmergencyContactCreateReq(

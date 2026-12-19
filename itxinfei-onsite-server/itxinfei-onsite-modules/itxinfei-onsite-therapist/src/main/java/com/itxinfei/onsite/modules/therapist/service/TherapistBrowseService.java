@@ -21,7 +21,7 @@ import com.itxinfei.onsite.modules.therapist.dto.TherapistServiceResp;
  * <p>仅消费在岗技师（status=1，07 §2.4）；PIPL 露出最小化——
  * mobile/idCardNo 不出参。isFavorite 需登录态，未登录恒 false。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TherapistBrowseService {

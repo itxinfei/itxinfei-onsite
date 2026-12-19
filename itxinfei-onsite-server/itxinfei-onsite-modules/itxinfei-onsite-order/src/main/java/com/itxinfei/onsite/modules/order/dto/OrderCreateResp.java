@@ -22,7 +22,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param payAmount      实付金额（分）
  * @param status         订单状态（创建后为 0 待支付）
  * @param payDeadline    支付截止时间（创建后 +15min，25 §1.1）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record OrderCreateResp(

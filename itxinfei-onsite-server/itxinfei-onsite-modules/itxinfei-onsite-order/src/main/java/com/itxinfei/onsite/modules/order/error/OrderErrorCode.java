@@ -18,7 +18,7 @@ import lombok.Getter;
  * <p>优惠券已使用/已冻结等场景暂无专用码，走 {@code ParamException}（10002）兜底，
  * 待 24 补码后切换（同 catalog 模块越权处理模式）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

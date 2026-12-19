@@ -19,7 +19,7 @@ import com.itxinfei.onsite.modules.catalog.dto.CouponTemplateResp;
  * <p>仅操作 itxinfei-onsite-catalog 本域表 coupon_template / marketing_activity（AGENTS §6.1），
  * 复用既有 MarketingActivity 实体与 Mapper（36 §3.1 Banner 数据源）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AdminMarketingService {

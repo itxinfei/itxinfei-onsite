@@ -14,7 +14,7 @@ package com.itxinfei.onsite.starter.satoken;
  * 业务模块互相暴露内部类型（O-77：Modulith 边界）；实现归 itxinfei-onsite-therapist 模块
  * （{@code TherapistOwnershipVerifierImpl}），错误码口径留在技师域内。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TherapistOwnershipVerifier {

@@ -14,7 +14,7 @@ import jakarta.validation.constraints.NotBlank;
  * <p>M1 返回 Mock 收银台跳转参数；M2 切换真实微信收付通（15 §8）。
  *
  * @param orderNo 订单编号
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record MockPayReq(

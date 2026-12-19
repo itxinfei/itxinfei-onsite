@@ -15,7 +15,7 @@ import org.apache.ibatis.annotations.Mapper;
  *
  * <p>归 itxinfei-onsite-order 模块所有（分账域，29 §4.1）；跨模块不得直接注入（AGENTS §6.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

@@ -11,7 +11,7 @@
  * 经 {@code TherapistApi} 与 {@code NearbyTherapistDTO} 访问；包内仅放接口与 DTO，
  * 禁止承载实体或实现（O-77）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @NamedInterface("TherapistApi")

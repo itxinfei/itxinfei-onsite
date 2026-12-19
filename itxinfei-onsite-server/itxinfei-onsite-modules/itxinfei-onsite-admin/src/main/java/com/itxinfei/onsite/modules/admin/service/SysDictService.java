@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.admin.dto.SysDictResp;
 /**
  * 数据字典服务（08 §5.11 /sys/dict/{type}、/sys/dict/{type}/batch）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface SysDictService {

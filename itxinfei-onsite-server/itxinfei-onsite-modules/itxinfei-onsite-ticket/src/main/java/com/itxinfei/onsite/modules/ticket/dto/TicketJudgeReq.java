@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Size;
  *
  * @param resolutionType 裁决结果：1=退款 2=赔付 3=道歉 4=解释 5=处罚 6=无需 7=撤诉
  * @param resolutionNote 裁决备注
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TicketJudgeReq(

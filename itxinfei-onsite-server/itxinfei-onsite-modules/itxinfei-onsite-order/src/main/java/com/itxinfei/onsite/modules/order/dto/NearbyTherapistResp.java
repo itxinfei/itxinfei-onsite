@@ -19,7 +19,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * @param distance    距离（km，Redis GEOSEARCH 返回）
  * @param onlineStatus 运行态：0 离线 / 1 空闲 / 2 服务中 / 3 忙碌
  * @param level       等级：1 新人 / 2 资深 / 3 专家 / 4 金牌
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record NearbyTherapistResp(

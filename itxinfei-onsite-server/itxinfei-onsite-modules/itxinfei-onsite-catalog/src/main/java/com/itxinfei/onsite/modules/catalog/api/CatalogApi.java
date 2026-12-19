@@ -17,7 +17,7 @@ import com.itxinfei.onsite.modules.catalog.api.dto.ServiceItemDTO;
  * 上架状态与价格，不得直接注入 {@code ServiceItemMapper}（AGENTS.md §6.1 模块所有权），
  * 亦不得依赖 {@code catalog.entity.ServiceItem} 实体（O-77：契约仅暴露 DTO）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface CatalogApi {

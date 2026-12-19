@@ -13,7 +13,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 履约轨迹 Mapper（07 §2 `order_track` 表）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

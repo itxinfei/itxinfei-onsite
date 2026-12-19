@@ -25,7 +25,7 @@ import lombok.Setter;
  * <p>status 语义：0 删除（软删）/ 1 上架 / 2 下架。下架仅影响新单，
  * 进行中订单原价保护（11 Week3）；变更全程落 service_change_log（保留 180 天）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

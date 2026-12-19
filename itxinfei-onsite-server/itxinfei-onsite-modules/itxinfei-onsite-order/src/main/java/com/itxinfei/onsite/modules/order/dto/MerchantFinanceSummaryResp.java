@@ -17,7 +17,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * <p>金额一律分制 String 出参（13 规约）；收入口径=已完成订单实付金额（status IN 7/8/13），
  * 与技师端收入口径一致；待结算=status=8 待分账，已结算=split_record 分账成功商户所得。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "商户经营总览")

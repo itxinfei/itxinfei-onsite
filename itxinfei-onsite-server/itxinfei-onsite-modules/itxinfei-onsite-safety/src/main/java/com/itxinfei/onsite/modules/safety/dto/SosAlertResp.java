@@ -12,7 +12,7 @@ package com.itxinfei.onsite.modules.safety.dto;
  * @param eventId  安全事件 ID（safety_event.id，String 出参，10 §1 ID 精度安全）
  * @param ticketNo P0 工单编号（TK+yyMMdd+seq，SLA 5min）
  * @param message  提示文案（C 端「已报警」页展示）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record SosAlertResp(

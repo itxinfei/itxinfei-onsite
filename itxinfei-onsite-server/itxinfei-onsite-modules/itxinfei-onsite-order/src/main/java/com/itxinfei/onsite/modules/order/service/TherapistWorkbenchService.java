@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.order.dto.WorkbenchResp;
  * <p>放 itxinfei-onsite-order 模块：工作台核心数据（单量/收入/待办）来自 order 表，
  * order 模块已依赖 therapist，无循环依赖。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TherapistWorkbenchService {

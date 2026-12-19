@@ -15,7 +15,7 @@ package com.itxinfei.onsite.modules.user.dto;
  *
  * @param requestId 审计请求 ID（audit_queue.id，String 传输 10 §2）
  * @param status    导出状态：0=处理中 1=可下载 2=过期（19 §7 L293；M1 Mock 通道受理即完成置 1）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record DataExportResp(

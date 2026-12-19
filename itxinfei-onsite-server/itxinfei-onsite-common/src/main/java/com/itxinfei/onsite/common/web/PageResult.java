@@ -16,7 +16,7 @@ import lombok.Getter;
  * 分页返回体（08 §1.5）：total / pageNum / pageSize / list。
  *
  * @param <T> 列表元素类型
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

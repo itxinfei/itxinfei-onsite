@@ -15,7 +15,7 @@ import jakarta.validation.constraints.NotBlank;
  *
  * @param realName 真实姓名
  * @param idCardNo 身份证号
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TherapistFaceVerifyReq(

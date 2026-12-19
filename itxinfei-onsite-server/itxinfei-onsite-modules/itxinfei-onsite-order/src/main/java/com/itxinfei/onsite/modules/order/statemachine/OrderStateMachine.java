@@ -30,7 +30,7 @@ import com.itxinfei.onsite.modules.order.mapper.OrderStatusLogMapper;
  * <p>转换矩阵全量注册（25 §2.1），Week4 落地支付/取消路径，
  * Week5+ 派单/履约/验收/分账路径直接复用本组件 fire 方法。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Component

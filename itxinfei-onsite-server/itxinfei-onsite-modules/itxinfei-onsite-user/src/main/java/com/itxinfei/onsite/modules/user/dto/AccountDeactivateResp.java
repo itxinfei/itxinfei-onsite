@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  * @param cancelStatus      注销状态：1=冷静期（07 user.cancel_status）
  * @param deactivateAt      冷静期起点（user.deactivate_at， DATETIME(6)）
  * @param coolingDeadline   冷静期截止（起点 +14 天，19 §7/30 §9.7.4；期满 30 天物理删除）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AccountDeactivateResp(

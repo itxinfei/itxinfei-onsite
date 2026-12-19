@@ -21,7 +21,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param status     当前状态值（0-13）
  * @param tracks     履约轨迹点（按创建时间升序）
  * @param statusLogs 状态变更日志（按创建时间升序）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminFullTrackResp(

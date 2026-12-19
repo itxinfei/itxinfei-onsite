@@ -24,7 +24,7 @@ import cn.dev33.satoken.stp.StpLogic;
  * 故置于基础设施层 {@code itxinfei-onsite-starter}，各模块共用同一 StpLogic 实例，
  * RBAC 实现仍归 admin 模块（按 loginType 过滤，与本工具位置无关）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public final class StpAdminUtil {

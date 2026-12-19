@@ -16,7 +16,7 @@ import org.springframework.http.HttpStatus;
  * <p>排班时段冲突等通用参数校验走 {@code SystemErrorCode.PARAM_INVALID}（10002），
  * 与 merchant 模块用法一致。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

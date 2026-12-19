@@ -14,7 +14,7 @@ package com.itxinfei.onsite.modules.user.dto;
  * @param marketing 营销推送授权：1=授予 / 0=撤回
  * @param profile   画像分析授权：1=授予 / 0=撤回
  * @param location  位置采集授权：1=授予 / 0=撤回
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ConsentStatusResp(

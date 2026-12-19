@@ -14,7 +14,7 @@ import jakarta.validation.constraints.Pattern;
  *
  * @param mobile 手机号
  * @param code   短信验证码
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TherapistLoginReq(

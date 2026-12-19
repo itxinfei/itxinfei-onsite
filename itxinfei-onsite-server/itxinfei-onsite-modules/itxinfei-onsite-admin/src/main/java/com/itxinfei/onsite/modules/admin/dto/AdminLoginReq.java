@@ -15,7 +15,7 @@ import jakarta.validation.constraints.Size;
  * <p>loginId = sys_user.id（StpAdminUtil 多账号体系）；密码服务端 BCrypt 校验（33 §1.1.1）。
  * M1 仅账号密码登录，短信/企微/2FA 属 M2（33 §1.1.1 注、08 无对应契约）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminLoginReq(

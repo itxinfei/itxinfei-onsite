@@ -14,7 +14,7 @@ import jakarta.validation.constraints.Pattern;
  *
  * @param realName 姓名
  * @param idCardNo 身份证号（18 位）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record RealNameReq(

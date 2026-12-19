@@ -43,7 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>注册自动创建的店长子账号初始密码与后台超管、dev 种子统一为 admin123（O-113 口径同步）。</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

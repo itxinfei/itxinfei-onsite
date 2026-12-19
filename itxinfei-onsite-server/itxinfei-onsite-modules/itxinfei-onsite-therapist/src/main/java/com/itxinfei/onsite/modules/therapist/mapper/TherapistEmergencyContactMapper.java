@@ -16,7 +16,7 @@ import org.apache.ibatis.annotations.Mapper;
  * <p>归 itxinfei-onsite-therapist 模块所有；仅本模块 Service 注入，跨模块须经
  * {@link com.itxinfei.onsite.modules.therapist.api.TherapistEmergencyContactApi}（AGENTS §6.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

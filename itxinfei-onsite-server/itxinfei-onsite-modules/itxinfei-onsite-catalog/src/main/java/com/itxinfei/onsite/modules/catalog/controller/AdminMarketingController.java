@@ -37,7 +37,7 @@ import lombok.RequiredArgsConstructor;
  * 在 07 全库无承载表（AGENTS §3.1 缺口 → 停手登记，不得发明表与字段），
  * 待 45 §8 登记裁决后补齐。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-营销管理")

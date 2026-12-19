@@ -19,7 +19,7 @@ import jakarta.validation.constraints.NotNull;
  * @param targetId     浏览对象 ID（项目 ID 或技师 ID）
  * @param viewDuration 浏览时长（秒）
  * @param source       浏览来源：1=搜索 2=运营位 3=分享 4=复购
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record FootprintReportReq(

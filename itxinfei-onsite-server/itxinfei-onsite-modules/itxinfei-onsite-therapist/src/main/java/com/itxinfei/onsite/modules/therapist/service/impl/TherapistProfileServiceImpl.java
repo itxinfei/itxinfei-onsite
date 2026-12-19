@@ -25,7 +25,7 @@ import com.itxinfei.onsite.modules.therapist.service.TherapistProfileService;
  *
  * <p>修改走 LambdaUpdateWrapper 定列更新，仅写非 null 字段（部分更新语义）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

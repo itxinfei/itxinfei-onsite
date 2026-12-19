@@ -18,7 +18,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * tags 由 {@code therapist.skill}（逗号分隔）拆分；distance 来自 Redis GEO
  * 召回（无坐标时 null）；isFavorite 需登录态，未登录恒 false。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "C 端技师列表卡片")

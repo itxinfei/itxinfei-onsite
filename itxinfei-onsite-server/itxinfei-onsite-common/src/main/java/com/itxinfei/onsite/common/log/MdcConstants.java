@@ -9,7 +9,7 @@ package com.itxinfei.onsite.common.log;
 /**
  * MDC 键名常量。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public final class MdcConstants {

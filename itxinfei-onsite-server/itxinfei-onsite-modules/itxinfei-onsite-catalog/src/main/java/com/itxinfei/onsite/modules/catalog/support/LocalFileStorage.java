@@ -28,7 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
  * UUID 文件名防碰撞；访问经 /files/** 静态映射（LocalUploadWebConfig）。
  * M2 切 MinIO/CDN（11 Week3），本类替换为 OSS 实现，URL 口径不变。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

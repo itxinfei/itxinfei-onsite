@@ -27,7 +27,7 @@ import jakarta.validation.constraints.Size;
  * @param longitude  经度（-180~180）
  * @param latitude   纬度（-90~90）
  * @param isDefault  是否设为默认地址
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record UserAddressUpdateReq(

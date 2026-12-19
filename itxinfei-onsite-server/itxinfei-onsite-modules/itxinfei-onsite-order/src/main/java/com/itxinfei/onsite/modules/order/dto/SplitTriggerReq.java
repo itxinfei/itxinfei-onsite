@@ -14,7 +14,7 @@ package com.itxinfei.onsite.modules.order.dto;
  *
  * @param triggerSource    触发来源（MANUAL/CRON/MQ；可空默认 MANUAL）
  * @param idempotencyKey   幂等键（08 §5.12：split-yyyymmdd-orderNo-vN；可空）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record SplitTriggerReq(

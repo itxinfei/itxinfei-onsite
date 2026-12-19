@@ -20,7 +20,7 @@ import com.itxinfei.onsite.modules.order.dto.MerchantSettlementResp;
  * 07 全库无独立 settlement 表，结算单按 29 §5 T+1 分账视图投影 split_record（与运营端口径一致）。
  * 所有操作以 merchantId 隔离，跨商户数据不可见。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface MerchantFinanceService {

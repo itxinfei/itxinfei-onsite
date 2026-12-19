@@ -13,7 +13,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  *
  * <p>数据源 city_open（open_status=1）join region 取城市名（07 §2.12）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "已开通城市")

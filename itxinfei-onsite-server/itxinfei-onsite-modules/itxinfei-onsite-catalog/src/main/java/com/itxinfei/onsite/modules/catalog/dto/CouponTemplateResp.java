@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param sponsorType  补贴承担方
  * @param status       状态
  * @param createdAt    创建时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record CouponTemplateResp(

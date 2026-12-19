@@ -28,7 +28,7 @@ import com.itxinfei.onsite.modules.order.dto.TherapistReviewResp;
  *   <li>评价内容审核（腾讯天御/数美，27 §3.3）：M1 后置，M2 接入</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface ReviewService {

@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Size;
  * <p>仅开放可自维护字段（服务半径、简介、专长标签）；
  * 姓名/身份证/认证状态等敏感字段走入驻审核流程，不在此修改。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TherapistProfileUpdateReq(

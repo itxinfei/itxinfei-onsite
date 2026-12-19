@@ -16,7 +16,7 @@ import org.springframework.http.HttpStatus;
  * <p>跨商户操作他人服务项目等通用越权场景走 {@code ParamException}（10002）兜底，
  * 待 24 补专用码后切换（同 user 模块 ADDRESS_NOT_FOUND 处理模式）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

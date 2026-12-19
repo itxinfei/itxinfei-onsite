@@ -33,7 +33,7 @@ import lombok.extern.slf4j.Slf4j;
  * listBound：逐条经 {@link CatalogApi#getById} 组装项目名称/默认价/时长
  * （含已下架项目——绑定关系不因下架自动解除，C 端按 isVisible 过流）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

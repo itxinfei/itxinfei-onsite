@@ -19,7 +19,7 @@ import lombok.Setter;
  * <p>每次状态迁移必留痕（25 §5.1 步骤 5）；event 取值对齐
  * {@link com.itxinfei.onsite.modules.order.enums.OrderEvent#getLogName()}。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

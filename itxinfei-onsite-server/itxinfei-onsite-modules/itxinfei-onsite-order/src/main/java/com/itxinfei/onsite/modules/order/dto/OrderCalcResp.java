@@ -15,7 +15,7 @@ package com.itxinfei.onsite.modules.order.dto;
  * @param travelFee      出行费
  * @param discountAmount 优惠抵扣
  * @param payAmount      实付金额（amount + travelFee - discountAmount）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record OrderCalcResp(

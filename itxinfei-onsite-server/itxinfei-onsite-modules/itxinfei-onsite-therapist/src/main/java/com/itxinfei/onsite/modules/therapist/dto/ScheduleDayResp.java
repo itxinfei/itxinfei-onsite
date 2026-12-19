@@ -15,7 +15,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  *
  * <p>返回某日全部时段，按 time_slot_start 升序。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "排班查询响应")

@@ -25,7 +25,7 @@ import com.itxinfei.onsite.modules.therapist.api.NearbyTherapistDTO;
  * MERCHANT_REJECT(1→12) / THERAPIST_REJECT(2→1) / THERAPIST_ACCEPT(2→2 自环) /
  * AUTO_CANCEL_TIMEOUT(1→12 超时兜底)。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface DispatchService {

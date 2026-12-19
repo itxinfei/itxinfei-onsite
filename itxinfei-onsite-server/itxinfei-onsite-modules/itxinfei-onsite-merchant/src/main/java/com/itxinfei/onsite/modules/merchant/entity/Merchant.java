@@ -24,7 +24,7 @@ import lombok.Setter;
  * <p>v1.2：已删除 commission_rate 扁平费率列——抽佣唯一真源为 commission_tier_rule 阶梯表
  * （05 §1.3；商户级覆盖走规则表 scope_type=2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

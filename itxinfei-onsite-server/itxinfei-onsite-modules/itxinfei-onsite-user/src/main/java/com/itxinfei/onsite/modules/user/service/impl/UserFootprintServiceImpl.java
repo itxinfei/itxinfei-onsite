@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>上报幂等：以 {@code userId+type+targetId+date} 为键，同日重复上报同一对象仅更新
  * 时长/来源，不重复建行；列表按 35 #53 {@code user.footprint_retention_days} 过滤过期记录。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

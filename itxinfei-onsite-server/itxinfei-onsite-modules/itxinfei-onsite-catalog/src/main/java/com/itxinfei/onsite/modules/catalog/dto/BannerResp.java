@@ -15,7 +15,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * linkUrl 从 rule_json 的 {@code link_url} 字段解析，解析失败返回 null
  * （前端兜底跳转 /pkg/pages/activity/index，36 §2.2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "首页 Banner")

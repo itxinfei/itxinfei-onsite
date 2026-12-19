@@ -17,7 +17,7 @@ import lombok.Data;
  * <p>{@code TherapistApi} 跨模块载体（order / ticket 等经契约操作技师）；
  * 字段投影自 07 §2 {@code therapist} 表，实体仍归 itxinfei-onsite-therapist 模块内部。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Data

@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
  * <p>归 itxinfei-onsite-therapist 模块所有，直接注入本域 Mapper（AGENTS §6.1）；
  * 手机号解密经 {@link TherapistContactMobileCipher}（AES-256-GCM，明文仅供服务端短信链路）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

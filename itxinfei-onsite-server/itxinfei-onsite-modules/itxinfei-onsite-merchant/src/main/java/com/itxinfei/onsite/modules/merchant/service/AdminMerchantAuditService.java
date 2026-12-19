@@ -13,7 +13,7 @@ import com.itxinfei.onsite.modules.merchant.dto.AdminMerchantAuditResp;
 /**
  * 运营端商户入驻审核服务（08 §5.2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AdminMerchantAuditService {

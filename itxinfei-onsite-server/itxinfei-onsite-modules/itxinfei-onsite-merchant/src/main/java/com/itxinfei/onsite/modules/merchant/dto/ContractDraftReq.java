@@ -20,7 +20,7 @@ import java.math.BigDecimal;
  * @param platformSubsidyBearer 平台补贴承担方（0 平台 / 1 商户；可空默认 0）
  * @param radiusKm            接单半径 KM（可空默认 5.0）
  * @param contractDays        合同期限天数（可空默认 365，首次签约=入驻通过日+1年）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ContractDraftReq(

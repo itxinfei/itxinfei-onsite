@@ -18,7 +18,7 @@ import com.itxinfei.onsite.modules.therapist.dto.TherapistHireReq;
  * <p>所有操作以 merchantId 隔离，跨商户操作抛 30006。
  * 审核状态机：待审核(0) → 通过=上岗(1) / 驳回=下线(3)。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface MerchantTherapistService {

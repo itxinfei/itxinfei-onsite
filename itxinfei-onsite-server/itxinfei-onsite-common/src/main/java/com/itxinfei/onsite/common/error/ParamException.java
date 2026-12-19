@@ -9,7 +9,7 @@ package com.itxinfei.onsite.common.error;
 /**
  * 参数异常：业务校验中发现入参不合法时抛出，默认错误码 10002。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public class ParamException extends BaseException {

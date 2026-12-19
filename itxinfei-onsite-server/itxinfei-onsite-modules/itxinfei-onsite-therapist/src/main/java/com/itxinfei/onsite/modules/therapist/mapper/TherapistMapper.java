@@ -15,7 +15,7 @@ import org.apache.ibatis.annotations.Update;
 /**
  * 技师 Mapper。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

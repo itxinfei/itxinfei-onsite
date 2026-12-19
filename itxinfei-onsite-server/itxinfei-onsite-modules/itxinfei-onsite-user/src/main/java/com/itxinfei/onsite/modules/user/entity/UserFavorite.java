@@ -21,7 +21,7 @@ import lombok.Setter;
  * 每用户对同一技师最多一条收藏，toggle 收藏/取消以该唯一键判定，取消走物理删除
  * （表无取消态/逻辑删除列，07 §2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

@@ -21,7 +21,7 @@ import lombok.Setter;
  * <p>每单限评 1 次（uk_order 唯一键）；评价提交触发状态机 REVIEW 7→7 附属自环（25 §2.1 行 127），
  * 并增量更新技师综合评分（therapist.grade_score / rating_count）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

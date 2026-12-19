@@ -16,7 +16,7 @@ import lombok.Data;
  * <p>{@code UserApi#listAnnouncements} 跨模块载体（首页 announcements，08 §2.2）；
  * 字段投影自 07 v1.23 §2 {@code notification} 表，实体仍归 itxinfei-onsite-user 模块内部。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Data

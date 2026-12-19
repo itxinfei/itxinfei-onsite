@@ -17,7 +17,7 @@ import com.itxinfei.onsite.modules.order.dto.IncomeSummaryResp;
  * 平台不自建钱包/提现（05 §1.3），技师资金由微信侧 T+1 自动结算至绑定银行卡，
  * 收入页为只读流水展示。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TherapistIncomeService {

@@ -34,7 +34,7 @@ import java.time.LocalDateTime;
  * @param status                状态（0 草稿 / 1 生效 / 2 待续签 / 3 到期 / 4 解约）
  * @param terminationReason     解约原因（仅 status=4）
  * @param createdAt             创建时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ContractDetailResp(

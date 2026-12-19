@@ -18,7 +18,7 @@ import lombok.Setter;
  * 持久化对象基类（07 §2 全局建表约定）：雪花主键 + 微秒时间列 + 逻辑删除。
  * 时间列由数据库 DEFAULT CURRENT_TIMESTAMP(6) / ON UPDATE 维护，应用侧不手写。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

@@ -21,7 +21,7 @@ import com.itxinfei.onsite.modules.catalog.service.ServiceItemService;
 /**
  * {@link CatalogApi} 实现：委托 ServiceItemService，实体 → 契约 DTO（O-77）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

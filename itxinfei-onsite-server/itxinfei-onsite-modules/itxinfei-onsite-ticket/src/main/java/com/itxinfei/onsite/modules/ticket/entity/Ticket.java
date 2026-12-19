@@ -26,7 +26,7 @@ import lombok.Setter;
  * source：1=C端IM 2=技师端 3=商户端 4=400电话 5=微信客服 6=社交媒体 7=系统；
  * resolution_type：1=退款 2=赔付 3=道歉 4=解释 5=处罚 6=无需 7=撤诉。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

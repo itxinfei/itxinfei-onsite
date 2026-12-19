@@ -18,7 +18,7 @@ import com.itxinfei.onsite.modules.catalog.dto.RegeoResp;
  * <p>M1 口径（11 §10：腾讯位置服务 M2）：
  * regeo 返回占位地址 + 坐标回显；search 按 region 行政区划字典名称模糊检索。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface CommonLocationService {

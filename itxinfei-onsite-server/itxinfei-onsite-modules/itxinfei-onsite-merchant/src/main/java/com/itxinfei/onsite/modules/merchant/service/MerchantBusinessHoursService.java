@@ -15,7 +15,7 @@ import com.itxinfei.onsite.modules.merchant.dto.MerchantBusinessHoursCheckResp;
  *
  * <p>调用方：C 端下单前置 / 运营后台派单前置（08 §5.29 调用方列）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface MerchantBusinessHoursService {

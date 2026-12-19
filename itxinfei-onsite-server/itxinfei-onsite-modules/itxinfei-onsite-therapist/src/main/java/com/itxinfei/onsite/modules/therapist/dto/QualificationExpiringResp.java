@@ -16,7 +16,7 @@ import java.util.List;
  *
  * @param total  预警条数
  * @param items  预警明细
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record QualificationExpiringResp(

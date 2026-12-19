@@ -11,7 +11,7 @@ import lombok.Getter;
 /**
  * 状态变更操作方类型（07 §2 order_status_log.operator_type，25 附录 A）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

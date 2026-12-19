@@ -13,7 +13,7 @@ import com.itxinfei.onsite.modules.catalog.dto.CategoryNodeResp;
 /**
  * 服务类目 Service（08 §2.2 首页类目树）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface CategoryService {

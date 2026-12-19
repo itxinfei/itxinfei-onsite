@@ -20,7 +20,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param latitude      纬度
  * @param snapshotImage 凭证图片
  * @param createdAt     记录时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TrackPointResp(

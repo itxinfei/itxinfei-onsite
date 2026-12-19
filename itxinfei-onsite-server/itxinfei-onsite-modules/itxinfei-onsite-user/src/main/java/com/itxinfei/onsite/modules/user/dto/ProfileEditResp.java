@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  *
  * @param requestId   审核请求 ID（雪花，String 传输 10 §2）
  * @param slaDeadline SLA 截止时间（3 工作日，19 §5.1）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ProfileEditResp(

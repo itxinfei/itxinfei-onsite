@@ -17,7 +17,7 @@ import lombok.Getter;
  * <p>G9 子态说明：CONFIRM_START 主状态 6→6 自环（confirm_status 0→1 由业务层承载，
  * 25 §1.2 注：6a 不占 status 值）；CONFIRM_END / CONFIRM_TIMEOUT 由 6→7。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

@@ -19,7 +19,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * <p>/files/** → {@code itxinfei-onsite.upload.dir}（默认 ~/itxinfei-onsite-upload，与 LocalFileStorage 落盘目录一致）；
  * 目录未存在时 Spring 404，属预期（尚无上传）。M2 切 MinIO/CDN 后本类移除（11 Week3）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Configuration

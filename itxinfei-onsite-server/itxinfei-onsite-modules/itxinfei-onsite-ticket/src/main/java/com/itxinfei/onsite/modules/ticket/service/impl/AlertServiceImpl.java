@@ -32,7 +32,7 @@ import lombok.extern.slf4j.Slf4j;
  *   <li>规则 3 商户月退款率>20% → P1：M1 退款数据随 M2 真实退款链路，返回空</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

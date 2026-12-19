@@ -11,7 +11,7 @@ package com.itxinfei.onsite.modules.auth.dto;
  *
  * @param isVerified 是否已核验
  * @param verifyType 核验类型：2=二要素通过 / 1=待人脸核身补强（敏感场景）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record RealNameResp(

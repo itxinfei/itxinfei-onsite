@@ -11,7 +11,7 @@ package com.itxinfei.onsite.modules.order.dto;
  *
  * @param urgeCount         本订单累计催单次数（Redis RAtomicLong，TTL 24h）
  * @param nextUrgeAfterSec 距下次可催单秒数（频控窗口 300s）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record UrgeResp(

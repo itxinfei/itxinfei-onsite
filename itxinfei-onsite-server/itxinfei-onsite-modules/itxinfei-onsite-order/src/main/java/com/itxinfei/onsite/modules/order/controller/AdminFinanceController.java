@@ -31,7 +31,7 @@ import lombok.RequiredArgsConstructor;
  * <p>结算单（/settlements）按 29 §5 T+1 分账成功视图投影 split_record：
  * 07 全库无独立 settlement 表（AGENTS §3.2 禁发明表），该口径待用户裁决是否补表。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-财务管理")

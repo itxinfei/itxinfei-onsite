@@ -21,7 +21,7 @@ import lombok.Setter;
  * （(min,max] 口径，NULL=无上限）→ platform_rate（%）。
  * scope_type：1 平台默认 / 2 商户级覆盖（商户级优先）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

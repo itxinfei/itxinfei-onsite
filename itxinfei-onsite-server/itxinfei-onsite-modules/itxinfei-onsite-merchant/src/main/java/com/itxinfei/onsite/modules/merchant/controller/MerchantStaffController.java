@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>商户端多账号体系鉴权：{@code @SaCheckLogin(type = "merchant")}。
  * merchantId 从会话 Session 取（登录时写入），不信任前端传参。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @RestController

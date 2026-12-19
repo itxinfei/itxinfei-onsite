@@ -14,7 +14,7 @@ import jakarta.validation.constraints.NotBlank;
  * @param code     微信 js_code（M1 Mock：直接派生 openid，不调真实微信 API）
  * @param nickname 昵称
  * @param avatar   头像 URL
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TherapistMiniLoginReq(

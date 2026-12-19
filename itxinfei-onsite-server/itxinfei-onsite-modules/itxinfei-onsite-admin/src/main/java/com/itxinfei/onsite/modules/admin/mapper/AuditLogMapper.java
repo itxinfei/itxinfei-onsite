@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.admin.entity.AuditLog;
 /**
  * 操作审计 Mapper（07 §2 {@code audit_log} 表）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

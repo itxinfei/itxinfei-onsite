@@ -29,7 +29,7 @@ import java.time.LocalDateTime;
  * @param couponSubsidyPlatform 平台券补贴（分；M1=0，券 M3）
  * @param settleTime           分账完成时间
  * @param failureReason        失败原因（isSplitDone=3/4 时；M1 Mock 通道恒 null）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record SplitStatusResp(

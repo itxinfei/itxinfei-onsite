@@ -35,7 +35,7 @@ import java.util.concurrent.TimeUnit;
  *       与框架内部存储口径一致；session 以 {@code SaSession#getId()} 为 key 落库。</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 /**

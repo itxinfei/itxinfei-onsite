@@ -16,7 +16,7 @@ import lombok.Data;
  * <p>{@code CatalogApi} 跨模块载体（order 模块下单校验、C 端目录展示）；
  * 字段投影自 07 §2 {@code service} 表，实体仍归 itxinfei-onsite-catalog 模块内部。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Data

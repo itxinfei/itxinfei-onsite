@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Size;
  * 运营端强制取消请求（08 §5.5：0/1/2→12，25 §2.1）。
  *
  * @param reason 取消原因（必填，写入 cancel_reason + order_status_log 留痕）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminOrderCancelReq(

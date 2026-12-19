@@ -30,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
  * <p>O-115 乙案落位 itxinfei-onsite-therapist（与 user 侧各自私有，M2 归位 itxinfei-onsite-common 加密组件）；
  * 两端共用同一环境变量密钥，历史数据可互解；密钥不入代码不入日志（13 安全红线）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

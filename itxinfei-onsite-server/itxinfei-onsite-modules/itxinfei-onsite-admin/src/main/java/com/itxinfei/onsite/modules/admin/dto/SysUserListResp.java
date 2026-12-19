@@ -16,7 +16,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  *
  * <p>ID 出参序列化为 String（10 §2）；mobile/email 为 L2 内部信息，仅运营登录态可见（19 §6）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record SysUserListResp(

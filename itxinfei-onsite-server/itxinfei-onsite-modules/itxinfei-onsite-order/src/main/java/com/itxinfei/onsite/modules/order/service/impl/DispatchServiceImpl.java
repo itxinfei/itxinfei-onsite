@@ -64,7 +64,7 @@ import lombok.extern.slf4j.Slf4j;
  *   <li>服务半径校验（30013）：M1 无 GPS 坐标池数据，跳过；M2 接腾讯地图后补</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

@@ -17,7 +17,7 @@ import java.util.List;
  * @param username  登录账号
  * @param realName  姓名
  * @param roles     角色编码列表（SUPER_ADMIN/FINANCE/CS）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminLoginResp(

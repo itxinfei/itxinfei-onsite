@@ -16,7 +16,7 @@ import com.itxinfei.onsite.modules.user.dto.AdminUserListResp;
  * <p>归 itxinfei-onsite-user 模块所有，Controller 就近放本模块，直接注入 UserMapper，
  * 不经 UserApi（本模块内部操作，不违反 AGENTS §6.1 跨模块边界）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AdminUserService {

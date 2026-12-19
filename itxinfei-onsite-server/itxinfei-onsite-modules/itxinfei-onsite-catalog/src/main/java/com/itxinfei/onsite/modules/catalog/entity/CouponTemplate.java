@@ -21,7 +21,7 @@ import lombok.Setter;
  * <p>value 为面额（分或%，按 type 语义）；status：1 上架 / 0 下架；
  * claimed_count 由领取流程累计，非人工入参。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

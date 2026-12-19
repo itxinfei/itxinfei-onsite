@@ -39,7 +39,7 @@ import lombok.extern.slf4j.Slf4j;
  * 连续两次失败落本地补偿文件＋error 告警（40010），不回传前端、不阻断主业务。
  * query：多维筛选分页（33 §8.4.1），created_at 倒序。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

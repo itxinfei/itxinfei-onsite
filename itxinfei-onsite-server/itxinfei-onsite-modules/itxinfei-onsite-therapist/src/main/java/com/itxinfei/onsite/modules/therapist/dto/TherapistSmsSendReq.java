@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Pattern;
  * 技师端发送短信验证码入参（08 §3.1 `POST /api/v1/therapist/auth/sms-send`）。
  *
  * @param mobile 手机号
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TherapistSmsSendReq(

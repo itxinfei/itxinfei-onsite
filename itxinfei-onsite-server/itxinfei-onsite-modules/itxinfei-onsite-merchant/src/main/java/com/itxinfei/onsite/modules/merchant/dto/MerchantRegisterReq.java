@@ -23,7 +23,7 @@ import jakarta.validation.constraints.Size;
  * <p>merchantType=1 个体（经营者身份证）/ 2 企业（营业执照必填，05 §A1）。
  * idCard M1 明文传输存储，M2 接密钥中心走 AES 加密（26 §3）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record MerchantRegisterReq(

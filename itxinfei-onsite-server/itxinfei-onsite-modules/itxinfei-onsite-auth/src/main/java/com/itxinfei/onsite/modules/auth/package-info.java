@@ -11,7 +11,7 @@
  * 密码与资料），下沉 StpXxxUtil 多账号体系（starter/satoken）。
  * 跨模块依赖经 UserApi 契约接口，禁止直注他域 Mapper（AGENTS §6.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @ApplicationModule

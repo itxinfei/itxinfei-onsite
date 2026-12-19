@@ -26,7 +26,7 @@ import jakarta.validation.constraints.NotNull;
  * @param startTime 开始时间
  * @param endTime   结束时间
  * @param status    状态：0 待生效 / 1 进行中 / 2 已结束 / 3 暂停
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ActivityReq(

@@ -20,7 +20,7 @@ import com.itxinfei.onsite.modules.merchant.dto.ContractVersionItem;
  * contract_version+1），原快照保留；M1 无真实电子签/MSS 通道（15 §8），
  * sign 为 Mock 落库（mock-mss:// 前缀 URL），draft/sign 均 audit_log 留痕。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AdminContractService {

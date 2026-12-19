@@ -22,7 +22,7 @@ import com.itxinfei.onsite.starter.satoken.TherapistContext;
  *
  * <p>放 itxinfei-onsite-order 模块：review 实体归 order 域，therapist 模块不依赖 order（避免循环）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @RestController

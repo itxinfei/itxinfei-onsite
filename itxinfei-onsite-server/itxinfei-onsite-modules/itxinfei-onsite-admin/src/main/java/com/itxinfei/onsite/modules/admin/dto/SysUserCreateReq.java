@@ -19,7 +19,7 @@ import jakarta.validation.constraints.Size;
  * username 唯一（uk_username），重复由全局处理器归 10002「数据已存在」。
  * roleIds 为雪花 ID，入参兼容 JSON 数字/字符串（Jackson 强转 Long）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record SysUserCreateReq(

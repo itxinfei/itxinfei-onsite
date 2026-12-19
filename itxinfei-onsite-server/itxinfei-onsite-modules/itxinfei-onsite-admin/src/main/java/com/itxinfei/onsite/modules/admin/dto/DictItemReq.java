@@ -15,7 +15,7 @@ import jakarta.validation.constraints.Size;
  * <p>按 (dict_type, dict_code) 应用层 upsert（sys_dict 无唯一键，DDL 仅 idx_type）；
  * 未出现在请求中的既有项不删除（M1 批量更新＝新增/改值，物理删除保护见 40015 待后续端点）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record DictItemReq(

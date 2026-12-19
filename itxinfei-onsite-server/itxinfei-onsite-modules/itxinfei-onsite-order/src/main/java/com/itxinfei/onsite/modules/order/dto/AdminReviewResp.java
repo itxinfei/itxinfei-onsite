@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param reply          商户/技师回复
  * @param isVisible      是否可见：0 隐藏 / 1 可见
  * @param createdAt      创建时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminReviewResp(

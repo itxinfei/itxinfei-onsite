@@ -10,7 +10,7 @@ package com.itxinfei.onsite.common.error;
  * 数据库访问异常：持久层失败的业务语义包装（13 §3.1 DataAccessException）。
  * 类名加 Onsite 前缀以区别 Spring 自带的 {@code org.springframework.dao.DataAccessException}。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public class OnsiteDataAccessException extends BaseException {

@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 按 O-60/ticket 先例走 {@link ParamException}(10002) + message 覆盖兜底（45 §8 O-63 登记，补码后切换）。
  * 软删行清默认标记，避免 uk_user_default（user_id,is_default,deleted）多删默认行时唯一键冲突。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

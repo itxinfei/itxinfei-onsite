@@ -9,7 +9,7 @@ package com.itxinfei.onsite.common.error;
 /**
  * 第三方服务异常：外部通道（支付/IM/地图/核身等）调用失败，错误码取 90xxx 段（24 §6）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public class ExternalServiceException extends BaseException {

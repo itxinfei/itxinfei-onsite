@@ -13,7 +13,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 服务项目 Mapper（07 §2.4 `service` 表）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

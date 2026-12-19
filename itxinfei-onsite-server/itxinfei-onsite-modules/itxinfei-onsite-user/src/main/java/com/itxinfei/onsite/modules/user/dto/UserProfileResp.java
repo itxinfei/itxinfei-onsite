@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
  * <p>ID 转 String（AGENTS §3.8）；mobile 脱敏（13 安全 / 19 数据分级）；
  * idCardNo 等敏感字段不返回。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record UserProfileResp(

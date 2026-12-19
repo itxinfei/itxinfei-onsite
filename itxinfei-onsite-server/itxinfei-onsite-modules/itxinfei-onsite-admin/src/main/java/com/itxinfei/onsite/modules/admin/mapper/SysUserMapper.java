@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.admin.entity.SysUser;
 /**
  * 运营管理员 Mapper（07 §2 {@code sys_user} 表）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

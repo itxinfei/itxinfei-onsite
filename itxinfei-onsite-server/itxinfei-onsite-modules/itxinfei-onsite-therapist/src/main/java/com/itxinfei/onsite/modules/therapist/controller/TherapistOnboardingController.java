@@ -32,7 +32,7 @@ import lombok.RequiredArgsConstructor;
  * （允许匿名建草稿，残余风险见 45 §8 O-78 登记）；submit / status 须登录，
  * 经 {@link TherapistContext} 取身份（技师本人或商户代操作，08 §3 双主体）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @RestController

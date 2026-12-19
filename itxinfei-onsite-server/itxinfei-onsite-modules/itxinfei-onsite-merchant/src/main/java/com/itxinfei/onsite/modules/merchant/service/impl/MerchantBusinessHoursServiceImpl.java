@@ -24,7 +24,7 @@ import org.springframework.stereotype.Service;
  * end ≤ start 视为跨零点区间（如 22:00-06:00）。夜间标记 M1 恒关闭：
  * night_config 未落地（07 v1.25 注，44 §4.1 ALTER 提案待 07 修订；冲突⑥ 裁决夜间默认放行）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

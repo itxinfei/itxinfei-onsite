@@ -17,7 +17,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * <p>permissionIds 为该角色已绑权限（sys_role_permission），供前端权限树回显勾选；
  * ID 出参序列化为 String（10 §2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record SysRoleListResp(

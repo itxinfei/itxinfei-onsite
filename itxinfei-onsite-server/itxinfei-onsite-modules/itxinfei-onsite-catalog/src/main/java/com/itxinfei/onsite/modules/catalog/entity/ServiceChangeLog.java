@@ -24,7 +24,7 @@ import lombok.Setter;
  * <p>change_type：1 CREATE 新建 / 2 EDIT 编辑 / 3 ON_SALE 上架 / 4 OFF_SALE 下架 / 5 DELETE 删除。
  * operator_role：1 MERCHANT 商户 / 2 ADMIN 管理员 / 3 SYS 系统。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

@@ -18,7 +18,7 @@ import com.itxinfei.onsite.modules.order.dto.ReviewAuditReq;
  * <p>仅操作 itxinfei-onsite-order 本域表 review / review_complaint（AGENTS §6.1）；
  * 25 §8 六态工单流转属 itxinfei-onsite-ticket 域，本服务不跨域写入。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AdminContentService {

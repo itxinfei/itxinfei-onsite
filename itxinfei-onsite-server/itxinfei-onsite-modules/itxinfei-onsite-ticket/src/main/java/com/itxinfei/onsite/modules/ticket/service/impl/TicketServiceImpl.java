@@ -49,7 +49,7 @@ import com.itxinfei.onsite.modules.ticket.statemachine.TicketStateMachine;
  *   <li>时间线/附件管理：07 无独立日志表，M1 简化不做，M2 补 ticket_log/ticket_attachment</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

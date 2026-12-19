@@ -69,7 +69,7 @@ import org.springframework.transaction.annotation.Transactional;
  *       冷静期内登录恢复逻辑归 auth 模块（M2 补登录侧 cancel_status=1 拦截+恢复）。</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

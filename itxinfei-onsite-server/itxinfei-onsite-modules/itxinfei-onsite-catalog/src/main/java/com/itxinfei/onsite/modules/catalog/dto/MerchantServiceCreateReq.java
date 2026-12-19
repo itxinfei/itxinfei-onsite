@@ -18,7 +18,7 @@ import jakarta.validation.constraints.Size;
  *
  * <p>金额单位:分（10 §1）；images/tags 前端传数组，服务端序列化为 JSON / 逗号分隔存储。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record MerchantServiceCreateReq(

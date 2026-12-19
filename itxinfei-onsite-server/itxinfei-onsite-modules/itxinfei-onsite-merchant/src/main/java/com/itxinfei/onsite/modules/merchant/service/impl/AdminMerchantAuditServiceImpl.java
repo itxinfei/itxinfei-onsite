@@ -32,7 +32,7 @@ import com.itxinfei.onsite.modules.merchant.service.AdminMerchantAuditService;
  * 驳回（approved=false）→ 待审资质 audit_status 置 2 + audit_remark，主表维持 0 待重新提交。
  * 状态变更写 SLF4J 上下文日志留痕（audit_log service 归 admin 模块，不跨模块直调）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

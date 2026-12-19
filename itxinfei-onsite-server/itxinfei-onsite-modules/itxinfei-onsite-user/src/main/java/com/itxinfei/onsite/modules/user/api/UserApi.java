@@ -19,7 +19,7 @@ import com.itxinfei.onsite.modules.user.api.dto.UserDTO;
  * 不得直接注入 {@code UserMapper}（AGENTS.md §6.1 模块所有权），
  * 亦不得依赖 {@code user.entity.*} 实体（O-77：契约仅暴露 DTO）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface UserApi {

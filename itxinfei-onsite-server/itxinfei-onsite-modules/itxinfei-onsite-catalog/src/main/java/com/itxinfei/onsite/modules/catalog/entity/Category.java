@@ -21,7 +21,7 @@ import lombok.Setter;
  * <p>两级树（parent_id=0 为一级），种子数据见 V1_1__seed_base.sql（5 条一级类目）。
  * 表无 deleted/version 列，不继承 {@code BasePO}。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

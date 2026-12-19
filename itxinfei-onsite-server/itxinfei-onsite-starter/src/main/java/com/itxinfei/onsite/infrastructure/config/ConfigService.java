@@ -17,7 +17,7 @@ import com.itxinfei.onsite.infrastructure.config.vo.ConfigItemVO;
  * <p>业务参数的唯一读取入口：Redis 缓存为主 → cache miss 回源 DB → DB 异常兜底默认值（35 §2.2/§2.3）。
  * 业务代码禁止直接读 {@code sys_config} 表（07 表注），一律经本接口。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface ConfigService {

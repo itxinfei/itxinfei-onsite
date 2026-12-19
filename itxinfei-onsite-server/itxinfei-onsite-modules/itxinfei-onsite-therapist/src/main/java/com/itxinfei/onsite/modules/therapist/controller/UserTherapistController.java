@@ -32,7 +32,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * <p>公开接口，无需登录态（浏览先于注册，01 §3 用户旅程；同 UserHomeController 惯例）。
  * 已登录用户自动回填 isFavorite（StpUtil.isLogin() 软判断，不拦截未登录）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "C 端-找技师")

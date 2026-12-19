@@ -15,7 +15,7 @@ import java.util.Map;
  *
  * @param total       未读总数（角标红点数字）
  * @param unreadByType 各类型未读计数（key 为类型 1-5 的字符串）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record NotificationUnreadCountResp(

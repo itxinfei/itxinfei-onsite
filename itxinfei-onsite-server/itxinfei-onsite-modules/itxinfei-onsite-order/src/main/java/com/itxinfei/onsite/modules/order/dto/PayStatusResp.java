@@ -12,7 +12,7 @@ package com.itxinfei.onsite.modules.order.dto;
  * <p>M1 简化：payStatus 由订单状态机推导（status=0 待支付 → UNPAID，status≥1 → PAID）；
  * M2 接微信支付订单查询接口后以通道侧状态为准（15 §8）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record PayStatusResp(

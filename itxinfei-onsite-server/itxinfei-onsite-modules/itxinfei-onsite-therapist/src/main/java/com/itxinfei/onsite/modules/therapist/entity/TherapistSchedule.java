@@ -22,7 +22,7 @@ import lombok.Setter;
  * <p>一行=一个可约时段片段；同技师同日同起始时间唯一（uk_therapist_slot）。
  * 应用层校验同日时段区间相交（11 Week3 时段冲突校验），唯一键兜底防并发重复。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

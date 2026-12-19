@@ -23,7 +23,7 @@ import lombok.Setter;
  *
  * <p>M1：申请即落库（status=0），审核链路 9→10→11 随 M2 真实退款通道（45 矩阵 C9 行）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

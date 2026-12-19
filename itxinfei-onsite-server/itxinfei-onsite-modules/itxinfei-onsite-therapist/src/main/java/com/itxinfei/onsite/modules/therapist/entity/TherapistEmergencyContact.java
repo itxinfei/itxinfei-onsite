@@ -22,7 +22,7 @@ import lombok.Setter;
  * {@code contact_mobile_enc} 一期 AES-256-GCM 环境变量密钥加密（KMS=M2，26 行541），禁止明文；
  * 每技师最多 3 条，默认联系人唯一（uk_therapist_default）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

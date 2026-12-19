@@ -18,7 +18,7 @@ package com.itxinfei.onsite.modules.therapist.api.dto;
  * @param relationship  关系（14 relationship 字典）
  * @param contactMobile 手机号明文（服务端内部用途）
  * @param isDefault     是否默认：0 否 / 1 是
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TherapistEmergencyContactDTO(

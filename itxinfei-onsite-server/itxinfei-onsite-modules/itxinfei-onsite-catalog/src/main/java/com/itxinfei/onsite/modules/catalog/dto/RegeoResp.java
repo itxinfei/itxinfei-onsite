@@ -20,7 +20,7 @@ import java.math.BigDecimal;
  * @param address   详细地址
  * @param longitude 经度（入参回显）
  * @param latitude  纬度（入参回显）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record RegeoResp(

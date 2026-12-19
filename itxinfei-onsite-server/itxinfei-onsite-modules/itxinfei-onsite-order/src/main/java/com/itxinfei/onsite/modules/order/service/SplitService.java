@@ -16,7 +16,7 @@ import com.itxinfei.onsite.modules.order.dto.SplitTriggerResp;
  * 分账失败保持 8 挂人工队列，绝不自动降级（29 §5）。
  * M1 Mock 通道恒成功；M2 接 WeChatSplitChannel/AgencySplitChannel（29 §4.0）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface SplitService {

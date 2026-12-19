@@ -28,7 +28,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * @param payAmount  实付金额（分）
  * @param therapistId 技师 ID（已派单时）
  * @param createdAt  创建时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record DispatchOrderResp(

@@ -22,7 +22,7 @@ import com.itxinfei.onsite.modules.order.dto.RefundAuditReq;
  * <p>仅操作 itxinfei-onsite-order 本域表（AGENTS §6.1 模块所有权）；状态迁移统一走
  * {@code OrderStateMachine.fire}（25 §5.1，必写 order_status_log）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AdminOrderMonitorService {

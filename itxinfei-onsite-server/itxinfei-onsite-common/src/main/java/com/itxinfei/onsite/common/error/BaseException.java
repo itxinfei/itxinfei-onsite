@@ -11,7 +11,7 @@ import lombok.Getter;
 /**
  * 异常层次基类（13 §3.1）：携带错误码字典中的 {@link ErrorCode}。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

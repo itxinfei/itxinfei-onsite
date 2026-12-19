@@ -47,7 +47,7 @@ import lombok.RequiredArgsConstructor;
  * 凭证失败统一 message「账号或密码错误」防账号枚举（O-67 兜底码 20001·401）。
  * permissions：sys_user_role → sys_role_permission → sys_permission(is_active=1) 组装菜单树。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

@@ -14,7 +14,7 @@ import java.util.List;
  * <p>两级树：一级节点 children 为二级列表，二级节点 children 为空。
  * ID 转 String（AGENTS §3.8）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record CategoryNodeResp(

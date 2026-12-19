@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>公开接口，无需登录态；数据源 city_open join region，
  * 与 C 端首页 cities（08 §2.2）同一口径（HomeContentService）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "公共-城市")

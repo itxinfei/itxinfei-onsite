@@ -17,7 +17,7 @@ import lombok.Setter;
  * <p>业务参数的唯一种子来源（07 表注）；应用经 {@code ConfigService} 读取，禁止直接读表。
  * 继承 {@link BasePO}：雪花主键 + 微秒时间列 + 逻辑删除（07 §2 全局约定）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

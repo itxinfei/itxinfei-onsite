@@ -20,7 +20,7 @@ import com.itxinfei.onsite.modules.order.dto.AdminSplitResp;
  * <p>数据源严格限定 07 已有表 pay_record / split_record / order / order_refund；
  * 07 全库无独立 settlement 表，结算单按 29 §5 T+1 分账成功视图投影 split_record。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AdminFinanceService {

@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>公开接口，无需登录态；仅出启用项（isActive=1），停用项仅运营端 CRUD 可见。
  * 数据源 sys_dict（A10 字典管理，admin 模块所有）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "公共-字典")

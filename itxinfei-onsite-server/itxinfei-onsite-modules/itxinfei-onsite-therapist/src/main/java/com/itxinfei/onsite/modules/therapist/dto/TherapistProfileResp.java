@@ -15,7 +15,7 @@ import java.util.List;
  * <p>PIPL 露出最小化（19 §3）：不含 id_card_no / user_id；
  * mobile 库内已脱敏存储（07 §2.4），直接出参。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TherapistProfileResp(

@@ -16,7 +16,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * @param expiresIn   token 剩余有效秒数（O-38①：StpLogic.getTokenTimeout() 动态回填，禁硬编码）
  * @param isNewUser   是否新注册用户
  * @param userId      用户 ID（雪花，出参序列化为 String，10 §2）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record LoginResp(

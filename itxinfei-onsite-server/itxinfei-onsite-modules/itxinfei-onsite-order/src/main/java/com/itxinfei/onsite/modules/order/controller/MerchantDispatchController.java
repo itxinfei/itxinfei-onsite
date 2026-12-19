@@ -38,7 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>商户多账号鉴权：{@code @SaCheckLogin(type = "merchant")}，
  * 商户归属经 {@link StpMerchantUtil#getMerchantId()} 从 Session 获取（免查 DB）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "商户端-派单与订单")

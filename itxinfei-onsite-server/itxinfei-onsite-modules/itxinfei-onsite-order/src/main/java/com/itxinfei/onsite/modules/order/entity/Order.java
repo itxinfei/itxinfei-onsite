@@ -24,7 +24,7 @@ import lombok.Setter;
  * <p>status 对应 {@link com.itxinfei.onsite.modules.order.enums.OrderStatus} 十四态；
  * confirm_status 为 G9 验收子态（0/1/2/3，25 §1.2），不占 status 值。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

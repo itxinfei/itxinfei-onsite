@@ -31,7 +31,7 @@ import lombok.RequiredArgsConstructor;
  * <p>login 开放；profile/permissions 需 admin 登录态（方法级 {@code @SaCheckLogin(type="admin")}，
  * 类级不加以免拦截 login）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @RestController

@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
  * M1 后行（OrderStatsPort 端口反转就绪）：data-summary / data-export / account-deactivate。
  * 均需登录态（@SaCheckLogin）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "C 端隐私权利")

@@ -15,7 +15,7 @@ import jakarta.validation.constraints.Size;
  * <p>approved=true → status 0→1（上岗）；false → status 0→3（下线驳回）。
  * auditRemark 驳回时必填（Service 层强校验），通过时可选。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TherapistAuditReq(

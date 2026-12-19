@@ -17,7 +17,7 @@ import lombok.Data;
  * <p>{@code UserApi#getAddressById} 跨模块载体（order 模块下单取地址快照）；
  * 字段投影自 07 §2 {@code user_address} 表，实体仍归 itxinfei-onsite-user 模块内部。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Data

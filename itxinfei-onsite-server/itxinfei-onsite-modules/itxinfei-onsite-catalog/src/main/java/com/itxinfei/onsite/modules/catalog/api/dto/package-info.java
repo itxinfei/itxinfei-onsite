@@ -10,7 +10,7 @@
  * <p>与 {@code com.itxinfei.onsite.modules.catalog.api} 同属命名接口 {@code "CatalogApi"}，
  * 使 DTO 类型对 order 模块可见（Modulith 默认仅暴露命名接口包及其下被声明子包，O-77）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @NamedInterface("CatalogApi")

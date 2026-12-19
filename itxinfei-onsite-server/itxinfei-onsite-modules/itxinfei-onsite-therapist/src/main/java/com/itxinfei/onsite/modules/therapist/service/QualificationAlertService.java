@@ -18,7 +18,7 @@ import com.itxinfei.onsite.modules.therapist.dto.QualificationExpiringResp;
  * audit_log 留痕），每日 06:00 扫描（QualificationExpiryJob）豁免期跳过下线。
  * 预警通知推送（notification type=4）= M2 通知中心通道，M1 日志留痕。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface QualificationAlertService {

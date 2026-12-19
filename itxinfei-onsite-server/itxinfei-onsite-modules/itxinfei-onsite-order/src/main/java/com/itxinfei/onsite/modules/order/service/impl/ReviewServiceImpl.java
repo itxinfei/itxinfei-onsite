@@ -58,7 +58,7 @@ import lombok.extern.slf4j.Slf4j;
  * 经 {@link TherapistApi#updateRating} 增量更新技师综合评分。
  * 全程同一事务（状态机日志 / 评价 / 评分联动共成败）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

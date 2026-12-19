@@ -14,7 +14,7 @@ import jakarta.validation.constraints.NotEmpty;
 /**
  * 字典批量更新请求（08 §5.11 PUT /api/v1/admin/sys/dict/{type}/batch）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record DictBatchUpdateReq(

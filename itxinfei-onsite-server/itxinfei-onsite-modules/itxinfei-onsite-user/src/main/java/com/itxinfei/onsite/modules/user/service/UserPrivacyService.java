@@ -23,7 +23,7 @@ import com.itxinfei.onsite.modules.user.dto.ProfileEditResp;
  * <p>M1 先行（仅依赖 user 域）：consent-revoke / profile-edit-request / delete-data；
  * M1 后行（O-65 裁决，OrderStatsPort 端口反转就绪）：data-summary / data-export / account-deactivate。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface UserPrivacyService {

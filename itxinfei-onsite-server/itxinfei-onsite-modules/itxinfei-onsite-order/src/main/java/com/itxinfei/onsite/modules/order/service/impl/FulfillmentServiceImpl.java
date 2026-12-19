@@ -57,7 +57,7 @@ import lombok.extern.slf4j.Slf4j;
  * <p>G9 验收双确认：confirm_status 为业务子态（0/1/2/3，25 §1.2），
  * 不占 status 值——CONFIRM_START 主状态 6→6 自环仅写日志，confirm_status 由本层回写。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

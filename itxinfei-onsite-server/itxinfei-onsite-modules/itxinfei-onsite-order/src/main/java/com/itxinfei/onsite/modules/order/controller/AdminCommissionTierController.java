@@ -27,7 +27,7 @@ import lombok.RequiredArgsConstructor;
  * （07 无商户扁平费率列）。调整仅影响后续签约快照（08 §5.30 不可变原则）。
  * admin 登录态由 /api/v1/admin 前缀拦截器 + 注解双保险。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-阶梯抽佣档位")

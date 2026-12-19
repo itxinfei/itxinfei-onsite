@@ -12,7 +12,7 @@ import com.itxinfei.onsite.modules.merchant.dto.MerchantInfoUpdateReq;
 /**
  * 商户信息查看/编辑服务（08 §4.7 GET/PUT /api/v1/merchant/info）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface MerchantInfoService {

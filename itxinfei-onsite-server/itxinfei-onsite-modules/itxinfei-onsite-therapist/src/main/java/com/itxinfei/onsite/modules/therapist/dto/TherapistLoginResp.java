@@ -13,7 +13,7 @@ package com.itxinfei.onsite.modules.therapist.dto;
  * @param expiresIn   token 剩余有效秒数（O-38①：StpLogic.getTokenTimeout() 动态回填，禁硬编码）
  * @param isNew       是否新创建技师草稿
  * @param therapistId 技师 ID（雪花，出参序列化为 String，10 §2）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TherapistLoginResp(

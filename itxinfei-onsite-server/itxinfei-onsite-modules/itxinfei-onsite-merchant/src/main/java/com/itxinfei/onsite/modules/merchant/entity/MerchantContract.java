@@ -21,7 +21,7 @@ import lombok.Data;
  * PII 列（party_b_id_card / party_b_phone）AES-256 密文 + SHA-256 索引（07 §3 加密规范），
  * 明文不落库；雪花 ID 应用侧生成（MP 全局 ASSIGN_ID，07 §2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Data

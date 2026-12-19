@@ -29,7 +29,7 @@ import jakarta.validation.Valid;
 /**
  * 技师资料管理接口（08 §3.8）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @RestController

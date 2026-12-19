@@ -21,7 +21,7 @@ import lombok.Getter;
  *
  * <p>终态：11 已退款 / 12 已取消 / 13 已分账（25 §2.1 行 140-142）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

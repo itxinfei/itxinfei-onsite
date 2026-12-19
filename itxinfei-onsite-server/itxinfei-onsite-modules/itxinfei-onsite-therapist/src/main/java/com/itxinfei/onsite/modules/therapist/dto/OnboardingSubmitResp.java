@@ -12,7 +12,7 @@ package com.itxinfei.onsite.modules.therapist.dto;
  * @param therapistId 技师 ID（雪花 ID 序列化为 String，10 §1 口径）
  * @param status      入驻状态：0 待审核
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record OnboardingSubmitResp(

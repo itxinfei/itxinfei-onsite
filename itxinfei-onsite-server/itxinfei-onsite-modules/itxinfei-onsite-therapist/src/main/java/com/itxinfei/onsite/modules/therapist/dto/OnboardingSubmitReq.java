@@ -22,7 +22,7 @@ import jakarta.validation.constraints.Size;
  * null=个体技师。qualificationIds 为先调 quality 上传拿到的资质记录 ID。
  * idCard M1 明文传输存储，M2 接密钥中心走 AES 加密（26 §3）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record OnboardingSubmitReq(

@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>M1 Mock（15 §8 真实通道 M2）：axb_no 由订单 ID 确定性生成（幂等），
  * sub_sid 前缀 MOCK-；失效 24h（M2 真实通道按运营商规则 + 订单完成+N小时自动解绑）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

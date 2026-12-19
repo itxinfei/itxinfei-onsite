@@ -18,7 +18,7 @@ package com.itxinfei.onsite.modules.user.dto;
  * @param orderCount      订单数（全状态，OrderStatsPort.countByUserId）
  * @param footprintCount  浏览记录数（user_footprint 计数）
  * @param imSessionCount  IM 会话数（M1 无 IM 模块恒 0，M2 IM 接入后补）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record DataSummaryResp(

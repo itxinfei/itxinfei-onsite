@@ -17,7 +17,7 @@ import lombok.Data;
  * 仅承载其它模块所需字段，禁止承载实体注解（{@code @TableName} 等）与持久化语义。
  * 实体仍归 itxinfei-onsite-user 模块内部（{@code user.entity.User}）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Data

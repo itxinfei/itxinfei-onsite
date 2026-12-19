@@ -15,7 +15,7 @@ import org.apache.ibatis.annotations.Select;
 /**
  * 退款单 Mapper（07 §2 `order_refund` 表）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

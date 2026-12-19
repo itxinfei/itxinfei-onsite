@@ -16,7 +16,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  *
  * <p>仅返回 merchant_id = 当前商户的技师，Service 层按 merchantId 过滤。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "商户名下技师列表项")

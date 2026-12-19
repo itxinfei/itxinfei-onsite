@@ -20,7 +20,7 @@ import lombok.Setter;
  * <p>技师-项目多对多绑定；custom_price 非空时覆盖项目默认价（分）。
  * 同技师同项目唯一（uk_therapist_service）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

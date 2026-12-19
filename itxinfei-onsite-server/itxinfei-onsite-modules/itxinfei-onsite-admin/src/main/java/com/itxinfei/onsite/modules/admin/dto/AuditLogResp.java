@@ -16,7 +16,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * <p>operatorId/targetId 出参序列化为 String（10 §2）；operator_type：1 运营/2 商户/3 技师。
  * M1 仅回传 audit_log 本表字段，操作人姓名跨域富化（商户/技师）待 M2 经 Api 补。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AuditLogResp(

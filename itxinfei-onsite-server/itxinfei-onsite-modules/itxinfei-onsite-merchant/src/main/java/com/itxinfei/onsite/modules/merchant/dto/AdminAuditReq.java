@@ -15,7 +15,7 @@ import jakarta.validation.constraints.Size;
  * <p>approved=true 通过（主表 status→1），false 驳回（主表维持待审核）；
  * 审核备注写入资质表 audit_remark，驳回时建议填写。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminAuditReq(

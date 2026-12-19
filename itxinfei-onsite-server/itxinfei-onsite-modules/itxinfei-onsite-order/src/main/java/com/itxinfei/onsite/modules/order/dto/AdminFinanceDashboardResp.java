@@ -17,7 +17,7 @@ package com.itxinfei.onsite.modules.order.dto;
  * @param orderCount          今日订单数
  * @param pendingRefundCount  待审退款单数（40 §124「待处理」）
  * @param platformIncome      平台累计收入（分，String）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminFinanceDashboardResp(

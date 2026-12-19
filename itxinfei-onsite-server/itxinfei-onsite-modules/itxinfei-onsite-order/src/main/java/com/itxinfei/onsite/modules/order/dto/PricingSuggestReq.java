@@ -13,7 +13,7 @@ package com.itxinfei.onsite.modules.order.dto;
  * 非空 = 仅对该服务项（须属该商户且在架）。
  *
  * @param serviceId 服务项 ID（可空）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record PricingSuggestReq(

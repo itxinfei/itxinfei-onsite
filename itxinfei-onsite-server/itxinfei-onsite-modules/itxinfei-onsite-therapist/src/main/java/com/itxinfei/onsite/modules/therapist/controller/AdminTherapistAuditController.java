@@ -31,7 +31,7 @@ import lombok.RequiredArgsConstructor;
  *
  * <p>就近放 itxinfei-onsite-therapist 模块，鉴权 {@code @SaCheckLogin(type="admin")}。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-技师入驻审核")

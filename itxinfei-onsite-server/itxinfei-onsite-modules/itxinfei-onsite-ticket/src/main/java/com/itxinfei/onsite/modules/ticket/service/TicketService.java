@@ -20,7 +20,7 @@ import com.itxinfei.onsite.modules.ticket.dto.TicketListResp;
  *
  * <p>六态状态机 90-95（25 §8.2），C 端创建/查询 + 运营端全流程操作。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TicketService {

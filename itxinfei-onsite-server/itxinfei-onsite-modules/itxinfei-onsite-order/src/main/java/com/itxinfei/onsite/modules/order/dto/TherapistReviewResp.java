@@ -17,7 +17,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * <p>PIPL 露出最小化（19 §3）：评价者昵称脱敏（姓+*），匿名评价显示"匿名用户"，
  * 不露评价者手机号/订单地址。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TherapistReviewResp(

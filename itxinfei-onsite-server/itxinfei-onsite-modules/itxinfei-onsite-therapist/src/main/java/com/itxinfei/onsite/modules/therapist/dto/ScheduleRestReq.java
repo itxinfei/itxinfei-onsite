@@ -17,7 +17,7 @@ import jakarta.validation.constraints.Pattern;
  * <p>批量清空指定日期的排班（休假）。dates 中已过期的日期直接忽略，
  * 不抛 30023（休息对历史日无意义，幂等跳过）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ScheduleRestReq(

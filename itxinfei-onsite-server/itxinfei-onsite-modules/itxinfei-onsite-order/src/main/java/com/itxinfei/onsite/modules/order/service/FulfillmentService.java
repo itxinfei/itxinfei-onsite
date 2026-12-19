@@ -26,7 +26,7 @@ import com.itxinfei.onsite.modules.order.dto.TrackPointResp;
  *   <li>验收超时：M1 由 @Scheduled 巡检，按 order.seconds_to_auto_complete 配置窗口（默认 86400s、0 禁用）触发 CONFIRM_TIMEOUT</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface FulfillmentService {

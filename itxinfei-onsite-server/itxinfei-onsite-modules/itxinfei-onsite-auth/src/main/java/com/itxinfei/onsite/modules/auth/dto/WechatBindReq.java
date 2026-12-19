@@ -12,7 +12,7 @@ import jakarta.validation.constraints.NotBlank;
  * 微信授权绑定入参（08 §2.1 `POST /api/v1/user/auth/wechat-bind`）。
  *
  * @param code 微信授权 code（M1 Mock：派生 openid 绑到当前登录用户）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record WechatBindReq(

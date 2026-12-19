@@ -29,7 +29,7 @@ import lombok.RequiredArgsConstructor;
  * <p>链路：sys_user_role → sys_role_permission → sys_permission（is_active=1）。
  * 非 admin 账号体系返回空列表（C 端/商户端暂不用权限注解，互不影响）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Component

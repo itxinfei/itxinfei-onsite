@@ -18,7 +18,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * <p>07 无独立 settlement 表，按 29 §5 T+1 分账视图投影 split_record（与运营端口径一致）；
  * serviceName 从 order_item 冗余回填。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "商户结算单列表项")

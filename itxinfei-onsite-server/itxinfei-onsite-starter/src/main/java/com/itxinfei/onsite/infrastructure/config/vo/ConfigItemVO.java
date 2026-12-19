@@ -14,7 +14,7 @@ import lombok.Setter;
 /**
  * 配置项视图对象（ConfigService.listByGroup 返回，35 §2.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

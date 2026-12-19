@@ -22,7 +22,7 @@ import lombok.Setter;
  * <p>承载 GPS 坐标 + 状态节点 + 拍照凭证；event_type 语义：
  * 0 已接单 / 1 出发 / 2 到达 / 3 开始 / 4 结束 / 5 异常上报 / 9 报警态（G2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

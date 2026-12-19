@@ -12,7 +12,7 @@ package com.itxinfei.onsite.modules.catalog.dto;
  * <p>M1：service 表无 durations JSON 列（07 DDL 实测），从 duration_min/price 派生单档（isDefault=true）；
  * M2 加 durations 列后切多档（44 §11）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record SkuItem(

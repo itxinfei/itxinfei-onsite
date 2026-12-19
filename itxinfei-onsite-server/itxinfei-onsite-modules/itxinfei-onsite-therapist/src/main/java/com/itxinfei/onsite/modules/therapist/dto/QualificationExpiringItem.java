@@ -24,7 +24,7 @@ import java.time.LocalDate;
  * @param remainingDays   剩余天数（负数=已过期天数）
  * @param level           预警档位（30/15/7/3/0）
  * @param status          技师状态（0 待审核 / 1 上岗 / 2 休息 / 3 下线 / 4 冻结，07）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record QualificationExpiringItem(

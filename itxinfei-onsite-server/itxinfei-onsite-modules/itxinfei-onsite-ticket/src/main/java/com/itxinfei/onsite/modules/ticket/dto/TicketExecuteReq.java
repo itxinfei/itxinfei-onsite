@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Size;
  * @param refundAmount      退款金额（分，resolutionType=1 时填）
  * @param compensationAmount 赔付金额（分，resolutionType=2 时填）
  * @param executeNote       执行备注
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TicketExecuteReq(

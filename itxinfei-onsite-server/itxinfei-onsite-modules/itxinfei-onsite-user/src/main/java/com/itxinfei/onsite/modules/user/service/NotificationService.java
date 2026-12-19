@@ -16,7 +16,7 @@ import com.itxinfei.onsite.modules.user.dto.NotificationUnreadCountResp;
  * <p>类型口径唯一 = G14 五类（1=售后/2=系统/3=活动/4=工单/5=退款，
  * 07 行900 权威真源 + 14.sql id120-124 种子）；M1 仅消费 recipient_type=1 用户通知。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface NotificationService {

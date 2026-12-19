@@ -16,7 +16,7 @@ import com.itxinfei.onsite.modules.order.dto.PayStatusResp;
  *
  * <p>M2 切换真实微信收付通（15 §8），接口签名不变，实现内部替换通道。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface PayService {

@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.safety.dto.OffRouteAlertResp;
  *
  * <p>调用方：5 分钟定时任务（OffRouteAlertJob）+ 运营后台手动触发（08 §5.29 调用方列）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface OffRouteAlertService {

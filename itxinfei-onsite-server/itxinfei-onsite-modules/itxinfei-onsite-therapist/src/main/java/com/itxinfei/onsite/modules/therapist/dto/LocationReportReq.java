@@ -18,7 +18,7 @@ import jakarta.validation.constraints.NotNull;
  * <p>每 30s 后台定时上报；orderNo 可选（履约伴随上报时携带，
  * M2 用于历史轨迹关联订单）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record LocationReportReq(

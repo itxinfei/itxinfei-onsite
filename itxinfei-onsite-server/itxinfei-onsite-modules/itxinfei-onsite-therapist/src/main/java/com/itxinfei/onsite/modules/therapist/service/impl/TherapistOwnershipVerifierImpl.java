@@ -20,7 +20,7 @@ import com.itxinfei.onsite.starter.satoken.TherapistOwnershipVerifier;
  * <p>供 starter 的 {@code TherapistContext} 在商户代操作场景校验目标技师归属，
  * 越权统一抛 30006（24 错误码 / 08 §3 越权防护）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

@@ -20,7 +20,7 @@ import lombok.Setter;
  * <p>商户端登录主体（08 §4.1 merchant/auth/login）；表无 `deleted` 列，不继承 {@code BasePO}，
  * 以 `status`（1 正常 / 0 禁用）承载软状态。uk_merchant_mobile(merchant_id, mobile) 唯一。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

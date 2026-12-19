@@ -19,7 +19,7 @@ import com.itxinfei.onsite.modules.order.dto.PricingSuggestResp;
  * <p>M1 = 运营后台数据看板代查（08 §5.29 第 7 批冲突⑨裁决：路径/方法以 08 契约为唯一权威，
  * 绩效并入 schedule-config；商户自助视图 = M2）。全部只读聚合，不新增表。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AdminMerchantEmpowerService {

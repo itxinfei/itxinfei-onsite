@@ -30,7 +30,7 @@ import com.itxinfei.onsite.modules.user.mapper.UserMapper;
  *
  * <p>实体 ↔ 契约 DTO 转换收敛在本类（O-77：跨模块只暴露 DTO，实体不外泄）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

@@ -37,7 +37,7 @@ import lombok.RequiredArgsConstructor;
  * <p>assignPermissions 全量覆盖：先清后插；请求内重复 ID 归 40005，非法/禁用权限 ID 归 10002；
  * 空列表＝清空该角色权限。角色本身增删改不在 S1 范围（无对应 08 端点）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

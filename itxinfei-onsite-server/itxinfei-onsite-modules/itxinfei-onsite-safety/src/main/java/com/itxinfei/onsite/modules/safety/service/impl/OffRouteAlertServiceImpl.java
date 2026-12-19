@@ -39,7 +39,7 @@ import tools.jackson.databind.node.ObjectNode;
  * 偏离事件快照 {@code safety.auto_alert_radius_m}（35 #36=500）内 → GPS 抖动不重报。
  * WS cs_sla_alert 推送报警工作台 = M2（M1 无真通道，41 呼叫中心组网），M1 日志留痕。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

@@ -10,7 +10,7 @@
  * <p>承载商户账号、门店信息、资质与入驻审核、子账号授权等商户域职能。
  * 跨模块依赖经各域 Api 契约接口，禁止直注他域 Mapper（AGENTS §6.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @ApplicationModule

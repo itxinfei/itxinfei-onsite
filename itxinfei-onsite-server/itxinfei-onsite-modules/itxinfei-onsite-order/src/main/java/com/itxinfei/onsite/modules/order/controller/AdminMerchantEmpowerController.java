@@ -33,7 +33,7 @@ import lombok.RequiredArgsConstructor;
  * 绩效并入 schedule-config）；M1 = 运营后台数据看板代查，商户自助视图 = M2。
  * admin 登录态由 /api/v1/admin 前缀拦截器 + 注解双保险。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-商户赋能")

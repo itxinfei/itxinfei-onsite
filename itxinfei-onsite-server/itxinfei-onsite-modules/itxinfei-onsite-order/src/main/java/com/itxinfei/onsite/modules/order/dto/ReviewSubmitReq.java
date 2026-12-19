@@ -25,7 +25,7 @@ import jakarta.validation.constraints.Size;
  * @param images         图片 URL 列表
  * @param tags           标签列表
  * @param isAnonymous    是否匿名
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ReviewSubmitReq(

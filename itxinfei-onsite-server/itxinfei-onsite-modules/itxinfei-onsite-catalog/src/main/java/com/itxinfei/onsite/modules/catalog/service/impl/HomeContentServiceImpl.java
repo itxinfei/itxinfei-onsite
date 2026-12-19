@@ -39,7 +39,7 @@ import lombok.extern.slf4j.Slf4j;
  * <p>静态数据 Redis 5min 缓存（36 §3.4；RBucket<String> + JSON 惯例，
  * 同 ReviewServiceImpl.feed）；缓存 key 前缀 {@code itxinfei-onsite:home:}（10 §8 规约）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

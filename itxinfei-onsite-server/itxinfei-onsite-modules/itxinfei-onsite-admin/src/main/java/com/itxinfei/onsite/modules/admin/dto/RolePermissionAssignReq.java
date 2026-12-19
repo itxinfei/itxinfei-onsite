@@ -16,7 +16,7 @@ import jakarta.validation.constraints.NotNull;
  * <p>全量覆盖语义：permissionIds 即该角色期望的完整权限集，服务端先清后插；
  * 请求内重复 ID 视为重复赋权（40005）。空列表＝清空该角色权限。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record RolePermissionAssignReq(

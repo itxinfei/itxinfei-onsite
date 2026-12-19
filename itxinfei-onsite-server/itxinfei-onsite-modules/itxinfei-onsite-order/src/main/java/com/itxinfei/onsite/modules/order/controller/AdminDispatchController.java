@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>M1 简化：运营角色校验 M2 补 SaCheckRole；处理人取登录态（同 AdminTicketController 范式）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-派单")

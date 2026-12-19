@@ -14,7 +14,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
 /**
  * 商户收入趋势点（08 §4.6 GET /api/v1/merchant/finance/income-trend；39 §2.2 折线图数据源）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "商户收入趋势点")

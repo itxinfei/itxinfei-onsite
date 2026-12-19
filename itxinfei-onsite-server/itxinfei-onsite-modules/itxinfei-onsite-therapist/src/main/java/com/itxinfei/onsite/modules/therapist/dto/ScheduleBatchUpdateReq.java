@@ -22,7 +22,7 @@ import jakarta.validation.constraints.Pattern;
  * ①date 不得早于今天（30023）；②slots 内部区间两两不相交（10002）；
  * ③start < end 且步长对齐 30 分钟（10002）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ScheduleBatchUpdateReq(

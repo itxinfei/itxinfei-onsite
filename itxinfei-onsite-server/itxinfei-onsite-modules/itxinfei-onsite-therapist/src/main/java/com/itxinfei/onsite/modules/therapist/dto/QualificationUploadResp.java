@@ -17,7 +17,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * @param therapistId     首次上传自动创建草稿技师记录时返回的技师 ID（String，10 §2）；
  *                        登录态建立后由会话携带（O-78 起不再走 X-Therapist-Id 请求头）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record QualificationUploadResp(

@@ -21,7 +21,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param appointTime 预约时间
  * @param createdAt    创建时间
  * @param reviewed     是否已提交评价（v1.30 新增，O-114；查 review.order_id 批量判定，无 N+1）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record OrderListResp(

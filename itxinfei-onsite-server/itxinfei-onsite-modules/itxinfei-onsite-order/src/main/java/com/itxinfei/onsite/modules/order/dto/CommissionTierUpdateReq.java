@@ -17,7 +17,7 @@ import java.math.BigDecimal;
  *
  * @param platformRate 平台抽佣比例（0-1 小数，如 0.45；必填）
  * @param status       档位状态（1 启用 / 0 停用；可空不变）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record CommissionTierUpdateReq(

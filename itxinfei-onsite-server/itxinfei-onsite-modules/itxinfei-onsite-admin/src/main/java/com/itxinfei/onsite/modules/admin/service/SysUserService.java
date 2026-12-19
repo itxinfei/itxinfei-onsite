@@ -13,7 +13,7 @@ import com.itxinfei.onsite.modules.admin.dto.SysUserListResp;
 /**
  * 运营账号管理服务（08 §5.11 /sys/user/list、/sys/user/create）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface SysUserService {

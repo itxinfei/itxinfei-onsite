@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Size;
  * <p>qualType 由路径传入（1 健康证 / 2 技能证 / 3 身份证 / 4 培训合格）。
  * certImage M1 接 URL 字符串（starter 暂无 MinIO 组件），M2 切对象存储托管。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record QualificationUploadReq(

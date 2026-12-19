@@ -16,7 +16,7 @@ import org.springframework.http.HttpStatus;
  * <p>LOGIN_FAILED 系 O-67 登记兜底：24 暂无「运营账号或密码错误」专用码，施工期复用
  * 20001（401）＋message 覆盖，待裁 40xxx 段 max+1 补码后替换（45 §8.2 O-67，同 O-60/O-63 范式）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

@@ -18,7 +18,7 @@ import com.itxinfei.onsite.modules.user.dto.UserAddressUpdateReq;
  * <p>地址上限经 {@code ConfigService.getInt("user.address_max_count", 10)} 读取（35 §3.15），
  * 超限抛 20023；设默认走 G5 原子取消原默认 + 本条置默认。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface UserAddressService {

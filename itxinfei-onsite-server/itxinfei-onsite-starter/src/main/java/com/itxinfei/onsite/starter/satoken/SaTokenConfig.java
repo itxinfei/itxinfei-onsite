@@ -28,7 +28,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * <p>免登录态排除项：各端登录/认证接口；技师入驻首步资质上传（尚无技师记录，
  * 允许匿名建草稿，见 TherapistOnboardingController）；支付回调（08 §7，签名/幂等保证安全）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Configuration

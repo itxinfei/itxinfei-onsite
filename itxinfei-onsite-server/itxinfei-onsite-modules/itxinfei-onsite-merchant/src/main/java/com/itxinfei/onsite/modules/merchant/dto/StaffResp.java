@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  * @param status     状态：0 禁用 / 1 正常
  * @param lastLoginAt 最近登录时间
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record StaffResp(

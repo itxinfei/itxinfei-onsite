@@ -19,7 +19,7 @@ import java.math.BigDecimal;
  * @param avgRating       平均 overallRating（1-5，无评价为 0）
  * @param onTimeRate      准时率（无可判准时预约单为 null）
  * @param complaintRate   投诉率（低分评价占比，无评价为 0）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TechnicianPerfItem(

@@ -28,7 +28,7 @@ import com.itxinfei.onsite.modules.order.service.TherapistIncomeService;
  * <p>收入口径 M1 简化：已完成订单（status IN 7/8/13）实付金额合计，未扣平台抽佣
  * （M1 无分账实体 split_record；M2 接分账流水后改为技师实收，留痕）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

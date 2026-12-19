@@ -33,7 +33,7 @@ import tools.jackson.databind.ObjectMapper;
  * 热更：update/resetToDefault 写库后立即删缓存键，TTL 兜底防并发 miss。
  * Redis 异常时降级回源 DB，不阻断配置读取。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

@@ -18,7 +18,7 @@ import jakarta.validation.constraints.Size;
  * <p>全字段可选（非空更新）；status 单独传值控制上下架：
  * 1 上架 / 2 下架。删除走 DELETE 接口（软删 status=0）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record MerchantServiceUpdateReq(

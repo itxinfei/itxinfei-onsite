@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.admin.dto.AuditLogResp;
 /**
  * 操作审计服务（08 §5.11 GET /sys/log/audit 查询；O-39① 应用侧异步写 audit_log）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AuditLogService {

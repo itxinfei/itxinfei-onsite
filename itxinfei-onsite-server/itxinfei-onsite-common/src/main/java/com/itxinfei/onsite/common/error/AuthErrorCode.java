@@ -20,7 +20,7 @@ import org.springframework.http.HttpStatus;
  * <p>承载 Sa-Token 未登录/令牌失效语义，由 {@code GlobalExceptionHandler} 统一映射 HTTP 401。
  * 24 未按端分设未登录码（30xxx/40xxx 无对应项），全端复用 20001（24 §1：20xxx 含「未登录」）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

@@ -17,7 +17,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * <p>M1 简化：therapists 按评分降序取前 N（推荐算法 M2 补）；
  * services 返回空数组（推荐项目+套餐卡 M2 扩展，36 §3.1 行 389）——注释留痕。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "首页推荐")

@@ -14,7 +14,7 @@ import java.util.List;
  * <p>承载 sys_permission（type：1 菜单 / 2 按钮 / 3 接口），按 parent_id 组装为树；
  * ID 出参序列化为 String（10 §2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminPermissionResp(

@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
  * @param viewDuration 浏览时长（秒）
  * @param source       浏览来源：1=搜索 2=运营位 3=分享 4=复购
  * @param viewedAt     浏览时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record FootprintResp(

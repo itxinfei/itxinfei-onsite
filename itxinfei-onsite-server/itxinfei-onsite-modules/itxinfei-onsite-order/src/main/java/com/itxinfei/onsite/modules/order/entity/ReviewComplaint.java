@@ -22,7 +22,7 @@ import lombok.Setter;
  * after_sale_sub_status 承载 25 §8 售后裁决子状态（90-95，由 itxinfei-onsite-ticket 域联动，本模块只读不写）。
  * images 为 JSON 列，实体侧以 String 承载（M1 简化，同 Review 惯例）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

@@ -36,7 +36,7 @@ import lombok.RequiredArgsConstructor;
  * （07 review 无 deleted 列、AGENTS §5 禁止无 WHERE 物理删除）。
  * 24 暂无「评价/投诉不存在」专用码，按项目既有范式 ParamException(10002) 兜底，待补码后切换。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

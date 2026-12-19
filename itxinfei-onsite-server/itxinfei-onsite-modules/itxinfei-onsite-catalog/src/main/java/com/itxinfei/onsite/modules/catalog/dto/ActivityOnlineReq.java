@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  * `marketing_activity.start_time` 列（定时开始由调度按 start_time 判定，列已存在）。
  *
  * @param startTime 定时开始时间（可空）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ActivityOnlineReq(

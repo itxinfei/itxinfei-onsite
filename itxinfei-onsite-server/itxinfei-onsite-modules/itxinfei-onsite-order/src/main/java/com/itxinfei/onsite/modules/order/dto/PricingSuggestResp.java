@@ -22,7 +22,7 @@ import java.util.List;
  * @param merchantRating    商户近 30 天技师平均 overallRating（1-5）
  * @param supplyDemandRatio 供需比（供给/需求）
  * @param items             逐服务项建议（suggestedMin/Max 无城市均价基准时为 null）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record PricingSuggestResp(

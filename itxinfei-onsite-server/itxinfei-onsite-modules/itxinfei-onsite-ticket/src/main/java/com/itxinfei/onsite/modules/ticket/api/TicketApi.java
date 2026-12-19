@@ -12,7 +12,7 @@ package com.itxinfei.onsite.modules.ticket.api;
  * <p>归 itxinfei-onsite-ticket 模块暴露；itxinfei-onsite-safety 等其他模块须经本接口建工单，
  * 不得直接注入 {@code TicketMapper} / {@code TicketService}（AGENTS.md §6.1 模块所有权）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TicketApi {

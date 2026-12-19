@@ -34,7 +34,7 @@ import lombok.RequiredArgsConstructor;
  * <p>M1 双主体：登录建立 {@code StpLogic("therapist")} 会话；商户代操作不在此登录
  * （见 {@code TherapistContext} 与 08 §3 章头口径）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "技师端-认证")

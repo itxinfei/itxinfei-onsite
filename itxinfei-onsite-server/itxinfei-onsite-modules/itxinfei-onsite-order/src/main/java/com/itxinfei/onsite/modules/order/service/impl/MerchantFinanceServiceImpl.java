@@ -39,7 +39,7 @@ import lombok.extern.slf4j.Slf4j;
  * <p>数据源=order / order_item / split_record，所有查询以 merchantId 隔离；
  * 金额一律分制 String 出参（13 规约）；结算单按 29 §5 T+1 分账视图投影 split_record。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

@@ -20,7 +20,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param statusLabel 状态中文
  * @param title      标题
  * @param createdAt  创建时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record TicketListResp(

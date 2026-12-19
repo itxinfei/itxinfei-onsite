@@ -21,7 +21,7 @@ import lombok.Setter;
  * <p>append-only：仅 created_at，无 updated_at/deleted，不继承 BasePO（13 §2）。
  * request_body 为 JSON 列，实体侧以 String 承载（M1 简化，M2 视需要切 TypeHandler）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

@@ -11,7 +11,7 @@ package com.itxinfei.onsite.modules.order.dto;
  *
  * <p>金额分制 String 出参（10 §1）。收入口径 M1：已完成订单实付合计（未扣抽佣，M2 接分账）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record IncomeSummaryResp(

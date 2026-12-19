@@ -18,7 +18,7 @@ import lombok.Setter;
  * <p>id=国标行政区划码；首页已开通城市列表（08 §2.2 cities）经本表取城市名。
  * M1 暂归 itxinfei-onsite-catalog 模块承载——注释留痕。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

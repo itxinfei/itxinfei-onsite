@@ -31,7 +31,7 @@ import jakarta.validation.constraints.NotNull;
  * @param validUntil   绝对有效至
  * @param sponsorType  补贴承担方：1 平台 / 2 商户
  * @param status       状态：1 上架 / 0 下架
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record CouponTemplateReq(

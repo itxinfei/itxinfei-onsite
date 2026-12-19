@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
  * @param serviceId       服务项 ID
  * @param serviceName     服务项名称（CatalogApi 富化）
  * @param therapistName   技师姓名（TherapistApi 富化）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ActiveOrderDTO(

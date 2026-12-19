@@ -12,7 +12,7 @@ package com.itxinfei.onsite.modules.therapist.dto;
  * @param therapistId 技师 ID
  * @param qualType    资质类型（1 健康证 / 2 技能证 / 3 身份证 / 4 培训合格）
  * @param days        豁免天数（1-7，可空默认 7；超限钳制 7）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record QualificationExemptReq(

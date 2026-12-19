@@ -41,7 +41,7 @@ import tools.jackson.databind.ObjectMapper;
  * 1 CREATE / 2 EDIT / 3 ON_SALE / 4 OFF_SALE / 5 DELETE。
  * 删除为软删（status=0），进行中订单原价保护（11 Week3）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

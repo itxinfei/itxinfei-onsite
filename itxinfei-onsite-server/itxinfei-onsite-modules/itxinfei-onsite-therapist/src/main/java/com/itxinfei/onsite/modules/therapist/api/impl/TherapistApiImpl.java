@@ -36,7 +36,7 @@ import com.itxinfei.onsite.modules.therapist.mapper.TherapistMapper;
  *
  * <p>对外仅暴露契约 DTO（O-77）；实体 ↔ DTO 转换收敛在本类，模块内其它逻辑仍用实体。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

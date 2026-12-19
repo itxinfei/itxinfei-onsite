@@ -16,7 +16,7 @@ import jakarta.validation.constraints.NotNull;
  * is_visible=0 隐藏承载（不物理删除、不发明列）。
  *
  * @param visible true=显示（is_visible=1）/ false=隐藏（is_visible=0）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ReviewAuditReq(

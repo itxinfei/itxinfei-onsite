@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>Controller 薄：参数校验 + 调 Service + 组装返回，业务逻辑全在 Service（java 规范分层）。
  * 均需登录态（@SaCheckLogin）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "C 端个人中心")

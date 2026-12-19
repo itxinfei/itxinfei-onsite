@@ -18,7 +18,7 @@ import com.itxinfei.onsite.modules.therapist.dto.QualificationUploadResp;
  * <p>流程：上传资质（可多次）→ 提交入驻（补全信息+绑定资质）→ 查询进度。
  * 首次上传资质时自动创建 status=0 的草稿技师记录，submit 时补全。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TherapistOnboardingService {

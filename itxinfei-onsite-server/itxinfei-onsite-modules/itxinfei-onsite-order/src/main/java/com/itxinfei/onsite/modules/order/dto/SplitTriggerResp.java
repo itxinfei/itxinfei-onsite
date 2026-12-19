@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
  * @param splitAmount        分账金额（分，佣金基数，String 出参，10 §1）
  * @param platformCommission 平台佣金（分，String 出参，10 §1）
  * @param splitTime          分账完成时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record SplitTriggerResp(

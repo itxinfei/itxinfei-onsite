@@ -30,7 +30,7 @@ import lombok.RequiredArgsConstructor;
  * <p>sys_dict 无唯一键（DDL 仅 idx_type），按 (dict_type, dict_code) 应用层 upsert：
  * 新增项缺省 sortOrder=0/isActive=1；既有项仅改传入字段（缺省字段保持原值），不物理删除。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

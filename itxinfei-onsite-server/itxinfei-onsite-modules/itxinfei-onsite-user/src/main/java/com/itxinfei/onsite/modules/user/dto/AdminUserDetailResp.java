@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
  * 订单数/累计消费等画像统计依赖 OrderApi（O-68 未就绪），M1 暂以 0 占位，
  * 待 order 侧 api 契约就绪后回填（不发明跨域直连）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Data

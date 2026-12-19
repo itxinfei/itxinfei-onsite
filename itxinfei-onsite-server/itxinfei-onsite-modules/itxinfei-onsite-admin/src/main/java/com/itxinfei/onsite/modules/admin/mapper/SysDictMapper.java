@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.admin.entity.SysDict;
 /**
  * 数据字典 Mapper（07 §2 {@code sys_dict} 表）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

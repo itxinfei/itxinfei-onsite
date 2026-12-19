@@ -11,7 +11,7 @@
  * 等目录域职能，经 CatalogApi 向订单模块提供契约（O-77）。
  * 跨模块依赖经各域 Api 契约接口，禁止直注他域 Mapper（AGENTS §6.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @ApplicationModule

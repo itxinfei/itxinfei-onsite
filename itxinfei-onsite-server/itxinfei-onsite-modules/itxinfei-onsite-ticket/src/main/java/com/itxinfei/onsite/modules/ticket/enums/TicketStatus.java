@@ -19,7 +19,7 @@ import java.util.stream.Stream;
  *
  * <p>独立于主订单状态机，投诉工单不占 order.status 值域。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public enum TicketStatus {

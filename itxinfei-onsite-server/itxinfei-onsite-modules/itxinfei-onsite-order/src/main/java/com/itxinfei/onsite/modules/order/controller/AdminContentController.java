@@ -34,7 +34,7 @@ import lombok.RequiredArgsConstructor;
  * <p>运营端登录态校验 {@code @SaCheckLogin(type = "admin")}，操作人取
  * {@link com.itxinfei.onsite.starter.satoken.StpAdminUtil}（08 §1.2 运营账号独立 token）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-内容审核")

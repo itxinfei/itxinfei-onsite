@@ -11,7 +11,7 @@
  * 承载费用试算、创建订单、Mock 支付、14 态状态流转（25 状态机矩阵）。
  * 跨模块依赖经 CatalogApi / UserApi 契约接口，禁止直注他域 Mapper（AGENTS §6.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @ApplicationModule

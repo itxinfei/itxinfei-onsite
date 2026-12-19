@@ -22,7 +22,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
  * <p>偏离路线预警：常态由 5 分钟定时任务（OffRouteAlertJob）触发，
  * 本端点供运营手动巡检；admin 登录态由 /api/v1/admin 前缀拦截器 + 注解双保险。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-安全巡检")

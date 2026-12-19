@@ -30,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <p>归 itxinfei-onsite-user 模块内私有（M2 归位 itxinfei-onsite-common 加密组件），密钥不入代码不入日志（13 安全红线）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

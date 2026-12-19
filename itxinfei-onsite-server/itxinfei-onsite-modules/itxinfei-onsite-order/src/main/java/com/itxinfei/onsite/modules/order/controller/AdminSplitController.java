@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>M1 调用方：运营后台「分账重试」按钮 + 定时兜底；不暴露给 C 端/技师端（08 §5.12）。
  * 权限点 finance:split（14 RBAC 种子 id60）由网关侧菜单鉴权承载，接口层仅校验运营登录态。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-分账")

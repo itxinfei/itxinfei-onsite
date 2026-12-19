@@ -29,7 +29,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param isSplitDone      分账子状态机（29 §5.1）
  * @param settleTime       实际分账完成时间
  * @param createdAt        创建时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminSplitResp(

@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  * @param serviceName     服务项名称
  * @param therapistName   技师姓名
  * @param addressSnapshot 地址快照
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record CurrentTripResp(

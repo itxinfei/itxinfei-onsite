@@ -33,7 +33,7 @@ import org.springframework.stereotype.Component;
  * <p>07 therapist.status 枚举：0 待审核 / 1 上岗 / 2 休息 / 3 下线 / 4 冻结——
  * 自动下线置 3（08 注「status=0」为笔误，以 07 枚举为准）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

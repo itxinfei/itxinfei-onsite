@@ -37,7 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>M1 简化：处理人 agentId 取登录态；写操作需 cs:ticket 权限（资金端点纵深防御）；
  * escalate/transfer/merge/timeline/satisfaction 等 08 扩展端点 M2 补。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-工单")

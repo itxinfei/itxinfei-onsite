@@ -18,7 +18,7 @@ import com.itxinfei.onsite.modules.therapist.dto.ScheduleRestReq;
  * <p>排班以「日 + 时段」为粒度，batch-update 为按日覆盖语义。
  * 时段冲突由 uk_therapist_slot 唯一键兜底，业务层预先校验区间相交。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TherapistScheduleService {

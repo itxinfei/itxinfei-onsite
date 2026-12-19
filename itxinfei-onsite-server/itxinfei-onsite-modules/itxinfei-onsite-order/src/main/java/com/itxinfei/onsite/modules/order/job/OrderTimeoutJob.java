@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
  * <p>M1 用 @Scheduled 替代 XXL-Job（基建未引入）；M2 切 XXL-Job 后本类删除。
  * fixedDelay 60s：上轮执行完毕后间隔 60s 再巡检，避免重叠。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

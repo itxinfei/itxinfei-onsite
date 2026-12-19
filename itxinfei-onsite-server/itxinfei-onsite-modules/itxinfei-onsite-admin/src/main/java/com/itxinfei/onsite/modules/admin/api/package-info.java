@@ -11,7 +11,7 @@
  * 经 AuditLogApi 做审计留痕（B11 合同 draft/sign、B12 资质豁免，08 §5.30/§5.4；
  * O-77 跨模块经 Api 契约，AGENTS §6.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @NamedInterface("AuditLogApi")

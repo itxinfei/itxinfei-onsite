@@ -22,7 +22,7 @@ import lombok.Setter;
  * is_split_done 承载分账子状态机（29 §5.1）；request_json/response_json 为 JSON 列，
  * 实体侧以 String 承载（M1 简化）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

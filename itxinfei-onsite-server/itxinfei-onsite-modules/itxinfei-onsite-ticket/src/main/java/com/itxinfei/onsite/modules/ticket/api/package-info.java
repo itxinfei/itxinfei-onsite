@@ -11,7 +11,7 @@
  * {@code TicketApi} 访问（O-64：sos-alert 自动建 P0 工单）；包内仅放接口与 DTO，
  * 禁止承载实体或实现（O-77）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @NamedInterface("TicketApi")

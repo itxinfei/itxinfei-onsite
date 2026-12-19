@@ -14,7 +14,7 @@ import java.util.List;
  * <p>仅上架项目（status=1）。ID 转 String（AGENTS §3.8）；
  * 金额单位:分，BIGINT 出参序列化为 String（10 §1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record UserServiceItemResp(

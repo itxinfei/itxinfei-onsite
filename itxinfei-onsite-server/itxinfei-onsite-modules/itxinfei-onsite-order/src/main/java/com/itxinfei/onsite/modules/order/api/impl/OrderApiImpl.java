@@ -31,7 +31,7 @@ import org.springframework.stereotype.Service;
  * <p>归 itxinfei-onsite-order 模块所有，直接注入本域 Mapper（AGENTS §6.1）；
  * 服务项/技师名称富化经 CatalogApi / TherapistApi（13 §16.1 跨模块契约）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

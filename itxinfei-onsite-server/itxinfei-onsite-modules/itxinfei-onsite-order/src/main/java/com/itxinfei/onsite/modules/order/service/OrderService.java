@@ -22,7 +22,7 @@ import com.itxinfei.onsite.modules.order.dto.UrgeResp;
 /**
  * 订单核心服务（08 §2.5 C 端订单接口）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface OrderService {

@@ -18,7 +18,7 @@ import lombok.Getter;
  * <p>30xxx 段为商户/技师域错误码（24 §1.2），派单/履约操作虽归 order 模块实现，
  * 但按段位独立成枚举（同 OrderErrorCode 20xxx 段并列）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

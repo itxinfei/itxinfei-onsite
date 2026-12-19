@@ -18,7 +18,7 @@ import com.itxinfei.onsite.modules.user.dto.EmergencyContactUpdateReq;
  * <p>约束（07 §2.14.4 + 08 行1091）：每用户最多 3 条、默认联系人唯一 1 条（uk_user_default）；
  * 手机号 AES-256-GCM 加密存储、出参仅尾号脱敏（31 §7.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface EmergencyContactService {

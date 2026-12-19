@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
  * <p>与运营手动端点（AdminOffRouteAlertController）共用同一巡检服务；
  * 单轮产生预警时 WARN 留痕（M1 无 WS 推送，41 M2 呼叫中心组网补）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

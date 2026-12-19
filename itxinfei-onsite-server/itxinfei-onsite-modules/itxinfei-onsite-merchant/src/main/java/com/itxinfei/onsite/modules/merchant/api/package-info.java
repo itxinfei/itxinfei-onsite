@@ -10,7 +10,7 @@
  * <p>{@code @NamedInterface} 声明本包为模块命名接口，供 order 模块经
  * MerchantApi 取商户基础信息（G19 商户赋能代查，08 §5.29；O-77 跨模块经 Api 契约）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @NamedInterface("MerchantApi")

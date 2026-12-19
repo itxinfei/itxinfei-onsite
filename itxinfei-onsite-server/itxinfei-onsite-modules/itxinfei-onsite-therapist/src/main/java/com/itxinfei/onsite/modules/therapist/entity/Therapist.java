@@ -24,7 +24,7 @@ import lombok.Setter;
  *
  * <p>M1：id_card_no 明文存储，M2 接密钥中心走 AES 加密（26 §3）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

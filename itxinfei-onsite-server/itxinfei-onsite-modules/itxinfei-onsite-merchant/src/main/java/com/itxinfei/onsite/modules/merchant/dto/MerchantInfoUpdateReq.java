@@ -19,7 +19,7 @@ import jakarta.validation.constraints.Size;
  * <p>全量更新语义：所有字段可选，null 表示不修改。
  * 商户名称/法人身份证等强身份字段变更需运营重新审核（M2 审批流，M1 直接生效）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record MerchantInfoUpdateReq(

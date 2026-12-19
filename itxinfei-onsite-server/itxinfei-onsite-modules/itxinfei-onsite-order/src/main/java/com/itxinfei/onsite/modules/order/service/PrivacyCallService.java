@@ -12,7 +12,7 @@ import com.itxinfei.onsite.modules.order.dto.PrivacyCallResp;
  * C 端虚拟号拨打服务（08 §2.5：隐私号 AXB，写 {@code privacy_number_bind}，
  * 返回临时中转号；异常走 24 码 90013）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface PrivacyCallService {

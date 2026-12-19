@@ -20,7 +20,7 @@ package com.itxinfei.onsite.modules.user.port;
  *       校验"无进行中的订单/无售后"前置条件</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface OrderStatsPort {

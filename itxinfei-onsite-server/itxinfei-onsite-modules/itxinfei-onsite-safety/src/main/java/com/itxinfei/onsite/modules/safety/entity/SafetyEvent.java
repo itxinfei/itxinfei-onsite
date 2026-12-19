@@ -20,7 +20,7 @@ import lombok.Setter;
  * event_type：0 SOS 一键报警 / 1 GPS 跳帧 / 2 GPS 偏离 / 3 到达超时 / 4 用户投诉安全 / 5 技师异常上报；
  * priority：0 P0 / 1 P1 / 2 P2 / 3 P3；status：0 待处理 / 1 处理中 / 2 已处置 / 3 已归档。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

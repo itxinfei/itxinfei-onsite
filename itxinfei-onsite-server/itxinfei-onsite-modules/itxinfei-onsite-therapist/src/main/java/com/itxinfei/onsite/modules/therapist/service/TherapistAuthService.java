@@ -19,7 +19,7 @@ import com.itxinfei.onsite.modules.therapist.dto.TherapistSmsSendReq;
  * <p>M1 Mock 口径（05 §7 终裁、11 Week2）：短信存 Redis、人脸/实名二要素直接通过、
  * 微信登录 code 直接派生 openid，均不调真实通道；真实通道 M2 接入。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TherapistAuthService {

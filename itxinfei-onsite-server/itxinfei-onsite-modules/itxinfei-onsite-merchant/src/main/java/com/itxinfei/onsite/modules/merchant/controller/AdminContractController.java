@@ -32,7 +32,7 @@ import lombok.RequiredArgsConstructor;
  * M1 Mock 电子签/MSS 通道（15 §8），draft/sign 均 audit_log 留痕。
  * admin 登录态由 /api/v1/admin 前缀拦截器 + 注解双保险。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "运营端-商户合同")

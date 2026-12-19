@@ -15,7 +15,7 @@ import org.apache.ibatis.annotations.Mapper;
  *
  * <p>归 itxinfei-onsite-user 模块所有；跨模块不得直接注入，须经 {@code UserApi} 接口。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

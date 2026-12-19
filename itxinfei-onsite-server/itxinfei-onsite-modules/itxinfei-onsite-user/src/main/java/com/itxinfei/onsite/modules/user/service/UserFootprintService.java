@@ -17,7 +17,7 @@ import com.itxinfei.onsite.modules.user.dto.FootprintResp;
  * 30 天 TTL 由应用层按 35 #53 {@code user.footprint_retention_days} 在列表查询时过滤，
  * 过期行由定时清理任务物理删除（非 DB 自动过期）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface UserFootprintService {

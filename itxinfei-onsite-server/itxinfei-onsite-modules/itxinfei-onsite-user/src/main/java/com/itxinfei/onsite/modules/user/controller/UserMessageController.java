@@ -24,7 +24,7 @@ import java.util.Map;
  * IM 会话未读 M1 置灰不计（im.phase1_scope=STUB，35 #23，M3 启用后并入）。
  * 复用通知域聚合，不重复建 Service。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "C 端个人中心-消息红点")

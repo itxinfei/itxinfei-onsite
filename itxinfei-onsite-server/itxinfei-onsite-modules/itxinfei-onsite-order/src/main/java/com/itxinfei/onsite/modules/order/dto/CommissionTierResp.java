@@ -22,7 +22,7 @@ import java.math.BigDecimal;
  * @param platformRate 平台抽佣比例（0-1 小数）
  * @param statPeriod   统计周期
  * @param status       状态（1 启用 / 0 停用）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record CommissionTierResp(

@@ -16,7 +16,7 @@ import com.itxinfei.onsite.modules.merchant.dto.StaffSaveReq;
  *
  * <p>所有操作以当前登录商户为边界，merchantId 由 Controller 从会话取，防止越权。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface MerchantStaffService {

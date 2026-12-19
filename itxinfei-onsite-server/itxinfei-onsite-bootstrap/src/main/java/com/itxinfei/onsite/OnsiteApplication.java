@@ -17,7 +17,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * <p>{@code @EnableScheduling}：M1 定时任务基建（派单超时兜底等，11 Week5），
  * M2 切换 XXL-Job 后可移除。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @EnableScheduling

@@ -34,7 +34,7 @@ import java.time.LocalDateTime;
  * @param auditRemark   审核备注
  * @param joinedAt      入驻时间
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record MerchantInfoResp(

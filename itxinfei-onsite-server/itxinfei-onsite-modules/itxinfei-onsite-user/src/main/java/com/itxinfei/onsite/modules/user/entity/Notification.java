@@ -21,7 +21,7 @@ import lombok.Setter;
  * 1=售后(after_sale)/2=系统(system)/3=活动(activity)/4=工单(ticket)/5=退款(refund)，
  * 与 08 §2.9 通知 3 接口、30 §9.9 通知中心、14 §3 notification_type 种子（id120-124）五类一致。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

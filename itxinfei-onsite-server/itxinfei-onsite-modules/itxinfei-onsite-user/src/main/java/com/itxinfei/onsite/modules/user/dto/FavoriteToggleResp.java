@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  *
  * @param therapistId 目标技师 ID
  * @param favorited   切换后是否已收藏（true=已收藏，false=已取消）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record FavoriteToggleResp(

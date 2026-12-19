@@ -18,7 +18,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  *
  * <p>聚合技师基本信息 + 挂靠资质审核明细，供技师端展示「审核中/已通过/驳回」。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "技师入驻进度查询响应")

@@ -23,7 +23,7 @@ import jakarta.validation.constraints.Size;
  * @param oldValue         原值
  * @param newValue         新值
  * @param faceVerifyToken  人脸核身凭证（requestType=1/2 时必填；M1 Mock 忽略）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ProfileEditReq(

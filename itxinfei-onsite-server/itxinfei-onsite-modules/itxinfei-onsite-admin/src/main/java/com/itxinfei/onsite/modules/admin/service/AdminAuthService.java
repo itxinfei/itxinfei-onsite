@@ -16,7 +16,7 @@ import com.itxinfei.onsite.modules.admin.dto.AdminProfileResp;
 /**
  * 运营认证服务（08 §5.1：登录 / 本人资料 / 权限菜单树）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface AdminAuthService {

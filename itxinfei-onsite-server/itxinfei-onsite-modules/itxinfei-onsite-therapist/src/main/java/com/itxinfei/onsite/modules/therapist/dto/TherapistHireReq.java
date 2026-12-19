@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Pattern;
  * <p>按手机号查找技师：已绑定其他商户抛 30004；个体/未绑定则绑定本商户并置待审核(0)；
  * 不存在则新建技师记录。字段按业务最小集（前端 32 §3 招募弹窗仅收集手机号+姓名）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "商户招募/绑定技师请求")

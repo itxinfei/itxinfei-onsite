@@ -24,7 +24,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param thirdPayNo  第三方流水号
  * @param paidAt      支付完成时间
  * @param createdAt   创建时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record AdminPaymentResp(

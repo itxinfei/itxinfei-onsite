@@ -20,7 +20,7 @@ import lombok.Setter;
  * bind_type：1 用户-技师 / 2 用户-商户；status：0 待绑定 / 1 生效 / 2 已解绑 / 3 失败。
  * 真实号码加密存储（AES-256-GCM，M1 环境变量密钥，M2 接 KMS，26 §8）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

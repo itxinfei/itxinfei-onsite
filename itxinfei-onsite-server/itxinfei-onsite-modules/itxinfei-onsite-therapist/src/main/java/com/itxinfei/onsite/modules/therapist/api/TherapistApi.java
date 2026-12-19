@@ -18,7 +18,7 @@ import com.itxinfei.onsite.modules.therapist.api.dto.TherapistDTO;
  * <p>归 itxinfei-onsite-therapist 模块暴露；itxinfei-onsite-ticket / itxinfei-onsite-order 等其他模块须经本接口操作技师，
  * 不得直接注入 {@code TherapistMapper}（AGENTS.md §6.1 模块所有权）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface TherapistApi {

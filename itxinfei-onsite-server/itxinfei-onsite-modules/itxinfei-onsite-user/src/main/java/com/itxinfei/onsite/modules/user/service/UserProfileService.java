@@ -12,7 +12,7 @@ import com.itxinfei.onsite.modules.user.dto.UserProfileResp;
 /**
  * 个人资料服务（08 §2.9 个人中心 profile 接口）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface UserProfileService {

@@ -21,7 +21,7 @@ import lombok.Setter;
  * <p>入驻时营业执照(qual_type=1)落本表；审核状态由运营后台维护。
  * 表无 `deleted` 列，不继承 {@code BasePO}。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

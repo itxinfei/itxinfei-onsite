@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
  * @param speedKmh           自上一点的平均速度（km/h）
  * @param distanceFromPrevKm 自上一点的距离（km）
  * @param timestamp          上报时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record GpsTrailPoint(

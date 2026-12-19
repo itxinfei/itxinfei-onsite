@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>toggle 依赖 {@code uk_user_therapist} 唯一键：已收藏则物理删除该行，未收藏则插入新行，
  * 返回切换后的收藏态；同一事务内完成，保证幂等（重复切换结果一致）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

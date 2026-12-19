@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>M1 Mock 口径（11 §10：腾讯位置服务 M2）：regeo 返回占位地址 + 坐标回显；
  * search 按 region 行政区划字典名称模糊检索、上限 20 条；M2 接真实地图后字段口径不变。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "公共-位置")

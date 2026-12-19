@@ -54,7 +54,7 @@ import tools.jackson.databind.ObjectMapper;
  * 业务参数零硬编码，AGENTS §3.5）；Redis key 统一 {@code itxinfei-onsite:} 前缀（AGENTS §3.9）。
  * M1 无 cs_call_event 表（07 无该表）与 IM 真通道，流程⑤大屏推送 M2 随呼叫中心网络补（41）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j

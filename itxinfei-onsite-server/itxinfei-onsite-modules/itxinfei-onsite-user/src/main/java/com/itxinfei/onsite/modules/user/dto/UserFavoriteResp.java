@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  * @param id           收藏 ID
  * @param therapistId  被收藏技师 ID
  * @param createdAt    收藏时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record UserFavoriteResp(

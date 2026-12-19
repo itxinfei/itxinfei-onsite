@@ -15,7 +15,7 @@ import lombok.Getter;
 /**
  * 运营端订单监控错误码（24 §5 40xxx 段，仅收录本模块已用码；禁止自造码）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

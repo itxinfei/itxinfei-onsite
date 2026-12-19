@@ -21,7 +21,7 @@ import java.math.BigDecimal;
  * @param nightStart      夜间开始时间（HH:mm；M1 为 null）
  * @param nightEnd        夜间结束时间（HH:mm；M1 为 null）
  * @param surchargeRatio  夜间加价比例（M1 为 null）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record MerchantBusinessHoursCheckResp(

@@ -38,7 +38,7 @@ import lombok.RequiredArgsConstructor;
  * <p>batch-update 为按日覆盖：先删当日全部时段再批量插入，
  * 由 uk_therapist_slot 唯一键兜底防并发重复。区间相交在应用层前置校验。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Service

@@ -18,7 +18,7 @@ import lombok.Getter;
  * <p>工单不存在 / 状态非法等场景 24 无专用码，走 {@code ParamException}（10002）兜底，
  * 待 24 补码后切换（同 OrderErrorCode 注释模式）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Getter

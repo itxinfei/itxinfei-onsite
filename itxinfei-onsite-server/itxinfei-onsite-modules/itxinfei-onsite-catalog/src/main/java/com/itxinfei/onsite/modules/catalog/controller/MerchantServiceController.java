@@ -35,7 +35,7 @@ import jakarta.validation.Valid;
  * merchantId 从会话取，Service 层按归属隔离（跨商户抛 ParamException）。
  * 变更全程落 service_change_log（07 §2.4，保留 180 天）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "商户端项目管理")

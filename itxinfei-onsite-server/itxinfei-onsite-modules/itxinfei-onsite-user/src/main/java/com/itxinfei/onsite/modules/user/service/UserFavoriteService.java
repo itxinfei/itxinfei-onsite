@@ -18,7 +18,7 @@ import com.itxinfei.onsite.modules.user.dto.UserFavoriteResp;
  * 取消走物理删除（07 {@code user_favorite} 表无取消态/逻辑删除列）。
  * 「技师离线超 30 天自动取消」（30 §9.5）属后台运维域，不在本接口承载（45 §8 O-62 待裁）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface UserFavoriteService {

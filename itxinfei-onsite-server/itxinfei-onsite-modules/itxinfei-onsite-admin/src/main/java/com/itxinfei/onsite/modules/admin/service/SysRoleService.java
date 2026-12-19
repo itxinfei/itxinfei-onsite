@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.admin.dto.SysRoleListResp;
 /**
  * 角色管理服务（08 §5.11 /sys/role/list、/sys/role/{id}/permissions）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface SysRoleService {

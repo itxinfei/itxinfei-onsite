@@ -38,7 +38,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param confirmStartTime G9 用户发起验收时间（confirm-start 写入，未发起为 null，07 order.confirm_start_time）
  * @param confirmEndTime   G9 用户确认通过时间（confirm-end / 超时默认通过写入，未完成为 null，07 order.confirm_end_time）
  * @param createdAt       创建时间
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record OrderDetailResp(

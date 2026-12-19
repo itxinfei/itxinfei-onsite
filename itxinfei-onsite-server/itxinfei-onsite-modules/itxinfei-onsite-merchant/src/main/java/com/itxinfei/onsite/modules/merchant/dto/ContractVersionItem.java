@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
  * @param contractStartAt  生效时间
  * @param contractEndAt    到期时间
  * @param signatureTime    签署时间（未签署为 null）
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public record ContractVersionItem(

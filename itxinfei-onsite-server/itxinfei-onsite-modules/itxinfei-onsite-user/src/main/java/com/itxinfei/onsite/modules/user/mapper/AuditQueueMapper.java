@@ -19,7 +19,7 @@ import org.apache.ibatis.annotations.Param;
  *
  * <p>归 itxinfei-onsite-user 模块所有；append-only 审计表，跨模块不得直接注入。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Mapper

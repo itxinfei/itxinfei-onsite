@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  * （08 行 318 Mock 通道终裁）。M2 切换为标准微信支付回调格式（15 §8）。
  * 回调接口无需登录态（外部系统调用）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Tag(name = "公共-支付回调")

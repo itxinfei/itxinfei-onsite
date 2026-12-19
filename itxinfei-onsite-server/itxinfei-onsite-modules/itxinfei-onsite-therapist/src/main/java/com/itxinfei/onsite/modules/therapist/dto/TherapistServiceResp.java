@@ -17,7 +17,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * <p>effectivePrice = customPrice 非空 ? customPrice : 项目默认价。
  * 金额一律分转 String 输出（10 §1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Schema(description = "技师已绑定服务项目")

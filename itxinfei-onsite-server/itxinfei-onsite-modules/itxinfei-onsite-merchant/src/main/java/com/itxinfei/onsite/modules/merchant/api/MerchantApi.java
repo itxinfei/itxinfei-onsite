@@ -11,7 +11,7 @@ import com.itxinfei.onsite.modules.merchant.api.dto.MerchantDTO;
 /**
  * 商户域跨模块契约接口（O-77：跨模块经 Api 契约，AGENTS §6.1）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 public interface MerchantApi {

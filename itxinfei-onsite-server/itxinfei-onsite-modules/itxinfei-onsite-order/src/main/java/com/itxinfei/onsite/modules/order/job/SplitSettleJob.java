@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component;
  * <p>M2 切 RocketMQ 逐单定时消息主触发后本类降级为纯兜底（23 §2.2）。
  * fixedDelay 300s = 35 #13 默认 5min 扫表周期。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @Slf4j
