@@ -36,7 +36,7 @@ import com.itxinfei.onsite.modules.user.api.UserApi;
  * <p>覆盖：短信验证码下发频控（60s 冷却）、手机号登录验证码校验（失效/错误/超限作废）。
  * miniLogin/mobileLogin 成功路径依赖 Sa-Token 静态上下文，留集成测试覆盖。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class UserAuthServiceImplTest {

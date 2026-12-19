@@ -38,7 +38,7 @@ import com.itxinfei.onsite.modules.merchant.mapper.MerchantQualificationMapper;
 /**
  * 运营端商户入驻审核单测（08 §5.2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AdminMerchantAuditServiceImplTest {

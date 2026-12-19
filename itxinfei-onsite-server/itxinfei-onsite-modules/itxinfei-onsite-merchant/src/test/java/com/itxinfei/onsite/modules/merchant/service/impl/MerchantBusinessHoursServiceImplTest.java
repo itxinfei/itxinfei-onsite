@@ -30,7 +30,7 @@ import com.itxinfei.onsite.modules.merchant.mapper.MerchantMapper;
  * <p>覆盖：商户缺失、冻结、审核中（status=null/0）、未配置营业时间默认全天放行、
  * 正常区间边界（起点含/终点不含）、跨零点区间内外、格式异常放行；time 缺省走当前时间。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @ExtendWith(MockitoExtension.class)

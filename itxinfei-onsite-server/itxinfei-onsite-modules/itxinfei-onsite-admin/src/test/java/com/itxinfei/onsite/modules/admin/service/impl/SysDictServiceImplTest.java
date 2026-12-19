@@ -36,7 +36,7 @@ import com.itxinfei.onsite.modules.admin.service.AuditLogService;
 /**
  * 数据字典服务单测（08 §5.11；应用层 upsert：新增缺省值/既有项部分更新/非法状态）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class SysDictServiceImplTest {

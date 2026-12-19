@@ -33,7 +33,7 @@ import com.itxinfei.onsite.modules.user.mapper.UserFavoriteMapper;
  *
  * <p>覆盖：toggle 幂等切换（收藏→取消/未收藏→收藏）、收藏列表。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class UserFavoriteServiceImplTest {

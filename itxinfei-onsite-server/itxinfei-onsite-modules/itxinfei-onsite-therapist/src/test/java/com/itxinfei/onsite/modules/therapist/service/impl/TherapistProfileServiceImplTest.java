@@ -34,7 +34,7 @@ import com.itxinfei.onsite.modules.therapist.mapper.TherapistMapper;
  *
  * <p>覆盖：资料查询（不存在 → 30005）、资料部分更新（LambdaUpdateWrapper 定列）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TherapistProfileServiceImplTest {

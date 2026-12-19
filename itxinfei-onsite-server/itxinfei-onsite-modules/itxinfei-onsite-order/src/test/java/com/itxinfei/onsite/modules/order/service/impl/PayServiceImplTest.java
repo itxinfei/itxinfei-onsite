@@ -44,7 +44,7 @@ import org.apache.ibatis.builder.MapperBuilderAssistant;
  *
  * <p>覆盖：mockPay 收银台参数生成、onPayCallback 幂等/金额比对/CAS 抢占/状态推进、getPayStatus 状态推导。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class PayServiceImplTest {

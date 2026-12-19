@@ -39,7 +39,7 @@ import com.itxinfei.onsite.modules.therapist.mapper.TherapistServiceMapper;
  * <p>覆盖：绑定幂等跳过、上架校验透传（30010）、列表组装
  * （名称/默认价/时长/生效价 = customPrice ?: defaultPrice）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TherapistServiceBindServiceImplTest {

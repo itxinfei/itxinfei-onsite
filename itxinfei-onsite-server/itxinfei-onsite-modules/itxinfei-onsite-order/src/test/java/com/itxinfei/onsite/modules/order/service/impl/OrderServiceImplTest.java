@@ -72,7 +72,7 @@ import org.redisson.api.RedissonClient;
  *
  * <p>核心断言：不存在与无权同报 ORDER_NOT_FOUND(20033)，防订单号探测。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class OrderServiceImplTest {

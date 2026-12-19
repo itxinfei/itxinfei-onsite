@@ -54,7 +54,7 @@ import org.mockito.ArgumentCaptor;
  * <p>覆盖：幂等返回、状态前置校验、档位匹配（商户级优先/平台兜底/缺失）、
  * Mock 通道流水号复用与生成、splitStatus 投影、T+1 扫描与补偿扫描异常吞并。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class SplitServiceImplTest {

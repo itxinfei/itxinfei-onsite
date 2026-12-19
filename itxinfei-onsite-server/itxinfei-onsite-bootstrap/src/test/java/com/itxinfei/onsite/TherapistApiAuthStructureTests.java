@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>运行时兜底由 {@code SaTokenConfig} 的 therapist 前缀「双主体任一」拦截提供（双保险）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TherapistApiAuthStructureTests {

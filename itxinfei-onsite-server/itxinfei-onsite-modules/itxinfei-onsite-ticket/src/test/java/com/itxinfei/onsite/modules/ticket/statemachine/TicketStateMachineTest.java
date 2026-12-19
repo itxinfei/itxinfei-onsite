@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test;
  *   <li>fire()：工单不存在 → ParamException</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TicketStateMachineTest {

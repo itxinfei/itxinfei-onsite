@@ -56,7 +56,7 @@ import org.redisson.api.RedissonClient;
  * 商户缺失、空手机号跳过 PII、零期限回退默认；sign Mock 落库/无草稿；
  * pdf 全部拒绝分支与正常下载；versions 映射与商户缺失。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 @ExtendWith(MockitoExtension.class)

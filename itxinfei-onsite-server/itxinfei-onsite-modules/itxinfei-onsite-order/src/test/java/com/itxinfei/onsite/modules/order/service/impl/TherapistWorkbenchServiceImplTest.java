@@ -32,7 +32,7 @@ import com.itxinfei.onsite.modules.therapist.api.dto.TherapistDTO;
  * <p>覆盖：getWorkbench 技师不存在 → 30005、正常聚合统计
  * （今日单量/今日收入/进行中/本月单量/本月收入/评分）、monthOrders null 兜底 0。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TherapistWorkbenchServiceImplTest {

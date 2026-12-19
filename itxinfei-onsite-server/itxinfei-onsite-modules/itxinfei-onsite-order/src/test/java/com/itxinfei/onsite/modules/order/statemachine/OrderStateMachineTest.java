@@ -42,7 +42,7 @@ import org.junit.jupiter.api.Test;
  *   <li>fire()：订单不存在 → 20033</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class OrderStateMachineTest {

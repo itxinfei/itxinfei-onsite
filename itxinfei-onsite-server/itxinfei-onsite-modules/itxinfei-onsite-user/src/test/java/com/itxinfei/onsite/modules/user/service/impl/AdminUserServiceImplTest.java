@@ -37,7 +37,7 @@ import com.itxinfei.onsite.modules.user.mapper.UserMapper;
  *
  * <p>覆盖：列表 PII 脱敏 + 分页、画像实名/核身判定、冻结/解冻、用户不存在、状态非法。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AdminUserServiceImplTest {

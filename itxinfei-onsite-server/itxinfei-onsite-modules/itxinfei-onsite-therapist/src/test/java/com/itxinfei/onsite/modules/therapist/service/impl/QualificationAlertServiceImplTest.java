@@ -51,7 +51,7 @@ import com.itxinfei.onsite.modules.therapist.mapper.TherapistQualificationMapper
  * <p>覆盖：expiring 空队列 / 过滤（技师缺失、城市、姓名）/ 排序与五档档位、
  * exempt 入参校验 / 天数钳制 / 资质前置 / 一次性 SETNX 拒绝重复 / 审计留痕与出参。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class QualificationAlertServiceImplTest {

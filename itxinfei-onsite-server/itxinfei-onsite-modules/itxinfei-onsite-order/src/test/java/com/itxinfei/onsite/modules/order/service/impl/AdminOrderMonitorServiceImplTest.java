@@ -61,7 +61,7 @@ import org.mockito.ArgumentCaptor;
 /**
  * 运营端订单监控服务单测（08 §5.6；退款审核状态机/幂等/错误码 + 轨迹投影）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AdminOrderMonitorServiceImplTest {

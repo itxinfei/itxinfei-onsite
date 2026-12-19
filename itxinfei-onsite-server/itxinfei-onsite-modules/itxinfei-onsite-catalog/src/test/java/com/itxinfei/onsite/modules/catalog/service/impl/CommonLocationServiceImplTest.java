@@ -34,7 +34,7 @@ import com.itxinfei.onsite.modules.catalog.mapper.RegionMapper;
  * <p>覆盖：regeo 占位地址 + 坐标回显；search 空关键词/null 不查库、命中映射与
  * fullAddress 三级拼接、父级缺失 break、level=1 停止上溯。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class CommonLocationServiceImplTest {

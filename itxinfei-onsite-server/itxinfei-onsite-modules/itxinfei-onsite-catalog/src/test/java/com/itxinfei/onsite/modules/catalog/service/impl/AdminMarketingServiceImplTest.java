@@ -40,7 +40,7 @@ import org.mockito.ArgumentCaptor;
 /**
  * 运营端营销管理服务单测（08 §5.8；模板创建/编辑、活动上下线、不存在兜底、字段投影）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AdminMarketingServiceImplTest {

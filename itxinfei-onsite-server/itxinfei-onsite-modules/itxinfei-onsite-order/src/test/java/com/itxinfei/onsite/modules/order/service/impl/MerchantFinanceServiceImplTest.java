@@ -42,7 +42,7 @@ import org.junit.jupiter.api.Test;
  * <p>覆盖：经营总览、结算单投影（分账状态/服务名回填/订单缺失）、收支流水
  * （收入/退款符号与时间兜底）、收入趋势聚合数值化。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class MerchantFinanceServiceImplTest {

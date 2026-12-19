@@ -33,7 +33,7 @@ import com.itxinfei.onsite.modules.admin.mapper.SysUserRoleMapper;
 /**
  * 运营端 RBAC 加载单测（Sa-Token StpInterface，loginType 隔离：非 admin 返回空不查库）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AdminStpInterfaceImplTest {

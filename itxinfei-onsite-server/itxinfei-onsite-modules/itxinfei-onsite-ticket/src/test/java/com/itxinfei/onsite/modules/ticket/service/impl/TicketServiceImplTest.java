@@ -32,7 +32,7 @@ import org.redisson.api.RedissonClient;
  *
  * <p>核心断言：不存在与无权同报 ParamException("工单不存在")，防工单号探测。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TicketServiceImplTest {

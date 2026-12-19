@@ -28,7 +28,7 @@ import com.itxinfei.onsite.modules.user.error.UserErrorCode;
  *
  * <p>覆盖：资料查询（mobile 脱敏）、资料更新（仅可改字段）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class UserProfileServiceImplTest {

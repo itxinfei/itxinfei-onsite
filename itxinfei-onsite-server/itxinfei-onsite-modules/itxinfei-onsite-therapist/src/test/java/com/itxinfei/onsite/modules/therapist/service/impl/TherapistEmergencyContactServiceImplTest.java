@@ -33,7 +33,7 @@ import org.mockito.ArgumentCaptor;
 /**
  * 技师紧急联系人服务单测（08 §5.28 上限 3 条/默认唯一/越权防护/尾号脱敏 · O-115）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TherapistEmergencyContactServiceImplTest {

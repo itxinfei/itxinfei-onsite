@@ -43,7 +43,7 @@ import org.junit.jupiter.api.Test;
  * <p>核心断言：requireOwned 以 id+userId 双条件查询，跨用户查不到即抛
  * ADDRESS_NOT_FOUND(20033 兜底)，不存在与无权不可区分。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class UserAddressServiceImplTest {

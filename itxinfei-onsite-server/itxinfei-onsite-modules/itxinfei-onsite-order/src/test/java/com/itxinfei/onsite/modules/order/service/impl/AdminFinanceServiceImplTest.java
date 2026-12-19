@@ -42,7 +42,7 @@ import com.itxinfei.onsite.modules.order.mapper.SplitRecordMapper;
  * splits 分页投影、settlements 固定 isSplitDone=2、
  * platformIncome 按日聚合（BigDecimal/Long/Integer 混合类型转分制 String）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AdminFinanceServiceImplTest {

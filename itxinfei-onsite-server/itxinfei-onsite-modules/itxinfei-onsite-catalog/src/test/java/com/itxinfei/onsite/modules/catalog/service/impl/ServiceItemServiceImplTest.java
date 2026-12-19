@@ -40,7 +40,7 @@ import tools.jackson.databind.ObjectMapper;
  * <p>覆盖：C 端详情（不存在/下架/正常）、商户创建（类目校验 + 审计落日志）、
  * 商户越权防护（跨商户操作 → ParamException）、软删 + 审计。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class ServiceItemServiceImplTest {

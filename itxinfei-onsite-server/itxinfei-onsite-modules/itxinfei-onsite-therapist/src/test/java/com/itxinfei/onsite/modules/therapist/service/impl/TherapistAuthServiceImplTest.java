@@ -53,7 +53,7 @@ import com.itxinfei.onsite.starter.satoken.StpTherapistUtil;
  * miniLogin（openid=mock_+code 派生、新建草稿昵称兜底）、已有账号登录不重建、
  * faceVerify 会话校验与落库、buildDraft 私有方法经公有入口间接覆盖。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TherapistAuthServiceImplTest {

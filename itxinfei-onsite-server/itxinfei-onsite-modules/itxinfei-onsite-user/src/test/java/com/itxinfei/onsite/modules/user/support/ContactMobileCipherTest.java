@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 联系人手机号加密器单测（08 §5.28 AES-256-GCM 加密存储口径）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class ContactMobileCipherTest {

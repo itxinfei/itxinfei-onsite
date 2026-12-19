@@ -46,7 +46,7 @@ import tools.jackson.databind.ObjectMapper;
  * <p>覆盖：无进行中订单 / 冷却命中 / 正常建单与承载口径（user_id=订单用户、
  * therapist_id=触发技师、工单 owner=订单用户）/ 分享间隔 / 无默认联系人 / current-trip。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TherapistSafetyServiceImplTest {

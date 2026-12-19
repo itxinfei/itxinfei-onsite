@@ -61,7 +61,7 @@ import com.itxinfei.onsite.modules.user.port.OrderStatsPort;
  * 数据可携权（限频 7 天/次 + audit_queue + 消息中心推送）、
  * 注销权（冷静期幂等 + 进行中订单/售后拦截）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class UserPrivacyServiceImplTest {

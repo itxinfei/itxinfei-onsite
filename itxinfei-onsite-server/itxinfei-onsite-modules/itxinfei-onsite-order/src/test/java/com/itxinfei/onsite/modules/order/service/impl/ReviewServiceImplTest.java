@@ -60,7 +60,7 @@ import com.itxinfei.onsite.modules.user.api.dto.UserDTO;
  *
  * <p>覆盖：提交评价（归属/状态/限评校验 + 评分联动）、我的评价列表、追评、首页评价瀑布流。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class ReviewServiceImplTest {

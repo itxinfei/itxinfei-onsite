@@ -42,7 +42,7 @@ import com.itxinfei.onsite.starter.satoken.StpMerchantUtil;
  * update 归属校验 + 查重排除自身 + password null 不改、
  * delete 当前登录账号保护 + 最后一个店长保护。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class MerchantStaffServiceImplTest {

@@ -33,7 +33,7 @@ import org.mockito.ArgumentCaptor;
  * <p>核心断言：countByUserId/hasActiveByUserId 查询均以 userId 过滤（数据隔离），
  * hasActiveByUserId 排除终态（11/12/13），hasProcessingRefundByUserId 委托退款 Mapper。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class OrderStatsPortImplTest {

@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 运营端阶梯抽佣档位服务单测（08 §5.4）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AdminCommissionTierServiceImplTest {

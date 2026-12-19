@@ -65,7 +65,7 @@ import org.springframework.transaction.support.SimpleTransactionStatus;
  *   <li>requireTherapistOrder：技师 A 操作技师 B 订单 / 未派单订单 → ORDER_NOT_FOUND(20033)</li>
  * </ul>
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class FulfillmentServiceImplTest {

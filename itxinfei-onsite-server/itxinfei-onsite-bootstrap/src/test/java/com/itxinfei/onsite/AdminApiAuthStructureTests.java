@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>与 {@link OnsiteModulithTests} 同为静态结构门禁；运行时兜底由
  * {@code SaTokenConfig} 的全局 admin 前缀拦截提供（双保险）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AdminApiAuthStructureTests {

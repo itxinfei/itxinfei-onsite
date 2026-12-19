@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>昵称口径 2–20 字符（第 221 批裁决，与原型 c-profile.html 一致）；头像 512、性别 0-2。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class ProfileUpdateReqValidationTest {

@@ -41,7 +41,7 @@ import com.itxinfei.onsite.modules.user.mapper.UserFootprintMapper;
  * <p>覆盖：上报幂等（同日重复 → 更新不重建）、列表保留期过滤、
  * 删除归属校验（不存在/非本人 → 20033）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class UserFootprintServiceImplTest {

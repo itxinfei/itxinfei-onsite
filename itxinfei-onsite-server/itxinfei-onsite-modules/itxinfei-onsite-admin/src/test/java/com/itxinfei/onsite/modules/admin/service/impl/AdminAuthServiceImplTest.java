@@ -44,7 +44,7 @@ import com.itxinfei.onsite.starter.satoken.StpAdminUtil;
 /**
  * 运营认证服务单测（08 §5.1；O-67 凭证错误码 20001 兜底＋防账号枚举）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AdminAuthServiceImplTest {

@@ -61,7 +61,7 @@ import com.itxinfei.onsite.starter.satoken.TherapistContext;
  *
  * <p>覆盖：指派技师校验链（存在/归属/上岗/在线/非服务中）、催单频控、技师拒单回池、超时兜底。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class DispatchServiceImplTest {

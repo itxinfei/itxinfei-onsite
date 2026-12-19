@@ -49,7 +49,7 @@ import com.itxinfei.onsite.modules.user.api.UserApi;
  * <p>覆盖：详情（不存在/非上岗 → 30005、收藏标记）、服务项目 isVisible 过滤、
  * 排班委托、列表 DB 分页路径、列表 GEO 距离路径。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TherapistBrowseServiceImplTest {

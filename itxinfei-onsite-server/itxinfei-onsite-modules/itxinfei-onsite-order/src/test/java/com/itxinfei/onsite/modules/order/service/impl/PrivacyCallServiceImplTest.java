@@ -42,7 +42,7 @@ import org.mockito.ArgumentCaptor;
 /**
  * C 端虚拟号拨打服务单测（08 §2.5；AXB M1 Mock）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class PrivacyCallServiceImplTest {

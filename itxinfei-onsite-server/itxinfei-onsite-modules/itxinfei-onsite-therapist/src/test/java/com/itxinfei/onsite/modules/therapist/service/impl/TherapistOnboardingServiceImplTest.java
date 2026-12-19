@@ -47,7 +47,7 @@ import com.itxinfei.onsite.modules.therapist.mapper.TherapistQualificationMapper
  * <p>覆盖：资质上传（首建草稿/已有 ID 校验/qualType 范围/有效期校验）、
  * 入驻提交（状态机校验/资质归属校验）、入驻进度查询。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TherapistOnboardingServiceImplTest {

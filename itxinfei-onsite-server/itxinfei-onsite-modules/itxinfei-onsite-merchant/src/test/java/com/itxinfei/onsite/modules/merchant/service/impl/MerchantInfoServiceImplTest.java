@@ -30,7 +30,7 @@ import com.itxinfei.onsite.modules.merchant.mapper.MerchantMapper;
  *
  * <p>覆盖：商户信息查询（不存在 → 30001）、信息编辑（null 字段不修改）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class MerchantInfoServiceImplTest {

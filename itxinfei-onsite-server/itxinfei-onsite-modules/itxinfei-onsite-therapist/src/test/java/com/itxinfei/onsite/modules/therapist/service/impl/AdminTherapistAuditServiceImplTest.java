@@ -38,7 +38,7 @@ import com.itxinfei.onsite.modules.therapist.mapper.TherapistQualificationMapper
 /**
  * 运营端技师入驻审核单测（08 §5.2）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AdminTherapistAuditServiceImplTest {

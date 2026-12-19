@@ -25,7 +25,7 @@ import com.itxinfei.onsite.modules.ticket.dto.AlertItemResp;
  * <p>覆盖：技师在线=0 触发 P0 告警（字段完整性）、技师在线>0 无告警。
  * 规则 2/3 M1 无数据源，始终返回空（不测）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AlertServiceImplTest {

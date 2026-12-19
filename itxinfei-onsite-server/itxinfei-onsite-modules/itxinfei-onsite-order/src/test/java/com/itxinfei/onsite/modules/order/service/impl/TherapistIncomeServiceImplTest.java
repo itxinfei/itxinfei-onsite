@@ -33,7 +33,7 @@ import org.mockito.ArgumentCaptor;
  *
  * <p>核心断言：所有收入查询均以当前认证技师 ID 为过滤参数，天然隔离他人数据。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TherapistIncomeServiceImplTest {

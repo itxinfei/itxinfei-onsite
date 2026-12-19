@@ -53,7 +53,7 @@ import org.junit.jupiter.api.Test;
  * <p>覆盖四组接口：排班/绩效、老客流失、定价建议、经营报告；含空态、上限截断、
  * 周期归一化与比率分支。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AdminMerchantEmpowerServiceImplTest {

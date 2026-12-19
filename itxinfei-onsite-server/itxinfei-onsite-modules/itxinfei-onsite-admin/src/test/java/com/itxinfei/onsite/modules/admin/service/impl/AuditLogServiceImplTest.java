@@ -40,7 +40,7 @@ import com.itxinfei.onsite.starter.satoken.StpAdminUtil;
 /**
  * 操作审计服务单测（O-39① 异步写：请求线程定格登录态/操作时间，线程池落库＋失败重试）。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class AuditLogServiceImplTest {

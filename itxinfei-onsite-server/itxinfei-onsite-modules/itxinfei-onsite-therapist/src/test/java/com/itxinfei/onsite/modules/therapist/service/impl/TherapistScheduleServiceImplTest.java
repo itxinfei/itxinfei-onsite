@@ -42,7 +42,7 @@ import com.itxinfei.onsite.modules.therapist.mapper.TherapistScheduleMapper;
  * <p>覆盖：排班查询、按日覆盖（先删后插）、日期过期校验（30023）、
  * 时段结束早于开始校验、时段重叠校验、休息日期过滤。
  *
- * @author itxinfei-onsite
+ * @author itxinfei
  * @since 1.0.0
  */
 class TherapistScheduleServiceImplTest {
