@@ -51,7 +51,7 @@ class PayServiceImplTest {
 
     private static final Long USER_A = 100L;
     private static final Long USER_B = 200L;
-    private static final String ORDER_NO = "xfdj20261114002";
+    private static final String ORDER_NO = "itxinfei20261114002";
 
     private OrderMapper orderMapper;
     private OrderStateMachine stateMachine;

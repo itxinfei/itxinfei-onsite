@@ -39,7 +39,7 @@ class TicketServiceImplTest {
 
     private static final Long USER_A = 100L;
     private static final Long USER_B = 200L;
-    private static final String TICKET_NO = "xfdj20261114003";
+    private static final String TICKET_NO = "itxinfei20261114003";
 
     private TicketMapper ticketMapper;
     private TicketServiceImpl service;

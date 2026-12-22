@@ -79,7 +79,7 @@ class OrderServiceImplTest {
 
     private static final Long USER_A = 100L;
     private static final Long USER_B = 200L;
-    private static final String ORDER_NO = "xfdj20261114001";
+    private static final String ORDER_NO = "itxinfei20261114001";
 
     private OrderMapper orderMapper;
     private OrderItemMapper orderItemMapper;

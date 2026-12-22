@@ -74,7 +74,7 @@ class FulfillmentServiceImplTest {
     private static final Long USER_B = 200L;
     private static final Long THERAPIST_A = 300L;
     private static final Long THERAPIST_B = 400L;
-    private static final String ORDER_NO = "xfdj20261114002";
+    private static final String ORDER_NO = "itxinfei20261114002";
     private static final String AUTO_COMPLETE_SECONDS_KEY = "order.seconds_to_auto_complete";
     private static final int DEFAULT_AUTO_COMPLETE_SECONDS = 86_400;
 
@@ -271,10 +271,10 @@ class FulfillmentServiceImplTest {
         when(configService.getInt(AUTO_COMPLETE_SECONDS_KEY, DEFAULT_AUTO_COMPLETE_SECONDS)).thenReturn(3_600);
         Order failed = orderOf(USER_A, THERAPIST_A);
         failed.setId(3L);
-        failed.setOrderNo("xfdj20261124003");
+        failed.setOrderNo("itxinfei20261124003");
         Order succeeded = orderOf(USER_A, THERAPIST_B);
         succeeded.setId(4L);
-        succeeded.setOrderNo("xfdj20261124004");
+        succeeded.setOrderNo("itxinfei20261124004");
         when(orderMapper.selectList(any())).thenReturn(List.of(failed, succeeded));
         when(orderMapper.updateById(any(Order.class))).thenAnswer(invocation -> {
             Order update = invocation.getArgument(0);

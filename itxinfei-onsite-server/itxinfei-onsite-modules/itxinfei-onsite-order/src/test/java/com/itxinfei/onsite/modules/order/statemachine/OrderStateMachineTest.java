@@ -171,13 +171,13 @@ class OrderStateMachineTest {
     void testFireSuccess() {
         Order order = new Order();
         order.setId(1L);
-        order.setOrderNo("xfdj20261117001");
+        order.setOrderNo("itxinfei20261117001");
         order.setStatus(OrderStatus.PAY_PENDING.getValue());
-        when(orderMapper.findByNo("xfdj20261117001")).thenReturn(order);
+        when(orderMapper.findByNo("itxinfei20261117001")).thenReturn(order);
         when(orderMapper.casUpdateStatus(1L, OrderStatus.PAY_PENDING.getValue(), OrderStatus.ASSIGN_PENDING.getValue()))
                 .thenReturn(1);
 
-        Order result = stateMachine.fire("xfdj20261117001", OrderEvent.PAY_SUCCESS,
+        Order result = stateMachine.fire("itxinfei20261117001", OrderEvent.PAY_SUCCESS,
                 OperatorType.SYSTEM, 0L, "支付成功");
 
         assertThat(result.getStatus()).isEqualTo(OrderStatus.ASSIGN_PENDING.getValue());
@@ -188,12 +188,12 @@ class OrderStateMachineTest {
     void testFireCasConflict() {
         Order order = new Order();
         order.setId(1L);
-        order.setOrderNo("xfdj20261117001");
+        order.setOrderNo("itxinfei20261117001");
         order.setStatus(OrderStatus.ASSIGN_PENDING.getValue());
-        when(orderMapper.findByNo("xfdj20261117001")).thenReturn(order);
+        when(orderMapper.findByNo("itxinfei20261117001")).thenReturn(order);
         when(orderMapper.casUpdateStatus(anyLong(), any(), any())).thenReturn(0);
 
-        assertThatThrownBy(() -> stateMachine.fire("xfdj20261117001", OrderEvent.ASSIGN,
+        assertThatThrownBy(() -> stateMachine.fire("itxinfei20261117001", OrderEvent.ASSIGN,
                 OperatorType.MERCHANT_DELEGATE, 10L, "指派"))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("状态已变更");
@@ -203,11 +203,11 @@ class OrderStateMachineTest {
     void testFireUnregisteredTransition() {
         Order order = new Order();
         order.setId(1L);
-        order.setOrderNo("xfdj20261117001");
+        order.setOrderNo("itxinfei20261117001");
         order.setStatus(OrderStatus.REFUNDED.getValue());
-        when(orderMapper.findByNo("xfdj20261117001")).thenReturn(order);
+        when(orderMapper.findByNo("itxinfei20261117001")).thenReturn(order);
 
-        assertThatThrownBy(() -> stateMachine.fire("xfdj20261117001", OrderEvent.PAY_SUCCESS,
+        assertThatThrownBy(() -> stateMachine.fire("itxinfei20261117001", OrderEvent.PAY_SUCCESS,
                 OperatorType.USER, 100L, "重复支付"))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("不允许操作");
@@ -217,7 +217,7 @@ class OrderStateMachineTest {
     void testFireOrderNotFound() {
         when(orderMapper.findByNo(anyString())).thenReturn(null);
 
-        assertThatThrownBy(() -> stateMachine.fire("xfdj404", OrderEvent.PAY_SUCCESS,
+        assertThatThrownBy(() -> stateMachine.fire("itxinfei404", OrderEvent.PAY_SUCCESS,
                 OperatorType.USER, 100L, "支付"))
                 .isInstanceOf(BusinessException.class);
     }

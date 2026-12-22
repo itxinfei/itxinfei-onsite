@@ -103,7 +103,7 @@ class ReviewServiceImplTest {
     private Order completedOrder(Long userId) {
         Order order = new Order();
         order.setId(ORDER_ID);
-        order.setOrderNo("xfdj20261114004");
+        order.setOrderNo("itxinfei20261114004");
         order.setUserId(userId);
         order.setTherapistId(THERAPIST_A);
         order.setStatus(OrderStatus.COMPLETED.getValue());

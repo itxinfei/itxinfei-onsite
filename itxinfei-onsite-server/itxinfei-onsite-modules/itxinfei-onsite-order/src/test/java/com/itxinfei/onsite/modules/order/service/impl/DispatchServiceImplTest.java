@@ -69,7 +69,7 @@ class DispatchServiceImplTest {
     private static final Long MERCHANT_A = 10L;
     private static final Long MERCHANT_B = 20L;
     private static final Long THERAPIST_A = 300L;
-    private static final String ORDER_NO = "xfdj20261114003";
+    private static final String ORDER_NO = "itxinfei20261114003";
 
     private OrderMapper orderMapper;
     private OrderItemMapper orderItemMapper;
