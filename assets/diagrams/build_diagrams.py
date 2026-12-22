@@ -177,7 +177,7 @@ def architecture():
     ]
     cgap = 14
     cw2 = (inner_w - cgap * 5) / 6
-    out.append(text(L, ty - 12, "技术组件（xfdj-starter 薄封装）", 12.5, DEEP, "700"))
+    out.append(text(L, ty - 12, "技术组件（itxinfei-onsite-starter 薄封装）", 12.5, DEEP, "700"))
     for i, (a, b) in enumerate(comps):
         x = L + i * (cw2 + cgap)
         out.append(rect(x, ty, cw2, th, "#F7FCFA", MINT_LINE, r=9))

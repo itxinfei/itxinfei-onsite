@@ -701,8 +701,8 @@ ENGINE_EXCLUDE_DIRS = {"node_modules", "dist", "unpackage", ".git", ".taro"}
 
 # 工程代码扫描根目录
 ENGINE_ROOTS = [
-    "frontend/xfdj-user", "frontend/xfdj-therapist",
-    "frontend/xfdj-merchant", "frontend/xfdj-admin",
+    "frontend/itxinfei-onsite-user", "frontend/itxinfei-onsite-therapist",
+    "frontend/itxinfei-onsite-merchant", "frontend/itxinfei-onsite-admin",
 ]
 
 # rpx 白名单：1rpx hairline 边框无令牌可用，豁免。
