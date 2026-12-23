@@ -1,0 +1,10 @@
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  core-js-pure: true
+  core-js: true
+  es5-ext: true
+  esbuild: true
+  less: true
+  protobufjs: true
+  vue-demi: true

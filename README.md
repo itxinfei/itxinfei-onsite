@@ -164,7 +164,7 @@ itxinfei-onsite/
 ### 1. 环境要求
 
 - JDK **25**（`JAVA_HOME` 指向 JDK 25，maven-enforcer 会拦低版本）、Maven 3.9+（仓库未带 wrapper）；
-- Node.js **24.16.0**（各端 `.nvmrc` 锁定）、pnpm 10.x（四工程 `packageManager` 为 `pnpm@10.10.0`）；
+- Node.js **24.16.0**（各端 `.nvmrc` 锁定）、pnpm 12.x（uni-app 两端 `packageManager` 为 `pnpm@12.23.0`；PC 两端走 npm）；
 - Docker Desktop / Engine（起 MySQL、Redis、RocketMQ、XXL-Job、MinIO）。
 
 ### 2. 启动中间件（开发环境）
@@ -280,7 +280,7 @@ pnpm dev
 M1 支付走 Mock；M2 计划接入微信收付通实现真实支付、分账与退款，平台不自建钱包、不做提现。生产必须由持牌支付机构处理资金并完善验签、幂等、对账、风控与合规。
 
 **5. 四个前端工程怎么启动？**
-用户 / 技师端在 `frontend/itxinfei-onsite-user`、`itxinfei-onsite-therapist` 下 `pnpm install` 后用 `pnpm dev:h5` / `pnpm dev:mp`（uni-app）；商户 / 运营端在 `frontend/itxinfei-onsite-merchant`、`itxinfei-onsite-admin` 下 `pnpm dev`（Vite）。均要求 Node 24.16.0、pnpm 10.x。
+用户 / 技师端在 `frontend/itxinfei-onsite-user`、`itxinfei-onsite-therapist` 下 `pnpm install` 后用 `pnpm dev:h5` / `pnpm dev:mp`（uni-app）；商户 / 运营端在 `frontend/itxinfei-onsite-merchant`、`itxinfei-onsite-admin` 下 `pnpm dev`（Vite）。均要求 Node 24.16.0；uni-app 两端用 pnpm 12.x，PC 两端用 npm。
 
 **6. AGPL-3.0 对商用有什么影响？**
 若通过网络向用户提供服务，须向使用者提供修改后的完整源码，衍生作品继续以 AGPL 授权；若需闭源部署、交付客户或转售，应购买商业许可（见 [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md)）。

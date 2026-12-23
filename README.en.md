@@ -235,7 +235,7 @@ itxinfei-onsite/
 | JDK | Temurin 25.x | `JAVA_HOME` points to JDK 25; `maven-enforcer` blocks older versions |
 | Maven | 3.9+ | No wrapper in the repo; install locally |
 | Node.js | 24.16.0 | Unified across the repo; each end's `.nvmrc` locks it and `engines` aligns |
-| pnpm | 10.x | All four projects set `packageManager` to `pnpm@10.10.0` |
+| pnpm | 12.x | uni-app ends pin `packageManager` to `pnpm@12.23.0`; PC ends use npm |
 | Docker | Desktop / Engine | Start MySQL, Redis, RocketMQ, XXL-Job, MinIO |
 
 Windows, macOS and Linux all work; commands below are written for PowerShell, with bash equivalents.
