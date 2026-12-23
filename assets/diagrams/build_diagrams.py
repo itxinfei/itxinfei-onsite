@@ -12,7 +12,9 @@ import subprocess
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 
-FONT = "'Microsoft YaHei','PingFang SC','Noto Sans SC','Hiragino Sans GB',Arial,sans-serif"
+# 只放免费可商用的字体：思源黑体（Noto Sans SC）优先，其次苹方 / 思源黑体别名；
+# 渲染 PNG 由本机 Chrome 栅格化，本机已装 NotoSansSC-Regular.ttf。
+FONT = "'Noto Sans SC','PingFang SC','Source Han Sans SC',sans-serif"
 
 MINT = "#2BD79B"
 MINT_SOFT = "#EAFBF4"
