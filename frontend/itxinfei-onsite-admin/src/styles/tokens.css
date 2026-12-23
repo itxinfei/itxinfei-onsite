@@ -109,8 +109,8 @@
   --color-sider-bg: #001529;      /* 侧边栏深蓝底 */
   --color-sider-bg-dark: #000c17; /* 侧边栏选中/更深底 */
 
-  --font-display: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Noto Sans SC", "PingFang SC", "Source Han Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Noto Sans SC", "PingFang SC", "Source Han Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
   --font-num: "SF Pro Text", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-body);
 
