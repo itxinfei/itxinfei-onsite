@@ -9,11 +9,11 @@
 
 <p align="center">
   <b>GitHub Pages</b>　
-  <a href="https://itxinfei.github.io/itxinfei-onsite/"><b>🌐 官网</b></a> ·
-  <a href="https://itxinfei.github.io/itxinfei-onsite/demo/admin/"><b>🖥️ 后台演示</b></a> ·
-  <a href="https://itxinfei.github.io/itxinfei-onsite/demo/merchant/"><b>🏪 商户端</b></a> ·
-  <a href="https://itxinfei.github.io/itxinfei-onsite/demo/therapist/"><b>💆 技师端</b></a> ·
-  <a href="https://itxinfei.github.io/itxinfei-onsite/demo/user/"><b>📱 用户端</b></a>
+  <a href="https://itxinfei-onsite.pages.dev/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-onsite.pages.dev/demo/admin/"><b>🖥️ 后台演示</b></a> ·
+  <a href="https://itxinfei-onsite.pages.dev/demo/merchant/"><b>🏪 商户端</b></a> ·
+  <a href="https://itxinfei-onsite.pages.dev/demo/therapist/"><b>💆 技师端</b></a> ·
+  <a href="https://itxinfei-onsite.pages.dev/demo/user/"><b>📱 用户端</b></a>
 </p>
 
 <p align="center">
@@ -119,10 +119,10 @@
 
 在线静态演示（访问码 `itxinfei`，`admin / 123456`）：
 
-- [后台演示（GitHub Pages）](https://itxinfei.github.io/itxinfei-onsite/demo/admin/) · [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/demo/admin/)
-- [商户端（GitHub Pages）](https://itxinfei.github.io/itxinfei-onsite/demo/merchant/) · [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/demo/merchant/)
-- [技师端（GitHub Pages）](https://itxinfei.github.io/itxinfei-onsite/demo/therapist/) · [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/demo/therapist/)
-- [用户端（GitHub Pages）](https://itxinfei.github.io/itxinfei-onsite/demo/user/) · [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/demo/user/)
+- [后台演示（GitHub Pages）](https://itxinfei-onsite.pages.dev/demo/admin/) · [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/demo/admin/)
+- [商户端（GitHub Pages）](https://itxinfei-onsite.pages.dev/demo/merchant/) · [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/demo/merchant/)
+- [技师端（GitHub Pages）](https://itxinfei-onsite.pages.dev/demo/therapist/) · [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/demo/therapist/)
+- [用户端（GitHub Pages）](https://itxinfei-onsite.pages.dev/demo/user/) · [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/demo/user/)
 
 > 在线演示为静态 mock，不连接真实后端、支付或定位服务；完整功能以本地启动的后端与前端工程为准。
 
@@ -225,11 +225,11 @@ pnpm dev
 
 ### 5. 在线演示
 
-访问 [GitHub Pages 演示站](https://itxinfei.github.io/itxinfei-onsite/) 或 [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/)，输入访问码 `itxinfei`，使用 `admin / 123456` 查看四端静态演示；在线页面不连接真实后端。
+访问 [GitHub Pages 演示站](https://itxinfei-onsite.pages.dev/) 或 [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/)，输入访问码 `itxinfei`，使用 `admin / 123456` 查看四端静态演示；在线页面不连接真实后端。
 
 ## 文档与资源
 
-- [项目官网（GitHub Pages）](https://itxinfei.github.io/itxinfei-onsite/) · [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/)
+- [项目官网（GitHub Pages）](https://itxinfei-onsite.pages.dev/) · [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/)
 - [docs/demo/](docs/demo/)：admin / merchant / therapist / user 静态演示；[assets/screenshots/](assets/screenshots/)：8 张脱敏预览图。
 - [docs/logo/README配图/](docs/logo/README配图/)：随仓发布的 27 张品牌展示图（母版、矢量源与生成脚本保留在本地，不随开源版发布）。
 - [docs/paid/商业交付方案-onsite.md](docs/paid/商业交付方案-onsite.md) · [Word 版](docs/paid/商业交付方案-onsite.docx)。
@@ -302,7 +302,7 @@ M1 支付走 Mock；M2 计划接入微信收付通实现真实支付、分账与
 在 `itxinfei-onsite-server` 目录执行 `mvn -DskipTests compile`，2026-12-19 本机 JDK 25 环境验证 EXIT=0；完整打包用 `mvn -DskipTests package`，运行时还需启动 MySQL / Redis 等中间件。
 
 **9. 在线演示怎么进？**
-访问 [GitHub Pages](https://itxinfei.github.io/itxinfei-onsite/) 或 [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/)，输入访问码 `itxinfei`，使用 `admin / 123456` 查看四端静态演示；在线页面不连接真实后端。
+访问 [GitHub Pages](https://itxinfei-onsite.pages.dev/) 或 [Cloudflare 镜像](https://itxinfei-onsite.pages.dev/)，输入访问码 `itxinfei`，使用 `admin / 123456` 查看四端静态演示；在线页面不连接真实后端。
 
 ## 参与贡献
 
