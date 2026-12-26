@@ -5,9 +5,7 @@
       "esnext",
       "dom"
     ],
-    "baseUrl": ".",
     "target": "ESNext",
-    "downlevelIteration": true,
     "module": "esnext",
     "moduleResolution": "bundler",
     "paths": {
@@ -21,6 +19,7 @@
     "resolveJsonModule": true,
     "types": [
       "@dcloudio/types",
+      "vite/client",
       "@uni-helper/uni-types",
       "@uni-helper/vite-plugin-uni-pages/client",
       "miniprogram-api-typings",
@@ -45,6 +44,8 @@
     ]
   },
   "include": [
+    "env.d.ts",
+    "shims-uni.d.ts",
     "package.json",
     "src/**/*.ts",
     "src/**/*.js",

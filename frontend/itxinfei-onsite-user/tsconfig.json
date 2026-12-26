@@ -6,7 +6,6 @@
       "esnext",
       "dom"
     ],
-    "baseUrl": ".",
     "module": "esnext",
     "moduleResolution": "bundler",
     "paths": {
@@ -20,6 +19,7 @@
     "resolveJsonModule": true,
     "types": [
       "@dcloudio/types",
+      "vite/client",
       "@uni-helper/uni-types",
       "@uni-helper/vite-plugin-uni-pages/client",
       "miniprogram-api-typings",
@@ -36,8 +36,7 @@
     "outDir": "dist",
     "sourceMap": true,
     "allowSyntheticDefaultImports": true,
-    "skipLibCheck": true,
-    "downlevelIteration": true
+    "skipLibCheck": true
   },
   "vueCompilerOptions": {
     "plugins": [
@@ -45,6 +44,8 @@
     ]
   },
   "include": [
+    "env.d.ts",
+    "shims-uni.d.ts",
     "package.json",
     "src/**/*.ts",
     "src/**/*.js",

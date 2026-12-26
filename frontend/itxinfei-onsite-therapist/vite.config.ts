@@ -1,5 +1,8 @@
 import path from 'node:path'
 import process from 'node:process'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { fileURLToPath, URL } from 'node:url'
+import { parseJson } from '@dcloudio/uni-cli-shared/dist/json/json.js'
 import Uni from '@uni-helper/plugin-uni'
 import { isMpWeixin } from '@uni-helper/uni-env'
 import UniComponents from '@uni-helper/vite-plugin-uni-components'
@@ -36,6 +39,8 @@ import openDevTools from './scripts/open-dev-tools'
 import vitePluginEruda from './scripts/vite-plugin-eruda'
 import { createCopyNativeResourcesPlugin } from './vite-plugins/copy-native-resources'
 import syncManifestPlugin from './vite-plugins/sync-manifest-plugins'
+
+const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8'))
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command, mode }) => {
@@ -77,6 +82,44 @@ export default defineConfig(({ command, mode }) => {
     envDir: './env', // 自定义env目录
     base: VITE_APP_PUBLIC_BASE,
     plugins: [
+      // Vite 8(Rolldown) 不再为 `.json` 模块生成具名导出，`import { pages, subPackages } from '@/pages.json'`
+      // 会被 Rolldown 静默外部化导致构建失败。改为：buildStart 用 parseJson（含 uni 条件编译预处理）把
+      // src/pages.json 生成为 ESM 模块；transform 把导入改写为 `\0onsite-pages-json` 虚拟 id；
+      // resolveId/load 提供该虚拟模块。全程只依赖工程配置与 @dcloudio/uni-cli-shared，不改业务源码。
+      {
+        name: 'onsite-pages-json-esm',
+        enforce: 'pre',
+        buildStart() {
+          const realPath = path.join(process.cwd(), 'src', 'pages.json')
+          const obj = parseJson(readFileSync(realPath, 'utf8'), true, realPath)
+          const keys = Object.keys(obj).filter(k => /^[A-Za-z_$][\w$]*$/.test(k))
+          const code = [
+            `const __json = ${JSON.stringify(obj)};`,
+            ...keys.map(k => `export const ${k} = __json[${JSON.stringify(k)}];`),
+            'export default __json;',
+          ].join('\n')
+          const outDir = path.join(process.cwd(), 'node_modules', '.cache', 'onsite')
+          mkdirSync(outDir, { recursive: true })
+          writeFileSync(path.join(outDir, 'pages-json.js'), code)
+        },
+        resolveId(source: string) {
+          if (/^\0?onsite-pages-json(\.\w+)?$/.test(source)) {
+            return '\0onsite-pages-json'
+          }
+        },
+        load(id: string) {
+          if (/^\0?onsite-pages-json(\.\w+)?$/.test(id)) {
+            const file = path.join(process.cwd(), 'node_modules', '.cache', 'onsite', 'pages-json.js')
+            return { code: readFileSync(file, 'utf8'), moduleType: 'js' }
+          }
+        },
+        transform(code: string, id: string) {
+          if (id.includes('\0') || !code.includes('@/pages.json')) {
+            return
+          }
+          return code.replace(/@\/pages\.json/g, '\0onsite-pages-json')
+        },
+      },
       // UniXXX 需要在 Uni 之前引入
       UniLayouts({
         dts: 'src/types/uni-layouts.d.ts',
@@ -183,6 +226,8 @@ export default defineConfig(({ command, mode }) => {
     ],
     define: {
       __VITE_APP_PROXY__: VITE_APP_PROXY_ENABLE,
+      // 版本号从 package.json 注入（与样板一致，避免在源码里 import JSON）
+      __APP_VERSION__: JSON.stringify(pkg.version),
     },
     css: {
       postcss: {

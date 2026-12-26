@@ -9,7 +9,7 @@
 defineOptions({ name: 'RefundSummary' })
 
 withDefaults(defineProps<{
-  cover: string
+  cover?: string
   name: string
   sub: string
   price: string
