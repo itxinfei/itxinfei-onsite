@@ -17,7 +17,7 @@ import com.itxinfei.onsite.modules.merchant.mapper.MerchantMapper;
 /**
  * {@link MerchantApi} 实现：委托 MerchantMapper，实体 → 契约 DTO（O-77）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Service

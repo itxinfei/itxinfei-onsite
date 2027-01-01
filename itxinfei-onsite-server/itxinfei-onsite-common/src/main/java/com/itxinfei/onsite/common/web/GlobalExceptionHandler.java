@@ -33,7 +33,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 /**
  * 全局异常处理器（唯一兜底，13 §3.3 / 24 §8.3）：HTTP 状态与业务码并存，前端按 code != 0 判断。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Slf4j

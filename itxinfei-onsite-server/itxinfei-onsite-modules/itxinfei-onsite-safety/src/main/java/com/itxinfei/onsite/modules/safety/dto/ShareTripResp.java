@@ -12,7 +12,7 @@ package com.itxinfei.onsite.modules.safety.dto;
  * @param shared     是否分享成功
  * @param message    提示文案
  * @param intervalSeconds 下次可分享间隔（safety.share_interval_seconds，35 #35）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record ShareTripResp(

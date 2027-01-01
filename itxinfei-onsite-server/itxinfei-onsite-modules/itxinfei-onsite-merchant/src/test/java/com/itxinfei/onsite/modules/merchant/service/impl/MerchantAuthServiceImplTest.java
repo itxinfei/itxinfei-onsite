@@ -54,7 +54,7 @@ import com.itxinfei.onsite.starter.satoken.StpMerchantUtil;
  * login 手机号不存在 / 子账号禁用 / 密码错误 / 商户不存在 / 商户冻结 / 正常登录
  * （mockStatic StpMerchantUtil 多账号体系）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 class MerchantAuthServiceImplTest {

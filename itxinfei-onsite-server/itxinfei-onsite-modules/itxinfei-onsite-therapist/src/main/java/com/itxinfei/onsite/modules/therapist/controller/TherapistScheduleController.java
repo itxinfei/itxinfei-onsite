@@ -32,7 +32,7 @@ import lombok.RequiredArgsConstructor;
  * <p>鉴权：全局拦截器对 {@code /api/v1/therapist/**} 做双主体登录态兜底（08 §3）；
  * 身份经 {@link TherapistContext} 从会话取。batch-update 为按日覆盖语义；rest 为批量清空指定日期。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @RestController

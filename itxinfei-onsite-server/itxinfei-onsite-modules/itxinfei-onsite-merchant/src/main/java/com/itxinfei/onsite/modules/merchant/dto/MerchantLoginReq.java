@@ -15,7 +15,7 @@ import jakarta.validation.constraints.Size;
  *
  * <p>loginId = merchant_staff.id（StpMerchantUtil 多账号体系）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record MerchantLoginReq(

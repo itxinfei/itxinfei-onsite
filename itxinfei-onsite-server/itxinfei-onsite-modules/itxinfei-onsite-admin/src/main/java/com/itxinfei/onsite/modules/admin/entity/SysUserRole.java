@@ -18,7 +18,7 @@ import lombok.Setter;
  *
  * <p>sys_* 表无 deleted 列，不继承 BasePO（13 §2）；本表无时间列。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Getter

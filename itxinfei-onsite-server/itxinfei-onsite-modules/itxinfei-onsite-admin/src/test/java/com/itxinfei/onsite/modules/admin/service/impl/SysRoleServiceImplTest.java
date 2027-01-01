@@ -41,7 +41,7 @@ import com.itxinfei.onsite.modules.admin.service.AuditLogService;
 /**
  * 角色服务单测（08 §5.11；全量覆盖赋权/请求内重复 40005/非法权限/空列表清空）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 class SysRoleServiceImplTest {

@@ -14,7 +14,7 @@ import java.util.List;
  *
  * <p>本人账号资料（mobile/email 为本人 L2 内部信息，需登录态，33 §1.1）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record AdminProfileResp(

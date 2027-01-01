@@ -14,7 +14,7 @@ import org.slf4j.MDC;
  * 统一响应体（08 §1.3）：code=0 成功，非 0 错误；traceId 自动取自 MDC。
  *
  * @param <T> 业务数据类型
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Getter

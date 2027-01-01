@@ -20,7 +20,7 @@ import lombok.Setter;
  * <p>append-only 审计表（无 deleted 列）；撤回时同步标记 {@code user.consent_status}（19 §5.1）。
  * 归 itxinfei-onsite-user 模块所有。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Getter

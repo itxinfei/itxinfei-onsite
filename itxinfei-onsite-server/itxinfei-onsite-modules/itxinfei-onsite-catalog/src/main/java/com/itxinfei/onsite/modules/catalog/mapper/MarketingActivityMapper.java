@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.catalog.entity.MarketingActivity;
 /**
  * 营销活动 Mapper。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Mapper

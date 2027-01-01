@@ -7,7 +7,7 @@
 /**
  * 商户域跨模块契约 DTO（MerchantApi 命名接口）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @NamedInterface("MerchantApi")

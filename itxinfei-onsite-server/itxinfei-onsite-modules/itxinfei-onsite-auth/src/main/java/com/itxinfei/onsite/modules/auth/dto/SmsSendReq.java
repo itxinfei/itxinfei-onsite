@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Pattern;
  * 发送短信验证码入参（08 §2.1 `POST /api/v1/user/auth/sms-send`）。
  *
  * @param mobile 手机号
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record SmsSendReq(

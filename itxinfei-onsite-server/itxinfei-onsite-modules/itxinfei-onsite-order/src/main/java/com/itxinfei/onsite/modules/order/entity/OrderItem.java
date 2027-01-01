@@ -19,7 +19,7 @@ import lombok.Setter;
  * <p>下单时从 service 冗余项目名/时长/价格，保证历史订单不受项目改价影响
  * （下架原价保护，11 Week3）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Getter

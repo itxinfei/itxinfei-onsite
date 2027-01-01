@@ -47,7 +47,7 @@ import org.redisson.api.RedissonClient;
  *   <li>预警通知推送（notification type=4）= M2 通知中心通道，M1 日志留痕。</li>
  * </ul>
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Service

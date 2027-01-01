@@ -27,7 +27,7 @@ import com.itxinfei.onsite.modules.catalog.mapper.CategoryMapper;
 /**
  * 类目树单测（08 §2.2 两级树构建）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 class CategoryServiceImplTest {

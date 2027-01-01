@@ -13,7 +13,7 @@ package com.itxinfei.onsite.modules.order.dto;
  * @param todayNewOrderCount   今日新增订单数
  * @param todayDispatchedCount 今日已派单数（今日下单且已派单，status>=2）
  * @param avgWaitMinutes       待派单平均等待时长（分钟，status=1 池内均值；空池为 0）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record AdminDispatchStatsResp(

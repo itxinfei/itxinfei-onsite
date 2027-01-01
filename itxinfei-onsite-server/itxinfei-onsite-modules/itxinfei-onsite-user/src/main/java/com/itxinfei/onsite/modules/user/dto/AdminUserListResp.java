@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
  * <p>手机号脱敏（中间 4 位星号，13 安全负面清单 + 19 数据分级）；
  * ID 出参转 String（10 §1 前端精度安全）；金额/时间按全局约定。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Data

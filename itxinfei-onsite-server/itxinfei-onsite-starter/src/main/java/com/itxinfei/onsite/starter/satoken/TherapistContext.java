@@ -31,7 +31,7 @@ import com.itxinfei.onsite.common.error.ParamException;
  * 事务留痕（order_status_log.operator_type 区分 THERAPIST / MERCHANT_DELEGATE）
  * 由 Service 层按 {@link #isMerchantDelegate()} 处理。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Component

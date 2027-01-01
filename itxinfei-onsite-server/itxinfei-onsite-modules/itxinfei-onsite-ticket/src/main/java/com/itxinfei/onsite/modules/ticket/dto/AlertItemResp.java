@@ -25,7 +25,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * @param metricValue 当前指标值
  * @param threshold   告警阈值
  * @param triggeredAt 触发时间
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record AlertItemResp(

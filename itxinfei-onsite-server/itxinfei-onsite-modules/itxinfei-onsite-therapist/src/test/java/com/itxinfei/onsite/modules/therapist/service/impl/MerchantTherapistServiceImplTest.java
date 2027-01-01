@@ -40,7 +40,7 @@ import com.itxinfei.onsite.modules.therapist.mapper.TherapistMapper;
  * （待审核 0 → 通过 1 / 驳回 3）、不存在 30005、跨商户 30006、
  * 非待审核状态拦截、驳回备注必填。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 class MerchantTherapistServiceImplTest {

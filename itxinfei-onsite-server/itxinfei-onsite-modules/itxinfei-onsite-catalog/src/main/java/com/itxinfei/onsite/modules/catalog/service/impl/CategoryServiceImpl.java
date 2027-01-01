@@ -22,7 +22,7 @@ import com.itxinfei.onsite.modules.catalog.service.CategoryService;
 /**
  * {@link CategoryService} 实现：查启用类目构建两级树。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Service

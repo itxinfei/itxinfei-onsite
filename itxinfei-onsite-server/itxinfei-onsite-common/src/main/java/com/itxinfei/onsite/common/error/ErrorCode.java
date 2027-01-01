@@ -11,7 +11,7 @@ import org.springframework.http.HttpStatus;
 /**
  * 错误码约定接口（24 §8.1）；各域错误码枚举实现本接口，新增码须先补 24 号字典。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public interface ErrorCode {

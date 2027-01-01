@@ -19,7 +19,7 @@ import jakarta.validation.constraints.Size;
  * @param description 描述
  * @param orderNo     关联订单编号（投诉/退款必填）
  * @param priority    优先级（可选，默认 P2：0=P0 1=P1 2=P2 3=P3）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record TicketCreateReq(

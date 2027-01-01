@@ -12,7 +12,7 @@ package com.itxinfei.onsite.modules.order.dto;
  * @param refundNo     退款单号（RF + yyMMdd + 6 位日序列）
  * @param refundAmount 退款金额试算（分，String 出参，10 §1）
  * @param status       退款单状态（0 申请，07 order_refund.status）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record RefundApplyResp(

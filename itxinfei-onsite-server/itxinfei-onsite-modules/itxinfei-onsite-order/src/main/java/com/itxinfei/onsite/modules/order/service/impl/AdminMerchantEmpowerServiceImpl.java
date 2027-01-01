@@ -61,7 +61,7 @@ import com.itxinfei.onsite.modules.therapist.api.dto.TherapistDTO;
  *   <li>business-report：GMV=ΣpayAmount + 低分占比（M1 投诉率口径）+ 按日评分趋势。</li>
  * </ul>
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Service

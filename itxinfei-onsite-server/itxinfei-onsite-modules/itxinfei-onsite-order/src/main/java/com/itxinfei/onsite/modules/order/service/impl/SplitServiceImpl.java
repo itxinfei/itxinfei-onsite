@@ -47,7 +47,7 @@ import tools.jackson.databind.ObjectMapper;
  * WeChatSplitChannel/AgencySplitChannel）；失败退避（90019）/人工队列（90020）
  * 码位已注册，通道接入后启用。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Slf4j

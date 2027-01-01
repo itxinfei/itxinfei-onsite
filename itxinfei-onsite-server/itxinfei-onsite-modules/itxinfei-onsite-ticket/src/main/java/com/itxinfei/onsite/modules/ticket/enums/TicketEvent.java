@@ -18,7 +18,7 @@ package com.itxinfei.onsite.modules.ticket.enums;
  *   <li>CLOSE — 93→95 裁决维持/撤回 / 94→95 执行完毕归档</li>
  * </ul>
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public enum TicketEvent {

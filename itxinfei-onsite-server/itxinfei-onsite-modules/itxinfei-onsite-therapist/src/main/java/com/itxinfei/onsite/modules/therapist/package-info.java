@@ -11,7 +11,7 @@
  * 并经 TherapistApi 向订单/工单模块提供契约（api=接口+DTO，O-77）。
  * 跨模块依赖经各域 Api 契约接口，禁止直注他域 Mapper（AGENTS §6.1）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @ApplicationModule

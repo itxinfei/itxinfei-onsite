@@ -17,7 +17,7 @@ import jakarta.validation.constraints.NotNull;
  * 无独立加钟配置键），因此入参只需追加分钟数。
  *
  * @param addMinutes 追加服务时长（分钟，15 的整数倍，15–180）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record ExtendReq(

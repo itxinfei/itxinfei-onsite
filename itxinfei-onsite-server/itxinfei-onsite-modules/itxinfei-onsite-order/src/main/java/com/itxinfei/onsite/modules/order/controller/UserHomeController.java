@@ -38,7 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>承载端点：review-feed（C3）+ recommend（C2）+ announcements（C2）；
  * banners/cities/categories 归 UserCatalogController（catalog 模块）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Tag(name = "C 端-首页")

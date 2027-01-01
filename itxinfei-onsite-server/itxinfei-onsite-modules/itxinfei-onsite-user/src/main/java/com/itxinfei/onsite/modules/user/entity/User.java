@@ -24,7 +24,7 @@ import lombok.Setter;
  * 以 `status`（0 禁用 / 1 正常）承载软状态（07 §2 全局约定）。
  * 主键雪花 ID、时间列 DATETIME(6) 由数据库 DEFAULT 维护，应用侧不手写。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Getter

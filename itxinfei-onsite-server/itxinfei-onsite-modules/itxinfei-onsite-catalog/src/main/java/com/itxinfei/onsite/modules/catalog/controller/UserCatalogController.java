@@ -33,7 +33,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  *
  * <p>均为公开接口，无需登录态（浏览先于注册，01 §3 用户旅程）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Tag(name = "C 端类目与服务项目")

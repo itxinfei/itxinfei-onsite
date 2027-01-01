@@ -15,7 +15,7 @@ import java.util.List;
  * （实体侧 String 承载，M2 切 TypeHandler 后改为结构化对象）。
  * therapistCount / reviewRating M1 无聚合数据源，分别返回 0 / null，M2 接入统计后回填。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record UserServiceDetailResp(

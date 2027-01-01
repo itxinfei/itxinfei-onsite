@@ -28,7 +28,7 @@ import jakarta.validation.constraints.Size;
  * @param sceneType       服务场景（可选：1 家庭/2 酒店/3 写字楼/4 医院/5 其他）
  * @param hotelName       酒店名（sceneType=2 必填）
  * @param roomNo          房间号（sceneType=2 必填）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record OrderCreateReq(

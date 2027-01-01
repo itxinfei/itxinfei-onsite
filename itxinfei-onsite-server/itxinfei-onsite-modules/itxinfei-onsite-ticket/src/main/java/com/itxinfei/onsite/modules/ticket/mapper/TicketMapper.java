@@ -22,7 +22,7 @@ import java.util.Map;
  *
  * <p>归 itxinfei-onsite-ticket 模块所有；跨模块不得直接注入（AGENTS §6.1）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Mapper

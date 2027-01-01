@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.admin.entity.SysRole;
 /**
  * 角色 Mapper（07 §2 {@code sys_role} 表）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Mapper

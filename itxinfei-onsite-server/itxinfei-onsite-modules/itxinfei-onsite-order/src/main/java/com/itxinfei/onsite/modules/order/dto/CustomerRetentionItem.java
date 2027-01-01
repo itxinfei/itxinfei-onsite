@@ -15,7 +15,7 @@ package com.itxinfei.onsite.modules.order.dto;
  * @param lastOrderNo        最近支付订单号
  * @param lastOrderDate      最近支付日期（yyyy-MM-dd）
  * @param daysSinceLastOrder 距最近支付天数
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record CustomerRetentionItem(

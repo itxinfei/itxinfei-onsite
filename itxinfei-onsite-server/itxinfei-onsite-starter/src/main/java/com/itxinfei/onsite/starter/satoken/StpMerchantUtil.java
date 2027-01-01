@@ -24,7 +24,7 @@ import cn.dev33.satoken.stp.parameter.SaLogoutParameter;
  * 依赖 merchant 内部包，违反模块边界（AGENTS §6.1）。故置于基础设施层 {@code itxinfei-onsite-starter}，
  * 与 {@link StpAdminUtil} 同构，各模块共用同一 StpLogic 实例。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public final class StpMerchantUtil {

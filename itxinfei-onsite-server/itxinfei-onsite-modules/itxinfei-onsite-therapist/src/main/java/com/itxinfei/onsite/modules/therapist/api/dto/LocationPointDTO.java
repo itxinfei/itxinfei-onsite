@@ -16,7 +16,7 @@ import java.math.BigDecimal;
  *
  * @param longitude 经度
  * @param latitude  纬度
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record LocationPointDTO(

@@ -23,7 +23,7 @@ import com.itxinfei.onsite.modules.order.service.AdminCommissionTierService;
  * <p>07 commission_tier_rule 三档 50/45/40（v1.5 替代旧 merchant/{id}/rate——
  * 07 无商户扁平费率列）；调整仅影响后续签约快照（08 §5.30 不可变原则）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Service

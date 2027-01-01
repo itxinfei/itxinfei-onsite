@@ -16,7 +16,7 @@ package com.itxinfei.onsite.modules.order.dto;
  * @param currentPriceFen  当前售价（分）
  * @param suggestedMinFen  建议下限（分）
  * @param suggestedMaxFen  建议上限（分）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record SuggestPriceItem(

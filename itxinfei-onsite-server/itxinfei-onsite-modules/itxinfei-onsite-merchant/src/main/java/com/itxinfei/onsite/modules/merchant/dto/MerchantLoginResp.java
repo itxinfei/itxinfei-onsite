@@ -19,7 +19,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * @param name         子账号姓名
  * @param role         角色：1 店长 / 2 前台 / 3 财务
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record MerchantLoginResp(

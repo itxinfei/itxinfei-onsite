@@ -24,7 +24,7 @@ import lombok.Setter;
  * <p>注意：{@code user_address} 表**无 {@code deleted} 逻辑删除列**，故不继承 BasePO，
  * 时间列单独映射；删除走物理删除。默认地址唯一由 {@code uk_user_default} 保证。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Getter

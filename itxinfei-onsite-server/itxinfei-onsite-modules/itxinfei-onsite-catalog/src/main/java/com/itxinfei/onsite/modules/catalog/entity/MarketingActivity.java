@@ -21,7 +21,7 @@ import lombok.Setter;
  * = marketing_activity(type=banner)）；M2 视需要拆分 itxinfei-onsite-marketing——注释留痕。
  * rule_json 实体侧以 String 承载（M1 简化，同 ServiceItem 惯例）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Getter

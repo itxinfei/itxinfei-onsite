@@ -13,7 +13,7 @@ import org.springframework.http.HttpStatus;
 /**
  * 商户端错误码（24 §4 30xxx 段，仅收录本模块已用码；禁止自造码）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Getter

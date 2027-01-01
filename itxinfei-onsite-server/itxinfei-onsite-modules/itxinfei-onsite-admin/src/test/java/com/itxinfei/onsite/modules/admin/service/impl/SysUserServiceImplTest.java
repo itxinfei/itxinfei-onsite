@@ -43,7 +43,7 @@ import com.itxinfei.onsite.modules.admin.service.AuditLogService;
 /**
  * 运营账号服务单测（08 §5.11；BCrypt 摘要/角色绑定/非法入参/审计脱敏）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 class SysUserServiceImplTest {

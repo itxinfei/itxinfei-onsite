@@ -14,7 +14,7 @@ import java.math.BigDecimal;
  * @param date        评价日期（yyyy-MM-dd）
  * @param avgRating   当日平均 overallRating（1-5）
  * @param reviewCount 当日评价数
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record RatingTrendItem(

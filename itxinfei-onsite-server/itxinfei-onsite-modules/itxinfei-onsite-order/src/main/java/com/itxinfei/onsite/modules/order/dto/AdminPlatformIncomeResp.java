@@ -16,7 +16,7 @@ package com.itxinfei.onsite.modules.order.dto;
  * @param merchantAmount  当日商户所得（分，String）
  * @param therapistAmount 当日技师所得（分，String）
  * @param orderCount      当日分账订单数
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record AdminPlatformIncomeResp(

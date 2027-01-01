@@ -17,7 +17,7 @@ import org.springframework.http.HttpStatus;
 /**
  * 10xxx 系统级错误码（24 §2，全端通用，共 19 个）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Getter

@@ -17,7 +17,7 @@ import com.itxinfei.onsite.modules.catalog.dto.CityResp;
  * <p>Banner 数据源 marketing_activity（36 §3.1）；城市数据源 city_open join region。
  * 静态数据 Redis 5min 缓存（36 §3.4，key 前缀 {@code itxinfei-onsite:home:}）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public interface HomeContentService {

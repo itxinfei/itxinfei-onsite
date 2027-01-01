@@ -20,7 +20,7 @@ import com.itxinfei.onsite.modules.catalog.entity.ServiceItem;
  *
  * <p>商户端变更全程落 service_change_log（07 §2.4，保留 180 天）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public interface ServiceItemService {

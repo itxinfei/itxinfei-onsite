@@ -15,7 +15,7 @@ package com.itxinfei.onsite.modules.order.dto;
  * @param orderNo    订单编号
  * @param addMinutes 追加时长（分钟）
  * @param amount     补差价金额（分，String 出参，10 §1）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record ExtendResp(

@@ -20,7 +20,7 @@ import lombok.Setter;
  * <p>city_id 关联 {@code region.id}（国标行政区划码）；M1 暂归 itxinfei-onsite-catalog
  * 模块承载（城市开通属目录域基础数据），M2 视需要迁移——注释留痕。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Getter

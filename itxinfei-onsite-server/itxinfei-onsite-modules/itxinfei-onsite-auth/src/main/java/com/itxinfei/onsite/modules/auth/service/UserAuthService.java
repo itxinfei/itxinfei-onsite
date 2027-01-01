@@ -17,7 +17,7 @@ import com.itxinfei.onsite.modules.auth.dto.WechatBindReq;
 /**
  * C 端认证服务（08 §2.1）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public interface UserAuthService {

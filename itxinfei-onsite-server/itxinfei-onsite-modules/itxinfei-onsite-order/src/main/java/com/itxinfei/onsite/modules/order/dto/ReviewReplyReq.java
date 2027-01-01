@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Size;
  * M2 拆独立 follow_up 列或商户回复/用户追评分列。
  *
  * @param content 追评内容
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record ReviewReplyReq(

@@ -14,7 +14,7 @@ import jakarta.validation.constraints.Size;
  *
  * @param therapistId 技师 ID
  * @param remark      派单备注（可选）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record AssignReq(

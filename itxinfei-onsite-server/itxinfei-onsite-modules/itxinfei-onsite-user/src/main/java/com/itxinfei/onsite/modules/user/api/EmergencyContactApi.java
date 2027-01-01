@@ -17,7 +17,7 @@ import com.itxinfei.onsite.modules.user.api.dto.EmergencyContactDTO;
  * sos-alert 短信通知所有联系人 / share-trip 取默认联系人），
  * 不得直接注入 {@code EmergencyContactMapper}（AGENTS.md §6.1 模块所有权）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public interface EmergencyContactApi {

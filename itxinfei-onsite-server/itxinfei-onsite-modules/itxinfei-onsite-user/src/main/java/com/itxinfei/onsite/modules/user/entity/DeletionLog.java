@@ -20,7 +20,7 @@ import lombok.Setter;
  * <p>append-only 审计表（无 deleted 列）；30 天软删→物理删（19 §7 删除权），
  * 不影响已进行订单的法律保留。归 itxinfei-onsite-user 模块所有。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Getter

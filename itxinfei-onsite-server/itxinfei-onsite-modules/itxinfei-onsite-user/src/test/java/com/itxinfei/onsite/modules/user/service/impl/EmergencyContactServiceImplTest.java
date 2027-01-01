@@ -35,7 +35,7 @@ import org.mockito.ArgumentCaptor;
 /**
  * 紧急联系人服务单测（08 §5.28 上限 3 条/默认唯一/越权防护/尾号脱敏）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 class EmergencyContactServiceImplTest {

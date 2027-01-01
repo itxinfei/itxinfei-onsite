@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
  *
  * <p>本测试不依赖 Redis / Spring 容器，仅以 Mockito 断言单位与换算口径，防止再次退化。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 class RedissonSaTokenDaoTimeoutTests {

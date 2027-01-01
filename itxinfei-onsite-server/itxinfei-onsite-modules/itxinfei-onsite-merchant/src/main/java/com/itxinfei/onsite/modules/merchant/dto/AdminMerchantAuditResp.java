@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
  *
  * <p>聚合商户主表 + 待审资质数量；手机号脱敏，ID 转 String（10 §1）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Data

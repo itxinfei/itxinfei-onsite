@@ -13,7 +13,7 @@ import com.itxinfei.onsite.modules.therapist.dto.AdminTherapistAuditResp;
 /**
  * 运营端技师入驻审核服务（08 §5.2）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public interface AdminTherapistAuditService {

@@ -14,7 +14,7 @@ import java.util.List;
  *
  * <p>金额字段分制 String 出参（10 §1）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record WorkbenchResp(

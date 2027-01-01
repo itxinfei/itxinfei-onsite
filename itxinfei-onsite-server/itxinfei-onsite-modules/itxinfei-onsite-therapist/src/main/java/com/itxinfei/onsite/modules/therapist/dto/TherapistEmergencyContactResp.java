@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
  * @param mobileMasked 脱敏手机号（如 138****1234）
  * @param isDefault    是否默认联系人：0否/1是
  * @param createdAt    创建时间
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record TherapistEmergencyContactResp(

@@ -11,7 +11,7 @@
  * 与商户后台预警中心（3 类告警规则实时计算）。
  * 跨模块依赖经 TherapistApi 契约接口，禁止直注他域 Mapper（AGENTS §6.1）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @ApplicationModule

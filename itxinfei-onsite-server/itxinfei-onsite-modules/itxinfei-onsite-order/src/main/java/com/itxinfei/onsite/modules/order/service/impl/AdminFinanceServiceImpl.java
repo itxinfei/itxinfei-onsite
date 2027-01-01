@@ -32,7 +32,7 @@ import lombok.RequiredArgsConstructor;
  * <p>列表按 07 表列投影（金额分制 String、Long ID String）；
  * 聚合统计走 AdminFinanceStatMapper 静态 SQL（无外部参数、无 SELECT *）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Service

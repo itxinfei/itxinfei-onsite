@@ -32,7 +32,7 @@ import com.itxinfei.onsite.modules.therapist.service.AdminTherapistAuditService;
  * 驳回 → 待审资质 audit_status 置 2，主表维持 0 待重新提交。
  * 资质表与主表均无 remark 列，审核备注随 SLF4J 日志留痕。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Service

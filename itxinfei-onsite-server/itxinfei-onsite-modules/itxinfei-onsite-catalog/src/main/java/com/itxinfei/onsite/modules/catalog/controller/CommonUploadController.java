@@ -30,7 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
  * M2 切 MinIO/CDN（11 Week3），URL 出参口径不变。
  * 需登录态（上传为用户行为，防匿名滥用）；大小/格式为技术限制（非业务参数）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Tag(name = "公共-文件上传")

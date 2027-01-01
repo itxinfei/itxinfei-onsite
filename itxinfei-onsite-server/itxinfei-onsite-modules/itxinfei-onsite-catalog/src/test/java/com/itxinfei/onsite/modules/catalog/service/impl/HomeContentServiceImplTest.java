@@ -44,7 +44,7 @@ import com.itxinfei.onsite.modules.catalog.mapper.RegionMapper;
  * <p>覆盖：banners 缓存命中/回源 DB+写缓存/rule_json link_url 解析（正常/空/非法 JSON）、
  * cities 缓存命中/回源 DB+内存组装/无开通城市空返回/region 缺失兜底空名/null 计数兜底 0。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 class HomeContentServiceImplTest {

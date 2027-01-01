@@ -17,7 +17,7 @@ import com.itxinfei.onsite.modules.therapist.dto.TherapistServiceResp;
  * <p>命名区别于实体 {@link com.itxinfei.onsite.modules.therapist.entity.TherapistService}。
  * 绑定校验项目存在且上架（30010），重复绑定幂等跳过。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public interface TherapistServiceBindService {

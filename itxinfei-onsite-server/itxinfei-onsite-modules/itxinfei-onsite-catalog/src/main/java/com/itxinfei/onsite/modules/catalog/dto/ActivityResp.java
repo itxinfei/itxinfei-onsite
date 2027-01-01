@@ -24,7 +24,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
  * @param endTime   结束时间
  * @param status    状态
  * @param createdAt 创建时间
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record ActivityResp(

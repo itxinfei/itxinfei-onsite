@@ -17,7 +17,7 @@ import jakarta.validation.constraints.NotNull;
  *
  * @param approved 是否审核通过
  * @param remark   审核意见（写 order_status_log.reason）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record RefundAuditReq(

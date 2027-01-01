@@ -10,7 +10,7 @@
  * <p>{@code @NamedInterface} 声明本包为模块命名接口，供 order 模块经
  * {@code CatalogApi} 访问；包内仅放接口与 DTO，禁止承载实体或实现（O-77）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @NamedInterface("CatalogApi")

@@ -1,4 +1,4 @@
-# itxinfei-onsite CI：push 到 main 或手动触发，在 131 宿主机上跑 /opt/itxinfei-onsite/ci/ci.sh
+# itxinfei-onsite CI：push 到 master 或手动触发，在 131 宿主机上跑 /opt/itxinfei-onsite/ci/ci.sh
 # runner = vm-host（act_runner v0.6.1，标签 host，直接在 VM 上执行，不是容器里）
 # schedule 每周一 03:00 UTC（北京时间 11:00）只跑清理，不跑编译单测
 # 全流程：后端打包 + 单测 + 四端前端构建 + 镜像 + compose 部署 + 健康检查
@@ -6,7 +6,7 @@ name: itxinfei-onsite-ci
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
   schedule:
     - cron: '0 3 * * 1'

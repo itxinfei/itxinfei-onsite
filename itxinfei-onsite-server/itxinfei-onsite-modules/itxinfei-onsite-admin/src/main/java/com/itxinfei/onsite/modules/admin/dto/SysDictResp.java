@@ -11,7 +11,7 @@ package com.itxinfei.onsite.modules.admin.dto;
  *
  * <p>ID 出参序列化为 String（10 §2）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record SysDictResp(

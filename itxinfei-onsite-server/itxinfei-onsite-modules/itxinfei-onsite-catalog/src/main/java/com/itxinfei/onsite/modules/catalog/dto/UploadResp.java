@@ -10,7 +10,7 @@ package com.itxinfei.onsite.modules.catalog.dto;
  * 文件上传响应（08 §6.2：返回 URL；M1 本地磁盘静态路径，M2 切 CDN/MinIO）。
  *
  * @param url 访问 URL（M1：/files/{yyyyMM}/{uuid}.{ext}）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record UploadResp(

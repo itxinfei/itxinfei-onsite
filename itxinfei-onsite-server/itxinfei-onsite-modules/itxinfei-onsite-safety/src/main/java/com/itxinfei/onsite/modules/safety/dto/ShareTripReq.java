@@ -15,7 +15,7 @@ import java.math.BigDecimal;
  *
  * @param longitude 当前经度（可空）
  * @param latitude  当前纬度（可空）
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public record ShareTripReq(

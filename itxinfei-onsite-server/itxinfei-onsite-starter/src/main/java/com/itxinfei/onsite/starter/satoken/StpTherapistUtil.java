@@ -27,7 +27,7 @@ import cn.dev33.satoken.stp.StpLogic;
  * <p><b>下沉说明</b>：与 {@link StpMerchantUtil}/{@link StpAdminUtil} 同构，置于基础设施层
  * {@code itxinfei-onsite-starter}，therapist / order 模块共用同一 StpLogic 实例。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public final class StpTherapistUtil {

@@ -14,7 +14,7 @@ import com.itxinfei.onsite.modules.merchant.dto.MerchantRegisterResp;
 /**
  * 商户认证服务（08 §4.1 register / login）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 public interface MerchantAuthService {

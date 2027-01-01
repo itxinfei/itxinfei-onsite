@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
  * （浏览/选服务阶段先于登录）。夜间标记 M1 恒关闭（night_config 待 07 修订落地，
  * 44 §4.1 ALTER 提案；冲突⑥ 裁决夜间默认放行）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @Tag(name = "公共-营业时间校验")

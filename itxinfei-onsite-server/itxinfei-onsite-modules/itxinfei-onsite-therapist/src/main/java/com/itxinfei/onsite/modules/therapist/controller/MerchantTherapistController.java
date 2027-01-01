@@ -32,7 +32,7 @@ import lombok.RequiredArgsConstructor;
  * <p>商户端鉴权：{@code @SaCheckLogin(type = "merchant")}，
  * merchantId 从会话取，Service 层按归属隔离（跨商户抛 30006）。
  *
- * @author itxinfei
+ * @author itxinfei（心飞为你飞）
  * @since 1.0.0
  */
 @RestController
