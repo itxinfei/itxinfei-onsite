@@ -147,7 +147,7 @@ itxinfei-onsite/
 │   ├── screenshots/                   8 张脱敏预览 PNG 与 shoot.mjs
 │   └── diagrams/                      架构图、订单主链路图（SVG + PNG + 生成脚本）
 ├── docs/                              设计文档、demo、paid、logo 展示图（开源发布边界见「边界与限制」）
-└── wechat-qr.jpg                      公众号二维码
+└── wechat-qr.jpg                      个人主页二维码
 ```
 
 - **接入层**：用户端小程序 / H5、技师端 App、商户与运营 PC 后台，共用 `/api/v1/{端}` 前缀，Sa-Token 统一鉴权（`Authorization: Bearer <token>`，不做 Refresh Token）。
@@ -271,9 +271,9 @@ pnpm dev
 - 邮箱：[itxinfei@gmail.com](mailto:itxinfei@gmail.com)
 - QQ：747011882 · QQ 群：[661543188](https://qm.qq.com/cgi-bin/qm/qr?k=gNgch-wCkfUu-QbI7DZSudrax2BN7vY0)
 - Gitee：[gitee.com/itxinfei](https://gitee.com/itxinfei) · GitHub：[github.com/itxinfei](https://github.com/itxinfei)
-- 微信公众号「心飞为你飞」：
+- 个人主页：[https://itxinfei.github.io](https://itxinfei.github.io)（扫码访问）
 
-<p align="center"><img src="wechat-qr.jpg" alt="心飞为你飞公众号" width="160"/></p>
+<p align="center"><img src="wechat-qr.jpg" alt="心飞为你飞个人主页" width="160"/></p>
 
 ## 常见问题（FAQ）
 
