@@ -1,3 +1,5 @@
+> 说明：本文含内网环境地址，仅作演示 / 联调参考。
+
 <div align="center">
 
 <img src="docs/brand/banner.png" width="100%" alt="ITXINFEI HOMECARE" />
